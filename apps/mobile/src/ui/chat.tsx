@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "../lib/api";
 import { type ChatMessage, type ChatSide, useUnread } from "../lib/chat";
 import { errorText, useT } from "../lib/i18n";
+import { shrinkPhoto } from "../lib/shrink-photo";
 import { useAuth } from "../lib/state";
 
 /**
@@ -34,7 +35,7 @@ export function ChatView({ messages, post, queryKey, closedText, empty }: {
   const send = useMutation({
     mutationFn: async ({ body, photo }: { body: string; photo?: ImagePicker.ImagePickerAsset }) => {
       const image = photo
-        ? (await apiUpload<{ name: string }>("/chat/uploads", { uri: photo.uri, name: photo.fileName ?? "photo.jpg", type: photo.mimeType ?? "image/jpeg" })).name
+        ? (await apiUpload<{ name: string }>("/chat/uploads", await shrinkPhoto(photo))).name
         : null;
       return api<ChatMessage>(post, { body: { body, image } });
     },
@@ -53,7 +54,7 @@ export function ChatView({ messages, post, queryKey, closedText, empty }: {
   const pick = async (from: "camera" | "gallery") => {
     setPicking(false);
     setDenied(false);
-    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 0.6, exif: false };
+    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 0.8, exif: false };
     if (from === "camera") {
       const p = await ImagePicker.requestCameraPermissionsAsync();
       if (!p.granted) return setDenied(true);
