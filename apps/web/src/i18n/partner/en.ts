@@ -22,7 +22,7 @@ const partner: PartnerDict = {
     deleteCategoryConfirm: "Delete category “{{name}}”?", emptyCategory: "No dishes in this category",
     addItem: "Add", newItem: "New item", editItem: "Item", deleteItem: "Delete item", deleteItemConfirm: "Remove “{{name}}” from the menu?",
     name: "Name", description: "Description", weight: "Weight or volume", weightHint: "E.g. 450 g, 0.5 l", price: "Price", unit: "Sold",
-    units: { pcs: "per piece", kg: "by weight (price per kg)" }, image: "Photo link", imageHint: "Image address https://…; file upload comes later",
+    units: { pcs: "per piece", kg: "by weight (price per kg)" }, image: "Photo", upload: "Upload photo", uploading: "Uploading…", imageHint: "Upload a JPEG, PNG or WebP up to 5 MB, or paste an https://… link",
     emoji: "Emoji", available: "In stock", inStock: "Yes", outOfStock: "No", moveUp: "Up", moveDown: "Down", search: "Search the menu",
     langs: { ru: "Русский", en: "English", uz: "O'zbekcha", fa: "فارسی" }, required: "required", optional: "optional", empty: "The menu is empty: add a category",
     saved: "Saved", deleted: "Deleted",

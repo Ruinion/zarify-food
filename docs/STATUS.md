@@ -28,7 +28,8 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Courier sign-up: customers apply in the app (name, vehicle), wait for review (and can withdraw), admins approve in the admin web and the courier gets a push.
 - Chat: customer ↔ courier about an order (open while a courier is assigned, then read-only), and support chat for every user, answered from the admin web; live updates, pushes and unread counts.
 - Favourite venues per user.
-- 19 end-to-end API tests, 28 unit tests.
+- Picture uploads for venues (JPEG, PNG, WebP up to 5 MB, type checked from the file itself), stored on the server's disk and served by the API.
+- 20 end-to-end API tests, 28 unit tests.
 
 **Admin web (Next.js, `apps/web` → `/admin`)**
 - Phone sign-in for admins; Russian, Farsi (right-to-left), Uzbek, English.
@@ -42,7 +43,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 **Partner web (Next.js, `apps/web` → `/partner`)**
 - Same sign-in page; staff go to their venue, admins can open any venue.
 - Live order board (new, preparing, ready), pre-orders with accept/reject, assign own courier, ready, hand over, cancel; new-order sound and count in the tab title; history.
-- Menu: categories and items in 4 languages, price, weight, unit (piece or kg), photo link, emoji, order, stop-list.
+- Menu: categories and items in 4 languages, price, weight, unit (piece or kg), photo (upload or link), emoji, order, stop-list.
 - Opening hours per day, several intervals, Friday prayer break, 24/7.
 - Staff: add, change role, remove (owner only). Own couriers and their cash. Reports by day with commission and payout, best sellers, balance with Zarify and its entries.
 
@@ -57,7 +58,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 ## Left
 
 **Next**
-- Photo upload for menu items (now a link; needs file storage).
+- Object storage (S3-compatible) for uploads once there is more than one API server; image resizing.
 - Admin web, later: add venues and partners, cities, delivery zones and tariffs, users and bans, live map, audit log.
 
 **Server**

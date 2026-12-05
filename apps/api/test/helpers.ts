@@ -1,4 +1,6 @@
 import type { INestApplication } from "@nestjs/common";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { Prisma, PrismaClient } from "@prisma/client";
 import request from "supertest";
 import { seed } from "../prisma/seed";
@@ -13,6 +15,7 @@ export async function setupApp() {
   process.env.OTP_DEV_CODE = "1234";
   process.env.RATE_LIMITS = "off"; // one IP signs in hundreds of test users; limits have their own test
   process.env.PUSH = "log"; // keep notifications in PushService.outbox
+  process.env.UPLOAD_DIR = join(tmpdir(), "zarify-test-uploads");
   process.env.BACKGROUND_TICKS = "off"; // tests call dispatch and scheduled-order ticks themselves
   const prisma = new PrismaClient({ datasourceUrl: TEST_DB });
   const tables = await prisma.$queryRaw<{ tablename: string }[]>`SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename <> '_prisma_migrations'`;

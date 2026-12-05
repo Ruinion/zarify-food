@@ -21,15 +21,17 @@ export function setOnUnauthorized(fn: () => void) {
   onUnauthorized = fn;
 }
 
-/** JSON request to the Zarify API. Errors become ApiError with the server's `code` (or "network"). */
+/** JSON (or FormData) request to the Zarify API. Errors become ApiError with the server's `code` (or "network"). */
 export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const token = tokenStore.get();
+  const form = typeof FormData !== "undefined" && init.body instanceof FormData;
   let res: Response;
   try {
     res = await fetch(`${BASE}${path}`, {
       method: init.method ?? (init.body !== undefined ? "POST" : "GET"),
-      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+      // FormData (file uploads) sets its own multipart Content-Type.
+      headers: { ...(form ? {} : { "Content-Type": "application/json" }), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: init.body === undefined ? undefined : form ? (init.body as FormData) : JSON.stringify(init.body),
     });
   } catch {
     throw new ApiError(0, "network");

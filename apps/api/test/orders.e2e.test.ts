@@ -658,3 +658,30 @@ describe("favourites", () => {
     await request(app.getHttpServer()).get("/v1/me/favorites").expect(401);
   });
 });
+
+describe("uploads", () => {
+  it("stores venue pictures checked by their bytes and serves them", async () => {
+    const partner = await login(app, DEMO.partner);
+    const stranger = await login(app, "+998905557001");
+    const store = await storeWithItems("platan");
+    const png = Buffer.from("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000100e221bc330000000049454e44ae426082", "hex");
+    const url = `/v1/partner/stores/${store.id}/uploads`;
+    const server = app.getHttpServer();
+    const up = (who: { token: string }, data: Buffer, name: string) => request(server).post(url).set("Authorization", `Bearer ${who.token}`).attach("file", data, name);
+
+    const res = await up(partner, png, "dish.png").expect(201);
+    expect(res.body.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/v1\/files\/[a-f0-9]{32}\.png$/);
+    const path = new URL(res.body.url).pathname;
+    const got = await request(server).get(path).expect(200);
+    expect(got.headers["content-type"]).toBe("image/png");
+    expect(Buffer.compare(got.body as Buffer, png)).toBe(0);
+
+    // A script renamed to .png is refused; so are strangers and missing files.
+    expect((await up(partner, Buffer.from("<script>alert(1)</script>"), "x.png").expect(400)).body.code).toBe("file_type_not_allowed");
+    expect((await up(stranger, png, "dish.png").expect(403)).body.code).toBe("not_store_staff");
+    expect((await partner.post(url).expect(400)).body.code).toBe("file_required");
+    expect((await up(partner, Buffer.concat([png, Buffer.alloc(5 * 1024 * 1024)]), "big.png").expect(400)).body.code).toBe("file_too_large");
+    await request(server).get("/v1/files/..%2F..%2Fetc%2Fpasswd").expect(404);
+    await request(server).get("/v1/files/0123456789abcdef0123456789abcdef.png").expect(404);
+  });
+});

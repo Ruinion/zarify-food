@@ -189,6 +189,14 @@ function ItemDialog({ item, categoryId, categories, onClose, onDone }: { item: M
     available: item?.available ?? true,
   });
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const upload = useMutation({
+    mutationFn: (file: File) => {
+      const body = new FormData();
+      body.append("file", file);
+      return api<{ url: string }>(`/partner/stores/${store.id}/uploads`, { body });
+    },
+    onSuccess: ({ url }) => setF((x) => ({ ...x, imageUrl: url })),
+  });
   const save = useMutation({
     mutationFn: () => {
       const body = { ...f, name: fromDraft(texts.name!), description: fromDraft(texts.description!), weightLabel: fromDraft(texts.weightLabel!), imageUrl: f.imageUrl.trim() };
@@ -244,7 +252,25 @@ function ItemDialog({ item, categoryId, categories, onClose, onDone }: { item: M
           </Field>
         </div>
         <Field label={t("partner.menu.image")} hint={t("partner.menu.imageHint")}>
-          <input type="url" dir="ltr" value={f.imageUrl} onChange={(e) => setF({ ...f, imageUrl: e.target.value })} />
+          <div className="row" style={{ gap: 8 }}>
+            {f.imageUrl && <span className="thumb" style={{ backgroundImage: `url("${f.imageUrl}")` }} aria-hidden />}
+            <input className="grow" type="url" dir="ltr" value={f.imageUrl} onChange={(e) => setF({ ...f, imageUrl: e.target.value })} />
+            <label className={`btn btn-secondary ${upload.isPending ? "is-busy" : ""}`} aria-busy={upload.isPending || undefined}>
+              {upload.isPending ? t("partner.menu.uploading") : t("partner.menu.upload")}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                hidden
+                disabled={upload.isPending}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (file) upload.mutate(file);
+                }}
+              />
+            </label>
+          </div>
+          {upload.error && <p className="form-error">{error(upload.error)}</p>}
         </Field>
         <label className="check">
           <input type="checkbox" checked={f.available} onChange={(e) => setF({ ...f, available: e.target.checked })} />

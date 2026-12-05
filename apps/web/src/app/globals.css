@@ -202,3 +202,5 @@ select.side-store option { color: var(--text); }
 .bubble.mine .muted { color: rgba(255, 255, 255, 0.75); }
 .reply { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); align-items: flex-end; }
 .reply textarea { flex: 1; resize: vertical; min-height: 44px; font: inherit; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.field .thumb { width: 40px; height: 40px; border-radius: 10px; background: var(--tint) center/cover; flex: none; }
+label.btn { display: inline-flex; align-items: center; white-space: nowrap; cursor: pointer; }

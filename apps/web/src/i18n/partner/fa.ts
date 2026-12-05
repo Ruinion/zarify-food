@@ -23,7 +23,7 @@ const partner: PartnerDict = {
     deleteCategoryConfirm: "دسته «{{name}}» حذف شود؟", emptyCategory: "این دسته غذایی ندارد",
     addItem: "افزودن", newItem: "قلم تازه", editItem: "قلم", deleteItem: "حذف قلم", deleteItemConfirm: "«{{name}}» از منو حذف شود؟",
     name: "نام", description: "توضیح", weight: "وزن یا حجم", weightHint: "مثلاً ۴۵۰ گرم، ۰٫۵ لیتر", price: "قیمت", unit: "فروش",
-    units: { pcs: "دانه‌ای", kg: "وزنی (قیمت هر کیلو)" }, image: "پیوند عکس", imageHint: "نشانی تصویر https://…؛ بارگذاری فایل بعداً اضافه می‌شود",
+    units: { pcs: "دانه‌ای", kg: "وزنی (قیمت هر کیلو)" }, image: "عکس", upload: "بارگذاری عکس", uploading: "در حال بارگذاری…", imageHint: "یک JPEG، PNG یا WebP تا ۵ مگابایت بارگذاری کنید یا پیوند https://… بگذارید",
     emoji: "ایموجی", available: "موجود", inStock: "هست", outOfStock: "نیست", moveUp: "بالا", moveDown: "پایین", search: "جست‌وجو در منو",
     langs: { ru: "Русский", en: "English", uz: "O'zbekcha", fa: "فارسی" }, required: "الزامی", optional: "اختیاری", empty: "منو خالی است: یک دسته اضافه کنید",
     saved: "ذخیره شد", deleted: "حذف شد",
