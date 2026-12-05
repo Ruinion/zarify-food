@@ -76,6 +76,9 @@ export default function CitiesPage() {
                           {" · "}
                           {t("cities.serviceShort", { amount: money(c.tariff.serviceFee, c.currency) })}
                         </div>
+                        <div className="muted">
+                          {t("cities.courierShort", { base: money(c.tariff.courierBasePay ?? 0, c.currency), perKm: money(c.tariff.courierPerKm ?? 0, c.currency) })}
+                        </div>
                       </>
                     ) : (
                       <Badge tone="warn">{t("cities.noTariff")}</Badge>
@@ -117,13 +120,13 @@ function CityDialog({ city, onClose }: { city: City | null; onClose: () => void 
   });
   type Draft = { [K in keyof Tariff]: number | "" };
   const [tf, setTf] = useState<Draft>(
-    city?.tariff ?? { baseDeliveryFee: "", includedKm: 1.5, perKmFee: "", freeDeliveryFrom: 0, serviceFee: 0 },
+    city?.tariff ?? { baseDeliveryFee: "", includedKm: 1.5, perKmFee: "", freeDeliveryFrom: 0, serviceFee: 0, courierBasePay: "", courierPerKm: 0 },
   );
   const n = (v: number | "") => (v === "" ? 0 : v);
   const save = useMutation({
     mutationFn: () => {
       const body = { name: fromDraft(name), currency: f.currency, timezone: f.timezone.trim(), phoneCode: f.phoneCode.trim(), lat: Number(f.lat), lng: Number(f.lng),
-        tariff: { baseDeliveryFee: n(tf.baseDeliveryFee), includedKm: n(tf.includedKm), perKmFee: n(tf.perKmFee), freeDeliveryFrom: n(tf.freeDeliveryFrom), serviceFee: n(tf.serviceFee) } };
+        tariff: { baseDeliveryFee: n(tf.baseDeliveryFee), includedKm: n(tf.includedKm), perKmFee: n(tf.perKmFee), freeDeliveryFrom: n(tf.freeDeliveryFrom), serviceFee: n(tf.serviceFee), courierBasePay: n(tf.courierBasePay), courierPerKm: n(tf.courierPerKm) } };
       return city ? api(`/admin/cities/${city.id}`, { method: "PATCH", body }) : api("/admin/cities", { body: { ...body, id: f.id.trim() } });
     },
     onSuccess: () => {
@@ -207,6 +210,14 @@ function CityDialog({ city, onClose }: { city: City | null; onClose: () => void 
           <Field label={t("cities.freeFrom")} hint={t("cities.freeFromHint")}>
             <MoneyInput value={tf.freeDeliveryFrom} onChange={(v) => setTf({ ...tf, freeDeliveryFrom: v })} />
           </Field>
+          <div className="form-row">
+            <Field label={t("cities.courierBasePay")} hint={t("cities.courierPayHint")}>
+              <MoneyInput required value={tf.courierBasePay} onChange={(v) => setTf({ ...tf, courierBasePay: v })} />
+            </Field>
+            <Field label={t("cities.courierPerKm")}>
+              <MoneyInput value={tf.courierPerKm} onChange={(v) => setTf({ ...tf, courierPerKm: v })} />
+            </Field>
+          </div>
         </fieldset>
         {save.error && <p className="form-error">{error(save.error)}</p>}
         <div className="dialog-foot">

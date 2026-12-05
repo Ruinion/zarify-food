@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, UseInterceptors } from "@nestjs/common";
 import { Currency, Prisma } from "@prisma/client";
+import { cityTariff, type Tariff } from "@zarify/shared";
 import { z } from "zod";
 import { Auth } from "../auth/auth.guard";
 import { bad, notFound, parse } from "../common/http";
@@ -28,6 +29,8 @@ const tariff = z.object({
   perKmFee: money,
   freeDeliveryFrom: money,
   serviceFee: money,
+  courierBasePay: money,
+  courierPerKm: money,
 });
 
 const cityBody = z.object({
@@ -78,8 +81,10 @@ export class AdminManageController {
   // ---------- cities ----------
 
   @Get("cities")
-  cities() {
-    return this.prisma.city.findMany({ orderBy: { id: "asc" }, include: { _count: { select: { stores: true } } } });
+  async cities() {
+    const cities = await this.prisma.city.findMany({ orderBy: { id: "asc" }, include: { _count: { select: { stores: true } } } });
+    // Fields added to tariffs later get their defaults; a city without a tariff stays null.
+    return cities.map((c) => ({ ...c, tariff: c.tariff ? cityTariff(c.tariff as Partial<Tariff>) : null }));
   }
 
   @Post("cities")

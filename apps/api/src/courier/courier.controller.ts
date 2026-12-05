@@ -158,17 +158,16 @@ export class CourierController {
     return this.orders.courierFail(user, id, parse(z.object({ reason: z.string().min(1).max(200) }), body).reason);
   }
 
-  /** Earnings: per-delivery pay (configurable) + tips, from delivered orders. */
+  /** Earnings: pay fixed at delivery by the city's tariff (Zarify couriers) + tips, from delivered orders. */
   @Get("earnings")
   async earnings(@CurrentUser() user: User) {
     await this.me(user);
     const delivered = await this.prisma.order.findMany({
       where: { courierId: user.id, status: "delivered" },
-      select: { id: true, number: true, tip: true, currency: true, updatedAt: true, store: { select: { name: true } } },
+      select: { id: true, number: true, tip: true, courierPay: true, distanceKm: true, currency: true, updatedAt: true, store: { select: { name: true } } },
       orderBy: { updatedAt: "desc" },
       take: 200,
     });
-    const perDelivery = Number(process.env.COURIER_PAY_PER_DELIVERY ?? 150);
-    return delivered.map((o) => ({ ...o, pay: perDelivery, total: perDelivery + o.tip }));
+    return delivered.map(({ courierPay, ...o }) => ({ ...o, pay: courierPay, total: courierPay + o.tip }));
   }
 }

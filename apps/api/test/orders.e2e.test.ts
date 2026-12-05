@@ -99,6 +99,10 @@ describe("delivery order with a platform courier, cash", () => {
     const done = await courier.post(`/v1/courier/orders/${id}/deliver`).expect(200);
     expect(done.body.status).toBe("delivered");
     expect(done.body.events.map((e: { to: string }) => e.to)).toEqual(["placed", "cooking", "ready", "picked_up", "delivered"]);
+    // Pay is fixed at delivery from the city's tariff (seed: 150 per delivery); the tip is the courier's.
+    expect(done.body.courierPay).toBe(150);
+    const earning = ((await courier.get("/v1/courier/earnings").expect(200)).body as { id: string; pay: number; total: number }[]).find((e) => e.id === id);
+    expect(earning).toMatchObject({ pay: 150, total: 250 });
 
     const ledger = await prisma.ledgerEntry.findMany({ where: { orderId: id }, orderBy: { reason: "asc" } });
     const cash = created.body.total - 100;
@@ -692,7 +696,7 @@ describe("admin management", () => {
     const stranger = await login(app, "+998905558001");
     await stranger.get("/v1/admin/cities").expect(403);
 
-    const city = { id: "bukhara", name: { ru: "Бухара", en: "Bukhara" }, currency: "UZS", timezone: "Asia/Samarkand", phoneCode: "+998", lat: 39.77, lng: 64.42, tariff: { baseDeliveryFee: 900000, includedKm: 2, perKmFee: 200000, freeDeliveryFrom: 0, serviceFee: 0 } };
+    const city = { id: "bukhara", name: { ru: "Бухара", en: "Bukhara" }, currency: "UZS", timezone: "Asia/Samarkand", phoneCode: "+998", lat: 39.77, lng: 64.42, tariff: { baseDeliveryFee: 900000, includedKm: 2, perKmFee: 200000, freeDeliveryFrom: 0, serviceFee: 0, courierBasePay: 1500000, courierPerKm: 100000 } };
     expect((await admin.post("/v1/admin/cities", { ...city, timezone: "Mars/Olympus" }).expect(400)).body.code).toBe("validation_error");
     const made = await admin.post("/v1/admin/cities", city);
     expect(made.status, JSON.stringify(made.body)).toBe(201);
@@ -770,7 +774,7 @@ describe("delivery tariffs", () => {
     const before = (await customer.post("/v1/orders/quote", body).expect(200)).body;
     expect(before.serviceFee).toBe(29);
 
-    const tariff = { baseDeliveryFee: 100, includedKm: 1, perKmFee: 50, freeDeliveryFrom: 0, serviceFee: 10 };
+    const tariff = { baseDeliveryFee: 100, includedKm: 1, perKmFee: 50, freeDeliveryFrom: 0, serviceFee: 10, courierBasePay: 120, courierPerKm: 20 };
     expect((await admin.patch(`/v1/admin/cities/${city.id}`, { tariff: { ...tariff, perKmFee: -1 } }).expect(400)).body.code).toBe("validation_error");
     await admin.patch(`/v1/admin/cities/${city.id}`, { tariff }).expect(200);
     try {

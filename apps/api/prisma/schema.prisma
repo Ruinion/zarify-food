@@ -288,6 +288,7 @@ model Order {
   tip              Int
   total            Int
   distanceKm       Float           @default(0)
+  courierPay       Int             @default(0) // fixed at delivery from the city tariff; 0 for venue couriers
   courierId        String?
   courier          Courier?        @relation(fields: [courierId], references: [userId])
   courierArrivedAt DateTime?

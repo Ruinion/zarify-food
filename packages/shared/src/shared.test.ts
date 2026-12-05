@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  canTransition, changeDue, cityTariff, courierCanTakeCashOrder, deliveryFee, initialOrderStatus, isRtl, lineTotal, money,
+  canTransition, changeDue, cityTariff, courierPay, courierCanTakeCashOrder, deliveryFee, initialOrderStatus, isRtl, lineTotal, money,
   nextStatuses, priceOrder, storePayout, sum, trackingSteps, transition, TERMINAL_STATUSES,
 } from "./index.js";
 import { isOpenAt, isOpenNow, normalizeHours, validateHours } from "./hours.js";
@@ -54,6 +54,8 @@ describe("pricing (prototype rules, cents)", () => {
     expect(r).toMatchObject({ deliveryFee: 1200000, serviceFee: 0, toFreeDelivery: 0 });
     expect(cityTariff(null)).toEqual(cityTariff({}));
     expect(cityTariff({ perKmFee: 1 }).baseDeliveryFee).toBe(49);
+    expect(courierPay(3.26, cityTariff({ courierBasePay: 100, courierPerKm: 40 }))).toBe(230);
+    expect(courierPay(5)).toBe(150);
   });
   it("full checkout with promo and tip", () => {
     const r = priceOrder({ subtotal: 1500, distanceKm: 2.5, mode: "delivery", tip: 100, minOrder: 800,

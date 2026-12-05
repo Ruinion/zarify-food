@@ -8,6 +8,7 @@ import {
   initialOrderStatus,
   lineTotal,
   cityTariff,
+  courierPay,
   priceOrder,
   type Promo as PricingPromo,
   quantityStep,
@@ -232,6 +233,15 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     return o;
   }
 
+  /** Pay for the delivery, by the city's tariff, when a Zarify courier made it. */
+  private async courierPayFor(order: Order) {
+    if (order.fulfillment !== "delivery" || !order.courierId) return 0;
+    const courier = await this.prisma.courier.findUnique({ where: { userId: order.courierId }, select: { kind: true } });
+    if (courier?.kind !== "platform") return 0;
+    const city = await this.prisma.city.findUniqueOrThrow({ where: { id: order.cityId }, select: { tariff: true } });
+    return courierPay(order.distanceKm, cityTariff(city.tariff as Partial<Tariff> | null));
+  }
+
   /**
    * Move an order to `to`. The update is conditional on the current status, so two people pressing
    * buttons at once cannot both win. Delivery writes the settlement ledger in the same transaction.
@@ -239,9 +249,13 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
   private async move(order: Order, to: OrderStatus, actor: Actor, user: User, extra: Prisma.OrderUpdateManyMutationInput = {}) {
     const as: Actor = user.role === "admin" ? "admin" : actor;
     if (!canTransition(order.status, to, as, order.fulfillment)) throw bad("invalid_transition", { from: order.status, to });
+    const pay = to === "delivered" ? await this.courierPayFor(order) : null;
     const updated = await this.prisma.$transaction(async (tx) => {
       // Accepting a pre-order early releases it.
-      const { count } = await tx.order.updateMany({ where: { id: order.id, status: order.status }, data: { ...extra, status: to, ...(to !== "placed" ? { releaseAt: null } : {}) } });
+      const { count } = await tx.order.updateMany({
+        where: { id: order.id, status: order.status },
+        data: { ...extra, status: to, ...(to !== "placed" ? { releaseAt: null } : {}), ...(pay != null ? { courierPay: pay } : {}) },
+      });
       if (!count) throw bad("order_changed_concurrently");
       await tx.orderEvent.create({ data: { orderId: order.id, from: order.status, to, actor: as, actorUserId: user.id } });
       if (to === "delivered") await this.writeLedger(tx, order);
