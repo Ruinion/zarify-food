@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "Zarify Food",
+    "slug": "zarify-food-customer",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.zarify.food"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#147A99",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "app.zarify.food"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro",
+      "name": "Zarify Food",
+      "themeColor": "#147A99"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-localization",
+        {
+          "supportsRTL": true
+        }
+      ],
+      "expo-secure-store",
+      "expo-image",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Zarify Food uses your location to fill in the delivery address."
+        }
+      ]
+    ],
+    "scheme": "zarifyfood",
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

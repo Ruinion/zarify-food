@@ -1,0 +1,130 @@
+import { useQuery } from "@tanstack/react-query";
+import { router, useLocalSearchParams } from "expo-router";
+import { useRef, useState } from "react";
+import { Pressable, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { deliveryFee, DEFAULT_TARIFF } from "@zarify/shared";
+import { api, type MenuItem, type StoreDetail } from "../../lib/api";
+import { useT } from "../../lib/i18n";
+import { Empty, Hint, IconBtn, Loading, Photo, Row, Stepper, T } from "../../ui/kit";
+import { distanceKm, etaWindow } from "../../lib/geo";
+import { useSettings } from "../../lib/state";
+import { CartBar, ItemSheet, qtyLabel, SwapSheet, useCartControls } from "../../ui/parts";
+import { useMoney, useTheme } from "../../ui/theme";
+
+export default function StoreScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const q = useQuery({ queryKey: ["store", id], queryFn: () => api<StoreDetail>(`/stores/${id}`) });
+  const { t } = useT();
+  if (q.isLoading) return <Loading />;
+  if (!q.data) return <Empty emoji="🤷" title={t("common.error")} />;
+  return <Menu store={q.data} />;
+}
+
+function Menu({ store }: { store: StoreDetail }) {
+  const th = useTheme();
+  const money = useMoney();
+  const { t, tr, rtl, locale } = useT();
+  const insets = useSafeAreaInsets();
+  const ctl = useCartControls({ id: store.id, name: store.name });
+  const [open, setOpen] = useState<MenuItem | null>(null);
+  const [activeCat, setActiveCat] = useState(0);
+  const scroll = useRef<ScrollViewInstance>(null);
+  const offsets = useRef<number[]>([]);
+  const cur = store.city.currency;
+  const cats = store.categories.filter((c) => c.items.length);
+  const address = useSettings((s) => s.address);
+  const km = distanceKm(address ?? store.city, store);
+  const [etaFrom, etaTo] = etaWindow(km);
+
+  return (
+    <View style={{ flex: 1 }}>
+      <ScrollView
+        ref={scroll}
+        stickyHeaderIndices={[2]}
+        scrollEventThrottle={64}
+        onScroll={(e) => {
+          const y = e.nativeEvent.contentOffset.y + 80;
+          let a = 0;
+          offsets.current.forEach((o, i) => { if (o <= y) a = i; });
+          if (a !== activeCat) setActiveCat(a);
+        }}
+        contentContainerStyle={{ paddingBottom: 110 }}
+      >
+        <View style={{ height: 230 }}>
+          <Photo uri={store.imageUrl} emoji={store.partner.type === "shop" ? "🛒" : "🍽️"} style={{ position: "absolute", top: 0, bottom: 0, start: 0, end: 0 }} />
+          <Row style={{ position: "absolute", top: insets.top + 10, start: 14, end: 14, justifyContent: "space-between" }}>
+            <IconBtn light icon={rtl ? "›" : "‹"} onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
+          </Row>
+        </View>
+
+        <View style={{ backgroundColor: th.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, marginTop: -22, paddingHorizontal: 16, paddingTop: 18, paddingBottom: 6 }}>
+          <T bold={800} size={25}>{store.name}</T>
+          <T muted size={14} style={{ marginTop: 3 }}>{tr(store.cuisine)} · {store.address}</T>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginTop: 12 }}>
+            <Stat big={`★ ${store.rating}`} small={`${store.ratingCount} ${t("common.ratings")}`} />
+            <Stat big={`${etaFrom}–${etaTo} ${t("common.min")}`} small={t("store.delivery")} />
+            <Stat big={store.freeDelivery ? t("common.free") : `${money(deliveryFee(0, km), cur)}`} small={t("store.deliveryFee")} />
+            <Stat big={money(store.minOrder, cur)} small={t("store.minOrder")} />
+            <Stat big="☪" small={t("common.halal")} />
+          </ScrollView>
+          {store.promoText ? (
+            <Hint style={{ marginTop: 12 }}>🎁 {tr(store.promoText)} · {t("store.freeFrom", { amount: money(DEFAULT_TARIFF.freeDeliveryFrom, cur) })}</Hint>
+          ) : null}
+          {!store.isOpen ? <Hint style={{ marginTop: 12 }}>🔒 {t("home.closed")}</Hint> : null}
+        </View>
+
+        <View style={{ backgroundColor: th.card, borderBottomWidth: 1, borderBottomColor: th.line }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: 16, paddingVertical: 10 }}>
+            {cats.map((c, i) => (
+              <Pressable key={c.id} onPress={() => scroll.current?.scrollTo({ y: (offsets.current[i] ?? 0) - 56, animated: true })} style={{ paddingVertical: 7, paddingHorizontal: 13, borderRadius: 11, backgroundColor: i === activeCat ? th.text : "transparent" }}>
+                <Text style={{ fontWeight: "600", fontSize: 14, color: i === activeCat ? "#fff" : th.muted }}>{tr(c.name)}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+
+        {cats.map((c, ci) => (
+          <View key={c.id} onLayout={(e) => { offsets.current[ci] = e.nativeEvent.layout.y; }}>
+            <T bold={800} size={20} style={{ paddingHorizontal: 16, paddingTop: 18, paddingBottom: 8 }}>{tr(c.name)}</T>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, paddingHorizontal: 16 }}>
+              {c.items.map((it) => {
+                const qty = ctl.qty(it.id);
+                const old = store.discountPercent ? Math.round(it.price / (1 - store.discountPercent / 100)) : 0;
+                return (
+                  <Pressable key={it.id} onPress={() => setOpen(it)} style={{ width: "48.4%", backgroundColor: th.card, borderRadius: 18, overflow: "hidden", opacity: it.available ? 1 : 0.45 }}>
+                    <Photo uri={it.imageUrl} emoji={it.emoji} style={{ aspectRatio: 1 / 0.85 }} />
+                    <View style={{ padding: 10, paddingTop: 8, flex: 1 }}>
+                      <T bold={800} size={16}>
+                        {money(it.price, cur)}
+                        {old ? <Text style={{ color: th.muted, fontWeight: "500", fontSize: 13, textDecorationLine: "line-through" }}> {money(old, cur)}</Text> : null}
+                      </T>
+                      <T size={14} numberOfLines={2} style={{ marginVertical: 2, minHeight: 36 }}>{tr(it.name)}</T>
+                      <T muted size={12} style={{ marginBottom: 8 }}>{it.weightLabel}{it.available ? "" : ` · ${t("common.outOfStock")}`}</T>
+                      {it.available ? (
+                        <Stepper qty={qty} label={qty ? qtyLabel(qty, it.unit, locale) : t("common.add")} onInc={() => ctl.add(it)} onDec={() => ctl.dec(it.id)} />
+                      ) : null}
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ))}
+      </ScrollView>
+      <CartBar currency={cur} />
+      <ItemSheet item={open} currency={cur} ctl={ctl} onClose={() => setOpen(null)} />
+      <SwapSheet ctl={ctl} />
+    </View>
+  );
+}
+
+function Stat({ big, small }: { big: string; small: string }) {
+  const th = useTheme();
+  return (
+    <View style={{ backgroundColor: th.background, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 12 }}>
+      <T bold size={15}>{big}</T>
+      <T size={13}>{small}</T>
+    </View>
+  );
+}

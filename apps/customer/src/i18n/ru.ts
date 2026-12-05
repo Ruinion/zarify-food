@@ -1,0 +1,76 @@
+const ru = {
+  tabs: { home: "Главная", search: "Поиск", cart: "Корзина", orders: "Заказы", profile: "Профиль" },
+  common: {
+    back: "Назад", close: "Закрыть", retry: "Повторить", save: "Сохранить", cancel: "Отмена", min: "мин",
+    free: "Бесплатно", halal: "Халяль", noAlcohol: "Без алкоголя", outOfStock: "Нет в наличии", add: "Добавить",
+    loading: "Загрузка…", error: "Что-то пошло не так", ratings: "оценок", all: "Все",
+  },
+  home: {
+    deliverTo: "Доставка по адресу", chooseAddress: "Укажите адрес доставки", searchPlaceholder: "Плов, самса, Korzinka…",
+    restaurants: "Рестораны", shops: "Магазины", allRestaurants: "Все рестораны", shopsNearby: "Магазины рядом",
+    fast: "Быстро доставим", nothing: "Ничего не найдено", nothingHint: "Попробуйте убрать фильтры",
+    bannerIftar: "Ифтар-сеты к закату", bannerIftarSub: "Закажите заранее — привезём ко времени",
+    bannerShop: "Продукты за 30 минут", bannerShopSub: "Свежие продукты домой",
+    bannerFirst: "−10% на первый заказ", bannerFirstSub: "Промокод ZARIFY10",
+    bannerJuma: "Джума: −15% по пятницам", bannerJumaSub: "Промокод JUMA15",
+    activeOrder: "Заказ №{{n}}", closed: "Закрыто",
+  },
+  cats: { plov: "Плов", shashlik: "Шашлык", somsa: "Самса", soup: "Супы", burger: "Бургеры", pizza: "Пицца", bake: "Выпечка", dessert: "Десерты", coffee: "Кофе", iftar: "Ифтар" },
+  filters: { top: "★ 4.6+", fast: "⚡ Быстро", free: "Бесплатная доставка", cheap: "$ Недорого", sort: "Сортировка", rec: "Рекомендуем", rating: "По рейтингу", time: "По времени доставки", price: "Сначала недорогие" },
+  store: {
+    delivery: "доставка", deliveryFee: "доставка", minOrder: "мин. заказ", freeFrom: "Бесплатная доставка от {{amount}}",
+    swapTitle: "Начать новую корзину?", swapText: "Заказ можно оформить только из одного заведения. В корзине уже есть товары из «{{name}}».",
+    swapConfirm: "Очистить и добавить", swapKeep: "Оставить как есть", perKg: "/кг", toCart: "В корзину · {{amount}}",
+  },
+  search: { placeholder: "Блюда, рестораны, товары", popular: "Часто ищут", places: "Заведения", empty: "Ничего не нашли" },
+  cart: {
+    title: "Корзина", empty: "Корзина пуста", emptyHint: "Добавьте блюда из ресторана или товары из магазина", choose: "Выбрать",
+    clear: "Очистить", addMore: "+ Добавить ещё", items: "Товары", delivery: "Доставка", next: "Далее",
+    freeHint: "Добавьте ещё на {{amount}} — доставка будет бесплатной", minHint: "Минимальная сумма заказа {{min}} — не хватает {{missing}}",
+  },
+  checkout: {
+    title: "Оформление заказа", delivery: "Доставка", pickup: "Самовывоз", leaveAtDoor: "Оставить у двери", leaveAtDoorHint: "Курьер позвонит и оставит заказ",
+    addressDetails: "Укажите подъезд, этаж, квартиру", when: "Когда", asap: "Как можно скорее · {{eta}} мин",
+    ifMissing: "Если товара нет", call: "Позвонить мне", replace: "Заменить похожим", remove: "Убрать из заказа",
+    payment: "Оплата", cash: "Наличными курьеру", cashPickup: "Оплата при получении", card: "Картой онлайн", soon: "Скоро",
+    changeFrom: "С какой суммы нужна сдача?", noChange: "Без сдачи", promo: "Промокод", promoEnter: "Введите промокод", apply: "Применить",
+    tip: "Чаевые курьеру", tipHint: "100% чаевых получает курьер", noTip: "Нет", comment: "Комментарий к заказу", commentPh: "Например: без лука, позвонить за 5 минут",
+    serviceFee: "Сервисный сбор", discount: "Скидка", total: "Итого", place: "Заказать", byCash: "наличными", readyIn: "будет готово через ~{{min}} мин",
+  },
+  order: {
+    placed: "Ждём подтверждения", placedSub: "Отправили заказ в заведение", cooking: "Готовим ваш заказ", cookingShop: "Собираем заказ",
+    ready: "Заказ готов", readyPickup: "Заказ готов — можно забирать", picked_up: "Курьер в пути", delivered: "Заказ доставлен",
+    deliveredPickup: "Заказ выдан", cancelled: "Заказ отменён", rejected: "Заведение отклонило заказ", failed_delivery: "Не удалось доставить",
+    awaiting_payment: "Ожидаем оплату", eta: "Ожидаемое время: {{time}}", number: "Заказ №{{n}}", totalCash: "Итого, наличными",
+    courier: "Курьер Zarify Food", cancel: "Отменить заказ", cancelTitle: "Отменить заказ?", cancelText: "Заведение ещё не начало готовить — отмена бесплатная.",
+    cancelOnlyBefore: "Отменить заказ можно только до начала приготовления", reasons: { changed: "Передумал", long: "Долго ждать", mistake: "Ошибся в заказе", other: "Другое" },
+    rate: "Оценить заказ", rateTitle: "Как вам заказ?", rateCourier: "Курьер", send: "Отправить", thanks: "Спасибо за оценку!", yourRating: "Ваша оценка",
+    repeat: "Повторить заказ", support: "Поддержка", history: "Мои заказы", noOrders: "Заказов пока нет", noOrdersHint: "Самое время попробовать самаркандский плов",
+    toRestaurants: "К ресторанам", tags: { tasty: "Вкусно", hot: "Горячее", fast: "Быстро", polite: "Вежливый курьер", pack: "Аккуратная упаковка" },
+    steps: { placed: "Заказ отправлен", cooking: "Готовится", ready: "Готов", picked_up: "Курьер в пути", delivered: "Доставлен" },
+  },
+  address: {
+    title: "Адрес доставки", street: "Улица и дом", entrance: "Подъезд", floor: "Этаж", flat: "Кв.", intercom: "Домофон",
+    comment: "Комментарий курьеру", commentPh: "Ориентир: напротив мечети", saveHome: "Сохранить как «Дом»", saveWork: "«Работа»",
+    deliverHere: "Доставить сюда", myLocation: "Моё местоположение", home: "Дом", work: "Работа", saved: "Мои адреса", locationDenied: "Нет доступа к геолокации",
+  },
+  login: {
+    title: "Вход по номеру телефона", subtitle: "Отправим SMS с кодом подтверждения", getCode: "Получить код", terms: "Нажимая кнопку, вы принимаете условия сервиса",
+    codeTitle: "Введите код", codeSent: "Отправили SMS на {{phone}}", resend: "Отправить код повторно", resendIn: "Отправить код повторно через {{s}} с",
+    nameTitle: "Как к вам обращаться?", nameHint: "Имя увидит курьер", name: "Имя", continue: "Продолжить", devHint: "Тестовый режим: код 1234",
+  },
+  profile: {
+    guest: "Гость", guestHint: "Войдите, чтобы оформлять заказы", signIn: "Войти по номеру телефона", orders: "Мои заказы", addresses: "Мои адреса",
+    payment: "Способ оплаты", paymentValue: "Наличными курьеру", language: "Язык", theme: "Оформление", support: "Поддержка", logout: "Выйти",
+    themes: { registan: "Регистан", emerald: "Изумруд", garnet: "Гранат" },
+  },
+  errors: {
+    generic: "Что-то пошло не так. Попробуйте ещё раз.", network: "Нет связи с сервером", otp_invalid: "Неверный код", otp_expired: "Код устарел, запросите новый",
+    otp_too_soon: "Подождите минуту перед повторной отправкой", store_closed: "Заведение сейчас закрыто", item_unavailable: "Некоторых позиций нет в наличии",
+    below_minimum_order: "Сумма меньше минимального заказа", promo_not_found: "Промокод не найден", promo_not_today: "Промокод сегодня не действует",
+    address_required: "Укажите адрес доставки", change_from_less_than_total: "Сумма для сдачи меньше суммы заказа", invalid_transition: "Это действие сейчас недоступно",
+    card_payments_not_available: "Оплата картой скоро появится",
+  },
+};
+export default ru;
+export type Dict = typeof ru;

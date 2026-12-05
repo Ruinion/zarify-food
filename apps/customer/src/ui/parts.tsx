@@ -1,0 +1,150 @@
+import { router } from "expo-router";
+import { useState } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { CurrencyCode } from "@zarify/shared";
+import type { MenuItem, StoreCard as StoreCardT } from "../lib/api";
+import { useT } from "../lib/i18n";
+import { cartCount, cartSubtotal, useCart } from "../lib/state";
+import { Btn, Photo, Row, Sheet, Stepper, T } from "./kit";
+import { useMoney, useTheme } from "./theme";
+
+export function qtyLabel(q: number, unit: "pcs" | "kg", locale: string) {
+  return unit === "kg" ? `${q.toLocaleString(locale === "uz" ? "uz-Latn" : locale)} kg` : q.toLocaleString(locale === "uz" ? "uz-Latn" : locale);
+}
+
+export function StoreCard({ s }: { s: StoreCardT }) {
+  const th = useTheme();
+  const money = useMoney();
+  const { t, tr } = useT();
+  return (
+    <Pressable onPress={() => router.push(`/store/${s.slug}`)} style={{ marginHorizontal: 16, marginBottom: 18, backgroundColor: th.card, borderRadius: th.radius.card, overflow: "hidden", opacity: s.isOpen ? 1 : 0.6 }}>
+      <View>
+        <Photo uri={s.imageUrl} emoji={s.type === "shop" ? "🛒" : "🍽️"} style={{ height: 150 }} />
+        <Row gap={6} style={{ position: "absolute", top: 10, start: 10 }}>
+          {s.promoText ? <Tag text={tr(s.promoText)} bg={th.accent} fg="#fff" /> : null}
+          {s.halal ? <Tag text={`☪ ${t("common.halal")}`} bg={th.primary} fg="#fff" /> : null}
+          {!s.isOpen ? <Tag text={t("home.closed")} bg="#fff" fg={th.danger} /> : null}
+        </Row>
+        <View style={{ position: "absolute", bottom: 10, end: 10, backgroundColor: "#fff", borderRadius: 10, paddingVertical: 4, paddingHorizontal: 9 }}>
+          <Text style={{ fontWeight: "700", fontSize: 13 }}>{s.etaMinutes[0]}–{s.etaMinutes[1]} {t("common.min")}</Text>
+        </View>
+      </View>
+      <View style={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 13 }}>
+        <Row style={{ justifyContent: "space-between" }}>
+          <T bold size={17} numberOfLines={1} style={{ flex: 1 }}>{s.name}</T>
+          <T bold size={14}><Text style={{ color: th.accent }}>★ </Text>{s.rating} <Text style={{ color: th.muted, fontWeight: "500" }}>({s.ratingCount > 999 ? `${(s.ratingCount / 1000).toFixed(1)}K` : s.ratingCount})</Text></T>
+        </Row>
+        <T muted size={13} style={{ marginTop: 3 }} numberOfLines={1}>
+          {tr(s.cuisine)} · {"$".repeat(s.priceLevel)} · {s.freeDelivery ? `${t("cart.delivery")} ${t("common.free").toLowerCase()}` : `${t("cart.delivery")} ${money(s.deliveryFeeFrom, s.currency)}+`}
+        </T>
+      </View>
+    </Pressable>
+  );
+}
+
+export function Tag({ text, bg, fg }: { text: string; bg: string; fg: string }) {
+  return (
+    <View style={{ backgroundColor: bg, borderRadius: 9, paddingVertical: 4, paddingHorizontal: 8 }}>
+      <Text style={{ color: fg, fontSize: 12, fontWeight: "700" }}>{text}</Text>
+    </View>
+  );
+}
+
+/** Floating "🛒 n · store · total" bar shown when the cart has items. */
+export function CartBar({ currency, aboveTabs }: { currency: CurrencyCode; aboveTabs?: boolean }) {
+  const items = useCart((s) => s.items);
+  const storeName = useCart((s) => s.storeName);
+  const money = useMoney();
+  const { t } = useT();
+  const insets = useSafeAreaInsets();
+  const n = cartCount(items);
+  if (!n) return null;
+  return (
+    <View style={{ position: "absolute", start: 12, end: 12, bottom: aboveTabs ? 12 : insets.bottom + 12 }}>
+      <Btn
+        title={`🛒 ${n} · ${storeName.length > 18 ? t("cart.title") : storeName}`}
+        right={money(cartSubtotal(items), currency)}
+        onPress={() => router.push("/cart")}
+        style={{ shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 8 }, elevation: 6 }}
+      />
+    </View>
+  );
+}
+
+/** Add/remove control bound to the cart; asks before switching store. */
+export function useCartControls(store: { id: string; name: string }) {
+  const cart = useCart();
+  const [pending, setPending] = useState<MenuItem | null>(null);
+  const line = (it: MenuItem) => ({ menuItemId: it.id, unit: it.unit, price: it.price, name: it.name, emoji: it.emoji, imageUrl: it.imageUrl, weightLabel: it.weightLabel });
+  const add = (it: MenuItem) => {
+    const ok = cart.add(store, line(it));
+    if (!ok) setPending(it);
+  };
+  const qty = (id: string) => (cart.storeId === store.id ? cart.items[id]?.quantity ?? 0 : 0);
+  return {
+    add,
+    dec: cart.dec,
+    qty,
+    swapPrompt: pending,
+    confirmSwap: () => {
+      if (pending) cart.add(store, line(pending), true);
+      setPending(null);
+    },
+    cancelSwap: () => setPending(null),
+    otherStoreName: cart.storeName,
+  };
+}
+
+export function SwapSheet({ ctl }: { ctl: ReturnType<typeof useCartControls> }) {
+  const { t } = useT();
+  return (
+    <Sheet visible={!!ctl.swapPrompt} onClose={ctl.cancelSwap}>
+      <View style={{ padding: 18, gap: 8 }}>
+        <T bold size={22}>{t("store.swapTitle")}</T>
+        <T muted style={{ marginBottom: 10, lineHeight: 21 }}>{t("store.swapText", { name: ctl.otherStoreName })}</T>
+        <Btn title={t("store.swapConfirm")} onPress={ctl.confirmSwap} />
+        <Btn title={t("store.swapKeep")} kind="secondary" onPress={ctl.cancelSwap} />
+      </View>
+    </Sheet>
+  );
+}
+
+export function ItemSheet({ item, currency, ctl, onClose }: { item: MenuItem | null; currency: CurrencyCode; ctl: ReturnType<typeof useCartControls>; onClose: () => void }) {
+  const th = useTheme();
+  const money = useMoney();
+  const { t, tr, locale } = useT();
+  const items = useCart((s) => s.items);
+  if (!item) return null;
+  const q = ctl.qty(item.id);
+  return (
+    <Sheet visible={!!item} onClose={onClose}>
+      <ScrollView>
+        <Photo uri={item.imageUrl} emoji={item.emoji} style={{ height: 260, marginHorizontal: 12, borderRadius: 20 }} />
+        <View style={{ padding: 18, gap: 6 }}>
+          <T bold size={22}>{tr(item.name)}</T>
+          <T muted>{item.weightLabel}</T>
+          {item.description ? <T style={{ lineHeight: 21, marginTop: 4 }}>{tr(item.description)}</T> : null}
+          <Row gap={8} style={{ marginTop: 8 }}>
+            <Tag text={`☪ ${t("common.halal")}`} bg={th.tint} fg={th.primaryDark} />
+            <Tag text={t("common.noAlcohol")} bg={th.background} fg={th.muted} />
+          </Row>
+          <Row style={{ marginTop: 16 }}>
+            <T bold size={24} style={{ flex: 1 }}>
+              {money(item.price, currency)}
+              {item.unit === "kg" ? <Text style={{ fontSize: 14, color: th.muted }}> {t("store.perKg")}</Text> : null}
+            </T>
+            <View style={{ width: 150 }}>
+              {item.available ? (
+                <Stepper qty={q} label={q ? qtyLabel(q, item.unit, locale) : t("common.add")} onInc={() => ctl.add(item)} onDec={() => ctl.dec(item.id)} />
+              ) : (
+                <T muted bold>{t("common.outOfStock")}</T>
+              )}
+            </View>
+          </Row>
+          {q ? <Btn style={{ marginTop: 14 }} title={t("store.toCart", { amount: money(cartSubtotal(items), currency) })} onPress={() => { onClose(); router.push("/cart"); }} /> : null}
+        </View>
+      </ScrollView>
+    </Sheet>
+  );
+}
