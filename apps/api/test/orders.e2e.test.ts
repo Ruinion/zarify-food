@@ -373,3 +373,43 @@ describe("partner web", () => {
     await owner.get(`${base}/ledger`).expect(200);
   });
 });
+
+describe("live updates", () => {
+  it("tells the venue, the customer and admins when an order changes; rejects bad tokens", async () => {
+    const { WebSocket } = await import("ws");
+    await app.listen(0);
+    const port = (app.getHttpServer().address() as { port: number }).port;
+    const url = `ws://127.0.0.1:${port}/v1/live`;
+    const connect = (token: string) =>
+      new Promise<{ ws: InstanceType<typeof WebSocket>; events: unknown[] }>((resolve, reject) => {
+        const ws = new WebSocket(url);
+        const events: unknown[] = [];
+        ws.on("open", () => ws.send(JSON.stringify({ type: "auth", token })));
+        ws.on("message", (m) => {
+          const e = JSON.parse(String(m));
+          if (e.type === "ready") resolve({ ws, events });
+          else events.push(e);
+        });
+        ws.on("close", (code) => reject(new Error(`closed ${code}`)));
+      });
+    const until = async (f: () => boolean) => {
+      for (let i = 0; i < 50 && !f(); i++) await new Promise((r) => setTimeout(r, 40));
+      return f();
+    };
+
+    await expect(connect("nope")).rejects.toThrow("closed 4003");
+    const partner = await login(app, DEMO.partner);
+    const customer = await login(app, "+998905550099");
+    const stranger = await login(app, "+998905550098");
+    const [venue, mine, other] = await Promise.all([connect(partner.token), connect(customer.token), connect(stranger.token)]);
+
+    const store = await storeWithItems("platan");
+    const order = (await customer.post("/v1/orders", { storeId: store.id, items: [{ menuItemId: store.items[0]!.id, quantity: 4 }], address: ADDRESS }).expect(201)).body;
+    expect(await until(() => venue.events.length > 0 && mine.events.length > 0)).toBe(true);
+    expect(venue.events[0]).toEqual({ type: "changed", scope: "order", id: order.id });
+    await partner.post(`/v1/partner/orders/${order.id}/accept`).expect(200);
+    expect(await until(() => mine.events.length > 1)).toBe(true);
+    expect(other.events).toEqual([]);
+    for (const c of [venue, mine, other]) c.ws.close();
+  });
+});

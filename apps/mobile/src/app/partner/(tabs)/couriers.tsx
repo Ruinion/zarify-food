@@ -1,3 +1,4 @@
+import { pollMs } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiError, Btn, Card, Empty, Hint, Loading, PatternBg, Row, Sheet, T, useMoney } from "@zarify/app-kit";
 import { useState } from "react";
@@ -19,7 +20,7 @@ export default function Couriers() {
     queryKey: ["partner", "couriers", store?.id],
     queryFn: () => api<StoreCourier[]>(`/partner/stores/${store!.id}/couriers`),
     enabled: !!store,
-    refetchInterval: 10_000,
+    refetchInterval: () => pollMs(10_000),
   });
   const handIn = useMutation({
     mutationFn: (c: StoreCourier) => api(`/partner/stores/${store!.id}/couriers/${c.userId}/hand-in`, { body: { amount: c.openCash } }),

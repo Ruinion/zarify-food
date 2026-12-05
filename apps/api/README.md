@@ -52,8 +52,15 @@ pnpm -F @zarify/api test
 Errors are `{ code, ... }` with a stable `code` (e.g. `store_closed`, `below_minimum_order`,
 `courier_cash_limit_reached`) that the apps translate into ru/fa/uz/en.
 
+## Live updates
+
+`ws://<host>/v1/live`: send `{"type":"auth","token":"<jwt>"}` first; the server answers `{"type":"ready"}`
+and then sends `{"type":"changed","scope":"order|cash|location|store","id"?}` whenever something the user
+can see changes (own orders, the venue's orders, offers for couriers, everything for admins). Events
+carry no data: clients refetch. Bad tokens close with code 4003.
+
 ## Not done yet
 
-Realtime (WebSocket order status and courier location), push notifications, automatic dispatch
+Push notifications, automatic dispatch
 (offers are a pull list today), a real SMS provider, PostGIS and OSRM road
 distance (straight-line distance for now), admin zones/tariffs editing, chat.

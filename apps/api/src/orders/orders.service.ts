@@ -17,6 +17,7 @@ import { z } from "zod";
 import { distanceKm, weekdayIn } from "../common/geo";
 import { bad, forbidden, notFound } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
+import { RealtimeService } from "../realtime/realtime.service";
 
 /** How far ahead a customer can schedule an order (prototype offers the next 8 hourly slots). */
 export const MAX_SCHEDULE_HOURS = 8;
@@ -54,7 +55,10 @@ const orderInclude = { items: true, events: { orderBy: { createdAt: "asc" } }, s
 
 @Injectable()
 export class OrdersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly live: RealtimeService,
+  ) {}
 
   // ---------- pricing & creation ----------
 
@@ -118,7 +122,7 @@ export class OrdersService {
     const q = await this.quote(user, input);
     if (q.price.belowMinimumBy > 0) throw bad("below_minimum_order", { missing: q.price.belowMinimumBy });
     const status = initialOrderStatus(input.payment);
-    return this.prisma.order.create({
+    const order = await this.prisma.order.create({
       data: {
         customerId: user.id, storeId: q.store.id, cityId: q.store.cityId, currency: q.store.city.currency, status,
         fulfillment: input.fulfillment, deliveryMode: q.store.deliveryMode, payment: input.payment,
@@ -137,6 +141,8 @@ export class OrdersService {
       },
       include: orderInclude,
     });
+    this.live.orderChanged(order);
+    return order;
   }
 
   // ---------- reading ----------
@@ -167,6 +173,13 @@ export class OrdersService {
     if (user.role !== "admin" && !(await this.isStaff(user.id, storeId))) throw forbidden("not_store_staff");
   }
 
+  /** Reload after a change and tell the live clients that care about this order. */
+  private async changed(id: string, previousCourierId?: string | null): Promise<Order> {
+    const o = await this.load(id);
+    this.live.orderChanged(o, previousCourierId);
+    return o;
+  }
+
   private async load(id: string): Promise<Order> {
     const o = await this.prisma.order.findUnique({ where: { id } });
     if (!o) throw notFound("order_not_found");
@@ -180,13 +193,15 @@ export class OrdersService {
   private async move(order: Order, to: OrderStatus, actor: Actor, user: User, extra: Prisma.OrderUpdateManyMutationInput = {}) {
     const as: Actor = user.role === "admin" ? "admin" : actor;
     if (!canTransition(order.status, to, as, order.fulfillment)) throw bad("invalid_transition", { from: order.status, to });
-    return this.prisma.$transaction(async (tx) => {
+    const updated = await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.order.updateMany({ where: { id: order.id, status: order.status }, data: { ...extra, status: to } });
       if (!count) throw bad("order_changed_concurrently");
       await tx.orderEvent.create({ data: { orderId: order.id, from: order.status, to, actor: as, actorUserId: user.id } });
       if (to === "delivered") await this.writeLedger(tx, order);
       return tx.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
     });
+    this.live.orderChanged(updated);
+    return updated;
   }
 
   private async writeLedger(tx: Prisma.TransactionClient, order: Order) {
@@ -253,7 +268,7 @@ export class OrdersService {
       data: { courierId },
     });
     if (!count) throw bad("order_not_assignable");
-    return this.load(o.id);
+    return this.changed(o.id);
   }
 
   // admin
@@ -280,7 +295,7 @@ export class OrdersService {
       data: { courierId, courierArrivedAt: null },
     });
     if (!count) throw bad("order_not_assignable");
-    return this.load(o.id);
+    return this.changed(o.id, o.courierId);
   }
 
   // courier
@@ -320,7 +335,7 @@ export class OrdersService {
       data: { courierId: user.id },
     });
     if (!count) throw bad("order_already_taken");
-    return this.load(id);
+    return this.changed(id);
   }
 
   private async assigned(user: User, id: string) {
@@ -332,7 +347,8 @@ export class OrdersService {
   async courierArrived(user: User, id: string) {
     const o = await this.assigned(user, id);
     if (!["cooking", "ready"].includes(o.status)) throw bad("invalid_transition");
-    return this.prisma.order.update({ where: { id }, data: { courierArrivedAt: new Date() } });
+    await this.prisma.order.update({ where: { id }, data: { courierArrivedAt: new Date() } });
+    return this.changed(id);
   }
 
   async courierPickup(user: User, id: string) {

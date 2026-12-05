@@ -6,6 +6,7 @@ import { notFound, parse } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
 import { CashService } from "../orders/cash.service";
 import { OrdersService } from "../orders/orders.service";
+import { RealtimeService } from "../realtime/realtime.service";
 
 const TABS: Record<string, OrderStatus[]> = {
   new: ["placed"],
@@ -23,6 +24,7 @@ export class StoreController {
     private readonly prisma: PrismaService,
     private readonly orders: OrdersService,
     private readonly cash: CashService,
+    private readonly live: RealtimeService,
   ) {}
 
   @Get("partner/stores")
@@ -89,7 +91,9 @@ export class StoreController {
   async setOpen(@CurrentUser() user: User, @Param("storeId") storeId: string, @Body() body: unknown) {
     await this.orders.assertStaff(user, storeId);
     const { isOpen } = parse(z.object({ isOpen: z.boolean() }), body);
-    return this.prisma.store.update({ where: { id: storeId }, data: { isOpen } });
+    const s = await this.prisma.store.update({ where: { id: storeId }, data: { isOpen } });
+    this.live.publish([`store:${storeId}`], { type: "changed", scope: "store", id: storeId });
+    return s;
   }
 
   /** Stop-list: `available: false` shows the item as "out of stock" to customers immediately. */

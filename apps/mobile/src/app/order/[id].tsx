@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ACTIVE_STATUSES, trackingSteps } from "@zarify/shared";
+import { ACTIVE_STATUSES, trackingSteps, pollMs } from "@zarify/shared";
 import { api, type ApiError, type Order } from "../../lib/api";
 import { etaWindow } from "../../lib/geo";
 import { errorText, useT } from "../../lib/i18n";
@@ -23,7 +23,7 @@ export default function Track() {
     queryKey: ["order", id],
     queryFn: () => api<Order>(`/orders/${id}`),
     // Poll while the order is moving; realtime updates over WebSocket come later.
-    refetchInterval: (query) => (query.state.data && !ACTIVE_STATUSES.includes(query.state.data.status) ? false : 5000),
+    refetchInterval: (query) => (query.state.data && !ACTIVE_STATUSES.includes(query.state.data.status) ? false : pollMs(5000)),
   });
   const o = q.data;
   const refresh = () => {

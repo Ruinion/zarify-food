@@ -8,7 +8,8 @@ export class ApiError extends Error {
   }
 }
 
-const BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/v1").replace(/\/$/, "");
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/v1").replace(/\/$/, "");
+const BASE = API_URL;
 const KEY = "zarify-web-token";
 let onUnauthorized: (() => void) | null = null;
 

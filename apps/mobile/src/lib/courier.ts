@@ -1,3 +1,4 @@
+import { pollMs } from "@zarify/shared";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@zarify/app-kit";
 import type { CurrencyCode, LocalizedText, OrderStatus } from "@zarify/shared";
@@ -90,7 +91,7 @@ export function useCourierMe() {
     queryKey: ["courier", "me"],
     queryFn: () => api<CourierMe>("/courier/me"),
     enabled: useAuth((s) => s.user?.role === "courier"),
-    refetchInterval: (q) => (q.state.data?.online || q.state.data?.activeOrder ? 5000 : false),
+    refetchInterval: (q) => (q.state.data?.online || q.state.data?.activeOrder ? pollMs(5000) : false),
   });
 }
 

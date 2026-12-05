@@ -6,6 +6,7 @@ import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useT } from "../lib/i18n";
 import { KitProvider, Loading, useTheme } from "@zarify/app-kit";
+import { useLiveUpdates } from "../lib/live";
 import { useAuth, useSettings } from "../lib/state";
 
 const queryClient = new QueryClient({
@@ -24,6 +25,7 @@ function Root() {
   const [hydrated, setHydrated] = useState(() => useSettings.persist.hasHydrated());
   useEffect(() => (hydrated ? undefined : useSettings.persist.onFinishHydration(() => setHydrated(true))), [hydrated]);
   const ready = authReady && hydrated;
+  useLiveUpdates();
 
   useEffect(() => {
     void useAuth.getState().init();

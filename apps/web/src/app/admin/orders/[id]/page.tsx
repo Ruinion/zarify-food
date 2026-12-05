@@ -1,5 +1,6 @@
 "use client";
 
+import { pollMs } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -15,7 +16,7 @@ import type { AdminOrder } from "@/lib/types";
 export default function OrderPage() {
   const { id } = useParams<{ id: string }>();
   const { t, money, num, date, loc } = useI18n();
-  const order = useQuery({ queryKey: ["admin", "order", id], queryFn: () => api<AdminOrder>(`/admin/orders/${id}`), refetchInterval: 10_000 });
+  const order = useQuery({ queryKey: ["admin", "order", id], queryFn: () => api<AdminOrder>(`/admin/orders/${id}`), refetchInterval: () => pollMs(10_000) });
   const [dialog, setDialog] = useState<"cancel" | "assign" | null>(null);
 
   if (order.error) return <ErrorBox error={order.error} onRetry={() => order.refetch()} />;

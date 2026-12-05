@@ -1,5 +1,6 @@
 "use client";
 
+import { pollMs } from "@zarify/shared";
 import { useQuery } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { api } from "./api";
@@ -44,5 +45,5 @@ export function useCurrentStore() {
 
 /** Tab counters and today's figures; polled so new orders show up (realtime comes later). */
 export function usePartnerSummary(storeId: string) {
-  return useQuery({ queryKey: ["partner", "summary", storeId], queryFn: () => api<PartnerSummary>(`/partner/stores/${storeId}/summary`), refetchInterval: 5000 });
+  return useQuery({ queryKey: ["partner", "summary", storeId], queryFn: () => api<PartnerSummary>(`/partner/stores/${storeId}/summary`), refetchInterval: () => pollMs(5000) });
 }

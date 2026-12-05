@@ -7,6 +7,7 @@ import { CourierController } from "./courier/courier.controller";
 import { CashService } from "./orders/cash.service";
 import { OrdersController } from "./orders/orders.controller";
 import { OrdersService } from "./orders/orders.service";
+import { RealtimeService } from "./realtime/realtime.service";
 import { PartnerManageController } from "./store/partner-manage.controller";
 import { StoreController } from "./store/store.controller";
 
@@ -17,6 +18,6 @@ class PrismaModule {}
 @Module({
   imports: [PrismaModule, AuthModule],
   controllers: [CatalogController, OrdersController, StoreController, PartnerManageController, CourierController, AdminController],
-  providers: [OrdersService, CashService],
+  providers: [OrdersService, CashService, RealtimeService],
 })
 export class AppModule {}

@@ -20,7 +20,8 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Demo data from the prototype in Russian, English, Uzbek and Farsi; demo accounts.
 - Opening hours per weekday (with breaks and past-midnight intervals) enforced at checkout and in the venue list, in the venue's time zone.
 - Partner web API: menu editing, hours, staff with roles (owner, manager, cashier), sales report, settlement history.
-- 12 end-to-end API tests, 26 unit tests.
+- Live updates over WebSocket (`/v1/live`): venues, customers, couriers and admins get a hint as soon as an order, cash or courier position changes, and screens refresh at once; polling stays as a slow fallback.
+- 13 end-to-end API tests, 26 unit tests.
 
 **Admin web (Next.js, `apps/web` → `/admin`)**
 - Phone sign-in for admins; Russian, Farsi (right-to-left), Uzbek, English.
@@ -51,7 +52,6 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Admin web, later: add venues and partners, cities, delivery zones and tariffs, users and bans, support, live map, audit log.
 
 **Server**
-- Realtime updates over WebSocket (screens poll every 5 s now).
 - Push notifications (new order for venues, offers for couriers, status for customers).
 - Automatic courier dispatch (offer to the nearest courier with a countdown, then the next); now couriers pick from a list.
 - Scheduled orders released to the venue on time.

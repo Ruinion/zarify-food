@@ -1,3 +1,4 @@
+import { pollMs } from "@zarify/shared";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@zarify/app-kit";
 import type { CurrencyCode, LocalizedText, OrderStatus } from "@zarify/shared";
@@ -89,6 +90,6 @@ export function usePartnerSummary(storeId: string | undefined) {
     queryKey: ["partner", "summary", storeId],
     queryFn: () => api<PartnerSummary>(`/partner/stores/${storeId}/summary`),
     enabled: !!storeId,
-    refetchInterval: 5000,
+    refetchInterval: () => pollMs(5000),
   });
 }

@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import type { Party, User } from "@prisma/client";
 import { bad } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
+import { RealtimeService } from "../realtime/realtime.service";
 
 /**
  * Cash hand-ins. A courier's open cash is the sum of their `cash_collected` ledger entries not yet
@@ -11,7 +12,10 @@ import { PrismaService } from "../common/prisma.service";
  */
 @Injectable()
 export class CashService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly live: RealtimeService,
+  ) {}
 
   async openCash(courierId: string, toParty: Party, toId: string | null) {
     const entries = await this.prisma.ledgerEntry.findMany({
@@ -22,7 +26,7 @@ export class CashService {
 
   /** Record that the receiving side got `expectedAmount` in cash; it must match the open balance. */
   async handIn(confirmedBy: User, courierId: string, toParty: Party, toId: string | null, expectedAmount: number) {
-    return this.prisma.$transaction(async (tx) => {
+    const handIn = await this.prisma.$transaction(async (tx) => {
       const entries = await tx.ledgerEntry.findMany({
         where: { fromParty: "courier", fromId: courierId, reason: "cash_collected", handInId: null, toParty, toId },
       });
@@ -41,6 +45,8 @@ export class CashService {
       if (count !== entries.length) throw bad("cash_changed_concurrently");
       return handIn;
     });
+    this.live.publish([`courier:${courierId}`, toId && `store:${toId}`], { type: "changed", scope: "cash" });
+    return handIn;
   }
 
   /** Net balance of a store against the platform (positive = platform owes the store). */

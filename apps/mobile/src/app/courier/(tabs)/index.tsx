@@ -1,3 +1,4 @@
+import { pollMs } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiError, Btn, Card, Empty, Hint, Loading, PatternBg, Row, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { router } from "expo-router";
@@ -20,7 +21,7 @@ export default function Work() {
     queryKey: ["courier", "offers"],
     queryFn: () => api<CourierOrder[]>("/courier/offers"),
     enabled: !!me?.online && !me.activeOrder,
-    refetchInterval: 5000,
+    refetchInterval: () => pollMs(5000),
   });
   const online = useMutation({
     mutationFn: (on: boolean) => api("/courier/online", { body: { online: on } }),

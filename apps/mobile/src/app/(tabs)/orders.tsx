@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { Pressable, RefreshControl, ScrollView, View } from "react-native";
-import { ACTIVE_STATUSES } from "@zarify/shared";
+import { ACTIVE_STATUSES, pollMs } from "@zarify/shared";
 import { api, type Order } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useAuth } from "../../lib/state";
@@ -13,7 +13,7 @@ export default function Orders() {
   const money = useMoney();
   const { t, tr, locale } = useT();
   const signedIn = !!useAuth((s) => s.token);
-  const q = useQuery({ queryKey: ["orders"], queryFn: () => api<Order[]>("/orders"), enabled: signedIn, refetchInterval: 15_000 });
+  const q = useQuery({ queryKey: ["orders"], queryFn: () => api<Order[]>("/orders"), enabled: signedIn, refetchInterval: () => pollMs(15_000) });
 
   return (
     <View style={{ flex: 1 }}>

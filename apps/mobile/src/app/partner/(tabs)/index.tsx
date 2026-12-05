@@ -1,3 +1,4 @@
+import { pollMs } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiError, Btn, Card, Empty, Hint, intlLocale, Li, Loading, PatternBg, Row, Sheet, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { useState } from "react";
@@ -23,7 +24,7 @@ export default function PartnerOrders() {
     queryKey: ["partner", "orders", store?.id, tab],
     queryFn: () => api<PartnerOrder[]>(`/partner/stores/${store!.id}/orders?tab=${tab}`),
     enabled: !!store,
-    refetchInterval: tab === "done" ? false : 5000,
+    refetchInterval: tab === "done" ? false : () => pollMs(5000),
   });
   const setOpen = useMutation({
     mutationFn: (isOpen: boolean) => api(`/partner/stores/${store!.id}/open`, { body: { isOpen } }),

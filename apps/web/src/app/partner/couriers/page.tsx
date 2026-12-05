@@ -1,5 +1,6 @@
 "use client";
 
+import { pollMs } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Badge, Button, Card, Dialog, Empty, ErrorBox, Loading } from "@/components/ui";
@@ -15,7 +16,7 @@ export default function CouriersPage() {
   const qc = useQueryClient();
   const toast = useToast();
   const key = ["partner", "couriers", store.id];
-  const couriers = useQuery({ queryKey: key, queryFn: () => api<StoreCourier[]>(`/partner/stores/${store.id}/couriers`), refetchInterval: 15_000 });
+  const couriers = useQuery({ queryKey: key, queryFn: () => api<StoreCourier[]>(`/partner/stores/${store.id}/couriers`), refetchInterval: () => pollMs(15_000) });
   const [confirm, setConfirm] = useState<StoreCourier | null>(null);
   const handIn = useMutation({
     mutationFn: (c: StoreCourier) => api(`/partner/stores/${store.id}/couriers/${c.userId}/hand-in`, { body: { amount: c.openCash } }),

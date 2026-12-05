@@ -1,5 +1,6 @@
 "use client";
 
+import { pollMs } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button, Dialog, Empty, ErrorBox, Loading, StatusBadge } from "@/components/ui";
@@ -17,7 +18,7 @@ function useOrders(storeId: string, tab: Tab, enabled = true) {
   return useQuery({
     queryKey: ["partner", "orders", storeId, tab],
     queryFn: () => api<PartnerOrder[]>(`/partner/stores/${storeId}/orders?tab=${tab}`),
-    refetchInterval: tab === "done" ? 30_000 : 5000,
+    refetchInterval: () => pollMs(tab === "done" ? 30_000 : 5000),
     enabled,
   });
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { pollMs } from "@zarify/shared";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -52,7 +53,7 @@ function Orders() {
     queryKey: ["admin", "orders", query.toString()],
     queryFn: () => api<{ total: number; page: number; pageSize: number; rows: AdminOrderRow[] }>(`/admin/orders?${query}`),
     placeholderData: keepPreviousData,
-    refetchInterval: 10_000,
+    refetchInterval: () => pollMs(10_000),
   });
   const pages = list.data ? Math.max(1, Math.ceil(list.data.total / list.data.pageSize)) : 1;
 

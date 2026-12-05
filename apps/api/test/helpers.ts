@@ -41,6 +41,7 @@ export async function login(app: INestApplication, phone: string) {
   const { token } = session;
   const server = app.getHttpServer();
   return {
+    token,
     user: session.user,
     get: (url: string) => request(server).get(url).set("Authorization", `Bearer ${token}`),
     post: (url: string, body: object = {}) => request(server).post(url).set("Authorization", `Bearer ${token}`).send(body),

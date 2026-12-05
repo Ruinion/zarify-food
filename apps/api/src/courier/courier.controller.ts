@@ -6,6 +6,7 @@ import { forbidden, parse } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
 import { CashService } from "../orders/cash.service";
 import { OrdersService } from "../orders/orders.service";
+import { RealtimeService } from "../realtime/realtime.service";
 
 @Controller("courier")
 @Auth("courier")
@@ -14,6 +15,7 @@ export class CourierController {
     private readonly prisma: PrismaService,
     private readonly orders: OrdersService,
     private readonly cash: CashService,
+    private readonly live: RealtimeService,
   ) {}
 
   private async me(user: User) {
@@ -98,6 +100,9 @@ export class CourierController {
     await this.me(user);
     const p = parse(z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }), body);
     await this.prisma.courier.update({ where: { userId: user.id }, data: { ...p, locationAt: new Date() } });
+    // The customer's tracking screen refreshes the courier's position.
+    const active = await this.prisma.order.findFirst({ where: { courierId: user.id, status: { in: ["cooking", "ready", "picked_up"] } }, select: { customerId: true } });
+    if (active) this.live.publish([`user:${active.customerId}`], { type: "changed", scope: "location" });
     return { ok: true };
   }
 
