@@ -7,6 +7,8 @@ import { SmsSender } from "./sms";
 
 const CODE_TTL_MS = 5 * 60_000;
 const RESEND_AFTER_MS = 60_000;
+/** SMS codes per phone number per 24 hours. */
+const MAX_CODES_PER_DAY = 10;
 const MAX_ATTEMPTS = 5;
 
 @Injectable()
@@ -30,6 +32,8 @@ export class AuthService {
     if (last && Date.now() - last.createdAt.getTime() < RESEND_AFTER_MS) {
       throw new HttpException({ code: "otp_too_soon" }, HttpStatus.TOO_MANY_REQUESTS);
     }
+    const today = await this.prisma.otpCode.count({ where: { phone, createdAt: { gt: new Date(Date.now() - 24 * 3600_000) } } });
+    if (today >= MAX_CODES_PER_DAY) throw new HttpException({ code: "otp_daily_limit" }, HttpStatus.TOO_MANY_REQUESTS);
     const code = this.devCode() ?? String(randomInt(0, 10_000)).padStart(4, "0");
     await this.prisma.otpCode.create({
       data: { phone, codeHash: this.hash(phone, code), expiresAt: new Date(Date.now() + CODE_TTL_MS) },

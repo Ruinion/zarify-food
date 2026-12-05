@@ -12,7 +12,7 @@ const en: Dict = {
   errors: {
     category_not_empty: "Delete or move the dishes in this category first", category_not_found: "Category not found", item_not_found: "Item not found", hours_overlap: "Intervals overlap", hours_invalid: "Invalid time (HH:MM, start ≠ end)", last_owner: "The venue must keep an owner", range_invalid: "Period: 92 days at most", not_store_staff: "You're not staff of this venue", not_own_delivery_order: "A Zarify courier delivers this order", courier_not_in_store: "Not your venue's courier", generic: "Something went wrong", network: "Can't reach the server", not_found: "Not found", already_exists: "Already exists",
     invalid_reference: "Invalid reference", phone_invalid: "Invalid phone number", otp_invalid: "Wrong code",
-    otp_expired: "Code expired, request a new one", otp_too_soon: "Wait before requesting again", user_blocked: "User is blocked",
+    otp_expired: "Code expired, request a new one", rate_limited: "Too many requests. Try again in a few minutes", otp_daily_limit: "Too many codes today. Try again tomorrow", otp_too_soon: "Wait before requesting again", user_blocked: "User is blocked",
     role_not_allowed: "No access", unauthorized: "Please sign in again", invalid_token: "Please sign in again", validation_error: "Check the fields",
     code_invalid: "Code: 3–20 Latin letters and digits", percent_required: "Enter the discount percent",
     courier_not_eligible: "This courier can't deliver for this venue", courier_has_active_order: "Courier already has an order",

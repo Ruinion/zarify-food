@@ -11,6 +11,7 @@ export async function setupApp() {
   process.env.DATABASE_URL = TEST_DB;
   process.env.JWT_SECRET = "test-secret";
   process.env.OTP_DEV_CODE = "1234";
+  process.env.RATE_LIMITS = "off"; // one IP signs in hundreds of test users; limits have their own test
   process.env.PUSH = "log"; // keep notifications in PushService.outbox
   process.env.BACKGROUND_TICKS = "off"; // tests call dispatch and scheduled-order ticks themselves
   const prisma = new PrismaClient({ datasourceUrl: TEST_DB });

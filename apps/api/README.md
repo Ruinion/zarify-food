@@ -67,6 +67,13 @@ the venue accepts. The offer lasts `OFFER_SECONDS` (40); on decline or timeout i
 and couriers who already passed get it again after 2 minutes. A background tick every 5 s handles
 timeouts and couriers coming online; `BACKGROUND_TICKS=off` turns this and the scheduled-order tick off (tests do).
 
+## Rate limits
+
+Per client IP, in memory: `POST auth/otp/request` 5 per 15 minutes, `POST auth/otp/verify` 20 per 15 minutes,
+everything else 600 per minute; over the limit the API answers 429 `{ code: "rate_limited", retryAfterSec }`.
+A phone number gets at most 10 codes a day (`otp_daily_limit`). Behind a proxy set `TRUST_PROXY` (number
+of hops) so the real client IP is used; `RATE_LIMITS=off` turns them off (tests).
+
 ## Push notifications
 
 The app registers its Expo push token with `POST me/push-token`; the API sends notifications through

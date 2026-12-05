@@ -24,7 +24,8 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Automatic dispatch for Zarify couriers: each order is offered to the nearest free online courier who can carry its cash, for 40 seconds; on skip or timeout it goes to the next one, and after 2 minutes round again. Venue couriers still pick from their venue's list.
 - Push notifications through Expo: new orders for venue staff, offers and assignments for couriers, progress and cancellation for customers, in each user's language; tapping one opens the order.
 - Scheduled orders wait in the venue's "Pre-orders" list and move to "New" (with a sound and a push) in time to cook and deliver: delivery estimate + 15 minutes before the chosen time, 30 minutes for pickup; venues can accept them earlier.
-- 16 end-to-end API tests, 26 unit tests.
+- Rate limits per IP (sign-in codes 5 per 15 minutes, code checks 20, everything else 600 a minute) and at most 10 codes per phone a day.
+- 16 end-to-end API tests, 28 unit tests.
 
 **Admin web (Next.js, `apps/web` → `/admin`)**
 - Phone sign-in for admins; Russian, Farsi (right-to-left), Uzbek, English.
@@ -55,7 +56,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Admin web, later: add venues and partners, cities, delivery zones and tariffs, users and bans, support, live map, audit log.
 
 **Server**
-- Real SMS provider; rate limits per IP.
+- Real SMS provider; shared rate limits (Redis) once there is more than one API server.
 - Card payments (provider not chosen).
 - Courier sign-up and approval flow; courier pay rules (now a fixed amount per delivery).
 - Chat (customer ↔ courier, support).

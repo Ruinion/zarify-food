@@ -71,7 +71,7 @@ const fa: Dict = {
   },
   errors: {
     generic: "مشکلی پیش آمد. دوباره تلاش کنید.", network: "اتصال به سرور برقرار نیست", otp_invalid: "کد نادرست است", otp_expired: "کد منقضی شده، کد جدید بگیرید",
-    otp_too_soon: "یک دقیقه صبر کنید و دوباره درخواست دهید", store_closed: "این مکان اکنون بسته است", item_unavailable: "برخی اقلام ناموجودند",
+    rate_limited: "درخواست‌ها زیاد است. چند دقیقه دیگر دوباره امتحان کنید", otp_daily_limit: "سقف کدهای امروز پر شده است. فردا دوباره امتحان کنید", otp_too_soon: "یک دقیقه صبر کنید و دوباره درخواست دهید", store_closed: "این مکان اکنون بسته است", item_unavailable: "برخی اقلام ناموجودند",
     below_minimum_order: "مبلغ کمتر از حداقل سفارش است", promo_not_found: "کد تخفیف پیدا نشد", promo_not_today: "این کد امروز معتبر نیست",
     address_required: "آدرس تحویل را وارد کنید", change_from_less_than_total: "مبلغ کمتر از جمع سفارش است", invalid_transition: "این کار اکنون ممکن نیست",
     card_payments_not_available: "پرداخت با کارت به‌زودی",
