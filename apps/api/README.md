@@ -44,8 +44,8 @@ pnpm -F @zarify/api test
 | Auth | `POST auth/otp/request`, `POST auth/otp/verify`, `GET/PATCH me` |
 | Catalog | `GET cities`, `GET stores?city&type&tag&q&sort&lat&lng`, `GET stores/:idOrSlug`, `GET promos`, `GET/POST/DELETE me/addresses` |
 | Customer orders | `POST orders/quote`, `POST orders`, `GET orders`, `GET orders/:id`, `POST orders/:id/cancel`, `POST orders/:id/rating` |
-| Partner | `GET partner/stores`, `GET partner/stores/:id/orders?tab=new\|work\|ready\|done`, `POST partner/stores/:id/open`, `PATCH partner/stores/:id/items/:itemId` (stop-list), `POST partner/orders/:id/accept\|reject\|ready\|handover\|cancel\|assign`, `GET partner/stores/:id/couriers`, `POST partner/stores/:id/couriers/:courierId/hand-in`, `GET partner/stores/:id/balance` |
-| Courier | `GET courier/me`, `POST courier/online`, `POST courier/location`, `GET courier/offers`, `POST courier/orders/:id/accept\|arrived\|pickup\|deliver\|fail`, `GET courier/earnings` |
+| Partner | `GET partner/stores`, `GET partner/stores/:id/summary` (tab counters, today, rating, balance), `GET partner/stores/:id/menu`, `GET partner/stores/:id/orders?tab=new\|work\|ready\|done`, `POST partner/stores/:id/open`, `PATCH partner/stores/:id/items/:itemId` (stop-list), `POST partner/orders/:id/accept\|reject\|ready\|handover\|cancel\|assign`, `GET partner/stores/:id/couriers`, `POST partner/stores/:id/couriers/:courierId/hand-in`, `GET partner/stores/:id/balance` |
+| Courier | `GET courier/me`, `POST courier/online`, `POST courier/location`, `GET courier/offers`, `POST courier/orders/:id/accept\|arrived\|pickup\|deliver\|fail`, `GET courier/cash`, `GET courier/earnings` |
 | Admin | `GET admin/orders`, `POST admin/couriers`, `PATCH admin/users/:id`, `POST admin/stores/:id/staff`, `GET admin/couriers/:id/cash`, `POST admin/couriers/:id/hand-in` |
 
 Errors are `{ code, ... }` with a stable `code` (e.g. `store_closed`, `below_minimum_order`,

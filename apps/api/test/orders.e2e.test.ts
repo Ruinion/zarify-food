@@ -155,6 +155,38 @@ describe("own-courier store, cash", () => {
   });
 });
 
+describe("partner section data", () => {
+  it("lists stores with type and currency, tab counters, the full menu and the customer on orders", async () => {
+    const partner = await login(app, DEMO.partner);
+    const stores = (await partner.get("/v1/partner/stores").expect(200)).body;
+    expect(stores.map((s: { slug: string }) => s.slug).sort()).toEqual(["kyzyl", "platan"]);
+    expect(stores[0]).toMatchObject({ type: "restaurant", currency: "USD" });
+    const platan = stores.find((s: { slug: string }) => s.slug === "platan");
+
+    const customer = await login(app, "+998901112233");
+    const store = await storeWithItems("platan");
+    const before = (await partner.get(`/v1/partner/stores/${platan.id}/summary`).expect(200)).body;
+    const order = (await customer.post("/v1/orders", { storeId: store.id, items: [{ menuItemId: store.items[0]!.id, quantity: 2 }], address: ADDRESS }).expect(201)).body;
+    const after = (await partner.get(`/v1/partner/stores/${platan.id}/summary`).expect(200)).body;
+    expect(after.counts.new).toBe(before.counts.new + 1);
+    expect(after).toMatchObject({ isOpen: true, today: expect.any(Object), balance: expect.any(Object) });
+
+    const list = (await partner.get(`/v1/partner/stores/${platan.id}/orders?tab=new`).expect(200)).body;
+    expect(list.find((o: { id: string }) => o.id === order.id).customer).toMatchObject({ phone: "+998901112233" });
+
+    const menu = (await partner.get(`/v1/partner/stores/${platan.id}/menu`).expect(200)).body;
+    const item = menu[0].items[0];
+    await partner.patch(`/v1/partner/stores/${platan.id}/items/${item.id}`, { available: false }).expect(200);
+    const again = (await partner.get(`/v1/partner/stores/${platan.id}/menu`).expect(200)).body;
+    expect(again[0].items[0]).toMatchObject({ id: item.id, available: false });
+    await partner.patch(`/v1/partner/stores/${platan.id}/items/${item.id}`, { available: true }).expect(200);
+
+    // Another venue's staff can't see this store.
+    const courier = await login(app, DEMO.courier);
+    await courier.get(`/v1/partner/stores/${platan.id}/summary`).expect(403);
+  });
+});
+
 describe("pickup, cancellation, stop-list, permissions", () => {
   it("pickup is handed over by the store, no courier", async () => {
     const customer = await login(app, "+998909990001");

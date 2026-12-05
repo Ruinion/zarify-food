@@ -60,6 +60,7 @@ const ru = {
     nameTitle: "Как к вам обращаться?", nameHint: "Имя увидит курьер", name: "Имя", continue: "Продолжить", devHint: "Тестовый режим: код 1234",
   },
   profile: {
+    partnerMode: "Режим заведения",
     courierMode: "Режим курьера",
     guest: "Гость", guestHint: "Войдите, чтобы оформлять заказы", signIn: "Войти по номеру телефона", orders: "Мои заказы", addresses: "Мои адреса",
     payment: "Способ оплаты", paymentValue: "Наличными курьеру", language: "Язык", theme: "Оформление", support: "Поддержка", logout: "Выйти",
@@ -72,6 +73,7 @@ const ru = {
     address_required: "Укажите адрес доставки", change_from_less_than_total: "Сумма для сдачи меньше суммы заказа", invalid_transition: "Это действие сейчас недоступно",
     card_payments_not_available: "Оплата картой скоро появится",
     courier_offline: "Сначала выйдите на линию", courier_not_active: "Аккаунт курьера не активирован", courier_has_active_order: "Сначала завершите текущий заказ", courier_cash_limit_reached: "Лимит наличных исчерпан: сдайте наличные", order_already_taken: "Заказ уже взял другой курьер", order_not_offered: "Этот заказ вам недоступен",
+    courier_not_in_store: "Этот курьер не работает в заведении", order_not_assignable: "Курьера уже нельзя назначить на этот заказ", not_own_delivery_order: "Этот заказ доставляет Zarify", amount_mismatch: "Сумма не совпадает с суммой к сдаче", no_open_cash: "Нет наличных к сдаче",
   },
 };
 export default ru;

@@ -26,8 +26,47 @@ export class StoreController {
   ) {}
 
   @Get("partner/stores")
-  myStores(@CurrentUser() user: User) {
-    return this.prisma.store.findMany({ where: user.role === "admin" ? {} : { staff: { some: { userId: user.id } } } });
+  async myStores(@CurrentUser() user: User) {
+    const stores = await this.prisma.store.findMany({
+      where: user.role === "admin" ? {} : { staff: { some: { userId: user.id } } },
+      include: { partner: { select: { type: true } }, city: { select: { currency: true } } },
+      orderBy: { name: "asc" },
+    });
+    return stores.map(({ partner, city, ...s }) => ({ ...s, type: partner.type, currency: city.currency }));
+  }
+
+  /** Counters for the order tabs, and today's figures (in the store's timezone-agnostic server day). */
+  @Get("partner/stores/:storeId/summary")
+  async summary(@CurrentUser() user: User, @Param("storeId") storeId: string) {
+    await this.orders.assertStaff(user, storeId);
+    const dayStart = new Date();
+    dayStart.setHours(0, 0, 0, 0);
+    const [byStatus, today, store] = await Promise.all([
+      this.prisma.order.groupBy({ by: ["status"], where: { storeId, status: { in: ["placed", "cooking", "ready"] } }, _count: true }),
+      this.prisma.order.aggregate({ where: { storeId, status: "delivered", createdAt: { gte: dayStart } }, _count: true, _sum: { subtotal: true } }),
+      this.prisma.store.findUniqueOrThrow({ where: { id: storeId }, select: { isOpen: true, rating: true, ratingCount: true } }),
+    ]);
+    const count = (st: OrderStatus) => byStatus.find((r) => r.status === st)?._count ?? 0;
+    const revenue = today._sum.subtotal ?? 0;
+    return {
+      isOpen: store.isOpen,
+      counts: { new: count("placed"), work: count("cooking"), ready: count("ready") },
+      today: { orders: today._count, revenue, averageCheck: today._count ? Math.round(revenue / today._count) : 0 },
+      rating: store.rating,
+      ratingCount: store.ratingCount,
+      balance: await this.cash.storeBalance(storeId),
+    };
+  }
+
+  /** The whole menu, out-of-stock items included, for the stop-list. */
+  @Get("partner/stores/:storeId/menu")
+  async menu(@CurrentUser() user: User, @Param("storeId") storeId: string) {
+    await this.orders.assertStaff(user, storeId);
+    return this.prisma.menuCategory.findMany({
+      where: { storeId },
+      orderBy: { sort: "asc" },
+      include: { items: { orderBy: { sort: "asc" } } },
+    });
   }
 
   @Get("partner/stores/:storeId/orders")
@@ -35,7 +74,11 @@ export class StoreController {
     await this.orders.assertStaff(user, storeId);
     return this.prisma.order.findMany({
       where: { storeId, status: { in: TABS[tab] ?? TABS.new } },
-      include: { items: true, courier: { include: { user: { select: { name: true, phone: true } } } } },
+      include: {
+        items: true,
+        customer: { select: { name: true, phone: true } },
+        courier: { include: { user: { select: { name: true, phone: true } } } },
+      },
       orderBy: { createdAt: tab === "done" ? "desc" : "asc" },
       take: 200,
     });

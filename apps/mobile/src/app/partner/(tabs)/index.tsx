@@ -1,0 +1,218 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api, type ApiError, Btn, Card, Empty, Hint, intlLocale, Li, Loading, PatternBg, Row, Sheet, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
+import { useState } from "react";
+import { FlatList, Pressable, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { errorText, useT } from "../../../lib/i18n";
+import { call } from "../../../lib/links";
+import { type OrderTab, type PartnerOrder, type PartnerStore, type StoreCourier, usePartnerStores, usePartnerSummary } from "../../../lib/partner";
+
+const TABS: OrderTab[] = ["new", "work", "ready", "done"];
+const REASONS = ["busy", "closing", "noItems", "other"] as const;
+
+export default function PartnerOrders() {
+  const th = useTheme();
+  const num = useNum();
+  const { t, start } = useT();
+  const insets = useSafeAreaInsets();
+  const qc = useQueryClient();
+  const { store, isLoading } = usePartnerStores();
+  const summary = usePartnerSummary(store?.id);
+  const [tab, setTab] = useState<OrderTab>("new");
+  const orders = useQuery({
+    queryKey: ["partner", "orders", store?.id, tab],
+    queryFn: () => api<PartnerOrder[]>(`/partner/stores/${store!.id}/orders?tab=${tab}`),
+    enabled: !!store,
+    refetchInterval: tab === "done" ? false : 5000,
+  });
+  const setOpen = useMutation({
+    mutationFn: (isOpen: boolean) => api(`/partner/stores/${store!.id}/open`, { body: { isOpen } }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["partner"] }),
+  });
+
+  if (isLoading) return <Loading />;
+  if (!store) return <View style={{ flex: 1, paddingTop: insets.top }}><Empty emoji="🏪" title={t("partner.stores.none")} text={t("partner.stores.noneHint")} /></View>;
+
+  const isOpen = summary.data?.isOpen ?? store.isOpen;
+  const counts = summary.data?.counts;
+  const label = (k: OrderTab) => (k === "work" && store.type === "shop" ? t("partner.orders.tabs.workShop") : t(`partner.orders.tabs.${k}`));
+
+  return (
+    <FlatList
+      data={orders.data ?? []}
+      keyExtractor={(o) => o.id}
+      refreshing={orders.isRefetching}
+      onRefresh={() => void qc.invalidateQueries({ queryKey: ["partner"] })}
+      contentContainerStyle={{ paddingBottom: 30 }}
+      ListHeaderComponent={
+        <>
+          <View style={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: 18, borderBottomLeftRadius: 26, borderBottomRightRadius: 26, overflow: "hidden" }}>
+            <PatternBg />
+            <Row style={{ justifyContent: "space-between" }}>
+              <Text numberOfLines={1} style={{ flex: 1, color: "#fff", fontSize: 22, fontWeight: "800", textAlign: start }}>{store.name}</Text>
+              <Pressable
+                accessibilityRole="switch"
+                accessibilityState={{ checked: isOpen }}
+                onPress={() => setOpen.mutate(!isOpen)}
+                style={{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: isOpen ? "rgba(61,220,132,.25)" : "rgba(255,255,255,.16)", borderRadius: 20, paddingVertical: 7, paddingHorizontal: 12 }}
+              >
+                <View style={{ width: 34, height: 20, borderRadius: 10, backgroundColor: isOpen ? "#3DDC84" : "rgba(255,255,255,.4)", justifyContent: "center", paddingHorizontal: 2, alignItems: isOpen ? "flex-end" : "flex-start" }}>
+                  <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: "#fff" }} />
+                </View>
+                <Text style={{ color: "#fff", fontWeight: "700" }}>{isOpen ? t("partner.orders.open") : t("partner.orders.closed")}</Text>
+              </Pressable>
+            </Row>
+            <Row gap={6} style={{ marginTop: 16 }}>
+              {TABS.map((k) => {
+                const on = tab === k;
+                const n = k === "done" ? 0 : counts?.[k] ?? 0;
+                return (
+                  <Pressable key={k} onPress={() => setTab(k)} style={{ flex: 1, alignItems: "center", paddingVertical: 9, borderRadius: 12, backgroundColor: on ? "#fff" : "rgba(255,255,255,.14)" }}>
+                    <Text numberOfLines={1} style={{ color: on ? th.primaryDark : "#fff", fontWeight: "700", fontSize: 13 }}>{label(k)}</Text>
+                    {k !== "done" ? <Text style={{ color: on ? th.primary : "rgba(255,255,255,.85)", fontWeight: "800", fontSize: 15 }}>{num(n)}</Text> : null}
+                  </Pressable>
+                );
+              })}
+            </Row>
+          </View>
+          {!isOpen ? <Hint style={{ margin: 16, marginBottom: 0 }}>🔒 {t("partner.orders.closedHint")}</Hint> : null}
+          {orders.isLoading ? <Loading /> : null}
+          {orders.data?.length === 0 ? <Empty emoji={tab === "new" ? "🔔" : "📭"} title={t("partner.orders.empty")} /> : null}
+        </>
+      }
+      renderItem={({ item }) => <OrderCard o={item} store={store} />}
+    />
+  );
+}
+
+function OrderCard({ o, store }: { o: PartnerOrder; store: PartnerStore }) {
+  const th = useTheme();
+  const money = useMoney();
+  const num = useNum();
+  const { t, tr, locale } = useT();
+  const qc = useQueryClient();
+  const [sheet, setSheet] = useState<"reject" | "cancel" | "assign" | null>(null);
+  const act = useMutation({
+    mutationFn: ({ path, body }: { path: string; body?: object }) => api(`/partner/orders/${o.id}/${path}`, { body: body ?? {} }),
+    onSuccess: () => {
+      setSheet(null);
+      void qc.invalidateQueries({ queryKey: ["partner"] });
+    },
+  });
+  const couriers = useQuery({
+    queryKey: ["partner", "couriers", store.id],
+    queryFn: () => api<StoreCourier[]>(`/partner/stores/${store.id}/couriers`),
+    enabled: sheet === "assign",
+  });
+
+  const time = (iso: string) => new Date(iso).toLocaleTimeString(intlLocale(locale), { hour: "2-digit", minute: "2-digit" });
+  const ago = Math.max(0, Math.round((Date.now() - new Date(o.createdAt).getTime()) / 60_000));
+  const own = o.fulfillment === "delivery" && o.deliveryMode === "own";
+  const pickup = o.fulfillment === "pickup";
+  const busy = (path: string) => act.isPending && act.variables?.path === path;
+  const courierName = o.courier?.user.name || o.courier?.user.phone || "";
+  const fresh = o.status === "placed";
+
+  return (
+    <Card style={{ marginTop: 12, borderWidth: fresh ? 2 : 0, borderColor: th.accent }}>
+      <Row style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+        <View style={{ flex: 1 }}>
+          <T bold size={20}>№{num(o.number)}</T>
+          <T muted size={13}>{time(o.createdAt)} · {t("partner.common.minAgo", { n: num(ago) })}</T>
+        </View>
+        <View style={{ alignItems: "flex-end" }}>
+          <T bold size={18}>{money(o.subtotal, o.currency)}</T>
+          <T muted size={13}>{o.payment === "cash" ? `💵 ${t("partner.orders.cash")}` : `💳 ${t("partner.orders.card")}`}</T>
+        </View>
+      </Row>
+      <Row gap={6} style={{ marginTop: 8, flexWrap: "wrap" }}>
+        <Tag text={pickup ? `🚶 ${t("partner.orders.pickup")}` : own ? `🛵 ${t("partner.orders.ownDelivery")}` : `🛵 ${t("partner.orders.delivery")}`} />
+        {o.scheduledFor ? <Tag text={`⏰ ${t("partner.orders.scheduled", { time: time(o.scheduledFor) })}`} strong /> : null}
+        {o.status in STATUS_TAGS ? <Tag text={t(`partner.orders.statuses.${o.status}`)} /> : null}
+      </Row>
+      <View style={{ marginTop: 10, gap: 2 }}>
+        {o.items.map((i) => (
+          <Row key={i.id} style={{ justifyContent: "space-between" }}>
+            <T style={{ flex: 1 }}>{tr(i.name)}</T>
+            <T bold>{i.unit === "kg" ? `${num(i.quantity, 1)} kg` : `× ${num(i.quantity)}`}</T>
+          </Row>
+        ))}
+      </View>
+      {o.comment ? <T style={{ marginTop: 8 }}>💬 {o.comment}</T> : null}
+      {o.cancelReason ? <T muted style={{ marginTop: 8 }}>— {o.cancelReason}</T> : null}
+      {pickup && o.status !== "delivered" ? (
+        <Li icon="👤" title={o.customer.name || o.customer.phone} sub={o.customer.phone} right={<Btn kind="secondary" title="📞" style={{ paddingVertical: 8 }} onPress={() => call(o.customer.phone)} />} last />
+      ) : null}
+      {o.fulfillment === "delivery" && (o.status === "cooking" || o.status === "ready") ? (
+        <View style={{ marginTop: 10, padding: 10, borderRadius: 12, backgroundColor: th.background }}>
+          <T size={14}>
+            🛵 {!o.courier ? t("partner.orders.courierWaiting") : o.courierArrivedAt ? t("partner.orders.courierArrived", { name: courierName }) : t("partner.orders.courierOnWay", { name: courierName })}
+          </T>
+        </View>
+      ) : null}
+
+      {act.error ? <Hint style={{ marginTop: 10 }}>{errorText(t, (act.error as ApiError).code)}</Hint> : null}
+
+      {o.status === "placed" ? (
+        <Row gap={8} style={{ marginTop: 12 }}>
+          <Btn kind="danger" title={t("partner.orders.reject")} style={{ flex: 1 }} onPress={() => setSheet("reject")} />
+          <Btn title={t("partner.orders.accept")} style={{ flex: 2 }} loading={busy("accept")} onPress={() => act.mutate({ path: "accept" })} />
+        </Row>
+      ) : null}
+      {o.status === "cooking" ? (
+        <View style={{ marginTop: 12, gap: 8 }}>
+          {own ? <Btn kind="secondary" title={o.courier ? `🔁 ${t("partner.orders.reassign", { name: courierName })}` : `🛵 ${t("partner.orders.assign")}`} onPress={() => setSheet("assign")} /> : null}
+          <Btn
+            title={pickup ? t("partner.orders.readyPickup") : own ? t("partner.orders.readyOwn") : t("partner.orders.ready")}
+            loading={busy("ready")}
+            onPress={() => act.mutate({ path: "ready" })}
+          />
+          <Pressable onPress={() => setSheet("cancel")} style={{ alignItems: "center", paddingVertical: 4 }}>
+            <T muted size={13}>{t("partner.orders.cancel")}</T>
+          </Pressable>
+        </View>
+      ) : null}
+      {o.status === "ready" && pickup ? <Btn title={`✅ ${t("partner.orders.handover")}`} style={{ marginTop: 12 }} loading={busy("handover")} onPress={() => act.mutate({ path: "handover" })} /> : null}
+      {o.status === "ready" && own && !o.courier ? <Btn kind="secondary" title={`🛵 ${t("partner.orders.assign")}`} style={{ marginTop: 12 }} onPress={() => setSheet("assign")} /> : null}
+
+      <Sheet visible={sheet === "reject" || sheet === "cancel"} onClose={() => setSheet(null)}>
+        <View style={{ paddingHorizontal: 18, paddingBottom: 12 }}>
+          <T bold size={22} style={{ marginBottom: 6 }}>{sheet === "cancel" ? t("partner.orders.cancelTitle") : t("partner.orders.rejectTitle")}</T>
+          {REASONS.map((r, i) => (
+            <Li key={r} title={t(`partner.orders.reasons.${r}`)} last={i === REASONS.length - 1} onPress={() => act.mutate({ path: sheet === "cancel" ? "cancel" : "reject", body: { reason: t(`partner.orders.reasons.${r}`) } })} />
+          ))}
+        </View>
+      </Sheet>
+      <Sheet visible={sheet === "assign"} onClose={() => setSheet(null)}>
+        <View style={{ paddingHorizontal: 18, paddingBottom: 12 }}>
+          <T bold size={22} style={{ marginBottom: 6 }}>{t("partner.orders.assignTitle")}</T>
+          {couriers.isLoading ? <Loading /> : null}
+          {couriers.data?.length === 0 ? <T muted>{t("partner.orders.noCouriers")}</T> : null}
+          {couriers.data?.map((c, i, all) => (
+            <Li
+              key={c.userId}
+              icon={c.online ? "🟢" : "⚪"}
+              title={c.user.name || c.user.phone}
+              sub={`${c.online ? t("partner.orders.online") : t("partner.orders.offline")} · ${t("partner.orders.cashOnHand", { amount: money(c.openCash, o.currency) })}`}
+              last={i === all.length - 1}
+              onPress={() => act.mutate({ path: "assign", body: { courierId: c.userId } })}
+            />
+          ))}
+          {act.error && sheet === "assign" ? <Hint>{errorText(t, (act.error as ApiError).code)}</Hint> : null}
+        </View>
+      </Sheet>
+    </Card>
+  );
+}
+
+/** Final statuses shown as a tag in the history tab. */
+const STATUS_TAGS = { picked_up: 1, delivered: 1, failed_delivery: 1, rejected: 1, cancelled: 1 };
+
+function Tag({ text, strong }: { text: string; strong?: boolean }) {
+  const th = useTheme();
+  return (
+    <View style={{ backgroundColor: strong ? th.newOrderBg : th.background, borderRadius: 10, paddingVertical: 4, paddingHorizontal: 9 }}>
+      <T size={13} style={strong ? { color: th.newOrderText, fontWeight: "700" } : undefined}>{text}</T>
+    </View>
+  );
+}

@@ -10,6 +10,10 @@ import courierEn from "../i18n/courier/en";
 import courierFa from "../i18n/courier/fa";
 import courierRu from "../i18n/courier/ru";
 import courierUz from "../i18n/courier/uz";
+import partnerEn from "../i18n/partner/en";
+import partnerFa from "../i18n/partner/fa";
+import partnerRu from "../i18n/partner/ru";
+import partnerUz from "../i18n/partner/uz";
 
 export function deviceLocale(): Locale {
   const code = getLocales()[0]?.languageCode ?? "";
@@ -21,10 +25,10 @@ export function deviceLocale(): Locale {
 void i18next.use(initReactI18next).init({
   // Each role's section has its own texts under its key (e.g. `courier.work.online`).
   resources: {
-    ru: { translation: { ...ru, courier: courierRu } },
-    en: { translation: { ...en, courier: courierEn } },
-    uz: { translation: { ...uz, courier: courierUz } },
-    fa: { translation: { ...fa, courier: courierFa } },
+    ru: { translation: { ...ru, courier: courierRu, partner: partnerRu } },
+    en: { translation: { ...en, courier: courierEn, partner: partnerEn } },
+    uz: { translation: { ...uz, courier: courierUz, partner: partnerUz } },
+    fa: { translation: { ...fa, courier: courierFa, partner: partnerFa } },
   },
   lng: DEFAULT_LOCALE,
   fallbackLng: "ru",

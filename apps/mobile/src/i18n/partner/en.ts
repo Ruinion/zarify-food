@@ -1,0 +1,39 @@
+import type { PartnerDict } from "./ru";
+
+const en: PartnerDict = {
+  tabs: { orders: "Orders", menu: "Stop-list", couriers: "Couriers", profile: "Venue" },
+  common: { call: "Call", cancel: "Cancel", retry: "Retry", items: "Items: {{n}}", minAgo: "{{n}} min ago" },
+  stores: { title: "Choose a venue", none: "You are not linked to any venue", noneHint: "Ask the owner to add you as staff." },
+  orders: {
+    open: "Open", closed: "Closed", closedHint: "The venue is closed: customers can't order",
+    tabs: { new: "New", work: "Cooking", workShop: "Packing", ready: "Ready", done: "History" },
+    empty: "Nothing here yet", newAlert: "New order #{{n}}",
+    accept: "Accept", reject: "Reject", ready: "Ready — call a courier", readyPickup: "Ready for pickup", readyOwn: "Ready",
+    handover: "Handed to customer", cancel: "Cancel order", assign: "Assign a courier", reassign: "Courier: {{name}}",
+    courierWaiting: "Looking for a courier", courierOnWay: "Courier {{name}} is on the way", courierArrived: "Courier {{name}} is here",
+    pickup: "Pickup", delivery: "Delivery", ownDelivery: "Own delivery", cash: "Cash", card: "Card",
+    scheduled: "For {{time}}", changeFrom: "Change from {{amount}}", comment: "Comment",
+    rejectTitle: "Why are you rejecting?", cancelTitle: "Why are you cancelling?",
+    reasons: { busy: "Can't make it in time", closing: "Closing soon", noItems: "Items ran out", other: "Other reason" },
+    statuses: { picked_up: "With the courier", delivered: "Handed over", failed_delivery: "Not delivered", rejected: "Rejected", cancelled: "Cancelled" },
+    assignTitle: "Choose a courier", noCouriers: "The venue has no couriers of its own", online: "online", offline: "offline",
+    cashOnHand: "{{amount}} on hand",
+  },
+  menu: {
+    hint: "Turn an item off when it runs out: customers will see “Out of stock”.", search: "Search the menu",
+    inStock: "In stock", outOfStock: "Out of stock", outCount: "On the stop-list: {{n}}",
+  },
+  couriers: {
+    hint: "The venue's couriers hand you the cash they collected from customers. Confirm the amount you received.",
+    platform: "Zarify couriers deliver this venue's orders.", none: "The venue has no couriers of its own",
+    online: "Online", offline: "Offline", openCash: "To hand in: {{amount}}", noCash: "No cash to hand in",
+    accept: "Accept cash", confirmTitle: "Accept {{amount}}?", confirmText: "Confirm that {{name}} gave you this amount in cash.", confirm: "Yes, received",
+    done: "Received {{amount}} from {{name}}",
+  },
+  profile: {
+    switchStore: "Switch venue", today: "Today", orders: "Orders", revenue: "Revenue", avg: "Average order", rating: "Rating",
+    balance: "Settlement with Zarify", owesYou: "Zarify owes you", youOwe: "You owe Zarify", settled: "All settled",
+    orderFood: "Order food for yourself", logout: "Sign out",
+  },
+};
+export default en;

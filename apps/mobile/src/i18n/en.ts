@@ -62,6 +62,7 @@ const en: Dict = {
     nameTitle: "What's your name?", nameHint: "The courier will see it", name: "Name", continue: "Continue", devHint: "Test mode: code 1234",
   },
   profile: {
+    partnerMode: "Venue mode",
     courierMode: "Courier mode",
     guest: "Guest", guestHint: "Sign in to place orders", signIn: "Sign in with phone", orders: "My orders", addresses: "My addresses",
     payment: "Payment method", paymentValue: "Cash to the courier", language: "Language", theme: "Theme", support: "Support", logout: "Sign out",
@@ -74,6 +75,7 @@ const en: Dict = {
     address_required: "Add a delivery address", change_from_less_than_total: "Change amount is less than the total", invalid_transition: "This action isn't available now",
     card_payments_not_available: "Card payments are coming soon",
     courier_offline: "Go online first", courier_not_active: "Courier account is not activated", courier_has_active_order: "Finish your current order first", courier_cash_limit_reached: "Cash limit reached: hand in your cash", order_already_taken: "Another courier already took this order", order_not_offered: "This order is not available to you",
+    courier_not_in_store: "This courier doesn't work for the venue", order_not_assignable: "A courier can no longer be assigned to this order", not_own_delivery_order: "Zarify delivers this order", amount_mismatch: "The amount doesn't match the cash to hand in", no_open_cash: "No cash to hand in",
   },
 };
 export default en;

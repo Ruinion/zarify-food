@@ -41,9 +41,14 @@ export default function Profile() {
           <Li icon="🌐" title={t("profile.language")} sub={LOCALE_NAMES[locale]} onPress={() => setSheet("lang")} />
           <Li icon="🎨" title={t("profile.theme")} sub={t(`profile.themes.${theme}`)} onPress={() => setSheet("theme")} last />
         </Card>
-        {user?.role === "courier" ? (
+        {user?.role === "courier" || user?.role === "store_staff" ? (
           <Card>
-            <Li icon="🛵" title={t("profile.courierMode")} onPress={() => { setCustomerMode(false); router.replace("/courier"); }} last />
+            <Li
+              icon={user.role === "courier" ? "🛵" : "🏪"}
+              title={t(user.role === "courier" ? "profile.courierMode" : "profile.partnerMode")}
+              onPress={() => { setCustomerMode(false); router.replace(user.role === "courier" ? "/courier" : "/partner"); }}
+              last
+            />
           </Card>
         ) : null}
         {token ? <Btn kind="danger" title={t("profile.logout")} style={{ marginHorizontal: 16, marginTop: 6 }} onPress={() => void signOut()} /> : null}

@@ -44,6 +44,7 @@ function Root() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="login" options={{ presentation: "modal" }} />
             <Stack.Screen name="courier" />
+            <Stack.Screen name="partner" />
           </Stack>
         ) : (
           <Loading />

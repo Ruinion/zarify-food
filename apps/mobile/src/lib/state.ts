@@ -16,6 +16,9 @@ interface Settings {
   /** Couriers and partner staff can switch to ordering food like a customer. */
   customerMode: boolean;
   setCustomerMode: (on: boolean) => void;
+  /** Venue the partner section shows, for staff of several venues. */
+  partnerStoreId: string | null;
+  setPartnerStoreId: (id: string | null) => void;
   setLocale: (l: Locale) => void;
   setTheme: (t: ThemeName) => void;
   setAddress: (a: Omit<Address, "id">) => void;
@@ -30,6 +33,8 @@ export const useSettings = create<Settings>()(
       address: null,
       customerMode: false,
       setCustomerMode: (customerMode) => set({ customerMode }),
+      partnerStoreId: null,
+      setPartnerStoreId: (partnerStoreId) => set({ partnerStoreId }),
       setLocale: (locale) => {
         void i18next.changeLanguage(locale);
         set({ locale });
@@ -51,9 +56,11 @@ void i18next.changeLanguage(useSettings.getState().locale);
 // ---------- role sections ----------
 
 /** Where a signed-in user starts: their work section, or the customer screens. */
-export function homeFor(user: User | null, customerMode: boolean): "/" | "/courier" {
+export function homeFor(user: User | null, customerMode: boolean): "/" | "/courier" | "/partner" {
   if (!user || customerMode) return "/";
-  return user.role === "courier" ? "/courier" : "/";
+  if (user.role === "courier") return "/courier";
+  if (user.role === "store_staff") return "/partner";
+  return "/";
 }
 
 // ---------- auth ----------
