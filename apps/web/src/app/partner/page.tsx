@@ -7,11 +7,11 @@ import { Button, Dialog, Empty, ErrorBox, Loading, StatusBadge } from "@/compone
 import { api } from "@/lib/api";
 import { enableSound, soundEnabled } from "@/lib/beep";
 import { useI18n } from "@/lib/i18n";
-import { useCurrentStore } from "@/lib/partner";
+import { useCurrentStore, usePartnerSummary } from "@/lib/partner";
 import type { PartnerOrder, StoreCourier } from "@/lib/types";
 
-type Tab = "new" | "work" | "ready" | "done";
-const COLUMNS: Exclude<Tab, "done">[] = ["new", "work", "ready"];
+type Tab = "new" | "work" | "ready" | "done" | "scheduled";
+const COLUMNS: ("new" | "work" | "ready")[] = ["new", "work", "ready"];
 const REASONS = ["busy", "closing", "noItems", "other"] as const;
 
 function useOrders(storeId: string, tab: Tab, enabled = true) {
@@ -24,9 +24,10 @@ function useOrders(storeId: string, tab: Tab, enabled = true) {
 }
 
 export default function OrdersBoard() {
-  const { t } = useI18n();
+  const { t, num } = useI18n();
   const { store } = useCurrentStore();
-  const [view, setView] = useState<"board" | "history">("board");
+  const [view, setView] = useState<"board" | "preorders" | "history">("board");
+  const preorders = usePartnerSummary(store.id).data?.counts.scheduled ?? 0;
   const [sound, setSound] = useState(soundEnabled());
 
   return (
@@ -36,6 +37,9 @@ export default function OrdersBoard() {
         <div className="tabs" role="group">
           <button type="button" aria-pressed={view === "board"} onClick={() => setView("board")}>
             {t("partner.orders.board")}
+          </button>
+          <button type="button" aria-pressed={view === "preorders"} onClick={() => setView("preorders")}>
+            {t("partner.orders.preorders")} {preorders ? <span className="num">({num(preorders)})</span> : null}
           </button>
           <button type="button" aria-pressed={view === "history"} onClick={() => setView("history")}>
             {t("partner.orders.history")}
@@ -51,6 +55,8 @@ export default function OrdersBoard() {
             <Column key={`${store.id}-${c}`} tab={c} />
           ))}
         </div>
+      ) : view === "preorders" ? (
+        <Preorders />
       ) : (
         <History />
       )}
@@ -58,7 +64,27 @@ export default function OrdersBoard() {
   );
 }
 
-function Column({ tab }: { tab: Exclude<Tab, "done"> }) {
+function Preorders() {
+  const { t } = useI18n();
+  const { store } = useCurrentStore();
+  const orders = useOrders(store.id, "scheduled");
+  return (
+    <div className="stack">
+      <p className="muted">{t("partner.orders.preordersHint")}</p>
+      {orders.error ? (
+        <ErrorBox error={orders.error} onRetry={() => orders.refetch()} />
+      ) : !orders.data ? (
+        <Loading />
+      ) : !orders.data.length ? (
+        <p className="muted pad center card">{t("partner.orders.empty")}</p>
+      ) : (
+        <div className="board">{orders.data.map((o) => <OrderCard key={o.id} order={o} />)}</div>
+      )}
+    </div>
+  );
+}
+
+function Column({ tab }: { tab: "new" | "work" | "ready" }) {
   const { t, num } = useI18n();
   const { store } = useCurrentStore();
   const orders = useOrders(store.id, tab);
@@ -114,6 +140,7 @@ function OrderCard({ order: o }: { order: PartnerOrder }) {
         {o.changeFrom ? ` · ${t("partner.orders.changeFrom", { amount: money(o.changeFrom, o.currency) })}` : ""}
       </div>
       {o.scheduledFor && <div className="note">⏰ {t("partner.orders.scheduled", { time: date(o.scheduledFor, true) })}</div>}
+      {o.releaseAt && <div className="small muted">↪ {t("partner.orders.releaseAt", { time: date(o.releaseAt) })}</div>}
       <ul>
         {o.items.map((i) => (
           <li key={i.id}>

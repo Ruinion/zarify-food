@@ -12,7 +12,7 @@ const en: PartnerDict = {
     handover: "Handed to customer", cancel: "Cancel order", assign: "Assign a courier", reassign: "Courier: {{name}}",
     courierWaiting: "Looking for a courier", courierOnWay: "Courier {{name}} is on the way", courierArrived: "Courier {{name}} is here",
     pickup: "Pickup", delivery: "Delivery", ownDelivery: "Own delivery", cash: "Cash", card: "Card",
-    scheduled: "For {{time}}", changeFrom: "Change from {{amount}}", comment: "Comment",
+    scheduled: "For {{time}}", preorders: "Pre-orders: {{n}}", preordersHint: "They move to New, with a sound, when it is time to cook. You can also accept them earlier.", releaseAt: "Moves to New at {{time}}", back: "Back to orders", changeFrom: "Change from {{amount}}", comment: "Comment",
     rejectTitle: "Why are you rejecting?", cancelTitle: "Why are you cancelling?",
     reasons: { busy: "Can't make it in time", closing: "Closing soon", noItems: "Items ran out", other: "Other reason" },
     statuses: { picked_up: "With the courier", delivered: "Handed over", failed_delivery: "Not delivered", rejected: "Rejected", cancelled: "Cancelled" },

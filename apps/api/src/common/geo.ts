@@ -13,3 +13,9 @@ export function weekdayIn(timeZone: string, at = new Date()): number {
   const day = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short" }).format(at);
   return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(day);
 }
+
+/** Delivery ETA window in minutes, as in the prototype: 15 + 6 min/km, 10-minute window. */
+export function etaMinutes(km: number): [number, number] {
+  const a = Math.round(15 + km * 6);
+  return [a, a + 10];
+}

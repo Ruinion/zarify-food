@@ -8,7 +8,7 @@ import { errorText, useT } from "../../../lib/i18n";
 import { call } from "../../../lib/links";
 import { type OrderTab, type PartnerOrder, type PartnerStore, type StoreCourier, usePartnerStores, usePartnerSummary } from "../../../lib/partner";
 
-const TABS: OrderTab[] = ["new", "work", "ready", "done"];
+const TABS: Exclude<OrderTab, "scheduled">[] = ["new", "work", "ready", "done"];
 const REASONS = ["busy", "closing", "noItems", "other"] as const;
 
 export default function PartnerOrders() {
@@ -66,7 +66,7 @@ export default function PartnerOrders() {
             <Row gap={6} style={{ marginTop: 16 }}>
               {TABS.map((k) => {
                 const on = tab === k;
-                const n = k === "done" ? 0 : counts?.[k] ?? 0;
+                const n = k === "done" ? 0 : (counts?.[k] ?? 0);
                 return (
                   <Pressable key={k} onPress={() => setTab(k)} style={{ flex: 1, alignItems: "center", paddingVertical: 9, borderRadius: 12, backgroundColor: on ? "#fff" : "rgba(255,255,255,.14)" }}>
                     <Text numberOfLines={1} style={{ color: on ? th.primaryDark : "#fff", fontWeight: "700", fontSize: 13 }}>{label(k)}</Text>
@@ -77,6 +77,14 @@ export default function PartnerOrders() {
             </Row>
           </View>
           {!isOpen ? <Hint style={{ margin: 16, marginBottom: 0 }}>🔒 {t("partner.orders.closedHint")}</Hint> : null}
+          {tab === "scheduled" ? (
+            <View style={{ margin: 16, marginBottom: 0, gap: 10 }}>
+              <Btn kind="secondary" title={`← ${t("partner.orders.back")}`} onPress={() => setTab("new")} />
+              <Hint>⏰ {t("partner.orders.preordersHint")}</Hint>
+            </View>
+          ) : counts?.scheduled ? (
+            <Btn kind="outline" style={{ margin: 16, marginBottom: 0 }} title={`⏰ ${t("partner.orders.preorders", { n: num(counts.scheduled) })}`} onPress={() => setTab("scheduled")} />
+          ) : null}
           {orders.isLoading ? <Loading /> : null}
           {orders.data?.length === 0 ? <Empty emoji={tab === "new" ? "🔔" : "📭"} title={t("partner.orders.empty")} /> : null}
         </>
@@ -129,6 +137,7 @@ function OrderCard({ o, store }: { o: PartnerOrder; store: PartnerStore }) {
       <Row gap={6} style={{ marginTop: 8, flexWrap: "wrap" }}>
         <Tag text={pickup ? `🚶 ${t("partner.orders.pickup")}` : own ? `🛵 ${t("partner.orders.ownDelivery")}` : `🛵 ${t("partner.orders.delivery")}`} />
         {o.scheduledFor ? <Tag text={`⏰ ${t("partner.orders.scheduled", { time: time(o.scheduledFor) })}`} strong /> : null}
+        {o.releaseAt ? <Tag text={`↪ ${t("partner.orders.releaseAt", { time: time(o.releaseAt) })}`} /> : null}
         {o.status in STATUS_TAGS ? <Tag text={t(`partner.orders.statuses.${o.status}`)} /> : null}
       </Row>
       <View style={{ marginTop: 10, gap: 2 }}>

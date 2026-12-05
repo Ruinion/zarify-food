@@ -5,13 +5,9 @@ import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { distanceKm } from "../common/geo";
 import { notFound, parse } from "../common/http";
+import { etaMinutes } from "../common/geo";
 import { PrismaService } from "../common/prisma.service";
 
-/** Delivery ETA window in minutes, as in the prototype: 15 + 6 min/km, 10-minute window. */
-export function etaMinutes(km: number): [number, number] {
-  const a = Math.round(15 + km * 6);
-  return [a, a + 10];
-}
 
 const listQuery = z.object({
   city: z.string().default("samarkand"),

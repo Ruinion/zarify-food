@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DEMO } from "../prisma/seed";
 import { DispatchService } from "../src/orders/dispatch.service";
 import { PushService } from "../src/push/push.service";
+import { OrdersService } from "../src/orders/orders.service";
 import { login, setupApp } from "./helpers";
 
 let app: INestApplication;
@@ -503,5 +504,44 @@ describe("push notifications", () => {
     await wait();
     expect(push.outbox.filter((m) => m.to === "ExponentPushToken[cust]")).toHaveLength(1);
     expect(await prisma.pushToken.count({ where: { token: "ExponentPushToken[courier]" } })).toBe(1);
+  });
+});
+
+describe("scheduled orders", () => {
+  it("keep pre-orders in their own tab and release them to the venue in time to deliver", async () => {
+    const push = app.get(PushService);
+    const orders = app.get(OrdersService);
+    const customer = await login(app, "+998905553001");
+    const partner = await login(app, DEMO.partner);
+    const store = await storeWithItems("kyzyl");
+    const item = store.items.find((i) => i.available && i.unit === "pcs")!;
+    const at = new Date(Date.now() + 3 * 3600_000);
+    const o = (await customer.post("/v1/orders", { storeId: store.id, items: [{ menuItemId: item.id, quantity: 10 }], address: ADDRESS, scheduledFor: at.toISOString() }).expect(201)).body;
+    const release = new Date(o.releaseAt).getTime();
+    // Released before the chosen time by more than the delivery estimate.
+    expect(at.getTime() - release).toBeGreaterThan((15 + o.distanceKm * 6 + 10) * 60_000);
+    await new Promise((r) => setTimeout(r, 100));
+    push.outbox.length = 0;
+
+    const ids = async (tab: string) => (await partner.get(`/v1/partner/stores/${store.id}/orders?tab=${tab}`).expect(200)).body.map((x: { id: string }) => x.id);
+    expect(await ids("new")).not.toContain(o.id);
+    expect(await ids("scheduled")).toContain(o.id);
+    const summary = async () => (await partner.get(`/v1/partner/stores/${store.id}/summary`).expect(200)).body.counts;
+    const before = await summary();
+    expect(before.scheduled).toBeGreaterThanOrEqual(1);
+
+    expect(await orders.releaseDue(new Date(release - 60_000))).toBe(0);
+    expect(await orders.releaseDue(new Date(release + 1000))).toBeGreaterThanOrEqual(1);
+    expect(await ids("new")).toContain(o.id);
+    expect(await ids("scheduled")).not.toContain(o.id);
+    expect((await summary()).new).toBe(before.new + 1);
+    await new Promise((r) => setTimeout(r, 100));
+    expect(push.outbox.some((m) => m.data.kind === "store_new_order" && m.title.includes(String(o.number)))).toBe(true);
+
+    // A venue can also accept a pre-order early, which releases it.
+    const early = (await customer.post("/v1/orders", { storeId: store.id, items: [{ menuItemId: item.id, quantity: 10 }], address: ADDRESS, scheduledFor: at.toISOString() }).expect(201)).body;
+    await partner.post(`/v1/partner/orders/${early.id}/accept`).expect(200);
+    expect((await prisma.order.findUniqueOrThrow({ where: { id: early.id } })).releaseAt).toBeNull();
+    for (const x of [o, early]) await partner.post(`/v1/partner/orders/${x.id}/${x === o ? "reject" : "cancel"}`, { reason: "test" }).expect(200);
   });
 });

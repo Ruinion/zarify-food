@@ -10,6 +10,7 @@ import { RealtimeService } from "../realtime/realtime.service";
 
 const TABS: Record<string, OrderStatus[]> = {
   new: ["placed"],
+  scheduled: ["placed"],
   work: ["cooking"],
   ready: ["ready"],
   done: ["picked_up", "delivered", "failed_delivery", "rejected", "cancelled"],
@@ -43,8 +44,9 @@ export class StoreController {
     await this.orders.assertStaff(user, storeId);
     const dayStart = new Date();
     dayStart.setHours(0, 0, 0, 0);
-    const [byStatus, today, store] = await Promise.all([
-      this.prisma.order.groupBy({ by: ["status"], where: { storeId, status: { in: ["placed", "cooking", "ready"] } }, _count: true }),
+    const [byStatus, scheduled, today, store] = await Promise.all([
+      this.prisma.order.groupBy({ by: ["status"], where: { storeId, status: { in: ["placed", "cooking", "ready"] }, releaseAt: null }, _count: true }),
+      this.prisma.order.count({ where: { storeId, status: "placed", releaseAt: { not: null } } }),
       this.prisma.order.aggregate({ where: { storeId, status: "delivered", createdAt: { gte: dayStart } }, _count: true, _sum: { subtotal: true } }),
       this.prisma.store.findUniqueOrThrow({ where: { id: storeId }, select: { isOpen: true, rating: true, ratingCount: true } }),
     ]);
@@ -52,7 +54,7 @@ export class StoreController {
     const revenue = today._sum.subtotal ?? 0;
     return {
       isOpen: store.isOpen,
-      counts: { new: count("placed"), work: count("cooking"), ready: count("ready") },
+      counts: { new: count("placed"), work: count("cooking"), ready: count("ready"), scheduled },
       today: { orders: today._count, revenue, averageCheck: today._count ? Math.round(revenue / today._count) : 0 },
       rating: store.rating,
       ratingCount: store.ratingCount,
@@ -74,14 +76,20 @@ export class StoreController {
   @Get("partner/stores/:storeId/orders")
   async list(@CurrentUser() user: User, @Param("storeId") storeId: string, @Query("tab") tab = "new") {
     await this.orders.assertStaff(user, storeId);
+    const statuses = TABS[tab] ?? TABS.new!;
     return this.prisma.order.findMany({
-      where: { storeId, status: { in: TABS[tab] ?? TABS.new } },
+      where: {
+        storeId,
+        status: { in: statuses },
+        // Pre-orders wait in their own tab until released to "new".
+        ...(tab === "scheduled" ? { releaseAt: { not: null } } : statuses.includes("placed") ? { releaseAt: null } : {}),
+      },
       include: {
         items: true,
         customer: { select: { name: true, phone: true } },
         courier: { include: { user: { select: { name: true, phone: true } } } },
       },
-      orderBy: { createdAt: tab === "done" ? "desc" : "asc" },
+      orderBy: tab === "scheduled" ? { scheduledFor: "asc" } : { createdAt: tab === "done" ? "desc" : "asc" },
       take: 200,
     });
   }

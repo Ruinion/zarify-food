@@ -149,6 +149,8 @@ export interface PartnerOrder {
   changeFrom: number | null;
   comment: string;
   scheduledFor: string | null;
+  /** Pre-orders not yet handed to the venue: when they move to New. */
+  releaseAt: string | null;
   cancelReason: string | null;
   courierArrivedAt: string | null;
   createdAt: string;
@@ -159,7 +161,7 @@ export interface PartnerOrder {
 
 export interface PartnerSummary {
   isOpen: boolean;
-  counts: { new: number; work: number; ready: number };
+  counts: { new: number; work: number; ready: number; scheduled: number };
   today: { orders: number; revenue: number; averageCheck: number };
   balance: Partial<Record<CurrencyCode, number>>;
 }

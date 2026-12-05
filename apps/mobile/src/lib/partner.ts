@@ -31,6 +31,7 @@ export interface PartnerOrder {
   changeFrom: number | null;
   comment: string;
   scheduledFor: string | null;
+  releaseAt: string | null;
   cancelReason: string | null;
   courierArrivedAt: string | null;
   createdAt: string;
@@ -42,7 +43,7 @@ export interface PartnerOrder {
 
 export interface PartnerSummary {
   isOpen: boolean;
-  counts: { new: number; work: number; ready: number };
+  counts: { new: number; work: number; ready: number; scheduled: number };
   today: { orders: number; revenue: number; averageCheck: number };
   rating: number;
   ratingCount: number;
@@ -73,7 +74,8 @@ export interface StoreCourier {
   openCash: number;
 }
 
-export type OrderTab = "new" | "work" | "ready" | "done";
+/** "scheduled": pre-orders not yet handed to the venue. */
+export type OrderTab = "new" | "work" | "ready" | "done" | "scheduled";
 
 /** The staff member's venues; the chosen one (or the first) is the current venue. */
 export function usePartnerStores() {

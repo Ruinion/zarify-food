@@ -12,7 +12,7 @@ export async function setupApp() {
   process.env.JWT_SECRET = "test-secret";
   process.env.OTP_DEV_CODE = "1234";
   process.env.PUSH = "log"; // keep notifications in PushService.outbox
-  process.env.DISPATCH_TICK = "off"; // tests drive dispatch through the API; no background timer
+  process.env.BACKGROUND_TICKS = "off"; // tests call dispatch and scheduled-order ticks themselves
   const prisma = new PrismaClient({ datasourceUrl: TEST_DB });
   const tables = await prisma.$queryRaw<{ tablename: string }[]>`SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename <> '_prisma_migrations'`;
   await prisma.$executeRawUnsafe(`TRUNCATE ${tables.map((t) => `"${t.tablename}"`).join(", ")} RESTART IDENTITY CASCADE`);

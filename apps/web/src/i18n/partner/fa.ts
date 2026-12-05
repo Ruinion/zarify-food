@@ -7,7 +7,7 @@ const partner: PartnerDict = {
   roles: { owner: "مالک", manager: "مدیر", cashier: "صندوق‌دار" },
   readOnly: "فقط مالک یا مدیر می‌تواند تغییر دهد.",
   orders: {
-    columns: { new: "تازه", work: "در حال پخت", workShop: "در حال بسته‌بندی", ready: "آماده" }, history: "تاریخچه", board: "جاری",
+    columns: { new: "تازه", work: "در حال پخت", workShop: "در حال بسته‌بندی", ready: "آماده" }, history: "تاریخچه", preorders: "پیش‌سفارش‌ها", preordersHint: "سفارش‌های زمان‌دار. وقتِ پخت که برسد با صدا به «تازه» می‌روند؛ زودتر هم می‌توانید بپذیرید.", releaseAt: "ساعت {{time}} به «تازه» می‌رود", board: "جاری",
     empty: "خالی است", newAlert: "سفارش تازه شماره {{n}}", soundOn: "صدا روشن است", soundOff: "روشن کردن صدا",
     accept: "قبول", reject: "رد", ready: "آماده است — پیک بخواهید", readyPickup: "آماده تحویل حضوری", readyOwn: "آماده است",
     handover: "به مشتری تحویل شد", cancel: "لغو", assign: "تعیین پیک", reassign: "پیک: {{name}}",

@@ -34,7 +34,7 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   onModuleInit() {
-    if (process.env.DISPATCH_TICK !== "off") this.timer = setInterval(() => void this.tick(), 5000);
+    if (process.env.BACKGROUND_TICKS !== "off") this.timer = setInterval(() => void this.tick(), 5000);
   }
   onModuleDestroy() {
     if (this.timer) clearInterval(this.timer);

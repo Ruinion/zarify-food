@@ -7,7 +7,7 @@ const partner: PartnerDict = {
   roles: { owner: "Egasi", manager: "Menejer", cashier: "Kassir" },
   readOnly: "O'zgartirishni faqat egasi yoki menejer qila oladi.",
   orders: {
-    columns: { new: "Yangi", work: "Tayyorlanmoqda", workShop: "Yig'ilmoqda", ready: "Tayyor" }, history: "Tarix", board: "Joriy",
+    columns: { new: "Yangi", work: "Tayyorlanmoqda", workShop: "Yig'ilmoqda", ready: "Tayyor" }, history: "Tarix", preorders: "Oldindan buyurtmalar", preordersHint: "Vaqtga belgilangan buyurtmalar. Tayyorlash vaqti kelganda ular ovoz bilan «Yangi»ga o'tadi; oldinroq ham qabul qilish mumkin.", releaseAt: "{{time}} da «Yangi»ga o'tadi", board: "Joriy",
     empty: "Bo'sh", newAlert: "Yangi buyurtma №{{n}}", soundOn: "Ovoz yoqilgan", soundOff: "Ovozni yoqish",
     accept: "Qabul qilish", reject: "Rad etish", ready: "Tayyor — kuryer chaqirish", readyPickup: "Berishga tayyor", readyOwn: "Tayyor",
     handover: "Mijozga berildi", cancel: "Bekor qilish", assign: "Kuryer tayinlash", reassign: "Kuryer: {{name}}",

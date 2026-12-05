@@ -13,7 +13,7 @@ const uz: PartnerDict = {
     handover: "Mijozga berildi", cancel: "Buyurtmani bekor qilish", assign: "Kuryer tayinlash", reassign: "Kuryer: {{name}}",
     courierWaiting: "Kuryer qidirilmoqda", courierOnWay: "Kuryer {{name}} yo‘lda", courierArrived: "Kuryer {{name}} yetib keldi",
     pickup: "Olib ketish", delivery: "Yetkazish", ownDelivery: "O‘z yetkazishi", cash: "Naqd", card: "Karta",
-    scheduled: "{{time}} ga", changeFrom: "{{amount}} dan qaytim", comment: "Izoh",
+    scheduled: "{{time}} ga", preorders: "Oldindan buyurtmalar: {{n}}", preordersHint: "Tayyorlash vaqti kelganda ovoz bilan «Yangi»ga o'tadi. Oldinroq ham qabul qilish mumkin.", releaseAt: "{{time}} da «Yangi»ga o'tadi", back: "Buyurtmalarga qaytish", changeFrom: "{{amount}} dan qaytim", comment: "Izoh",
     rejectTitle: "Nega rad etyapsiz?", cancelTitle: "Nega bekor qilyapsiz?",
     reasons: { busy: "Ulgurmaymiz", closing: "Tez orada yopilamiz", noItems: "Mahsulotlar tugadi", other: "Boshqa sabab" },
     statuses: { picked_up: "Kuryerga berildi", delivered: "Berildi", failed_delivery: "Yetkazilmadi", rejected: "Rad etildi", cancelled: "Bekor qilindi" },

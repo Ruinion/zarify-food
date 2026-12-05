@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, type OnModuleDestroy, type OnModuleInit } from "@nestjs/common";
 import type { Order, OrderStatus, Prisma, Promo, User } from "@prisma/client";
 import {
   isOpenNow,
@@ -13,7 +13,7 @@ import {
   settle,
 } from "@zarify/shared";
 import { z } from "zod";
-import { distanceKm, weekdayIn } from "../common/geo";
+import { distanceKm, etaMinutes, weekdayIn } from "../common/geo";
 import { bad, forbidden, notFound } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
 import { PushService } from "../push/push.service";
@@ -56,7 +56,8 @@ export type OrderInput = z.infer<typeof orderInput>;
 const orderInclude = { items: true, events: { orderBy: { createdAt: "asc" } }, store: true, rating: true } as const;
 
 @Injectable()
-export class OrdersService {
+export class OrdersService implements OnModuleInit, OnModuleDestroy {
+  private timer?: ReturnType<typeof setInterval>;
   constructor(
     private readonly prisma: PrismaService,
     private readonly live: RealtimeService,
@@ -64,6 +65,13 @@ export class OrdersService {
     private readonly dispatch: DispatchService,
     private readonly push: PushService,
   ) {}
+
+  onModuleInit() {
+    if (process.env.BACKGROUND_TICKS !== "off") this.timer = setInterval(() => void this.releaseDue().catch(() => undefined), 30_000);
+  }
+  onModuleDestroy() {
+    if (this.timer) clearInterval(this.timer);
+  }
 
   // ---------- pricing & creation ----------
 
@@ -123,6 +131,33 @@ export class OrdersService {
     return { store, lines, address, distanceKm: km, price, promo };
   }
 
+  /**
+   * When a scheduled order reaches the venue: early enough to cook and deliver by the chosen time
+   * (delivery estimate + 15 min to cook; 30 min for pickup).
+   */
+  private releaseTime(scheduledFor: Date, fulfillment: "delivery" | "pickup", km: number): Date {
+    const lead = fulfillment === "pickup" ? 30 : etaMinutes(km)[1] + 15;
+    return new Date(scheduledFor.getTime() - lead * 60_000);
+  }
+
+  /** Hand scheduled orders whose time has come to their venues, as new orders. */
+  async releaseDue(now = new Date()) {
+    const due = await this.prisma.order.findMany({ where: { status: "placed", releaseAt: { lte: now } }, select: { id: true } });
+    for (const { id } of due) {
+      const { count } = await this.prisma.order.updateMany({ where: { id, status: "placed", releaseAt: { not: null } }, data: { releaseAt: null } });
+      if (!count) continue;
+      const o = await this.prisma.order.findUniqueOrThrow({ where: { id }, include: { store: { select: { name: true } } } });
+      this.live.orderChanged(o);
+      await this.notifyStaff(o, "store_new_order");
+    }
+    return due.length;
+  }
+
+  private async notifyStaff(o: { storeId: string; number: number; store: { name: string } }, kind: "store_new_order" | "order_cancelled") {
+    const staff = await this.prisma.storeStaff.findMany({ where: { storeId: o.storeId }, select: { userId: true } });
+    this.push.notify(staff.map((s) => s.userId), kind, { n: o.number, store: o.store.name }, "/partner");
+  }
+
   async create(user: User, input: OrderInput) {
     const q = await this.quote(user, input);
     if (q.price.belowMinimumBy > 0) throw bad("below_minimum_order", { missing: q.price.belowMinimumBy });
@@ -131,7 +166,9 @@ export class OrdersService {
       data: {
         customerId: user.id, storeId: q.store.id, cityId: q.store.cityId, currency: q.store.city.currency, status,
         fulfillment: input.fulfillment, deliveryMode: q.store.deliveryMode, payment: input.payment,
-        scheduledFor: input.scheduledFor, address: q.address ?? undefined, leaveAtDoor: input.leaveAtDoor,
+        scheduledFor: input.scheduledFor,
+        releaseAt: input.scheduledFor ? this.releaseTime(input.scheduledFor, input.fulfillment, q.distanceKm) : null,
+        address: q.address ?? undefined, leaveAtDoor: input.leaveAtDoor,
         replacePolicy: input.replacePolicy, comment: input.comment, changeFrom: input.changeFrom,
         promoCode: q.promo?.code, subtotal: q.price.subtotal, deliveryFee: q.price.deliveryFee,
         serviceFee: q.price.serviceFee, discount: q.price.discount, tip: q.price.tip, total: q.price.total,
@@ -147,8 +184,8 @@ export class OrdersService {
       include: orderInclude,
     });
     this.live.orderChanged(order);
-    const staff = await this.prisma.storeStaff.findMany({ where: { storeId: order.storeId }, select: { userId: true } });
-    this.push.notify(staff.map((s) => s.userId), "store_new_order", { n: order.number, store: order.store.name }, "/partner");
+    // Scheduled orders reach the venue's "new" list (and alert staff) at their release time.
+    if (!order.releaseAt) await this.notifyStaff(order, "store_new_order");
     return order;
   }
 
@@ -201,7 +238,8 @@ export class OrdersService {
     const as: Actor = user.role === "admin" ? "admin" : actor;
     if (!canTransition(order.status, to, as, order.fulfillment)) throw bad("invalid_transition", { from: order.status, to });
     const updated = await this.prisma.$transaction(async (tx) => {
-      const { count } = await tx.order.updateMany({ where: { id: order.id, status: order.status }, data: { ...extra, status: to } });
+      // Accepting a pre-order early releases it.
+      const { count } = await tx.order.updateMany({ where: { id: order.id, status: order.status }, data: { ...extra, status: to, ...(to !== "placed" ? { releaseAt: null } : {}) } });
       if (!count) throw bad("order_changed_concurrently");
       await tx.orderEvent.create({ data: { orderId: order.id, from: order.status, to, actor: as, actorUserId: user.id } });
       if (to === "delivered") await this.writeLedger(tx, order);
@@ -225,10 +263,7 @@ export class OrdersService {
     else if (o.status === "cancelled") {
       if (by !== "customer") this.push.notify([o.customerId], "order_cancelled", vars, customer);
       if (o.courierId) this.push.notify([o.courierId], "order_cancelled", vars, "/courier");
-      if (by !== "store") {
-        const staff = await this.prisma.storeStaff.findMany({ where: { storeId: o.storeId }, select: { userId: true } });
-        this.push.notify(staff.map((s) => s.userId), "order_cancelled", vars, "/partner");
-      }
+      if (by !== "store" && !o.releaseAt) await this.notifyStaff(o, "order_cancelled");
     }
   }
 

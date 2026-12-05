@@ -11,7 +11,7 @@ const ru = {
     handover: "Выдан клиенту", cancel: "Отменить заказ", assign: "Назначить курьера", reassign: "Курьер: {{name}}",
     courierWaiting: "Ищем курьера", courierOnWay: "Курьер {{name}} едет к вам", courierArrived: "Курьер {{name}} на месте",
     pickup: "Самовывоз", delivery: "Доставка", ownDelivery: "Своя доставка", cash: "Наличные", card: "Карта",
-    scheduled: "Ко времени {{time}}", changeFrom: "Сдача с {{amount}}", comment: "Комментарий",
+    scheduled: "Ко времени {{time}}", preorders: "Предзаказы: {{n}}", preordersHint: "Появятся в «Новых» со звуком, когда пора готовить. Принять можно и раньше.", releaseAt: "В «Новые» в {{time}}", back: "Назад к заказам", changeFrom: "Сдача с {{amount}}", comment: "Комментарий",
     rejectTitle: "Почему отклоняете?", cancelTitle: "Почему отменяете?",
     reasons: { busy: "Не успеваем приготовить", closing: "Скоро закрываемся", noItems: "Закончились позиции", other: "Другая причина" },
     statuses: { picked_up: "Передан курьеру", delivered: "Выдан", failed_delivery: "Не доставлен", rejected: "Отклонён", cancelled: "Отменён" },

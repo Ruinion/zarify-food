@@ -13,7 +13,7 @@ const fa: PartnerDict = {
     handover: "به مشتری تحویل شد", cancel: "لغو سفارش", assign: "تعیین پیک", reassign: "پیک: {{name}}",
     courierWaiting: "در جست‌وجوی پیک", courierOnWay: "پیک {{name}} در راه است", courierArrived: "پیک {{name}} رسیده است",
     pickup: "تحویل حضوری", delivery: "ارسال", ownDelivery: "ارسال با پیک خودی", cash: "نقد", card: "کارت",
-    scheduled: "برای ساعت {{time}}", changeFrom: "باقی‌مانده از {{amount}}", comment: "توضیحات",
+    scheduled: "برای ساعت {{time}}", preorders: "پیش‌سفارش‌ها: {{n}}", preordersHint: "وقتِ پخت که برسد با صدا به «تازه» می‌روند. زودتر هم می‌توانید بپذیرید.", releaseAt: "ساعت {{time}} به «تازه» می‌رود", back: "بازگشت به سفارش‌ها", changeFrom: "باقی‌مانده از {{amount}}", comment: "توضیحات",
     rejectTitle: "چرا رد می‌کنید؟", cancelTitle: "چرا لغو می‌کنید؟",
     reasons: { busy: "به موقع آماده نمی‌شود", closing: "به‌زودی می‌بندیم", noItems: "اقلام تمام شده", other: "دلیل دیگر" },
     statuses: { picked_up: "نزد پیک", delivered: "تحویل شد", failed_delivery: "تحویل نشد", rejected: "رد شد", cancelled: "لغو شد" },

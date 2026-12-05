@@ -23,7 +23,8 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Live updates over WebSocket (`/v1/live`): venues, customers, couriers and admins get a hint as soon as an order, cash or courier position changes, and screens refresh at once; polling stays as a slow fallback.
 - Automatic dispatch for Zarify couriers: each order is offered to the nearest free online courier who can carry its cash, for 40 seconds; on skip or timeout it goes to the next one, and after 2 minutes round again. Venue couriers still pick from their venue's list.
 - Push notifications through Expo: new orders for venue staff, offers and assignments for couriers, progress and cancellation for customers, in each user's language; tapping one opens the order.
-- 15 end-to-end API tests, 26 unit tests.
+- Scheduled orders wait in the venue's "Pre-orders" list and move to "New" (with a sound and a push) in time to cook and deliver: delivery estimate + 15 minutes before the chosen time, 30 minutes for pickup; venues can accept them earlier.
+- 16 end-to-end API tests, 26 unit tests.
 
 **Admin web (Next.js, `apps/web` → `/admin`)**
 - Phone sign-in for admins; Russian, Farsi (right-to-left), Uzbek, English.
@@ -35,7 +36,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 
 **Partner web (Next.js, `apps/web` → `/partner`)**
 - Same sign-in page; staff go to their venue, admins can open any venue.
-- Live order board (new, preparing, ready) with accept/reject, assign own courier, ready, hand over, cancel; new-order sound and count in the tab title; history.
+- Live order board (new, preparing, ready), pre-orders with accept/reject, assign own courier, ready, hand over, cancel; new-order sound and count in the tab title; history.
 - Menu: categories and items in 4 languages, price, weight, unit (piece or kg), photo link, emoji, order, stop-list.
 - Opening hours per day, several intervals, Friday prayer break, 24/7.
 - Staff: add, change role, remove (owner only). Own couriers and their cash. Reports by day with commission and payout, best sellers, balance with Zarify and its entries.
@@ -54,7 +55,6 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Admin web, later: add venues and partners, cities, delivery zones and tariffs, users and bans, support, live map, audit log.
 
 **Server**
-- Scheduled orders released to the venue on time.
 - Real SMS provider; rate limits per IP.
 - Card payments (provider not chosen).
 - Courier sign-up and approval flow; courier pay rules (now a fixed amount per delivery).

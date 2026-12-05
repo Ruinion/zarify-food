@@ -265,6 +265,8 @@ model Order {
   deliveryMode     DeliveryMode
   payment          PaymentMethod
   scheduledFor     DateTime?
+  /// Scheduled orders: when the venue gets it as a new order. Null once released (or for orders placed for now).
+  releaseAt        DateTime?
   address          Json? // snapshot of the delivery address
   leaveAtDoor      Boolean         @default(false)
   replacePolicy    ReplacePolicy   @default(call)
@@ -291,6 +293,7 @@ model Order {
   offers           CourierOffer[]
 
   @@index([storeId, status])
+  @@index([status, releaseAt])
   @@index([customerId, createdAt])
   @@index([courierId, status])
 }
