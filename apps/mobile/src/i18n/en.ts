@@ -71,6 +71,24 @@ const en: Dict = {
     note: "We will call you, check your documents and turn your account on. Until then you can't take orders.",
     submit: "Send application", withdraw: "Withdraw application", withdrawn: "Application withdrawn",
   },
+  chat: {
+    customer: "Customer", courier: "Courier", support: "Zarify support", placeholder: "Message", send: "Send",
+    withCourier: "Chat with courier", withCustomer: "Chat with customer", write: "Message", writeCourier: "Message the courier", writeCustomer: "Message the customer",
+    empty: "No messages yet", closed: "The order is finished: the chat is read-only", supportEmpty: "Describe the problem and we'll answer here",
+  },
+  support: {
+    entry: "Help and support", title: "Support", chatTitle: "Chat with support", chatHint: "Write to us: the answer comes here and as a notification on your phone.", write: "Message support", faq: "Common questions",
+    q: { pay: "How do I pay?", change: "Will the courier have change?", late: "My order is late. What can I do?", wrong: "Something is wrong or missing", cancel: "How do I cancel?", schedule: "Can I order for a later time?", courier: "How do I become a courier?" },
+    a: {
+      pay: "In cash to the courier, or at the venue for pickup. Card payments are coming later.",
+      change: "Yes. At checkout, say which note you'll pay with and the courier brings change.",
+      late: "Follow the order on its page. If the courier is on the way, message them in the chat; otherwise message support.",
+      wrong: "Message support with the order number and what's wrong. We'll contact the venue and refund what's missing.",
+      cancel: "Free until the venue accepts the order: use Cancel on the order page. After that, only through support.",
+      schedule: "Yes, pick a time at checkout. The venue starts cooking in time for it.",
+      courier: "In your profile tap Become a courier and send the application. We'll call you and turn your account on.",
+    },
+  },
   profile: {
     partnerMode: "Venue mode",
     courierMode: "Courier mode",
@@ -80,7 +98,7 @@ const en: Dict = {
   },
   errors: {
     generic: "Something went wrong. Please try again.", network: "Can't reach the server", otp_invalid: "Wrong code", otp_expired: "The code has expired, request a new one",
-    rate_limited: "Too many requests. Try again in a few minutes", otp_daily_limit: "Too many codes today. Try again tomorrow", already_has_role: "You already have another role in Zarify", no_pending_application: "No application is waiting for review", otp_too_soon: "Wait a minute before requesting again", store_closed: "The venue is closed now", item_unavailable: "Some items are out of stock",
+    rate_limited: "Too many requests. Try again in a few minutes", otp_daily_limit: "Too many codes today. Try again tomorrow", already_has_role: "You already have another role in Zarify", no_pending_application: "No application is waiting for review", chat_closed: "The chat is closed: no courier yet or the order is finished", chat_not_found: "Chat not found", otp_too_soon: "Wait a minute before requesting again", store_closed: "The venue is closed now", item_unavailable: "Some items are out of stock",
     below_minimum_order: "Below the minimum order", promo_not_found: "Promo code not found", promo_not_today: "This promo code isn't valid today",
     address_required: "Add a delivery address", change_from_less_than_total: "Change amount is less than the total", invalid_transition: "This action isn't available now",
     card_payments_not_available: "Card payments are coming soon",

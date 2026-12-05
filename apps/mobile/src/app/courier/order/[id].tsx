@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { type CourierOrder, useCourierMe } from "../../../lib/courier";
 import { errorText, useT } from "../../../lib/i18n";
 import { call, openMap } from "../../../lib/links";
+import { useUnread } from "../../../lib/chat";
 
 type Step = "arrived" | "pickup" | "deliver" | "fail";
 const REASONS = ["noAnswer", "wrongAddress", "refused", "other"] as const;
@@ -17,6 +18,7 @@ export default function CourierOrder() {
   const money = useMoney();
   const num = useNum();
   const { t, tr, rtl, locale } = useT();
+  const unread = useUnread().data?.orders ?? {};
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const me = useCourierMe();
@@ -98,6 +100,12 @@ export default function CourierOrder() {
               <T muted>{tr(o.store.address)}</T>
               <Row gap={8} style={{ marginTop: 12 }}>
                 <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} title={`🧭 ${t("courier.common.route")}`} onPress={() => openMap(o.store.lat, o.store.lng)} />
+                <Btn
+                  kind="secondary"
+                  style={{ flex: 1, paddingVertical: 12 }}
+                  title={`💬 ${t("chat.customer")}${unread[o.id] ? ` · ${unread[o.id]}` : ""}`}
+                  onPress={() => router.push({ pathname: "/chat/[id]", params: { id: o.id } })}
+                />
               </Row>
               <View style={{ marginTop: 12, padding: 12, borderRadius: 14, backgroundColor: o.status === "ready" ? "#E6F6EC" : th.newOrderBg }}>
                 <T bold style={{ color: o.status === "ready" ? "#1F7A3A" : th.newOrderText }}>
@@ -126,6 +134,12 @@ export default function CourierOrder() {
                 {o.customer?.phone ? <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} title={`📞 ${t("courier.common.call")}`} onPress={() => call(o.customer!.phone)} /> : null}
                 {a ? <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} title={`🧭 ${t("courier.common.route")}`} onPress={() => openMap(a.lat, a.lng)} /> : null}
               </Row>
+              <Btn
+                kind="secondary"
+                style={{ marginTop: 8, paddingVertical: 12 }}
+                title={`💬 ${t("chat.writeCustomer")}${unread[o.id] ? ` · ${unread[o.id]}` : ""}`}
+                onPress={() => router.push({ pathname: "/chat/[id]", params: { id: o.id } })}
+              />
             </Card>
             {cash ? (
               <Card>

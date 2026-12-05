@@ -184,3 +184,21 @@ select.side-store option { color: var(--text); }
 .bars .bar { flex: 1; background: var(--primary); border-radius: 4px 4px 0 0; min-height: 2px; position: relative; }
 .bars .bar:hover { background: var(--primary-dark); }
 .dialog.wide { width: min(640px, calc(100vw - 32px)); }
+
+/* Support inbox */
+.inbox { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
+@media (max-width: 900px) { .inbox { grid-template-columns: 1fr; } }
+.threads { list-style: none; margin: 0; padding: 6px; max-height: 75vh; overflow: auto; }
+.thread { display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: start; background: none; border: 0; border-radius: 10px; padding: 10px; cursor: pointer; font: inherit; color: inherit; }
+.thread:hover { background: var(--bg); }
+.thread[aria-current="true"] { background: var(--tint); }
+.thread .count, .row .count { background: var(--accent); color: #1b1f1d; border-radius: 999px; padding: 0 7px; font-size: 12px; font-weight: 700; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.conversation { display: flex; flex-direction: column; height: 75vh; padding: 0; overflow: hidden; }
+.conversation > header { padding: 12px 16px; border-bottom: 1px solid var(--line); gap: 12px; }
+.messages { flex: 1; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; background: var(--bg); }
+.bubble { max-width: 75%; align-self: flex-start; background: var(--card, #fff); border-radius: 14px; padding: 8px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble.mine { align-self: flex-end; background: var(--primary); color: #fff; }
+.bubble.mine .muted { color: rgba(255, 255, 255, 0.75); }
+.reply { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); align-items: flex-end; }
+.reply textarea { flex: 1; resize: vertical; min-height: 44px; font: inherit; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }

@@ -202,3 +202,19 @@ export interface SalesReport {
   totals: { orders: number; delivered: number; cancelled: number; revenue: number; commission: number; payout: number; averageCheck: number };
   topItems: { name: LocalizedText; quantity: number; unit: "pcs" | "kg"; revenue: number }[];
 }
+
+export interface ChatMessage {
+  id: string;
+  side: "customer" | "courier" | "support";
+  senderId: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface SupportThread {
+  id: string;
+  user: { id: string; name: string; phone: string; role: string };
+  lastMessageAt: string;
+  last: ChatMessage | null;
+  unread: number;
+}

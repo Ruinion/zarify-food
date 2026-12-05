@@ -6,6 +6,7 @@ import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCourierMe } from "../../../lib/courier";
 import { useT } from "../../../lib/i18n";
+import { SupportBadge } from "../../../ui/chat";
 import { useAuth, useSettings } from "../../../lib/state";
 import { LanguageSheet, ThemeSheet } from "../../../ui/settings";
 
@@ -40,6 +41,9 @@ export default function CourierProfile() {
         <Card>
           <Li icon="🌐" title={t("courier.profile.language")} sub={LOCALE_NAMES[locale]} onPress={() => setSheet("lang")} />
           <Li icon="🎨" title={t("courier.profile.theme")} sub={t(`courier.profile.themes.${theme}`)} onPress={() => setSheet("theme")} last />
+        </Card>
+        <Card>
+          <Li icon="🛟" title={t("support.entry")} right={<SupportBadge />} onPress={() => router.push("/support")} last />
         </Card>
         <Card>
           <Li icon="🍽️" title={t("courier.profile.orderFood")} onPress={() => { setCustomerMode(true); router.replace("/"); }} last />

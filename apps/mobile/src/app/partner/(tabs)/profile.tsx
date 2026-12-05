@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useT } from "../../../lib/i18n";
 import { usePartnerStores, usePartnerSummary } from "../../../lib/partner";
 import { useAuth, useSettings } from "../../../lib/state";
+import { SupportBadge } from "../../../ui/chat";
 import { LanguageSheet, ThemeSheet } from "../../../ui/settings";
 
 export default function VenueProfile() {
@@ -63,6 +64,7 @@ export default function VenueProfile() {
           <Li icon="🎨" title={t("profile.theme")} sub={t(`profile.themes.${theme}`)} onPress={() => setSheet("theme")} last />
         </Card>
         <Card>
+          <Li icon="🛟" title={t("support.entry")} right={<SupportBadge />} onPress={() => router.push("/support")} />
           <Li icon="🍽️" title={t("partner.profile.orderFood")} onPress={() => { setCustomerMode(true); router.replace("/"); }} last />
         </Card>
         <Btn kind="danger" title={t("partner.profile.logout")} style={{ marginHorizontal: 16, marginTop: 6 }} onPress={() => void signOut().then(() => router.replace("/"))} />

@@ -7,7 +7,7 @@ import { LOCALES, LOCALE_NAMES, type Locale } from "@zarify/shared";
 import { Loading } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
-import { useSummary } from "@/lib/queries";
+import { useInbox, useSummary } from "@/lib/queries";
 
 const NAV = [
   { href: "/admin", key: "dashboard" },
@@ -15,6 +15,7 @@ const NAV = [
   { href: "/admin/couriers", key: "couriers" },
   { href: "/admin/stores", key: "stores" },
   { href: "/admin/promos", key: "promos" },
+  { href: "/admin/support", key: "support" },
 ] as const;
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
@@ -24,6 +25,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const isAdmin = user?.role === "admin";
   const summary = useSummary(isAdmin);
+  const inbox = useInbox(isAdmin);
 
   useEffect(() => {
     if (user !== undefined && !isAdmin) router.replace(user?.role === "store_staff" ? "/partner" : "/login");
@@ -31,7 +33,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   if (!isAdmin) return <Loading />;
 
   const activeCount = Object.values(summary.data?.active ?? {}).reduce((a, b) => a + (b ?? 0), 0);
-  const counts: Partial<Record<(typeof NAV)[number]["key"], number>> = { orders: activeCount, couriers: summary.data?.couriers.pending };
+  const counts: Partial<Record<(typeof NAV)[number]["key"], number>> = { orders: activeCount, couriers: summary.data?.couriers.pending, support: inbox.data?.reduce((a, x) => a + x.unread, 0) };
 
   return (
     <div className="shell">

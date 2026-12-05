@@ -31,7 +31,7 @@ export default function CourierApply() {
   const ok = name.trim().length >= 2 && !!vehicle;
 
   return (
-    <View style={{ flex: 1, paddingTop: insets.top }}>
+    <View style={{ flex: 1 }}>
       <Bar title={t("apply.title")} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30 }}>
         <T size={16} style={{ marginHorizontal: 16, marginTop: 4 }}>{t("apply.lead")}</T>

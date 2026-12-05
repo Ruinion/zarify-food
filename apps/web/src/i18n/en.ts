@@ -3,7 +3,11 @@ import partner from "./partner/en";
 
 const en: Dict = {
   app: { edit: "Edit", title: "Zarify", loading: "Loading…", retry: "Retry", save: "Save", cancel: "Cancel", close: "Close", saved: "Saved", search: "Search", all: "All", none: "—", yes: "Yes", no: "No", back: "Back", language: "Language" },
-  nav: { dashboard: "Overview", orders: "Orders", couriers: "Couriers", stores: "Venues", promos: "Promo codes", logout: "Sign out" },
+  nav: { dashboard: "Overview", orders: "Orders", couriers: "Couriers", stores: "Venues", promos: "Promo codes", support: "Support", logout: "Sign out" },
+  support: {
+    title: "Support", empty: "No messages yet", threads: "Conversations", pick: "Pick a conversation on the left", reply: "Reply (Ctrl+Enter to send)", send: "Send",
+    roles: { customer: "Customer", courier: "Courier", staff: "Venue" },
+  },
   login: {
     title: "Sign in to Zarify", phone: "Phone", phoneHint: "International format, e.g. +998901234567",
     getCode: "Get code", code: "SMS code", codeSent: "Code sent to {{phone}}", signIn: "Sign in", changePhone: "Different number",
@@ -12,7 +16,7 @@ const en: Dict = {
   errors: {
     category_not_empty: "Delete or move the dishes in this category first", category_not_found: "Category not found", item_not_found: "Item not found", hours_overlap: "Intervals overlap", hours_invalid: "Invalid time (HH:MM, start ≠ end)", last_owner: "The venue must keep an owner", range_invalid: "Period: 92 days at most", not_store_staff: "You're not staff of this venue", not_own_delivery_order: "A Zarify courier delivers this order", courier_not_in_store: "Not your venue's courier", generic: "Something went wrong", network: "Can't reach the server", not_found: "Not found", already_exists: "Already exists",
     invalid_reference: "Invalid reference", phone_invalid: "Invalid phone number", otp_invalid: "Wrong code",
-    otp_expired: "Code expired, request a new one", rate_limited: "Too many requests. Try again in a few minutes", otp_daily_limit: "Too many codes today. Try again tomorrow", already_has_role: "The user already has another role", no_pending_application: "No application is waiting for review", otp_too_soon: "Wait before requesting again", user_blocked: "User is blocked",
+    otp_expired: "Code expired, request a new one", rate_limited: "Too many requests. Try again in a few minutes", otp_daily_limit: "Too many codes today. Try again tomorrow", already_has_role: "The user already has another role", no_pending_application: "No application is waiting for review", chat_closed: "The chat is closed", chat_not_found: "Chat not found", otp_too_soon: "Wait before requesting again", user_blocked: "User is blocked",
     role_not_allowed: "No access", unauthorized: "Please sign in again", invalid_token: "Please sign in again", validation_error: "Check the fields",
     code_invalid: "Code: 3–20 Latin letters and digits", percent_required: "Enter the discount percent",
     courier_not_eligible: "This courier can't deliver for this venue", courier_has_active_order: "Courier already has an order",

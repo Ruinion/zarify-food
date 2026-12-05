@@ -9,7 +9,7 @@ import { PrismaService } from "../common/prisma.service";
 /** What a client is told: something in this scope changed; it refetches what it shows. */
 export interface LiveEvent {
   type: "changed";
-  scope: "order" | "cash" | "location" | "store" | "courier";
+  scope: "order" | "cash" | "location" | "store" | "courier" | "chat";
   id?: string;
 }
 

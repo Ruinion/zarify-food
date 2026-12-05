@@ -98,18 +98,21 @@ model City {
 }
 
 model User {
-  id         String       @id @default(cuid())
-  phone      String       @unique
-  name       String       @default("")
-  role       Role         @default(customer)
-  locale     String       @default("ru")
-  blocked    Boolean      @default(false)
-  createdAt  DateTime     @default(now())
-  addresses  Address[]
-  orders     Order[]      @relation("CustomerOrders")
-  courier    Courier?
-  staff      StoreStaff[]
-  pushTokens PushToken[]
+  id            String        @id @default(cuid())
+  phone         String        @unique
+  name          String        @default("")
+  role          Role          @default(customer)
+  locale        String        @default("ru")
+  blocked       Boolean       @default(false)
+  createdAt     DateTime      @default(now())
+  addresses     Address[]
+  orders        Order[]       @relation("CustomerOrders")
+  courier       Courier?
+  staff         StoreStaff[]
+  pushTokens    PushToken[]
+  supportThread ChatThread?   @relation("SupportThread")
+  chatMessages  ChatMessage[]
+  chatReads     ChatRead[]
 }
 
 /// An Expo push token of one device. A token moves to whoever signs in on that device last.
@@ -252,6 +255,7 @@ model Courier {
 
 model Order {
   id               String          @id @default(cuid())
+  chat             ChatThread?
   number           Int             @unique @default(autoincrement())
   customerId       String
   customer         User            @relation("CustomerOrders", fields: [customerId], references: [id])
@@ -397,4 +401,50 @@ model CourierOffer {
 
   @@index([courierId, status])
   @@index([orderId, status])
+}
+
+enum ChatKind {
+  order // customer ↔ courier of one order
+  support // one user ↔ Zarify support
+}
+
+/// A conversation: about one order, or a user's support thread.
+model ChatThread {
+  id            String        @id @default(cuid())
+  kind          ChatKind
+  orderId       String?       @unique
+  order         Order?        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId        String?       @unique // support: whose thread
+  user          User?         @relation("SupportThread", fields: [userId], references: [id], onDelete: Cascade)
+  lastMessageAt DateTime      @default(now())
+  createdAt     DateTime      @default(now())
+  messages      ChatMessage[]
+  reads         ChatRead[]
+
+  @@index([kind, lastMessageAt])
+}
+
+model ChatMessage {
+  id        String     @id @default(cuid())
+  threadId  String
+  thread    ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User       @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  /// The side that wrote it: customer, courier or support (any admin).
+  side      String
+  body      String
+  createdAt DateTime   @default(now())
+
+  @@index([threadId, createdAt])
+}
+
+/// Up to when one participant has read a thread. Support's admins share the "support" side marker via userId of the reader.
+model ChatRead {
+  threadId String
+  thread   ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  readAt   DateTime
+
+  @@id([threadId, userId])
 }

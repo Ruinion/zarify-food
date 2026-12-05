@@ -72,6 +72,24 @@ const uz: Dict = {
     note: "Sizga qo'ng'iroq qilamiz, hujjatlarni tekshiramiz va hisobni yoqamiz. Ariza ko'rib chiqilguncha buyurtmalar mavjud emas.",
     submit: "Ariza yuborish", withdraw: "Arizani qaytarib olish", withdrawn: "Ariza qaytarib olindi",
   },
+  chat: {
+    customer: "Mijoz", courier: "Kuryer", support: "Zarify qo'llab-quvvatlash", placeholder: "Xabar", send: "Yuborish",
+    withCourier: "Kuryer bilan chat", withCustomer: "Mijoz bilan chat", write: "Yozish", writeCourier: "Kuryerga yozish", writeCustomer: "Mijozga yozish",
+    empty: "Hozircha xabar yo'q", closed: "Buyurtma yakunlandi: chat faqat o'qish uchun", supportEmpty: "Muammoni yozing, shu yerda javob beramiz",
+  },
+  support: {
+    entry: "Yordam va savollar", title: "Yordam", chatTitle: "Qo'llab-quvvatlash bilan chat", chatHint: "Bizga yozing: javob shu yerga va telefoningizga bildirishnoma bo'lib keladi.", write: "Qo'llab-quvvatlashga yozish", faq: "Ko'p beriladigan savollar",
+    q: { pay: "Qanday to'layman?", change: "Kuryerda qaytim bo'ladimi?", late: "Buyurtma kechikmoqda. Nima qilay?", wrong: "Noto'g'ri keldi yoki nimadir yetishmaydi", cancel: "Buyurtmani qanday bekor qilaman?", schedule: "Ma'lum vaqtga buyurtma bersa bo'ladimi?", courier: "Qanday qilib kuryer bo'laman?" },
+    a: {
+      pay: "Kuryerga naqd, olib ketishda esa muassasada. Karta bilan to'lov keyinroq qo'shiladi.",
+      change: "Ha. Rasmiylashtirishda qaysi summadan qaytim kerakligini yozing, kuryer olib keladi.",
+      late: "Buyurtmani uning sahifasida kuzating. Kuryer yo'lda bo'lsa, unga chatda yozing; aks holda qo'llab-quvvatlashga yozing.",
+      wrong: "Qo'llab-quvvatlashga buyurtma raqami va nima noto'g'ri ekanini yozing. Muassasa bilan bog'lanamiz va yetishmaganining pulini qaytaramiz.",
+      cancel: "Muassasa qabul qilguncha bepul: buyurtma sahifasidagi «Bekor qilish» tugmasi. Keyin faqat qo'llab-quvvatlash orqali.",
+      schedule: "Ha, rasmiylashtirishda vaqtni tanlang. Muassasa shu vaqtga ulgurish uchun tayyorlashni boshlaydi.",
+      courier: "Profilda «Kuryer bo'lish»ni bosing va ariza yuboring. Sizga qo'ng'iroq qilib, hisobni yoqamiz.",
+    },
+  },
   profile: {
     partnerMode: "Muassasa rejimi",
     courierMode: "Kuryer rejimi",
@@ -81,7 +99,7 @@ const uz: Dict = {
   },
   errors: {
     generic: "Xatolik yuz berdi. Qayta urinib ko'ring.", network: "Server bilan aloqa yo'q", otp_invalid: "Noto'g'ri kod", otp_expired: "Kod eskirgan, yangisini so'rang",
-    rate_limited: "So'rovlar juda ko'p. Bir necha daqiqadan keyin urinib ko'ring", otp_daily_limit: "Bugungi kodlar limiti tugadi. Ertaga urinib ko'ring", already_has_role: "Sizda Zarify'da boshqa rol bor", no_pending_application: "Ko'rib chiqilayotgan ariza yo'q", otp_too_soon: "Qayta yuborishdan oldin bir daqiqa kuting", store_closed: "Joy hozir yopiq", item_unavailable: "Ba'zi mahsulotlar mavjud emas",
+    rate_limited: "So'rovlar juda ko'p. Bir necha daqiqadan keyin urinib ko'ring", otp_daily_limit: "Bugungi kodlar limiti tugadi. Ertaga urinib ko'ring", already_has_role: "Sizda Zarify'da boshqa rol bor", no_pending_application: "Ko'rib chiqilayotgan ariza yo'q", chat_closed: "Chat yopiq: kuryer yo'q yoki buyurtma yakunlangan", chat_not_found: "Chat topilmadi", otp_too_soon: "Qayta yuborishdan oldin bir daqiqa kuting", store_closed: "Joy hozir yopiq", item_unavailable: "Ba'zi mahsulotlar mavjud emas",
     below_minimum_order: "Summa minimal buyurtmadan kam", promo_not_found: "Promokod topilmadi", promo_not_today: "Promokod bugun amal qilmaydi",
     address_required: "Yetkazish manzilini kiriting", change_from_less_than_total: "Qaytim summasi buyurtmadan kam", invalid_transition: "Bu amal hozir mavjud emas",
     card_payments_not_available: "Karta orqali to'lov tez orada",

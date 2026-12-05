@@ -4,7 +4,11 @@ import partner from "./partner/fa";
 // Draft translation: to be reviewed by a native speaker.
 const fa: Dict = {
   app: { edit: "ویرایش", title: "زریفای", loading: "در حال بارگذاری…", retry: "تلاش دوباره", save: "ذخیره", cancel: "انصراف", close: "بستن", saved: "ذخیره شد", search: "جست‌وجو", all: "همه", none: "—", yes: "بله", no: "خیر", back: "بازگشت", language: "زبان" },
-  nav: { dashboard: "خلاصه", orders: "سفارش‌ها", couriers: "پیک‌ها", stores: "رستوران‌ها و فروشگاه‌ها", promos: "کدهای تخفیف", logout: "خروج" },
+  nav: { dashboard: "خلاصه", orders: "سفارش‌ها", couriers: "پیک‌ها", stores: "رستوران‌ها و فروشگاه‌ها", promos: "کدهای تخفیف", support: "پشتیبانی", logout: "خروج" },
+  support: {
+    title: "پشتیبانی", empty: "هنوز پیامی نیست", threads: "گفتگوها", pick: "یک گفتگو را از فهرست انتخاب کنید", reply: "پاسخ (برای ارسال Ctrl+Enter)", send: "ارسال",
+    roles: { customer: "مشتری", courier: "پیک", staff: "رستوران" },
+  },
   login: {
     title: "ورود به زریفای", phone: "تلفن", phoneHint: "با پیش‌شماره بین‌المللی، مثلاً ‎+93701234567",
     getCode: "دریافت کد", code: "کد پیامکی", codeSent: "کد به {{phone}} فرستاده شد", signIn: "ورود", changePhone: "شماره دیگر",
@@ -13,7 +17,7 @@ const fa: Dict = {
   errors: {
     category_not_empty: "اول غذاهای این دسته را حذف یا جابه‌جا کنید", category_not_found: "دسته پیدا نشد", item_not_found: "قلم پیدا نشد", hours_overlap: "بازه‌ها هم‌پوشانی دارند", hours_invalid: "زمان نادرست است (ساعت:دقیقه، شروع ≠ پایان)", last_owner: "رستوران باید مالک داشته باشد", range_invalid: "بازه حداکثر ۹۲ روز", not_store_staff: "شما کارمند این رستوران نیستید", not_own_delivery_order: "این سفارش را پیک زریفای می‌برد", courier_not_in_store: "این پیک رستوران شما نیست", generic: "مشکلی پیش آمد", network: "ارتباط با سرور برقرار نیست", not_found: "پیدا نشد", already_exists: "از قبل وجود دارد",
     invalid_reference: "ارجاع نامعتبر", phone_invalid: "شماره تلفن نادرست است", otp_invalid: "کد نادرست است",
-    otp_expired: "کد منقضی شده، کد تازه بخواهید", rate_limited: "درخواست‌ها زیاد است. چند دقیقه دیگر دوباره امتحان کنید", otp_daily_limit: "سقف کدهای امروز پر شده است. فردا دوباره امتحان کنید", already_has_role: "کاربر نقش دیگری دارد", no_pending_application: "درخواستی در حال بررسی نیست", otp_too_soon: "پیش از ارسال دوباره کمی صبر کنید", user_blocked: "کاربر مسدود است",
+    otp_expired: "کد منقضی شده، کد تازه بخواهید", rate_limited: "درخواست‌ها زیاد است. چند دقیقه دیگر دوباره امتحان کنید", otp_daily_limit: "سقف کدهای امروز پر شده است. فردا دوباره امتحان کنید", already_has_role: "کاربر نقش دیگری دارد", no_pending_application: "درخواستی در حال بررسی نیست", chat_closed: "گفتگو بسته است", chat_not_found: "گفتگو پیدا نشد", otp_too_soon: "پیش از ارسال دوباره کمی صبر کنید", user_blocked: "کاربر مسدود است",
     role_not_allowed: "دسترسی ندارید", unauthorized: "دوباره وارد شوید", invalid_token: "دوباره وارد شوید", validation_error: "فیلدها را بررسی کنید",
     code_invalid: "کد: ۳ تا ۲۰ حرف لاتین و رقم", percent_required: "درصد تخفیف را وارد کنید",
     courier_not_eligible: "این پیک نمی‌تواند سفارش این رستوران را برساند", courier_has_active_order: "پیک سفارش دیگری دارد",

@@ -7,6 +7,7 @@ import { ACTIVE_STATUSES, trackingSteps, pollMs } from "@zarify/shared";
 import { api, type ApiError, type Order } from "../../lib/api";
 import { etaWindow } from "../../lib/geo";
 import { errorText, useT } from "../../lib/i18n";
+import { useUnread } from "../../lib/chat";
 import { repeatOrder, statusTitle } from "../../lib/orders";
 import { Btn, Card, Empty, Hint, Li, Loading, Opt, PatternBg, Row, Sheet, SumRow, T, useMoney, useTheme } from "@zarify/app-kit";
 
@@ -15,6 +16,7 @@ export default function Track() {
   const th = useTheme();
   const money = useMoney();
   const { t, tr, locale, rtl, start } = useT();
+  const unread = useUnread().data?.orders ?? {};
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -80,6 +82,12 @@ export default function Track() {
                 <T muted size={13}>{t("order.courier")}</T>
               </View>
             </Row>
+            <Btn
+              kind="secondary"
+              style={{ marginTop: 12 }}
+              title={`💬 ${t("chat.writeCourier")}${unread[o.id] ? ` · ${unread[o.id]}` : ""}`}
+              onPress={() => router.push({ pathname: "/chat/[id]", params: { id: o.id } })}
+            />
           </Card>
         ) : null}
 

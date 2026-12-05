@@ -576,3 +576,67 @@ describe("courier sign-up", () => {
     expect((await u.delete("/v1/me/courier-application").expect(400)).body.code).toBe("no_pending_application");
   });
 });
+
+describe("chat", () => {
+  it("lets the customer and the courier talk about an order, and users write to support", async () => {
+    const push = app.get(PushService);
+    const customer = await login(app, "+998905555001");
+    const partner = await login(app, DEMO.partner);
+    const courier = await login(app, DEMO.ownCourier);
+    const admin = await login(app, DEMO.admin);
+    const stranger = await login(app, "+998905555002");
+    await customer.post("/v1/me/push-token", { token: "ExponentPushToken[chatcust]", platform: "ios" }).expect(200);
+    const store = await storeWithItems("kyzyl");
+    const item = store.items.find((i) => i.available && i.unit === "pcs")!;
+    const o = (await customer.post("/v1/orders", { storeId: store.id, items: [{ menuItemId: item.id, quantity: 10 }], address: ADDRESS }).expect(201)).body;
+    const chat = `/v1/orders/${o.id}/chat`;
+
+    // No courier yet: readable, not writable.
+    expect((await customer.get(chat).expect(200)).body).toEqual({ side: "customer", open: false, messages: [] });
+    expect((await customer.post(chat, { body: "Алло" }).expect(400)).body.code).toBe("chat_closed");
+    await stranger.get(chat).expect(404);
+
+    await partner.post(`/v1/partner/orders/${o.id}/accept`).expect(200);
+    await partner.post(`/v1/partner/orders/${o.id}/assign`, { courierId: courier.user.id }).expect(200);
+    await customer.post(chat, { body: "  Подъезд со двора  " }).expect(201);
+    expect((await customer.post(chat, { body: "" }).expect(400)).body.code).toBeDefined();
+
+    expect((await courier.get("/v1/me/chats/unread").expect(200)).body.orders[o.id]).toBe(1);
+    const seen = (await courier.get(chat).expect(200)).body;
+    expect(seen).toMatchObject({ side: "courier", open: true });
+    expect(seen.messages.map((m: { side: string; body: string }) => [m.side, m.body])).toEqual([["customer", "Подъезд со двора"]]);
+    expect((await courier.get("/v1/me/chats/unread").expect(200)).body.orders[o.id]).toBeUndefined();
+
+    push.outbox.length = 0;
+    await courier.post(chat, { body: "Буду через 10 минут" }).expect(201);
+    await new Promise((r) => setTimeout(r, 100));
+    const m = push.outbox.find((x) => x.to === "ExponentPushToken[chatcust]");
+    expect(m).toMatchObject({ title: `Курьер · заказ №${o.number}`, body: "Буду через 10 минут", data: { path: `/chat/${o.id}` } });
+    // Admins can read any order chat.
+    expect((await admin.get(chat).expect(200)).body.messages).toHaveLength(2);
+
+    // After delivery the chat closes.
+    await partner.post(`/v1/partner/orders/${o.id}/ready`).expect(200);
+    await courier.post(`/v1/courier/orders/${o.id}/pickup`).expect(200);
+    await courier.post(`/v1/courier/orders/${o.id}/deliver`).expect(200);
+    expect((await customer.get(chat).expect(200)).body.open).toBe(false);
+    expect((await customer.post(chat, { body: "Спасибо!" }).expect(400)).body.code).toBe("chat_closed");
+
+    // Support
+    expect((await customer.get("/v1/me/support").expect(200)).body.messages).toEqual([]);
+    await customer.post("/v1/me/support", { body: "Курьер не дал сдачу" }).expect(201);
+    const inbox = (await admin.get("/v1/admin/support").expect(200)).body;
+    const t = inbox.find((x: { user: { id: string } }) => x.user.id === customer.user.id);
+    expect(t).toMatchObject({ unread: 1, last: { body: "Курьер не дал сдачу", side: "customer" } });
+    expect((await admin.get(`/v1/admin/support/${t.id}`).expect(200)).body.messages).toHaveLength(1);
+    expect((await admin.get("/v1/admin/support").expect(200)).body.find((x: { id: string }) => x.id === t.id).unread).toBe(0);
+    push.outbox.length = 0;
+    await admin.post(`/v1/admin/support/${t.id}`, { body: "Разберёмся и вернём разницу" }).expect(201);
+    expect((await customer.get("/v1/me/chats/unread").expect(200)).body.support).toBe(1);
+    const mine = (await customer.get("/v1/me/support").expect(200)).body.messages;
+    expect(mine.map((x: { side: string }) => x.side)).toEqual(["customer", "support"]);
+    await new Promise((r) => setTimeout(r, 100));
+    expect(push.outbox.find((x) => x.to === "ExponentPushToken[chatcust]")?.data.path).toBe("/support/chat");
+    await customer.get("/v1/admin/support").expect(403);
+  });
+});

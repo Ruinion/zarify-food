@@ -2,7 +2,11 @@ import partner from "./partner/ru";
 
 const ru = {
   app: { edit: "Изменить", title: "Zarify — админка", loading: "Загрузка…", retry: "Повторить", save: "Сохранить", cancel: "Отмена", close: "Закрыть", saved: "Сохранено", search: "Поиск", all: "Все", none: "—", yes: "Да", no: "Нет", back: "Назад", language: "Язык" },
-  nav: { dashboard: "Сводка", orders: "Заказы", couriers: "Курьеры", stores: "Заведения", promos: "Промокоды", logout: "Выйти" },
+  nav: { dashboard: "Сводка", orders: "Заказы", couriers: "Курьеры", stores: "Заведения", promos: "Промокоды", support: "Поддержка", logout: "Выйти" },
+  support: {
+    title: "Поддержка", empty: "Обращений пока нет", threads: "Обращения", pick: "Выберите обращение слева", reply: "Ответ (Ctrl+Enter, чтобы отправить)", send: "Отправить",
+    roles: { customer: "Клиент", courier: "Курьер", staff: "Заведение" },
+  },
   login: {
     title: "Вход в Zarify", phone: "Телефон", phoneHint: "В международном формате, например +998901234567",
     getCode: "Получить код", code: "Код из SMS", codeSent: "Код отправлен на {{phone}}", signIn: "Войти", changePhone: "Другой номер",
@@ -11,7 +15,7 @@ const ru = {
   errors: {
     category_not_empty: "Сначала удалите или перенесите блюда из категории", category_not_found: "Категория не найдена", item_not_found: "Позиция не найдена", hours_overlap: "Интервалы пересекаются", hours_invalid: "Неверное время (ЧЧ:ММ, начало ≠ конец)", last_owner: "У заведения должен остаться владелец", range_invalid: "Период — не больше 92 дней", not_store_staff: "Вы не сотрудник этого заведения", not_own_delivery_order: "Этот заказ везёт курьер Zarify", courier_not_in_store: "Это не курьер вашего заведения", generic: "Что-то пошло не так", network: "Нет связи с сервером", not_found: "Не найдено", already_exists: "Уже существует",
     invalid_reference: "Неверная ссылка на запись", phone_invalid: "Неверный номер телефона", otp_invalid: "Неверный код",
-    otp_expired: "Код устарел, запросите новый", rate_limited: "Слишком много запросов. Попробуйте через несколько минут", otp_daily_limit: "Лимит кодов на сегодня исчерпан. Попробуйте завтра", already_has_role: "У пользователя уже другая роль", no_pending_application: "Нет заявки на проверке", otp_too_soon: "Подождите перед повторной отправкой", user_blocked: "Пользователь заблокирован",
+    otp_expired: "Код устарел, запросите новый", rate_limited: "Слишком много запросов. Попробуйте через несколько минут", otp_daily_limit: "Лимит кодов на сегодня исчерпан. Попробуйте завтра", already_has_role: "У пользователя уже другая роль", no_pending_application: "Нет заявки на проверке", chat_closed: "Чат закрыт", chat_not_found: "Чат не найден", otp_too_soon: "Подождите перед повторной отправкой", user_blocked: "Пользователь заблокирован",
     role_not_allowed: "Нет доступа", unauthorized: "Войдите снова", invalid_token: "Войдите снова", validation_error: "Проверьте поля",
     code_invalid: "Код: 3–20 латинских букв и цифр", percent_required: "Укажите процент скидки",
     courier_not_eligible: "Этот курьер не может везти заказ этого заведения", courier_has_active_order: "У курьера уже есть заказ",

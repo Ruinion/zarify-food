@@ -15,10 +15,17 @@ export type PushKind =
   | "order_on_the_way"
   | "order_delivered"
   | "order_cancelled"
-  | "courier_approved";
+  | "courier_approved"
+  | "chat_from_courier"
+  | "chat_from_customer"
+  | "chat_from_support";
 
 type Text = Record<Locale, string>;
+const TEXT: Text = { ru: "{{text}}", en: "{{text}}", uz: "{{text}}", fa: "{{text}}" };
 const MESSAGES: Record<PushKind, { title: Text; body: Text }> = {
+  chat_from_courier: { title: { ru: "Курьер · заказ №{{n}}", en: "Courier · order #{{n}}", uz: "Kuryer · №{{n}} buyurtma", fa: "پیک · سفارش شماره {{n}}" }, body: TEXT },
+  chat_from_customer: { title: { ru: "Клиент · заказ №{{n}}", en: "Customer · order #{{n}}", uz: "Mijoz · №{{n}} buyurtma", fa: "مشتری · سفارش شماره {{n}}" }, body: TEXT },
+  chat_from_support: { title: { ru: "Поддержка Zarify", en: "Zarify support", uz: "Zarify qo'llab-quvvatlash", fa: "پشتیبانی زریفای" }, body: TEXT },
   courier_approved: {
     title: { ru: "Вы курьер Zarify!", en: "You're a Zarify courier!", uz: "Siz Zarify kuryerisiz!", fa: "شما پیک زریفای هستید!" },
     body: { ru: "Заявка одобрена. Выходите на линию, чтобы получать заказы", en: "Your application is approved. Go online to get orders", uz: "Ariza tasdiqlandi. Buyurtma olish uchun liniyaga chiqing", fa: "درخواست شما تأیید شد. برای گرفتن سفارش آنلاین شوید" },
@@ -89,19 +96,19 @@ export class PushService {
   }
 
   /** Tell `userIds` about order `n` of `store`. `path` is the app screen to open on tap. */
-  notify(userIds: (string | null | undefined)[], kind: PushKind, vars: { n?: number; store?: string }, path: string) {
+  notify(userIds: (string | null | undefined)[], kind: PushKind, vars: { n?: number; store?: string; text?: string }, path: string) {
     const ids = [...new Set(userIds.filter((x): x is string => !!x))];
     if (!ids.length || process.env.PUSH === "off") return;
     void this.send(ids, kind, vars, path).catch((e) => this.log.warn(`push failed: ${(e as Error).message}`));
   }
 
-  private async send(userIds: string[], kind: PushKind, vars: { n?: number; store?: string }, path: string) {
+  private async send(userIds: string[], kind: PushKind, vars: { n?: number; store?: string; text?: string }, path: string) {
     const tokens = await this.prisma.pushToken.findMany({ where: { userId: { in: userIds } }, include: { user: { select: { locale: true } } } });
     if (!tokens.length) return;
     const m = MESSAGES[kind];
     const messages: PushMessage[] = tokens.map((t) => {
       const locale = (LOCALES as readonly string[]).includes(t.user.locale) ? (t.user.locale as Locale) : "ru";
-      const fill = (s: string) => s.replaceAll("{{n}}", String(vars.n ?? "")).replaceAll("{{store}}", vars.store ?? "");
+      const fill = (s: string) => s.replaceAll("{{n}}", String(vars.n ?? "")).replaceAll("{{store}}", vars.store ?? "").replaceAll("{{text}}", vars.text ?? "");
       return { to: t.token, title: fill(m.title[locale]), body: fill(m.body[locale]), data: { kind, path }, sound: "default", channelId: "orders", priority: "high" };
     });
     if (process.env.PUSH === "log") {

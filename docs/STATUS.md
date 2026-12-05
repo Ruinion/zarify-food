@@ -26,7 +26,8 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Scheduled orders wait in the venue's "Pre-orders" list and move to "New" (with a sound and a push) in time to cook and deliver: delivery estimate + 15 minutes before the chosen time, 30 minutes for pickup; venues can accept them earlier.
 - Rate limits per IP (sign-in codes 5 per 15 minutes, code checks 20, everything else 600 a minute) and at most 10 codes per phone a day.
 - Courier sign-up: customers apply in the app (name, vehicle), wait for review (and can withdraw), admins approve in the admin web and the courier gets a push.
-- 17 end-to-end API tests, 28 unit tests.
+- Chat: customer ↔ courier about an order (open while a courier is assigned, then read-only), and support chat for every user, answered from the admin web; live updates, pushes and unread counts.
+- 18 end-to-end API tests, 28 unit tests.
 
 **Admin web (Next.js, `apps/web` → `/admin`)**
 - Phone sign-in for admins; Russian, Farsi (right-to-left), Uzbek, English.
@@ -35,6 +36,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Couriers: add, edit, approve, block, cash limit, accept cash from Zarify couriers.
 - Venues: open/closed, delivery mode, minimum order, commission, staff, balance with Zarify, record payments, settlement history.
 - Promo codes: create, turn on/off.
+- Support inbox: conversations with customers and couriers, unread counts, replies that reach the phone.
 
 **Partner web (Next.js, `apps/web` → `/partner`)**
 - Same sign-in page; staff go to their venue, admins can open any venue.
@@ -48,25 +50,26 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Customer: become a courier (application), home, search, venue menu, cart, checkout (cash, change, tip, promo, delivery or pickup, time slot), sign-in, address, order tracking, cancel, rating, repeat, orders, profile.
 - Courier: online switch, offers (with a countdown and "skip" for offers made to them alone), active order (venue → customer, call, route, cash and change, delivered or problem), cash to hand in, earnings, profile.
 - Partner: orders by tab with alert, accept/reject, assign own courier, ready, hand over, cancel; stop-list; own couriers and cash; today's figures and settlement; switch venue.
+- Chat with the courier or customer on an order; support screen with answers to common questions and a chat with support (all roles).
 - Russian, Farsi (right-to-left, no restart), Uzbek, English.
 
 ## Left
 
 **Next**
 - Photo upload for menu items (now a link; needs file storage).
-- Admin web, later: add venues and partners, cities, delivery zones and tariffs, users and bans, support, live map, audit log.
+- Admin web, later: add venues and partners, cities, delivery zones and tariffs, users and bans, live map, audit log.
 
 **Server**
 - Real SMS provider; shared rate limits (Redis) once there is more than one API server.
 - Card payments (provider not chosen).
 - Courier documents upload and checks in the admin web; courier pay rules (now a fixed amount per delivery).
-- Chat (customer ↔ courier, support).
+- Photos in chat; canned replies and assignment of support threads to agents.
 
 **Mobile**
 - OpenStreetMap map: address picker with reverse geocoding, courier on the map, routes (MapLibre; needs a tile provider and self-hosted geocoding).
 - Background location for couriers.
 - Sound for new venue orders.
-- Favourites, support/FAQ screens.
+- Favourites.
 - Testing on real iOS/Android devices and EAS builds (only the web build was tested here). Push notifications need `eas init` (an EAS project id in `app.json`) and, for Android, Firebase credentials in EAS.
 
 **Content and launch**
