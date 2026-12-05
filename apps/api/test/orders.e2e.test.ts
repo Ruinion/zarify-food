@@ -1,6 +1,7 @@
 import type { INestApplication } from "@nestjs/common";
 import type { PrismaClient } from "@prisma/client";
 import request from "supertest";
+import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DEMO } from "../prisma/seed";
 import { DispatchService } from "../src/orders/dispatch.service";
@@ -649,7 +650,7 @@ describe("chat", () => {
     expect((await admin.get(chat).expect(200)).body.messages).toHaveLength(2);
 
     // A photo: upload it, then send its name, with or without text.
-    const png = Buffer.from("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000100e221bc330000000049454e44ae426082", "hex");
+    const png = await sharp({ create: { width: 1, height: 1, channels: 4, background: "#0000" } }).png().toBuffer();
     const up = (await request(app.getHttpServer()).post("/v1/chat/uploads").set("Authorization", `Bearer ${courier.token}`).attach("file", png, "door.png").expect(201)).body;
     expect(up.name).toMatch(/^[a-f0-9]{32}\.png$/);
     await request(app.getHttpServer()).post("/v1/chat/uploads").attach("file", png, "door.png").expect(401);
@@ -728,7 +729,7 @@ describe("uploads", () => {
     const partner = await login(app, DEMO.partner);
     const stranger = await login(app, "+998905557001");
     const store = await storeWithItems("platan");
-    const png = Buffer.from("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000100e221bc330000000049454e44ae426082", "hex");
+    const png = await sharp({ create: { width: 1, height: 1, channels: 4, background: "#0000" } }).png().toBuffer();
     const url = `/v1/partner/stores/${store.id}/uploads`;
     const server = app.getHttpServer();
     const up = (who: { token: string }, data: Buffer, name: string) => request(server).post(url).set("Authorization", `Bearer ${who.token}`).attach("file", data, name);
@@ -738,13 +739,26 @@ describe("uploads", () => {
     const path = new URL(res.body.url).pathname;
     const got = await request(server).get(path).expect(200);
     expect(got.headers["content-type"]).toBe("image/png");
-    expect(Buffer.compare(got.body as Buffer, png)).toBe(0);
+    expect(await sharp(got.body as Buffer).metadata()).toMatchObject({ format: "png", width: 1, height: 1 });
+
+    // A big photo is scaled down and loses its metadata (EXIF can say where it was taken).
+    const photo = await sharp({ create: { width: 4000, height: 3000, channels: 3, background: "#c96" } })
+      .jpeg()
+      .withExif({ IFD0: { Make: "Phone", ImageDescription: "home" } })
+      .toBuffer();
+    expect((await sharp(photo).metadata()).exif).toBeDefined();
+    const big = await request(server).get(new URL((await up(partner, photo, "photo.jpg").expect(201)).body.url).pathname).expect(200);
+    const meta = await sharp(big.body as Buffer).metadata();
+    expect(meta).toMatchObject({ format: "jpeg", width: 1600, height: 1200 });
+    expect(meta.exif).toBeUndefined();
+    // A PNG signature followed by junk can't be decoded.
+    expect((await up(partner, Buffer.concat([png.subarray(0, 16), Buffer.alloc(64, 7)]), "x.png").expect(400)).body.code).toBe("file_type_not_allowed");
 
     // A script renamed to .png is refused; so are strangers and missing files.
     expect((await up(partner, Buffer.from("<script>alert(1)</script>"), "x.png").expect(400)).body.code).toBe("file_type_not_allowed");
     expect((await up(stranger, png, "dish.png").expect(403)).body.code).toBe("not_store_staff");
     expect((await partner.post(url).expect(400)).body.code).toBe("file_required");
-    expect((await up(partner, Buffer.concat([png, Buffer.alloc(5 * 1024 * 1024)]), "big.png").expect(400)).body.code).toBe("file_too_large");
+    expect((await up(partner, Buffer.concat([png, Buffer.alloc(10 * 1024 * 1024)]), "big.png").expect(400)).body.code).toBe("file_too_large");
     await request(server).get("/v1/files/..%2F..%2Fetc%2Fpasswd").expect(404);
     await request(server).get("/v1/files/0123456789abcdef0123456789abcdef.png").expect(404);
   });

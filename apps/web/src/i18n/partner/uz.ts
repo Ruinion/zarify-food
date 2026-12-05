@@ -23,7 +23,7 @@ const partner: PartnerDict = {
     deleteCategoryConfirm: "«{{name}}» kategoriyasi o'chirilsinmi?", emptyCategory: "Kategoriyada taom yo'q",
     addItem: "Qo'shish", newItem: "Yangi pozitsiya", editItem: "Pozitsiya", deleteItem: "Pozitsiyani o'chirish", deleteItemConfirm: "«{{name}}» menyudan o'chirilsinmi?",
     name: "Nomi", description: "Tavsif", weight: "Og'irligi yoki hajmi", weightHint: "Masalan: 450 g, 0,5 l", price: "Narxi", unit: "Sotiladi",
-    units: { pcs: "donalab", kg: "tortib (narx 1 kg uchun)" }, image: "Rasm", upload: "Rasm yuklash", uploading: "Yuklanmoqda…", imageHint: "5 MB gacha JPEG, PNG yoki WebP yuklang yoki https://… havolani qo'ying",
+    units: { pcs: "donalab", kg: "tortib (narx 1 kg uchun)" }, image: "Rasm", upload: "Rasm yuklash", uploading: "Yuklanmoqda…", imageHint: "10 MB gacha JPEG, PNG yoki WebP yuklang yoki https://… havolani qo'ying",
     emoji: "Emoji", available: "Mavjud", inStock: "Bor", outOfStock: "Yo'q", moveUp: "Yuqoriga", moveDown: "Pastga", search: "Menyudan qidirish",
     langs: { ru: "Русский", en: "English", uz: "O'zbekcha", fa: "فارسی" }, required: "majburiy", optional: "ixtiyoriy", empty: "Menyu bo'sh: kategoriya qo'shing",
     saved: "Saqlandi", deleted: "O'chirildi",

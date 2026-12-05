@@ -28,7 +28,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Courier sign-up: customers apply in the app (name, vehicle), wait for review (and can withdraw), admins approve in the admin web and the courier gets a push.
 - Chat: customer ↔ courier about an order (open while a courier is assigned, then read-only), and support chat for every user, answered from the admin web; live updates, pushes and unread counts.
 - Favourite venues per user.
-- Picture uploads for venues (JPEG, PNG, WebP up to 5 MB, type checked from the file itself), stored on the server's disk and served by the API.
+- Picture uploads for venues (JPEG, PNG, WebP up to 10 MB, type checked from the file itself; re-encoded on the server: turned upright, scaled to 1600 px at most, metadata such as GPS location removed), stored on the server's disk and served by the API.
 - 22 end-to-end API tests, 29 unit tests (27 shared, 2 API).
 
 **Admin web (Next.js, `apps/web` → `/admin`)**
@@ -62,7 +62,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 ## Left
 
 **Next**
-- Object storage (S3-compatible) for uploads once there is more than one API server; image resizing.
+- Object storage (S3-compatible) for uploads once there is more than one API server.
 - Admin web, later: delivery zones (polygons) and per-zone tariffs, live map.
 
 **Server**

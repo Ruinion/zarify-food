@@ -20,7 +20,7 @@ const partner = {
     deleteCategoryConfirm: "Удалить категорию «{{name}}»?", emptyCategory: "В категории нет блюд",
     addItem: "Добавить", newItem: "Новая позиция", editItem: "Позиция", deleteItem: "Удалить позицию", deleteItemConfirm: "Удалить «{{name}}» из меню?",
     name: "Название", description: "Описание", weight: "Вес или объём", weightHint: "Например: 450 г, 0,5 л", price: "Цена", unit: "Продаётся",
-    units: { pcs: "поштучно", kg: "на вес (цена за кг)" }, image: "Фото", upload: "Загрузить фото", uploading: "Загружаем…", imageHint: "Загрузите JPEG, PNG или WebP до 5 МБ или вставьте ссылку https://…",
+    units: { pcs: "поштучно", kg: "на вес (цена за кг)" }, image: "Фото", upload: "Загрузить фото", uploading: "Загружаем…", imageHint: "Загрузите JPEG, PNG или WebP до 10 МБ или вставьте ссылку https://…",
     emoji: "Эмодзи", available: "В наличии", inStock: "Есть", outOfStock: "Нет", moveUp: "Выше", moveDown: "Ниже", search: "Поиск по меню",
     langs: { ru: "Русский", en: "English", uz: "O'zbekcha", fa: "فارسی" }, required: "обязательно", optional: "необязательно", empty: "Меню пустое: добавьте категорию",
     saved: "Сохранено", deleted: "Удалено",
