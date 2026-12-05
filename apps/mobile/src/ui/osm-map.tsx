@@ -77,7 +77,12 @@ export default function OsmMap({ center, zoom = 16, markers = [], line, fit, pic
     for (const mk of markers) {
       const icon = L.divIcon({ className: "zf-marker", html: `<span>${mk.emoji}</span>`, iconSize: [36, 36], iconAnchor: [18, 18] });
       const marker = L.marker([mk.lat, mk.lng], { icon, title: mk.label ?? "", keyboard: false }).addTo(g);
-      if (mk.label) marker.bindTooltip(mk.label, { direction: "top", offset: [0, -16] });
+      if (mk.label) {
+        // Text, never HTML: streets and names are typed by users.
+        const tip = document.createElement("span");
+        tip.textContent = mk.label;
+        marker.bindTooltip(tip, { direction: "top", offset: [0, -16] });
+      }
     }
     const key = markers.map((m) => m.id).join("|");
     if (fit && markers.length > 1 && key !== fitted.current) {

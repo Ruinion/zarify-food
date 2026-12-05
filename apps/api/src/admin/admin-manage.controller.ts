@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, UseInterceptors } from "@nestjs/common";
 import { Currency, Prisma } from "@prisma/client";
-import { cityTariff, type Tariff } from "@zarify/shared";
+import { ACTIVE_STATUSES, cityTariff, type Tariff } from "@zarify/shared";
 import { z } from "zod";
 import { Auth } from "../auth/auth.guard";
 import { bad, notFound, parse } from "../common/http";
@@ -201,6 +201,38 @@ export class AdminManageController {
   }
 
   // ---------- audit ----------
+
+  // ---------- live map ----------
+
+  /** A city's map: online couriers with their last position, venues, and delivery orders in progress. */
+  @Get("map")
+  async map(@Query() query: unknown) {
+    const q = parse(z.object({ city: z.string() }), query);
+    const city = await this.prisma.city.findUnique({ where: { id: q.city }, select: { id: true, lat: true, lng: true } });
+    if (!city) throw notFound("city_not_found");
+    const [couriers, stores, orders] = await Promise.all([
+      this.prisma.courier.findMany({
+        where: { online: true, lat: { not: null }, lng: { not: null }, OR: [{ cityId: city.id }, { cityId: null, store: { cityId: city.id } }] },
+        select: { userId: true, kind: true, lat: true, lng: true, locationAt: true, user: { select: { name: true, phone: true } }, store: { select: { name: true } } },
+      }),
+      this.prisma.store.findMany({ where: { cityId: city.id }, select: { id: true, name: true, lat: true, lng: true, isOpen: true } }),
+      this.prisma.order.findMany({
+        where: { cityId: city.id, fulfillment: "delivery", status: { in: [...ACTIVE_STATUSES] } },
+        orderBy: { createdAt: "asc" },
+        select: { id: true, number: true, status: true, address: true, storeId: true, courierId: true, createdAt: true },
+      }),
+    ]);
+    const busy = new Map(orders.filter((o) => o.courierId).map((o) => [o.courierId!, o.number]));
+    return {
+      city,
+      couriers: couriers.map((c) => ({ ...c, orderNumber: busy.get(c.userId) ?? null })),
+      stores,
+      orders: orders.map(({ address, ...o }) => {
+        const a = address as { street?: string; lat?: number; lng?: number } | null;
+        return { ...o, address: a && typeof a.lat === "number" && typeof a.lng === "number" ? { street: a.street ?? "", lat: a.lat, lng: a.lng } : null };
+      }),
+    };
+  }
 
   @Get("audit")
   async audit(@Query() query: unknown) {

@@ -500,6 +500,14 @@ describe("dispatch", () => {
     const seen = (await customer.get(`/v1/orders/${o.id}`).expect(200)).body.courier;
     expect(seen).toEqual({ user: { name: "Elsewhere" }, vehicle: "", location: { lat: store.lat, lng: store.lng, at: expect.any(String) } });
     expect((await admin.get(`/v1/orders/${o.id}`).expect(200)).body.courier.cashLimit).toBe(10_000_000);
+    // Admins see the courier, the venue and the order on the city's live map.
+    const map = (await admin.get(`/v1/admin/map?city=${store.cityId}`).expect(200)).body;
+    expect(map.couriers.find((x: { userId: string }) => x.userId === c.user.id)).toMatchObject({ lat: store.lat, orderNumber: o.number, user: { name: "Elsewhere" } });
+    expect(map.orders.find((x: { id: string }) => x.id === o.id)).toMatchObject({ storeId: store.id, courierId: c.user.id, address: { lat: ADDRESS.lat, lng: ADDRESS.lng } });
+    expect(map.stores.some((x: { id: string }) => x.id === store.id)).toBe(true);
+    expect((await admin.get("/v1/admin/map?city=termez").expect(200)).body.orders).toEqual([]);
+    await admin.get("/v1/admin/map?city=nowhere").expect(404);
+    await customer.get(`/v1/admin/map?city=${store.cityId}`).expect(403);
     // A position the phone stopped updating is hidden.
     await prisma.courier.update({ where: { userId: c.user.id }, data: { locationAt: new Date(Date.now() - 11 * 60_000) } });
     expect((await customer.get(`/v1/orders/${o.id}`).expect(200)).body.courier.location).toBeNull();

@@ -219,3 +219,19 @@ label.btn { display: inline-flex; align-items: center; white-space: nowrap; curs
 .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 4px 12px; font-size: 13px; cursor: pointer; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip:hover { border-color: var(--primary); color: var(--primary); }
 .threads-col { min-width: 0; }
+.osm-map { width: 100%; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #e8e4dc; z-index: 0; }
+.osm-map.loading { height: 480px; }
+.osm-map.editing { cursor: crosshair; }
+.zf-marker { display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,.3); font-size: 18px; }
+.zf-marker.faded { opacity: .45; }
+.zf-marker.ring-good { box-shadow: 0 0 0 3px #16a34a, 0 2px 6px rgba(0,0,0,.3); }
+.zf-marker.ring-warn { box-shadow: 0 0 0 3px #d97706, 0 2px 6px rgba(0,0,0,.3); }
+.zf-marker.ring-bad { box-shadow: 0 0 0 3px #dc2626, 0 2px 6px rgba(0,0,0,.3); }
+.zf-vertex { background: #fff; border: 3px solid #d97706; border-radius: 50%; cursor: move; }
+.map-layout { display: grid; grid-template-columns: 1fr 320px; gap: 16px; align-items: start; }
+@media (max-width: 1000px) { .map-layout { grid-template-columns: 1fr; } }
+.map-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.map-side ul { list-style: none; margin: 0; padding: 0; }
+.map-side li button { display: flex; gap: 8px; width: 100%; text-align: start; background: none; border: 0; border-radius: 8px; padding: 6px 8px; cursor: pointer; font: inherit; color: inherit; }
+.map-side li button:hover { background: var(--bg); }
+.map-side h2 { font-size: 15px; margin: 0 0 8px; }
