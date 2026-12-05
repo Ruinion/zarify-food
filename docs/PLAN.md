@@ -3,8 +3,9 @@
 Food and grocery delivery platform: restaurants **and** shops, delivered by **platform couriers** or the **store's own couriers**.
 Payments: **cash on delivery is primary**, **card is secondary** (provider not chosen yet — integration is behind an adapter).
 Languages: **Russian, Farsi (RTL), English**.
+Launch market (from prototype): **Samarkand, Uzbekistan** — phone `+998`, halal-only venues, Islamic-geometric visual style.
 
-> Status: draft v0.1. The UI prototype (`ZarifyFood.html`) is not yet in the repo — screens below will be aligned to it once added under `docs/prototype/`.
+> Status: draft v0.2 — aligned with the interactive prototype [`docs/prototype/ZarifyFood.html`](prototype/ZarifyFood.html) (open in a browser; demo logins: any number = customer, `22 222 22 22` = courier, `33 333 33 33` = partner).
 
 ---
 
@@ -50,17 +51,18 @@ packages/
 
 **Entities**: User, Customer, Address, Partner (type: `restaurant` | `shop`), Store (branch with location & hours), Menu → Category → Item → ModifierGroup → Modifier, Cart, Order, OrderItem, Payment, Courier, CourierShift, DeliveryZone, Tariff, Promo, Review, Payout, CashLedgerEntry, SupportTicket, AuditLog.
 
-### Order lifecycle
+### Order lifecycle (matches prototype)
 
 ```
-created ──► accepted_by_store ──► preparing ──► ready_for_pickup ──► picked_up ──► delivered
-   │               │                  │                │                 │
-   └──► cancelled ◄┴──────────────────┴────────────────┘                 └──► failed_delivery
-   (card only) awaiting_payment ──► created
-   rejected_by_store (from created)
+delivery:  placed ──► cooking ──► ready ──► picked_up ──► delivered
+pickup:    placed ──► cooking ──► ready ──────────────► delivered (store hands over)
+card only: awaiting_payment ──► placed
+placed ──► rejected (store) | cancelled (customer, free — only before cooking)
+cooking/ready ──► cancelled (store/admin)      picked_up ──► failed_delivery
 ```
 
-- Courier assignment runs in parallel from `accepted_by_store` (or at `preparing`, configurable per store by prep time).
+- "Cooking" means "assembling" for shops.
+- Courier offer goes out once the store accepts (`cooking`); courier flow: accept → "I've arrived" → "Picked up" (when `ready`) → "Delivered · collected $X cash".
 - **Delivery mode per store**: `platform` (dispatch to platform couriers) or `own` (store assigns its own courier from Partner app/web). Store can fall back to platform couriers if enabled.
 - State machine lives in `packages/shared` and is enforced on the server; every transition is audit-logged with actor.
 
@@ -77,23 +79,42 @@ created ──► accepted_by_store ──► preparing ──► ready_for_pick
 - **Cash risk controls**: courier cash limit (stops new cash orders when reached), cash hand-in flow at hub/admin, daily reconciliation, customer cash-order limit for new/no-show users, OTP-confirmed phone required for cash.
 - Money stored as integer minor units + currency code; never floats.
 
+### Pricing (prototype defaults, admin-configurable per zone)
+
+- Delivery fee: $0.49 base incl. 1.5 km, +$0.30/km after; **free from $20** subtotal or if store has free delivery.
+- Service fee $0.29 (delivery only). Store minimum order. Tips 0 / 0.5 / 1 / 2 — 100% to courier.
+- Promo codes: percent with cap (`ZARIFY10` −10% max $5, `JUMA15` Friday −15% max $6) or free delivery (`DOSTAVKA`).
+- Platform commission 15% of store revenue, weekly payouts to store bank account.
+- Courier pay: $1.50 per delivery + tips; cash handed in at end of shift.
+- Implemented in `packages/shared/src/pricing.ts`.
+
 ### Dispatch (platform couriers)
 
 1. Candidate couriers: online, in zone, within radius of store (Redis GEO), under cash limit if cash order.
-2. Score by distance/ETA, current load, rating; offer to best courier with 30 s timeout, then next.
+2. Score by distance/ETA, current load, rating; offer to best courier with 30 s timeout ("Skip" hides it for 60 s), then next.
 3. Admin can manually assign/reassign. Batching (2 orders per trip) — Phase 2.
 
-## 4. Features per app (MVP)
+## 4. Features per app (MVP) — from prototype
 
-**Customer**: phone OTP login · address with map pin · store list by category (restaurants / shops) and search · store page, menu, modifiers · cart (single store) · checkout: delivery fee, cash with change / card · live order tracking with courier on map · order history, repeat order · ratings · push notifications · language switch ru/fa/en.
+**Customer**
+- Phone OTP login (+998), name; guest browsing allowed, login required at checkout.
+- Home: address picker, search, **Restaurants / Shops** switch, promo banners (Iftar sets, first-order, Friday), category row (plov, shashlik, somsa, soups, burgers, pizza, bakery, desserts, coffee, iftar), filters (4.6+, fast, free delivery, deals, cheap) and sort (recommended, rating, time, price), "fast delivery" carousel, active-order card.
+- Venue page: hero, rating/ETA/fee/min-order/halal stats, promo hint, sticky category tabs with scroll-spy, item grid with old/discounted price, stop-listed items greyed out.
+- Item sheet: photo, description, weight, halal / no-alcohol badges, stepper; weight items in 0.5 kg steps; favourite dishes.
+- Cart: **single venue** (switching venue asks to clear the cart), min-order check, "add $X for free delivery".
+- Checkout: delivery / pickup, address with entrance/floor/flat/intercom, "leave at door", ASAP or hourly time slot, shops: if item missing → call / replace / remove, **payment: cash (main) / card**, promo code, tip, comment, price breakdown.
+- Tracking: progress bar + timeline with times, ETA, courier card with masked call and chat, cancel (only before cooking, with reason), rate food + courier with tags, repeat order, support.
+- Orders history, favourites (venues and dishes), saved addresses ("Home", "Work"), map with reverse geocoding, support FAQ + chat, language, theme.
 
-**Courier**: login (approved by admin or store) · go online/offline, shift · incoming offer with accept/decline · navigate to store → customer (deep link to maps) · status buttons (arrived, picked up, delivered) · cash collected confirmation, cash balance & hand-in · earnings history · background location.
+**Courier**: online/offline toggle · today earnings KPI · offer cards with 30 s countdown, accept / skip · active order: go to venue → "I've arrived" → wait → "Picked up" → navigate to customer → "Delivered, collected $X" · call customer / venue · earnings by day chart and history · profile (vehicle, status, shift, acceptance rate) · courier support chat · background location.
 
-**Partner app**: new-order alert (loud sound), accept/reject with prep time · order queue Kanban · mark ready · stop-list (item unavailable) · pause store · assign own courier.
+**Partner app**: open/closed toggle · order tabs New / Cooking / Ready / History with counters · loud alert for new orders · accept / reject · "Ready — call courier" · hand-over for pickup orders · courier status on ready orders · stop-list toggles per item · stats (revenue, orders, average check, rating, orders by hour, top items, commission & payout) · assign own courier (own-delivery stores).
 
-**Partner web**: menu editor with photos & modifiers · opening hours · branches · staff & roles · own couriers · order history, reports, payouts and cash reconciliation.
+**Partner web**: menu editor with photos, weights, units (pcs/kg), categories · opening hours incl. Friday prayer break (12:30–13:30) · halal certificate & expiry · branches · staff & roles · own couriers · order history, reports, payouts and cash reconciliation.
 
-**Admin web**: partner onboarding & approval · courier onboarding, documents, cash limits · delivery zones (polygon editor) & tariffs · live order monitor & map · manual dispatch · refunds/cancellations · promos · users & bans · finance: ledgers, payouts, cash hand-ins · roles & audit log.
+**Admin web**: partner onboarding & approval (halal certificate check) · courier onboarding, documents, cash limits · delivery zones (polygon editor) & tariffs · promo codes · live order monitor & map · manual dispatch · refunds/cancellations · users & bans · support chat inbox · finance: ledgers, payouts, cash hand-ins · roles & audit log.
+
+**Visual identity**: 3 themes — Registan (default, `#147A99`), Emerald, Garnet — with an 8-point-star geometric pattern on headers; tokens in `packages/shared/src/theme.ts`.
 
 ## 5. Phases
 
@@ -106,13 +127,15 @@ created ──► accepted_by_store ──► preparing ──► ready_for_pick
 | **4. Launch** | Store submissions, load tests, security review, pilot city | 2–3 wks |
 | Later | Promos engine, batching, scheduled orders, loyalty, chat, analytics |
 
-## 6. Open questions
+## 6. Decisions & open questions
 
-1. Launch country/city and currency (drives card provider, SMS provider, maps provider, legal).
-2. Maps provider: Google vs. Mapbox vs. local (coverage in target city).
-3. SMS/OTP provider.
-4. Commission model: % of order, fixed fee, delivery fee split, courier pay formula.
-5. Can one cart mix items from several stores? (Plan assumes **no**.)
-6. Shops: do they need inventory/stock counts and weight-based items, or just availability toggles?
-7. Own-courier stores: who holds their collected cash — store or platform?
-8. Brand assets / final design (prototype → design system).
+Decided (from prototype): Samarkand launch · single-venue cart · weight items (kg) for shops · 15% commission · pricing above · halal-only catalog.
+
+Open:
+1. **Languages**: prototype offers Russian / O'zbekcha / English, but the brief says Russian / Farsi / English — confirm the set (Uzbek too?).
+2. **Currency**: prototype shows USD; real launch in Uzbekistan would be UZS (no minor units in practice) — confirm.
+3. **Card provider**: for Uzbekistan the usual options are Payme, Click, Uzum Bank (Uzcard/Humo) + Visa/Mastercard via a local acquirer.
+4. **Maps**: prototype uses OpenStreetMap + Nominatim; production needs Google / Yandex / 2GIS (coverage & geocoding quality in Samarkand).
+5. SMS/OTP provider (e.g. Eskiz, Play Mobile).
+6. Own-courier stores: who keeps the cash collected by their couriers — store or platform?
+7. Scheduled orders: how far ahead (prototype: next 8 hours)?

@@ -5,7 +5,7 @@ import type { OrderStatus } from "./order.js";
 export type PaymentMethod = "cash" | "card";
 
 export function initialOrderStatus(method: PaymentMethod): OrderStatus {
-  return method === "card" ? "awaiting_payment" : "created";
+  return method === "card" ? "awaiting_payment" : "placed";
 }
 
 export interface CashDetails {
