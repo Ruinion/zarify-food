@@ -7,9 +7,8 @@ import { ACTIVE_STATUSES } from "@zarify/shared";
 import { api, type City, type Order, type StoreCard as StoreCardT } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useAuth, useSettings } from "../../lib/state";
-import { Card, Chip, Empty, Gradient, Li, Loading, Logo, PatternBg, Photo, Row, Sheet, T } from "../../ui/kit";
+import { Card, Chip, Empty, Gradient, Li, Loading, Logo, PatternBg, Photo, Row, Sheet, T, useTheme } from "@zarify/app-kit";
 import { CartBar, StoreCard } from "../../ui/parts";
-import { useTheme } from "../../ui/theme";
 
 const CATS: [string, string][] = [["plov", "🍚"], ["shashlik", "🍢"], ["somsa", "🥟"], ["soup", "🍲"], ["burger", "🍔"], ["pizza", "🍕"], ["bake", "🥐"], ["dessert", "🍰"], ["coffee", "☕"], ["iftar", "🌙"]];
 type Sort = "rec" | "rating" | "time" | "price";

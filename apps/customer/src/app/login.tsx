@@ -5,8 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, ApiError, type User } from "../lib/api";
 import { errorText, useT } from "../lib/i18n";
 import { useAuth } from "../lib/state";
-import { Bar, Btn, Hint, Logo, Opt, Row, T } from "../ui/kit";
-import { useTheme } from "../ui/theme";
+import { Bar, Btn, Hint, Logo, Opt, Row, T, useTheme } from "@zarify/app-kit";
 
 /** Country codes offered at sign-in: Uzbekistan, Russia, Afghanistan, Tajikistan. */
 const CODES = ["+998", "+7", "+93", "+992"];

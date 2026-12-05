@@ -4,15 +4,14 @@ import type { ReactNode } from "react";
 import { ActivityIndicator, Modal, Pressable, type StyleProp, StyleSheet, Text, type TextStyle, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, G, LinearGradient, Path, Pattern, Rect, Stop, Circle } from "react-native-svg";
-import { useT } from "../lib/i18n";
-import { useTheme } from "./theme";
+import { useDir, useTheme } from "./context";
 
 /** Text that follows the UI direction (right-aligned in Farsi). */
 export function T({ style, children, numberOfLines, bold, muted, size }: {
   style?: StyleProp<TextStyle>; children: ReactNode; numberOfLines?: number; bold?: boolean | 600 | 700 | 800; muted?: boolean; size?: number;
 }) {
   const th = useTheme();
-  const { start } = useT();
+  const { start } = useDir();
   const weight = bold === true ? "700" : bold ? (String(bold) as TextStyle["fontWeight"]) : "400";
   return (
     <Text numberOfLines={numberOfLines} style={[{ color: muted ? th.muted : th.text, fontSize: size ?? 15, fontWeight: weight, textAlign: start }, style]}>
@@ -133,7 +132,7 @@ export function Row({ children, style, gap = 12 }: { children: ReactNode; style?
 /** List row: icon, title, subtitle, optional right side. */
 export function Li({ icon, title, sub, right, onPress, last }: { icon?: string; title: ReactNode; sub?: ReactNode; right?: ReactNode; onPress?: () => void; last?: boolean }) {
   const th = useTheme();
-  const { rtl } = useT();
+  const { rtl } = useDir();
   return (
     <Pressable onPress={onPress} disabled={!onPress} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 13, borderBottomWidth: last ? 0 : 1, borderBottomColor: th.line }}>
       {icon ? (
@@ -199,7 +198,7 @@ export function Stepper({ qty, label, onInc, onDec, light }: { qty: number; labe
 export function Bar({ title, back = true, right }: { title?: string; back?: boolean; right?: ReactNode }) {
   const th = useTheme();
   const insets = useSafeAreaInsets();
-  const { rtl } = useT();
+  const { rtl } = useDir();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingBottom: 10, paddingTop: insets.top + 10, backgroundColor: th.card, borderBottomWidth: 1, borderBottomColor: th.line, minHeight: 56 }}>
       {back ? <IconBtn icon={rtl ? "›" : "‹"} onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} /> : <View style={{ width: 36 }} />}
@@ -251,7 +250,7 @@ export function Loading() {
 export function Sheet({ visible, onClose, children }: { visible: boolean; onClose: () => void; children: ReactNode }) {
   const th = useTheme();
   const insets = useSafeAreaInsets();
-  const { rtl } = useT();
+  const { rtl } = useDir();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={{ flex: 1, justifyContent: "flex-end", direction: rtl ? "rtl" : "ltr" }}>

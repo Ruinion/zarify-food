@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { api, type Address, setApiToken, setOnUnauthorized, type User } from "./api";
 import { deviceLocale, i18next } from "./i18n";
-import { jsonStorage, tokenStorage } from "./storage";
+import { jsonStorage, tokenStorage } from "@zarify/app-kit";
 
 // ---------- settings: language, theme, current address ----------
 

@@ -5,8 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LOCALE_NAMES, LOCALES, THEMES, type ThemeName } from "@zarify/shared";
 import { useT } from "../../lib/i18n";
 import { useAuth, useSettings } from "../../lib/state";
-import { Btn, Card, Li, PatternBg, Row, Sheet, T } from "../../ui/kit";
-import { useTheme } from "../../ui/theme";
+import { Btn, Card, Li, PatternBg, Row, Sheet, T, useTheme } from "@zarify/app-kit";
 
 export default function Profile() {
   const th = useTheme();

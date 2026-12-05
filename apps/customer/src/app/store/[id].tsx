@@ -6,11 +6,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { deliveryFee, DEFAULT_TARIFF } from "@zarify/shared";
 import { api, type MenuItem, type StoreDetail } from "../../lib/api";
 import { useT } from "../../lib/i18n";
-import { Empty, Hint, IconBtn, Loading, Photo, Row, Stepper, T } from "../../ui/kit";
+import { Empty, Hint, IconBtn, Loading, Photo, Row, Stepper, T, useMoney, useTheme } from "@zarify/app-kit";
 import { distanceKm, etaWindow } from "../../lib/geo";
 import { useSettings } from "../../lib/state";
 import { CartBar, ItemSheet, qtyLabel, SwapSheet, useCartControls } from "../../ui/parts";
-import { useMoney, useTheme } from "../../ui/theme";
 
 export default function StoreScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

@@ -6,8 +6,7 @@ import type { CurrencyCode } from "@zarify/shared";
 import type { MenuItem, StoreCard as StoreCardT } from "../lib/api";
 import { useT } from "../lib/i18n";
 import { cartCount, cartSubtotal, useCart } from "../lib/state";
-import { Btn, Photo, Row, Sheet, Stepper, T } from "./kit";
-import { useMoney, useTheme } from "./theme";
+import { Btn, Photo, Row, Sheet, Stepper, T, useMoney, useTheme } from "@zarify/app-kit";
 
 export function qtyLabel(q: number, unit: "pcs" | "kg", locale: string) {
   return unit === "kg" ? `${q.toLocaleString(locale === "uz" ? "uz-Latn" : locale)} kg` : q.toLocaleString(locale === "uz" ? "uz-Latn" : locale);

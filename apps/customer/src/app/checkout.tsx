@@ -7,8 +7,7 @@ import { api, ApiError, type Order, type OrderInput, type Quote, type StoreDetai
 import { distanceKm, etaWindow } from "../lib/geo";
 import { errorText, useT } from "../lib/i18n";
 import { useCart, useSettings } from "../lib/state";
-import { Bar, Btn, Card, Hint, Li, Loading, Opt, Row, Sheet, SumRow, T } from "../ui/kit";
-import { useMoney, useTheme } from "../ui/theme";
+import { Bar, Btn, Card, Hint, Li, Loading, Opt, Row, Sheet, SumRow, T, useMoney, useTheme } from "@zarify/app-kit";
 
 type Mode = "delivery" | "pickup";
 const TIPS_MINOR = [0, 50, 100, 200];

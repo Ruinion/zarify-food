@@ -7,9 +7,8 @@ import { api, type StoreDetail } from "../../lib/api";
 import { distanceKm } from "../../lib/geo";
 import { useT } from "../../lib/i18n";
 import { cartSubtotal, useAuth, useCart, useSettings } from "../../lib/state";
-import { Bar, Btn, Card, Chip, Empty, Hint, Loading, Photo, Row, Stepper, SumRow, T } from "../../ui/kit";
+import { Bar, Btn, Card, Chip, Empty, Hint, Loading, Photo, Row, Stepper, SumRow, T, useMoney, useTheme } from "@zarify/app-kit";
 import { qtyLabel } from "../../ui/parts";
-import { useMoney, useTheme } from "../../ui/theme";
 
 export default function CartScreen() {
   const th = useTheme();

@@ -5,9 +5,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, type StoreCard as StoreCardT } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useSettings } from "../../lib/state";
-import { Chip, Empty, Loading, T } from "../../ui/kit";
+import { Chip, Empty, Loading, T, useTheme } from "@zarify/app-kit";
 import { StoreCard } from "../../ui/parts";
-import { useTheme } from "../../ui/theme";
 
 const POPULAR = ["Плов", "Самса", "Шашлык", "Лагман", "Пицца", "Korzinka", "EVOS", "Platan"];
 

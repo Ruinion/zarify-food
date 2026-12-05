@@ -8,8 +8,7 @@ import { api, type ApiError, type Order } from "../../lib/api";
 import { etaWindow } from "../../lib/geo";
 import { errorText, useT } from "../../lib/i18n";
 import { repeatOrder, statusTitle } from "../../lib/orders";
-import { Btn, Card, Empty, Hint, Li, Loading, Opt, PatternBg, Row, Sheet, SumRow, T } from "../../ui/kit";
-import { useMoney, useTheme } from "../../ui/theme";
+import { Btn, Card, Empty, Hint, Li, Loading, Opt, PatternBg, Row, Sheet, SumRow, T, useMoney, useTheme } from "@zarify/app-kit";
 
 export default function Track() {
   const { id } = useLocalSearchParams<{ id: string }>();

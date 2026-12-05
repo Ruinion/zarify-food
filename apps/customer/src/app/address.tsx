@@ -7,8 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, type Address, type City } from "../lib/api";
 import { useT } from "../lib/i18n";
 import { useAuth, useSettings } from "../lib/state";
-import { Bar, Btn, Card, Chip, Li, Row, T } from "../ui/kit";
-import { useTheme } from "../ui/theme";
+import { Bar, Btn, Card, Chip, Li, Row, T, useTheme } from "@zarify/app-kit";
 
 type Draft = Omit<Address, "id">;
 

@@ -1,44 +1,10 @@
 import type { CurrencyCode, LocalizedText, OrderStatus } from "@zarify/shared";
 
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000/v1";
+import { configureApi } from "@zarify/app-kit";
 
-export class ApiError extends Error {
-  constructor(
-    public status: number,
-    public code: string,
-    public body: Record<string, unknown> = {},
-  ) {
-    super(code);
-  }
-}
+export { api, ApiError, setApiToken, setOnUnauthorized } from "@zarify/app-kit";
 
-let token: string | null = null;
-let onUnauthorized: (() => void) | null = null;
-export function setApiToken(t: string | null) {
-  token = t;
-}
-export function setOnUnauthorized(fn: () => void) {
-  onUnauthorized = fn;
-}
-
-export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-  let res: Response;
-  try {
-    res = await fetch(`${API_URL}${path}`, {
-      method: init.method ?? (init.body ? "POST" : "GET"),
-      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: init.body ? JSON.stringify(init.body) : undefined,
-    });
-  } catch {
-    throw new ApiError(0, "network");
-  }
-  const data = res.status === 204 ? null : await res.json().catch(() => null);
-  if (!res.ok) {
-    if (res.status === 401 && token) onUnauthorized?.();
-    throw new ApiError(res.status, data?.code ?? "generic", data ?? {});
-  }
-  return data as T;
-}
+configureApi(process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000/v1");
 
 // ---- API types (what the customer app uses) ----
 

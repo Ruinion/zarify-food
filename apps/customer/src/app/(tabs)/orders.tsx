@@ -5,8 +5,7 @@ import { ACTIVE_STATUSES } from "@zarify/shared";
 import { api, type Order } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useAuth } from "../../lib/state";
-import { Bar, Btn, Empty, Loading, Row, T } from "../../ui/kit";
-import { useMoney, useTheme } from "../../ui/theme";
+import { Bar, Btn, Empty, Loading, Row, T, useMoney, useTheme } from "@zarify/app-kit";
 import { repeatOrder, statusTitle } from "../../lib/orders";
 
 export default function Orders() {

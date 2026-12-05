@@ -5,6 +5,7 @@
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
     "@tanstack/react-query": "^5.108.4",
+    "@zarify/app-kit": "workspace:*",
     "@zarify/shared": "workspace:*",
     "expo": "~58.1.1",
     "expo-constants": "~58.0.16",

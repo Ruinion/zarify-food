@@ -5,9 +5,8 @@ import { useEffect } from "react";
 import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useT } from "../lib/i18n";
-import { useAuth } from "../lib/state";
-import { Loading } from "../ui/kit";
-import { useTheme } from "../ui/theme";
+import { KitProvider, Loading, useTheme } from "@zarify/app-kit";
+import { useAuth, useSettings } from "../lib/state";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
@@ -50,11 +49,15 @@ function Root() {
 }
 
 export default function Layout() {
+  const theme = useSettings((st) => st.theme);
+  const locale = useSettings((st) => st.locale);
   return (
-    <SafeAreaProvider>
-      <QueryClientProvider client={queryClient}>
-        <Root />
-      </QueryClientProvider>
-    </SafeAreaProvider>
+    <KitProvider theme={theme} locale={locale}>
+      <SafeAreaProvider>
+        <QueryClientProvider client={queryClient}>
+          <Root />
+        </QueryClientProvider>
+      </SafeAreaProvider>
+    </KitProvider>
   );
 }

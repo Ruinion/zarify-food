@@ -6,7 +6,7 @@ import { ACTIVE_STATUSES } from "@zarify/shared";
 import { api, type Order } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { cartCount, useAuth, useCart } from "../../lib/state";
-import { useTheme } from "../../ui/theme";
+import { useTheme } from "@zarify/app-kit";
 
 const icon = (e: string) =>
   function TabIcon({ focused }: { focused: boolean }) {
