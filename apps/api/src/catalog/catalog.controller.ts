@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Post, Query } from "@nestjs/common";
 import type { User } from "@prisma/client";
-import { deliveryFee } from "@zarify/shared";
+import { deliveryFee, isOpenNow, normalizeHours } from "@zarify/shared";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { distanceKm } from "../common/geo";
@@ -66,7 +66,7 @@ export class CatalogController {
       return {
         id: s.id, slug: s.slug, name: s.name, type: s.partner.type, cuisine: s.cuisine, address: s.address,
         imageUrl: s.imageUrl, rating: s.rating, ratingCount: s.ratingCount, priceLevel: s.priceLevel,
-        minOrder: s.minOrder, freeDelivery: s.freeDelivery, promoText: s.promoText, halal: s.halal, isOpen: s.isOpen,
+        minOrder: s.minOrder, freeDelivery: s.freeDelivery, promoText: s.promoText, halal: s.halal, isOpen: s.isOpen && isOpenNow(normalizeHours(s.hours), city.timezone),
         currency: city.currency, distanceKm: km, etaMinutes: etaMinutes(km), deliveryFeeFrom: deliveryFee(0, km, s.freeDelivery),
       };
     });
@@ -90,7 +90,8 @@ export class CatalogController {
       },
     });
     if (!store) throw notFound("store_not_found");
-    return store;
+    const hours = normalizeHours(store.hours);
+    return { ...store, hours, isOpen: store.isOpen && isOpenNow(hours, store.city.timezone) };
   }
 
   @Get("promos")

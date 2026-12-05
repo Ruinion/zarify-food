@@ -3,7 +3,7 @@
 Next.js web app. One app with a section per role, like the mobile app:
 
 - `/admin`: platform operators (overview, orders, couriers, venues, promo codes).
-- `/partner`: venue owners and managers (planned).
+- `/partner`: venue staff: live order board with sound, menu editor (4 languages), opening hours, staff, own couriers and cash, reports and settlement. Cashiers work orders and the stop-list; owners and managers change the rest; only owners manage staff.
 
 All pages are client components that call the API from the browser, so the API needs CORS (enabled).
 
@@ -16,7 +16,7 @@ cp .env.example .env.local   # NEXT_PUBLIC_API_URL, default http://localhost:300
 pnpm --filter @zarify/web dev  # http://localhost:3001
 ```
 
-Sign in as the demo admin `+998111111111` with the development code `1234`.
+Sign in with the development code `1234` as the demo admin `+998111111111` (goes to `/admin`) or the demo venue owner `+998333333333` (goes to `/partner`).
 
 ## Languages
 

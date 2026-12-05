@@ -1,5 +1,5 @@
 import type { INestApplication } from "@nestjs/common";
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 import request from "supertest";
 import { seed } from "../prisma/seed";
 import { createApp } from "../src/main";
@@ -15,6 +15,8 @@ export async function setupApp() {
   const tables = await prisma.$queryRaw<{ tablename: string }[]>`SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename <> '_prisma_migrations'`;
   await prisma.$executeRawUnsafe(`TRUNCATE ${tables.map((t) => `"${t.tablename}"`).join(", ")} RESTART IDENTITY CASCADE`);
   await seed(prisma);
+  // Tests run at any hour: venues are always open unless a test sets hours itself.
+  await prisma.store.updateMany({ data: { hours: Prisma.DbNull } });
   sessions.clear();
   const app = await createApp();
   app.useLogger(["error"]);
@@ -42,6 +44,7 @@ export async function login(app: INestApplication, phone: string) {
     user: session.user,
     get: (url: string) => request(server).get(url).set("Authorization", `Bearer ${token}`),
     post: (url: string, body: object = {}) => request(server).post(url).set("Authorization", `Bearer ${token}`).send(body),
+    put: (url: string, body: object = {}) => request(server).put(url).set("Authorization", `Bearer ${token}`).send(body),
     patch: (url: string, body: object = {}) => request(server).patch(url).set("Authorization", `Bearer ${token}`).send(body),
     delete: (url: string) => request(server).delete(url).set("Authorization", `Bearer ${token}`),
   };

@@ -45,6 +45,7 @@ pnpm -F @zarify/api test
 | Catalog | `GET cities`, `GET stores?city&type&tag&q&sort&lat&lng`, `GET stores/:idOrSlug`, `GET promos`, `GET/POST/DELETE me/addresses` |
 | Customer orders | `POST orders/quote`, `POST orders`, `GET orders`, `GET orders/:id`, `POST orders/:id/cancel`, `POST orders/:id/rating` |
 | Partner | `GET partner/stores`, `GET partner/stores/:id/summary` (tab counters, today, rating, balance), `GET partner/stores/:id/menu`, `GET partner/stores/:id/orders?tab=new\|work\|ready\|done`, `POST partner/stores/:id/open`, `PATCH partner/stores/:id/items/:itemId` (stop-list), `POST partner/orders/:id/accept\|reject\|ready\|handover\|cancel\|assign`, `GET partner/stores/:id/couriers`, `POST partner/stores/:id/couriers/:courierId/hand-in`, `GET partner/stores/:id/balance` |
+| Partner web (owners/managers) | `GET partner/stores/:id/profile` (incl. your role), `PUT partner/stores/:id/hours`, `POST partner/stores/:id/categories`, `PATCH/DELETE partner/stores/:id/categories/:catId`, `POST partner/stores/:id/items`, `PUT/DELETE partner/stores/:id/items/:itemId`, `GET/POST partner/stores/:id/staff`, `PATCH/DELETE partner/stores/:id/staff/:userId` (owner only), `GET partner/stores/:id/report?from&to`, `GET partner/stores/:id/ledger` |
 | Courier | `GET courier/me`, `POST courier/online`, `POST courier/location`, `GET courier/offers`, `POST courier/orders/:id/accept\|arrived\|pickup\|deliver\|fail`, `GET courier/cash`, `GET courier/earnings` |
 | Admin | `GET admin/summary`, `GET admin/orders?status\|active&storeId&q&page`, `GET admin/orders/:id`, `POST admin/orders/:id/cancel`, `POST admin/orders/:id/assign` (courier or `null`), `GET/POST admin/couriers`, `PATCH admin/couriers/:userId`, `GET admin/couriers/:id/cash`, `POST admin/couriers/:id/hand-in`, `GET admin/stores`, `PATCH admin/stores/:id`, `GET/POST admin/stores/:id/staff`, `DELETE admin/stores/:id/staff/:userId`, `POST admin/stores/:id/settlements` (`to_store`/`from_store`), `GET admin/stores/:id/ledger`, `GET/POST admin/promos`, `PATCH admin/promos/:code`, `PATCH admin/users/:id` |
 
@@ -54,5 +55,5 @@ Errors are `{ code, ... }` with a stable `code` (e.g. `store_closed`, `below_min
 ## Not done yet
 
 Realtime (WebSocket order status and courier location), push notifications, automatic dispatch
-(offers are a pull list today), store hours enforcement, a real SMS provider, PostGIS and OSRM road
+(offers are a pull list today), a real SMS provider, PostGIS and OSRM road
 distance (straight-line distance for now), admin zones/tariffs editing, chat.

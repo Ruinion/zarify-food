@@ -18,7 +18,9 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Admin: overview, order search, order details, cancel, assign or remove a courier; couriers (add, approve, block, cash limit, cash hand-in); venues (open/closed, delivery mode, minimum order, commission, staff, settlement payments and history); promo codes.
 - Settlement ledger written on delivery for all cash cases (platform courier, own courier, pickup).
 - Demo data from the prototype in Russian, English, Uzbek and Farsi; demo accounts.
-- 11 end-to-end API tests, 22 unit tests.
+- Opening hours per weekday (with breaks and past-midnight intervals) enforced at checkout and in the venue list, in the venue's time zone.
+- Partner web API: menu editing, hours, staff with roles (owner, manager, cashier), sales report, settlement history.
+- 12 end-to-end API tests, 26 unit tests.
 
 **Admin web (Next.js, `apps/web` → `/admin`)**
 - Phone sign-in for admins; Russian, Farsi (right-to-left), Uzbek, English.
@@ -27,6 +29,13 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Couriers: add, edit, approve, block, cash limit, accept cash from Zarify couriers.
 - Venues: open/closed, delivery mode, minimum order, commission, staff, balance with Zarify, record payments, settlement history.
 - Promo codes: create, turn on/off.
+
+**Partner web (Next.js, `apps/web` → `/partner`)**
+- Same sign-in page; staff go to their venue, admins can open any venue.
+- Live order board (new, preparing, ready) with accept/reject, assign own courier, ready, hand over, cancel; new-order sound and count in the tab title; history.
+- Menu: categories and items in 4 languages, price, weight, unit (piece or kg), photo link, emoji, order, stop-list.
+- Opening hours per day, several intervals, Friday prayer break, 24/7.
+- Staff: add, change role, remove (owner only). Own couriers and their cash. Reports by day with commission and payout, best sellers, balance with Zarify and its entries.
 
 **Mobile app (one Expo app for all roles; iOS, Android, web)**
 - Opens the section for the user's role; couriers and venue staff can switch to ordering food and back.
@@ -38,14 +47,14 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 ## Left
 
 **Next**
-- Partner web (`/partner` in `apps/web`): menu editing (items, prices, photos, categories), opening hours, staff, own couriers, reports and payouts.
+- Photo upload for menu items (now a link; needs file storage).
 - Admin web, later: add venues and partners, cities, delivery zones and tariffs, users and bans, support, live map, audit log.
 
 **Server**
 - Realtime updates over WebSocket (screens poll every 5 s now).
 - Push notifications (new order for venues, offers for couriers, status for customers).
 - Automatic courier dispatch (offer to the nearest courier with a countdown, then the next); now couriers pick from a list.
-- Opening hours check at checkout (hours are stored, not enforced); scheduled orders released on time.
+- Scheduled orders released to the venue on time.
 - Real SMS provider; rate limits per IP.
 - Card payments (provider not chosen).
 - Courier sign-up and approval flow; courier pay rules (now a fixed amount per delivery).

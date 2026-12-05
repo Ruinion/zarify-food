@@ -1,15 +1,16 @@
 import type { Dict } from "./ru";
+import partner from "./partner/en";
 
 const en: Dict = {
-  app: { edit: "Edit", title: "Zarify — admin", loading: "Loading…", retry: "Retry", save: "Save", cancel: "Cancel", close: "Close", saved: "Saved", search: "Search", all: "All", none: "—", yes: "Yes", no: "No", back: "Back", language: "Language" },
+  app: { edit: "Edit", title: "Zarify", loading: "Loading…", retry: "Retry", save: "Save", cancel: "Cancel", close: "Close", saved: "Saved", search: "Search", all: "All", none: "—", yes: "Yes", no: "No", back: "Back", language: "Language" },
   nav: { dashboard: "Overview", orders: "Orders", couriers: "Couriers", stores: "Venues", promos: "Promo codes", logout: "Sign out" },
   login: {
-    title: "Admin sign-in", phone: "Phone", phoneHint: "International format, e.g. +998901234567",
+    title: "Sign in to Zarify", phone: "Phone", phoneHint: "International format, e.g. +998901234567",
     getCode: "Get code", code: "SMS code", codeSent: "Code sent to {{phone}}", signIn: "Sign in", changePhone: "Different number",
-    notAdmin: "This number has no admin access.",
+    notAdmin: "This number has no access: sign in as venue staff or an admin.",
   },
   errors: {
-    generic: "Something went wrong", network: "Can't reach the server", not_found: "Not found", already_exists: "Already exists",
+    category_not_empty: "Delete or move the dishes in this category first", category_not_found: "Category not found", item_not_found: "Item not found", hours_overlap: "Intervals overlap", hours_invalid: "Invalid time (HH:MM, start ≠ end)", last_owner: "The venue must keep an owner", range_invalid: "Period: 92 days at most", not_store_staff: "You're not staff of this venue", not_own_delivery_order: "A Zarify courier delivers this order", courier_not_in_store: "Not your venue's courier", generic: "Something went wrong", network: "Can't reach the server", not_found: "Not found", already_exists: "Already exists",
     invalid_reference: "Invalid reference", phone_invalid: "Invalid phone number", otp_invalid: "Wrong code",
     otp_expired: "Code expired, request a new one", otp_too_soon: "Wait before requesting again", user_blocked: "User is blocked",
     role_not_allowed: "No access", unauthorized: "Please sign in again", invalid_token: "Please sign in again", validation_error: "Check the fields",
@@ -76,5 +77,6 @@ const en: Dict = {
     maxDiscountHint: "0 means no cap; in the order's currency", weekday: "Weekday", anyDay: "Any day", active: "Active", empty: "No promo codes", created: "Promo code created",
   },
   weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  partner,
 };
 export default en;

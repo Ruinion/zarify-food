@@ -3,6 +3,7 @@ import {
   canTransition, changeDue, courierCanTakeCashOrder, deliveryFee, initialOrderStatus, isRtl, lineTotal, money,
   nextStatuses, priceOrder, storePayout, sum, trackingSteps, transition, TERMINAL_STATUSES,
 } from "./index.js";
+import { isOpenAt, isOpenNow, normalizeHours, validateHours } from "./hours.js";
 
 describe("order state machine", () => {
   it("delivery happy path", () => {
@@ -85,5 +86,36 @@ describe("money & i18n", () => {
   it("farsi is rtl", () => {
     expect(isRtl("fa")).toBe(true);
     expect(isRtl("ru")).toBe(false);
+  });
+});
+
+describe("opening hours", () => {
+  const legacy = normalizeHours({ daily: [["08:00", "23:00"]], fri_break: ["12:30", "13:30"] })!;
+  it("reads the early seed format with the Friday break", () => {
+    expect(legacy.mon).toEqual([["08:00", "23:00"]]);
+    expect(legacy.fri).toEqual([["08:00", "12:30"], ["13:30", "23:00"]]);
+    expect(isOpenAt(legacy, "fri", "12:45")).toBe(false);
+    expect(isOpenAt(legacy, "fri", "13:30")).toBe(true);
+    expect(isOpenAt(legacy, "mon", "07:59")).toBe(false);
+    expect(isOpenAt(legacy, "mon", "23:00")).toBe(false);
+  });
+  it("handles intervals past midnight and closed days", () => {
+    const h = normalizeHours({ sat: [["18:00", "02:00"]] })!;
+    expect(isOpenAt(h, "sat", "23:30")).toBe(true);
+    expect(isOpenAt(h, "sun", "01:59")).toBe(true);
+    expect(isOpenAt(h, "sun", "02:00")).toBe(false);
+    expect(isOpenAt(h, "mon", "12:00")).toBe(false);
+    expect(isOpenAt(null, "mon", "03:00")).toBe(true);
+  });
+  it("uses the venue's time zone", () => {
+    const h = normalizeHours({ daily: [["09:00", "18:00"]] });
+    // 2026-12-07 is a Monday; 05:00 UTC is 10:00 in Samarkand (UTC+5).
+    expect(isOpenNow(h, "Asia/Samarkand", new Date("2026-12-07T05:00:00Z"))).toBe(true);
+    expect(isOpenNow(h, "Europe/Moscow", new Date("2026-12-07T05:00:00Z"))).toBe(false);
+  });
+  it("rejects overlapping or empty intervals", () => {
+    expect(validateHours({ ...legacy, mon: [["08:00", "12:00"], ["11:00", "15:00"]] })).toBe("hours_overlap");
+    expect(validateHours({ ...legacy, tue: [["08:00", "08:00"]] })).toBe("hours_invalid");
+    expect(validateHours(legacy)).toBeNull();
   });
 });

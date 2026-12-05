@@ -1,0 +1,46 @@
+const partner = {
+  nav: { orders: "Заказы", menu: "Меню", hours: "Часы работы", staff: "Сотрудники", couriers: "Курьеры", reports: "Отчёты и выплаты" },
+  store: { choose: "Заведение", open: "Открыто", closed: "Закрыто", closedHint: "Клиенты не могут заказать", none: "Вы не привязаны ни к одному заведению", noneHint: "Попросите владельца добавить вас в сотрудники." },
+  roles: { owner: "Владелец", manager: "Менеджер", cashier: "Кассир" },
+  readOnly: "Изменять может владелец или менеджер.",
+  orders: {
+    columns: { new: "Новые", work: "Готовятся", workShop: "Собираются", ready: "Готовы" }, history: "История", board: "Текущие",
+    empty: "Пусто", newAlert: "Новый заказ №{{n}}", soundOn: "Звук включён", soundOff: "Включить звук",
+    accept: "Принять", reject: "Отклонить", ready: "Готово — звать курьера", readyPickup: "Готов к выдаче", readyOwn: "Готово",
+    handover: "Выдан клиенту", cancel: "Отменить", assign: "Назначить курьера", reassign: "Курьер: {{name}}",
+    courierWaiting: "Ищем курьера", courierOnWay: "Курьер {{name}} едет", courierArrived: "Курьер {{name}} на месте",
+    pickup: "Самовывоз", delivery: "Доставка", ownDelivery: "Свой курьер", cash: "Наличные", changeFrom: "Сдача с {{amount}}",
+    scheduled: "Ко времени: {{time}}", rejectTitle: "Почему отклоняете заказ №{{n}}?", cancelTitle: "Почему отменяете заказ №{{n}}?",
+    reasons: { busy: "Не успеваем приготовить", closing: "Скоро закрываемся", noItems: "Закончились продукты", other: "Другая причина" },
+    assignTitle: "Курьер для заказа №{{n}}", noCouriers: "У заведения нет своих курьеров", online: "На линии", offline: "Не на линии",
+    cashOnHand: "На руках: {{amount}}",
+  },
+  menu: {
+    addCategory: "Новая категория", category: "Категория", renameCategory: "Переименовать", deleteCategory: "Удалить категорию",
+    deleteCategoryConfirm: "Удалить категорию «{{name}}»?", emptyCategory: "В категории нет блюд",
+    addItem: "Добавить", newItem: "Новая позиция", editItem: "Позиция", deleteItem: "Удалить позицию", deleteItemConfirm: "Удалить «{{name}}» из меню?",
+    name: "Название", description: "Описание", weight: "Вес или объём", weightHint: "Например: 450 г, 0,5 л", price: "Цена", unit: "Продаётся",
+    units: { pcs: "поштучно", kg: "на вес (цена за кг)" }, image: "Ссылка на фото", imageHint: "Адрес картинки https://…; загрузка файлов будет позже",
+    emoji: "Эмодзи", available: "В наличии", inStock: "Есть", outOfStock: "Нет", moveUp: "Выше", moveDown: "Ниже", search: "Поиск по меню",
+    langs: { ru: "Русский", en: "English", uz: "O'zbekcha", fa: "فارسی" }, required: "обязательно", optional: "необязательно", empty: "Меню пустое: добавьте категорию",
+    saved: "Сохранено", deleted: "Удалено",
+  },
+  hours: {
+    title: "Часы работы", alwaysOpen: "Круглосуточно", hint: "Время местное ({{tz}}). Вне этих часов клиенты не смогут заказать. Перерыв — это два интервала в один день.",
+    days: { mon: "Понедельник", tue: "Вторник", wed: "Среда", thu: "Четверг", fri: "Пятница", sat: "Суббота", sun: "Воскресенье" },
+    closed: "Выходной", addInterval: "+ интервал", copyToAll: "Как в понедельник для всех дней", fridayBreak: "Перерыв на пятничную молитву 12:30–13:30", saved: "Часы работы сохранены",
+  },
+  staff: { add: "Добавить сотрудника", phone: "Телефон", name: "Имя", role: "Роль", remove: "Убрать", removeConfirm: "Убрать {{name}} из сотрудников?", you: "вы", onlyOwner: "Добавлять и убирать сотрудников может владелец.", added: "Сотрудник добавлен" },
+  couriers: {
+    hint: "Свои курьеры сдают вам наличные, полученные от клиентов. Подтвердите полученную сумму.", platform: "Заказы этого заведения возят курьеры Zarify.",
+    none: "У заведения нет своих курьеров. Попросите Zarify добавить их.", openCash: "К сдаче: {{amount}}", noCash: "Наличных к сдаче нет",
+    accept: "Принять наличные", confirmTitle: "Принять {{amount}}?", confirmText: "Подтвердите, что {{name}} отдал(а) вам эту сумму наличными.", done: "Принято {{amount}} от {{name}}",
+  },
+  reports: {
+    today: "Сегодня", week: "7 дней", month: "30 дней", from: "С", to: "По", orders: "Заказов", delivered: "Доставлено", cancelled: "Отмен",
+    revenue: "Выручка", commission: "Комиссия Zarify ({{p}}%)", payout: "К выплате", avg: "Средний чек", byDay: "По дням", date: "Дата",
+    topItems: "Популярное", quantity: "Кол-во", balance: "Расчёт с Zarify", owesYou: "Zarify должен вам", youOwe: "Вы должны Zarify", settled: "Расчёт закрыт",
+    ledger: "Движения", noLedger: "Движений нет", order: "Заказ", noData: "За этот период заказов нет", revenueHint: "Выручка — сумма блюд в доставленных заказах.",
+  },
+};
+export default partner;

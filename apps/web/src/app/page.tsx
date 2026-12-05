@@ -9,7 +9,7 @@ export default function Home() {
   const router = useRouter();
   useEffect(() => {
     if (user === undefined) return;
-    router.replace(user?.role === "admin" ? "/admin" : "/login");
+    router.replace(user?.role === "admin" ? "/admin" : user?.role === "store_staff" ? "/partner" : "/login");
   }, [user, router]);
   return null;
 }

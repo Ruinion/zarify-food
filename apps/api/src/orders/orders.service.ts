@@ -1,6 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import type { Order, OrderStatus, Prisma, Promo, User } from "@prisma/client";
 import {
+  isOpenNow,
+  normalizeHours,
   type Actor,
   canTransition,
   courierCanTakeCashOrder,
@@ -60,6 +62,8 @@ export class OrdersService {
     const store = await this.prisma.store.findUnique({ where: { id: input.storeId }, include: { city: true, partner: true } });
     if (!store) throw notFound("store_not_found");
     if (!store.isOpen) throw bad("store_closed");
+    // Opening hours in the venue's time zone; a scheduled order is checked at its delivery time.
+    if (!isOpenNow(normalizeHours(store.hours), store.city.timezone, input.scheduledFor ?? new Date())) throw bad("store_closed", { reason: "hours" });
     if (input.payment === "card") throw bad("card_payments_not_available");
 
     const menu = await this.prisma.menuItem.findMany({

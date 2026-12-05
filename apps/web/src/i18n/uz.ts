@@ -1,16 +1,17 @@
 import type { Dict } from "./ru";
+import partner from "./partner/uz";
 
 // Draft translation: to be reviewed by a native speaker.
 const uz: Dict = {
-  app: { edit: "Tahrirlash", title: "Zarify — admin", loading: "Yuklanmoqda…", retry: "Qayta urinish", save: "Saqlash", cancel: "Bekor qilish", close: "Yopish", saved: "Saqlandi", search: "Qidirish", all: "Hammasi", none: "—", yes: "Ha", no: "Yo'q", back: "Orqaga", language: "Til" },
+  app: { edit: "Tahrirlash", title: "Zarify", loading: "Yuklanmoqda…", retry: "Qayta urinish", save: "Saqlash", cancel: "Bekor qilish", close: "Yopish", saved: "Saqlandi", search: "Qidirish", all: "Hammasi", none: "—", yes: "Ha", no: "Yo'q", back: "Orqaga", language: "Til" },
   nav: { dashboard: "Umumiy", orders: "Buyurtmalar", couriers: "Kuryerlar", stores: "Muassasalar", promos: "Promokodlar", logout: "Chiqish" },
   login: {
-    title: "Administrator kirishi", phone: "Telefon", phoneHint: "Xalqaro formatda, masalan +998901234567",
+    title: "Zarify'ga kirish", phone: "Telefon", phoneHint: "Xalqaro formatda, masalan +998901234567",
     getCode: "Kod olish", code: "SMS kodi", codeSent: "Kod {{phone}} raqamiga yuborildi", signIn: "Kirish", changePhone: "Boshqa raqam",
-    notAdmin: "Bu raqamda admin paneliga kirish huquqi yo'q.",
+    notAdmin: "Bu raqamda kirish huquqi yo'q: muassasa xodimi yoki administrator sifatida kiring.",
   },
   errors: {
-    generic: "Nimadir xato ketdi", network: "Server bilan aloqa yo'q", not_found: "Topilmadi", already_exists: "Allaqachon mavjud",
+    category_not_empty: "Avval kategoriyadagi taomlarni o'chiring yoki ko'chiring", category_not_found: "Kategoriya topilmadi", item_not_found: "Pozitsiya topilmadi", hours_overlap: "Oraliqlar ustma-ust tushadi", hours_invalid: "Vaqt noto'g'ri (SS:DD, boshi ≠ oxiri)", last_owner: "Muassasada egasi qolishi kerak", range_invalid: "Davr — 92 kundan oshmasin", not_store_staff: "Siz bu muassasa xodimi emassiz", not_own_delivery_order: "Bu buyurtmani Zarify kuryeri yetkazadi", courier_not_in_store: "Bu sizning muassasangiz kuryeri emas", generic: "Nimadir xato ketdi", network: "Server bilan aloqa yo'q", not_found: "Topilmadi", already_exists: "Allaqachon mavjud",
     invalid_reference: "Noto'g'ri havola", phone_invalid: "Telefon raqami noto'g'ri", otp_invalid: "Kod noto'g'ri",
     otp_expired: "Kod eskirdi, yangisini so'rang", otp_too_soon: "Qayta yuborishdan oldin kuting", user_blocked: "Foydalanuvchi bloklangan",
     role_not_allowed: "Ruxsat yo'q", unauthorized: "Qayta kiring", invalid_token: "Qayta kiring", validation_error: "Maydonlarni tekshiring",
@@ -77,5 +78,6 @@ const uz: Dict = {
     maxDiscountHint: "0 — cheklovsiz; buyurtma valyutasida", weekday: "Hafta kuni", anyDay: "Istalgan kun", active: "Faol", empty: "Promokodlar yo'q", created: "Promokod yaratildi",
   },
   weekdays: ["Ya", "Du", "Se", "Cho", "Pa", "Ju", "Sha"],
+  partner,
 };
 export default uz;

@@ -1,16 +1,17 @@
 import type { Dict } from "./ru";
+import partner from "./partner/fa";
 
 // Draft translation: to be reviewed by a native speaker.
 const fa: Dict = {
-  app: { edit: "ویرایش", title: "زریفای — مدیریت", loading: "در حال بارگذاری…", retry: "تلاش دوباره", save: "ذخیره", cancel: "انصراف", close: "بستن", saved: "ذخیره شد", search: "جست‌وجو", all: "همه", none: "—", yes: "بله", no: "خیر", back: "بازگشت", language: "زبان" },
+  app: { edit: "ویرایش", title: "زریفای", loading: "در حال بارگذاری…", retry: "تلاش دوباره", save: "ذخیره", cancel: "انصراف", close: "بستن", saved: "ذخیره شد", search: "جست‌وجو", all: "همه", none: "—", yes: "بله", no: "خیر", back: "بازگشت", language: "زبان" },
   nav: { dashboard: "خلاصه", orders: "سفارش‌ها", couriers: "پیک‌ها", stores: "رستوران‌ها و فروشگاه‌ها", promos: "کدهای تخفیف", logout: "خروج" },
   login: {
-    title: "ورود مدیر", phone: "تلفن", phoneHint: "با پیش‌شماره بین‌المللی، مثلاً ‎+93701234567",
+    title: "ورود به زریفای", phone: "تلفن", phoneHint: "با پیش‌شماره بین‌المللی، مثلاً ‎+93701234567",
     getCode: "دریافت کد", code: "کد پیامکی", codeSent: "کد به {{phone}} فرستاده شد", signIn: "ورود", changePhone: "شماره دیگر",
-    notAdmin: "این شماره به بخش مدیریت دسترسی ندارد.",
+    notAdmin: "این شماره دسترسی ندارد: با حساب کارمند رستوران یا مدیر وارد شوید.",
   },
   errors: {
-    generic: "مشکلی پیش آمد", network: "ارتباط با سرور برقرار نیست", not_found: "پیدا نشد", already_exists: "از قبل وجود دارد",
+    category_not_empty: "اول غذاهای این دسته را حذف یا جابه‌جا کنید", category_not_found: "دسته پیدا نشد", item_not_found: "قلم پیدا نشد", hours_overlap: "بازه‌ها هم‌پوشانی دارند", hours_invalid: "زمان نادرست است (ساعت:دقیقه، شروع ≠ پایان)", last_owner: "رستوران باید مالک داشته باشد", range_invalid: "بازه حداکثر ۹۲ روز", not_store_staff: "شما کارمند این رستوران نیستید", not_own_delivery_order: "این سفارش را پیک زریفای می‌برد", courier_not_in_store: "این پیک رستوران شما نیست", generic: "مشکلی پیش آمد", network: "ارتباط با سرور برقرار نیست", not_found: "پیدا نشد", already_exists: "از قبل وجود دارد",
     invalid_reference: "ارجاع نامعتبر", phone_invalid: "شماره تلفن نادرست است", otp_invalid: "کد نادرست است",
     otp_expired: "کد منقضی شده، کد تازه بخواهید", otp_too_soon: "پیش از ارسال دوباره کمی صبر کنید", user_blocked: "کاربر مسدود است",
     role_not_allowed: "دسترسی ندارید", unauthorized: "دوباره وارد شوید", invalid_token: "دوباره وارد شوید", validation_error: "فیلدها را بررسی کنید",
@@ -77,5 +78,6 @@ const fa: Dict = {
     maxDiscountHint: "۰ یعنی بدون سقف؛ به ارز سفارش", weekday: "روز هفته", anyDay: "هر روز", active: "فعال", empty: "کد تخفیفی نیست", created: "کد تخفیف ساخته شد",
   },
   weekdays: ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"],
+  partner,
 };
 export default fa;

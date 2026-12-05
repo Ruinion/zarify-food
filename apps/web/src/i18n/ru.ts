@@ -1,13 +1,15 @@
+import partner from "./partner/ru";
+
 const ru = {
   app: { edit: "Изменить", title: "Zarify — админка", loading: "Загрузка…", retry: "Повторить", save: "Сохранить", cancel: "Отмена", close: "Закрыть", saved: "Сохранено", search: "Поиск", all: "Все", none: "—", yes: "Да", no: "Нет", back: "Назад", language: "Язык" },
   nav: { dashboard: "Сводка", orders: "Заказы", couriers: "Курьеры", stores: "Заведения", promos: "Промокоды", logout: "Выйти" },
   login: {
-    title: "Вход для администратора", phone: "Телефон", phoneHint: "В международном формате, например +998901234567",
+    title: "Вход в Zarify", phone: "Телефон", phoneHint: "В международном формате, например +998901234567",
     getCode: "Получить код", code: "Код из SMS", codeSent: "Код отправлен на {{phone}}", signIn: "Войти", changePhone: "Другой номер",
-    notAdmin: "У этого номера нет доступа к админке.",
+    notAdmin: "У этого номера нет доступа: войдите как сотрудник заведения или администратор.",
   },
   errors: {
-    generic: "Что-то пошло не так", network: "Нет связи с сервером", not_found: "Не найдено", already_exists: "Уже существует",
+    category_not_empty: "Сначала удалите или перенесите блюда из категории", category_not_found: "Категория не найдена", item_not_found: "Позиция не найдена", hours_overlap: "Интервалы пересекаются", hours_invalid: "Неверное время (ЧЧ:ММ, начало ≠ конец)", last_owner: "У заведения должен остаться владелец", range_invalid: "Период — не больше 92 дней", not_store_staff: "Вы не сотрудник этого заведения", not_own_delivery_order: "Этот заказ везёт курьер Zarify", courier_not_in_store: "Это не курьер вашего заведения", generic: "Что-то пошло не так", network: "Нет связи с сервером", not_found: "Не найдено", already_exists: "Уже существует",
     invalid_reference: "Неверная ссылка на запись", phone_invalid: "Неверный номер телефона", otp_invalid: "Неверный код",
     otp_expired: "Код устарел, запросите новый", otp_too_soon: "Подождите перед повторной отправкой", user_blocked: "Пользователь заблокирован",
     role_not_allowed: "Нет доступа", unauthorized: "Войдите снова", invalid_token: "Войдите снова", validation_error: "Проверьте поля",
@@ -74,8 +76,10 @@ const ru = {
     maxDiscountHint: "0 — без ограничения; в валюте заказа", weekday: "День недели", anyDay: "Любой день", active: "Активен", empty: "Промокодов нет", created: "Промокод создан",
   },
   weekdays: ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"],
+  partner,
 };
 export default ru;
 
 type Widen<T> = { [K in keyof T]: T[K] extends string ? string : T[K] extends readonly string[] ? string[] : Widen<T[K]> };
 export type Dict = Widen<typeof ru>;
+export type PartnerDict = Widen<typeof partner>;

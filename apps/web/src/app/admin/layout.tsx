@@ -26,7 +26,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const summary = useSummary(isAdmin);
 
   useEffect(() => {
-    if (user !== undefined && !isAdmin) router.replace("/login");
+    if (user !== undefined && !isAdmin) router.replace(user?.role === "store_staff" ? "/partner" : "/login");
   }, [user, isAdmin, router]);
   if (!isAdmin) return <Loading />;
 

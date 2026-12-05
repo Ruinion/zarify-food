@@ -1,4 +1,4 @@
-import type { CurrencyCode, LocalizedText, OrderStatus } from "@zarify/shared";
+import type { CurrencyCode, LocalizedText, OrderStatus, WeeklyHours } from "@zarify/shared";
 
 export interface User {
   id: string;
@@ -110,4 +110,93 @@ export interface Promo {
   maxDiscount: number;
   weekday: number | null;
   active: boolean;
+}
+
+// ---- partner (venue staff) ----
+
+export type StaffRole = "owner" | "manager" | "cashier";
+
+export interface PartnerStore {
+  id: string;
+  slug: string;
+  name: string;
+  type: "restaurant" | "shop";
+  currency: CurrencyCode;
+  isOpen: boolean;
+  deliveryMode: "platform" | "own";
+}
+
+export interface StoreProfile extends PartnerStore {
+  commissionPercent: number;
+  timezone: string;
+  address: LocalizedText;
+  cuisine: LocalizedText;
+  minOrder: number;
+  hours: WeeklyHours | null;
+  role: StaffRole;
+}
+
+export interface PartnerOrder {
+  id: string;
+  number: number;
+  status: OrderStatus;
+  currency: CurrencyCode;
+  fulfillment: "delivery" | "pickup";
+  deliveryMode: "platform" | "own";
+  payment: "cash" | "card";
+  subtotal: number;
+  total: number;
+  changeFrom: number | null;
+  comment: string;
+  scheduledFor: string | null;
+  cancelReason: string | null;
+  courierArrivedAt: string | null;
+  createdAt: string;
+  items: { id: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; lineTotal: number }[];
+  customer: Person;
+  courier: { userId: string; user: Person } | null;
+}
+
+export interface PartnerSummary {
+  isOpen: boolean;
+  counts: { new: number; work: number; ready: number };
+  today: { orders: number; revenue: number; averageCheck: number };
+  balance: Partial<Record<CurrencyCode, number>>;
+}
+
+export interface MenuItem {
+  id: string;
+  categoryId: string;
+  name: LocalizedText;
+  description: LocalizedText | null;
+  weightLabel: LocalizedText | null;
+  unit: "pcs" | "kg";
+  price: number;
+  imageUrl: string;
+  emoji: string;
+  available: boolean;
+  sort: number;
+}
+
+export interface MenuCategory {
+  id: string;
+  name: LocalizedText;
+  sort: number;
+  items: MenuItem[];
+}
+
+export interface StoreCourier {
+  userId: string;
+  online: boolean;
+  status: "pending" | "active" | "blocked";
+  user: Person;
+  openCash: number;
+}
+
+export interface SalesReport {
+  currency: CurrencyCode;
+  commissionPercent: number;
+  days: { date: string; orders: number; delivered: number; cancelled: number; revenue: number }[];
+  totals: { orders: number; delivered: number; cancelled: number; revenue: number; commission: number; payout: number; averageCheck: number };
+  topItems: { name: LocalizedText; quantity: number; unit: "pcs" | "kg"; revenue: number }[];
 }

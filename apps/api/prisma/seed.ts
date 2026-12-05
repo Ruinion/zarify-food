@@ -3,6 +3,7 @@
  * plus demo accounts matching the prototype's demo logins. Not for production.
  */
 import { PrismaClient, type Prisma } from "@prisma/client";
+import { normalizeHours } from "@zarify/shared";
 import data from "./seed-data.json";
 import i18n from "./seed-i18n.json";
 
@@ -123,7 +124,7 @@ export async function seed(prisma: PrismaClient) {
         ...position(i, v.distanceKm), imageUrl: v.imageUrl, rating: v.rating, ratingCount: v.ratingCount,
         priceLevel: v.priceLevel, minOrder: v.minOrder, freeDelivery: v.freeDelivery, discountPercent: v.discountPercent,
         deliveryMode: v.slug === DEMO.ownCourierStore ? "own" : "platform",
-        hours: { daily: [["08:00", "23:00"]], fri_break: ["12:30", "13:30"] },
+        hours: normalizeHours({ daily: [["08:00", "23:00"]], fri_break: ["12:30", "13:30"] }) as Prisma.InputJsonValue,
       },
     });
     const cats: string[] = [];
@@ -154,7 +155,7 @@ export async function seed(prisma: PrismaClient) {
   const staff = await prisma.user.upsert({ where: { phone: DEMO.partner }, create: { phone: DEMO.partner, name: "Manager", role: "store_staff" }, update: {} });
   for (const slug of [DEMO.partnerStore, DEMO.ownCourierStore]) {
     const s = await store(slug);
-    await prisma.storeStaff.upsert({ where: { userId_storeId: { userId: staff.id, storeId: s.id } }, create: { userId: staff.id, storeId: s.id }, update: {} });
+    await prisma.storeStaff.upsert({ where: { userId_storeId: { userId: staff.id, storeId: s.id } }, create: { userId: staff.id, storeId: s.id, role: "owner" }, update: { role: "owner" } });
   }
 }
 

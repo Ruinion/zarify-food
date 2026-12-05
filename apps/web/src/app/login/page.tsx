@@ -21,6 +21,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (user?.role === "admin") router.replace("/admin");
+    else if (user?.role === "store_staff") router.replace("/partner");
   }, [user, router]);
 
   async function submit(e: FormEvent) {
@@ -33,7 +34,7 @@ export default function LoginPage() {
         setStep("code");
       } else {
         const r = await api<{ token: string; user: User }>("/auth/otp/verify", { body: { phone: phone.replace(/[\s()-]/g, ""), code } });
-        if (r.user.role !== "admin") {
+        if (r.user.role !== "admin" && r.user.role !== "store_staff") {
           signOut();
           setErr(t("login.notAdmin"));
           return;

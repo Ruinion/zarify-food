@@ -315,3 +315,61 @@ describe("pickup, cancellation, stop-list, permissions", () => {
     expect(r.body.code).toBe("courier_cash_limit_reached");
   });
 });
+
+describe("partner web", () => {
+  it("edits the menu, hours and staff, enforces hours at checkout, and reports sales", async () => {
+    const owner = await login(app, DEMO.partner);
+    const customer = await login(app, "+998905550077");
+    const store = await storeWithItems("platan");
+    const base = `/v1/partner/stores/${store.id}`;
+
+    const profile = (await owner.get(`${base}/profile`).expect(200)).body;
+    expect(profile).toMatchObject({ role: "owner", currency: expect.any(String), hours: null });
+
+    // menu: category, item, edit, delete; non-empty category can't be deleted
+    const cat = (await owner.post(`${base}/categories`, { name: { ru: "Супы", en: "Soups" } }).expect(201)).body;
+    const item = (await owner.post(`${base}/items`, { categoryId: cat.id, name: { ru: "Шурпа", en: "" }, price: 900, weightLabel: { ru: "400 г" } }).expect(201)).body;
+    expect(item.name).toEqual({ ru: "Шурпа" });
+    expect((await owner.delete(`${base}/categories/${cat.id}`).expect(400)).body.code).toBe("category_not_empty");
+    await owner.put(`${base}/items/${item.id}`, { price: 950, description: { ru: "Суп из баранины" }, available: false }).expect(200);
+    const menu = (await owner.get(`${base}/menu`).expect(200)).body;
+    expect(menu.find((c: { id: string }) => c.id === cat.id).items[0]).toMatchObject({ price: 950, available: false, description: { ru: "Суп из баранины" } });
+    const other = await storeWithItems("kyzyl");
+    expect((await owner.post(`${base}/items`, { categoryId: (await prisma.menuCategory.findFirstOrThrow({ where: { storeId: other.id } })).id, name: { ru: "X" }, price: 1 }).expect(400)).body.code).toBe("category_not_found");
+    await owner.delete(`${base}/items/${item.id}`).expect(200);
+    await owner.delete(`${base}/categories/${cat.id}`).expect(200);
+
+    // hours: closed all week → checkout refused; then back to always open
+    const closed = { sun: [], mon: [], tue: [], wed: [], thu: [], fri: [], sat: [] };
+    expect((await owner.put(`${base}/hours`, { hours: { ...closed, mon: [["09:00", "13:00"], ["12:00", "18:00"]] } }).expect(400)).body.code).toBe("hours_overlap");
+    await owner.put(`${base}/hours`, { hours: closed }).expect(200);
+    const body = { storeId: store.id, items: [{ menuItemId: store.items[0]!.id, quantity: 4 }], address: ADDRESS };
+    expect((await customer.post("/v1/orders/quote", body).expect(400)).body.code).toBe("store_closed");
+    const listed = (await customer.get(`/v1/stores/${store.slug}`).expect(200)).body;
+    expect(listed.isOpen).toBe(false);
+    await owner.put(`${base}/hours`, { hours: null }).expect(200);
+    const order = (await customer.post("/v1/orders", body).expect(201)).body;
+
+    // staff: cashier can't manage; the last owner can't leave
+    const cashier = (await owner.post(`${base}/staff`, { phone: "+998905550078", name: "Dilnoza", role: "cashier" }).expect(201)).body;
+    const asCashier = await login(app, "+998905550078");
+    await asCashier.post(`${base}/categories`, { name: { ru: "X" } }).expect(403);
+    await asCashier.get(`${base}/staff`).expect(200);
+    const me = (await owner.get("/v1/me")).body;
+    expect((await owner.delete(`${base}/staff/${me.id}`).expect(400)).body.code).toBe("last_owner");
+    await owner.patch(`${base}/staff/${cashier.userId}`, { role: "manager" }).expect(200);
+    await owner.delete(`${base}/staff/${cashier.userId}`).expect(200);
+    await asCashier.get(`${base}/profile`).expect(403);
+
+    // report counts today's delivered order
+    await owner.post(`/v1/partner/orders/${order.id}/accept`).expect(200);
+    await prisma.order.update({ where: { id: order.id }, data: { status: "delivered" } });
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Samarkand" }).format(new Date());
+    const report = (await owner.get(`${base}/report?from=${today}&to=${today}`).expect(200)).body;
+    expect(report.totals.delivered).toBeGreaterThanOrEqual(1);
+    expect(report.totals.payout + report.totals.commission).toBe(report.totals.revenue);
+    expect(report.topItems.length).toBeGreaterThan(0);
+    expect((await owner.get(`${base}/report?from=2026-01-01&to=2026-12-31`).expect(400)).body.code).toBe("range_invalid");
+    await owner.get(`${base}/ledger`).expect(200);
+  });
+});

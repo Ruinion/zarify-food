@@ -60,7 +60,7 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
 }
 
 /** Modal dialog on the native <dialog> element (focus trap and Esc come for free). */
-export function Dialog({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode }) {
+export function Dialog({ open, onClose, title, children, footer, className = "" }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -69,7 +69,7 @@ export function Dialog({ open, onClose, title, children, footer }: { open: boole
     if (!open && d.open) d.close();
   }, [open]);
   return (
-    <dialog ref={ref} className="dialog" onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
+    <dialog ref={ref} className={`dialog ${className}`} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
       {open && (
         <div className="dialog-body">
           <h2>{title}</h2>

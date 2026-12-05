@@ -33,7 +33,7 @@ One mobile app serves every role (decided 2026-12-05). After sign-in the app ope
 ```
 apps/
   mobile/          Expo app: src/app/ (customer), src/app/courier/, src/app/partner/
-  web/             Next.js: /admin (platform operators), /partner (venues, planned)
+  web/             Next.js: /admin (platform operators), /partner (venues)
   api/             NestJS
 packages/
   shared/          domain types, order state machine, money, validation (zod)
