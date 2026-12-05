@@ -73,6 +73,7 @@ const fa: Dict = {
     submit: "ارسال درخواست", withdraw: "پس گرفتن درخواست", withdrawn: "درخواست پس گرفته شد",
   },
   chat: {
+    attach: "پیوست عکس", camera: "گرفتن عکس", gallery: "انتخاب از گالری", photo: "عکس", cameraDenied: "دسترسی به دوربین نیست. آن را در تنظیمات گوشی مجاز کنید", closePhoto: "بستن",
     customer: "مشتری", courier: "پیک", support: "پشتیبانی زریفای", placeholder: "پیام", send: "ارسال",
     withCourier: "گفتگو با پیک", withCustomer: "گفتگو با مشتری", write: "نوشتن", writeCourier: "پیام به پیک", writeCustomer: "پیام به مشتری",
     empty: "هنوز پیامی نیست", closed: "سفارش تمام شده است: گفتگو فقط خواندنی است", supportEmpty: "مشکل را بنویسید، همین‌جا پاسخ می‌دهیم",

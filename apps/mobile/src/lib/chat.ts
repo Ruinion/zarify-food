@@ -10,6 +10,8 @@ export interface ChatMessage {
   side: ChatSide;
   senderId: string;
   body: string;
+  /** A photo's file name (see fileUrl), or null. */
+  image: string | null;
   createdAt: string;
 }
 

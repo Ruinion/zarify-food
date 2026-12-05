@@ -6,6 +6,7 @@ const uz: Dict = {
   app: { edit: "Tahrirlash", title: "Zarify", loading: "Yuklanmoqda…", retry: "Qayta urinish", save: "Saqlash", cancel: "Bekor qilish", close: "Yopish", saved: "Saqlandi", search: "Qidirish", all: "Hammasi", none: "—", yes: "Ha", no: "Yo'q", back: "Orqaga", language: "Til" },
   nav: { dashboard: "Umumiy", orders: "Buyurtmalar", couriers: "Kuryerlar", stores: "Muassasalar", promos: "Promokodlar", support: "Qo'llab-quvvatlash", logout: "Chiqish", cities: "Shaharlar", users: "Foydalanuvchilar", audit: "Amallar jurnali" },
   support: {
+    photo: "Rasm", attach: "Rasm biriktirish",
     title: "Qo'llab-quvvatlash", empty: "Hozircha murojaat yo'q", threads: "Murojaatlar", pick: "Chapdan murojaatni tanlang", reply: "Javob (yuborish uchun Ctrl+Enter)", send: "Yuborish",
     roles: { customer: "Mijoz", courier: "Kuryer", staff: "Muassasa" },
   },

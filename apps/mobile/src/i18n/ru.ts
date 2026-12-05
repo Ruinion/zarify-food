@@ -70,6 +70,7 @@ const ru = {
     submit: "Отправить заявку", withdraw: "Отозвать заявку", withdrawn: "Заявка отозвана",
   },
   chat: {
+    attach: "Прикрепить фото", camera: "Сделать фото", gallery: "Выбрать из галереи", photo: "Фото", cameraDenied: "Нет доступа к камере. Разрешите его в настройках телефона", closePhoto: "Закрыть",
     customer: "Клиент", courier: "Курьер", support: "Поддержка Zarify", placeholder: "Сообщение", send: "Отправить",
     withCourier: "Чат с курьером", withCustomer: "Чат с клиентом", write: "Написать", writeCourier: "Написать курьеру", writeCustomer: "Написать клиенту",
     empty: "Сообщений пока нет", closed: "Заказ завершён: чат только для чтения", supportEmpty: "Опишите проблему, мы ответим здесь",

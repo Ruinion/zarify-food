@@ -72,6 +72,7 @@ const en: Dict = {
     submit: "Send application", withdraw: "Withdraw application", withdrawn: "Application withdrawn",
   },
   chat: {
+    attach: "Attach a photo", camera: "Take a photo", gallery: "Choose from gallery", photo: "Photo", cameraDenied: "No access to the camera. Allow it in the phone's settings", closePhoto: "Close",
     customer: "Customer", courier: "Courier", support: "Zarify support", placeholder: "Message", send: "Send",
     withCourier: "Chat with courier", withCustomer: "Chat with customer", write: "Message", writeCourier: "Message the courier", writeCustomer: "Message the customer",
     empty: "No messages yet", closed: "The order is finished: the chat is read-only", supportEmpty: "Describe the problem and we'll answer here",

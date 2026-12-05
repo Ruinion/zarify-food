@@ -52,7 +52,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Customer: favourite venues (♡ on cards and venue page, list in the profile), become a courier (application), home, search, venue menu, cart, checkout (cash, change, tip, promo, delivery or pickup, time slot), sign-in, address, order tracking, cancel, rating, repeat, orders, profile.
 - Courier: online switch, offers (with a countdown and "skip" for offers made to them alone), active order (venue → customer, call, route, cash and change, delivered or problem), cash to hand in, earnings, profile.
 - Partner: orders by tab with a chime, vibration and banner for new orders, accept/reject, assign own courier, ready, hand over, cancel; stop-list; own couriers and cash; today's figures and settlement; switch venue.
-- Chat with the courier or customer on an order; support screen with answers to common questions and a chat with support (all roles).
+- Chat with the courier or customer on an order; support screen with answers to common questions and a chat with support (all roles); photos from the camera or gallery in any chat, also from support on the web.
 - Russian, Farsi (right-to-left, no restart), Uzbek, English.
 
 ## Left
@@ -65,7 +65,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Real SMS provider; shared rate limits (Redis) once there is more than one API server.
 - Card payments (provider not chosen).
 - Courier documents upload and checks in the admin web; paying couriers out (pay is recorded per delivery, payouts are not tracked yet); bonuses (peak hours, bad weather).
-- Photos in chat; canned replies and assignment of support threads to agents.
+- Canned replies and assignment of support threads to agents; resizing chat photos before upload.
 
 **Mobile**
 - OpenStreetMap map: address picker with reverse geocoding, courier on the map, routes (MapLibre; needs a tile provider and self-hosted geocoding).

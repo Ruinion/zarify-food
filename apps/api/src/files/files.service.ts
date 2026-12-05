@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { randomBytes } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { bad } from "../common/http";
 
@@ -31,6 +31,16 @@ export class FilesService {
     const name = `${randomBytes(16).toString("hex")}.${type.ext}`;
     await writeFile(join(this.dir, name), data, { flag: "wx" });
     return name;
+  }
+
+  async exists(name: string): Promise<boolean> {
+    if (!FILE_NAME.test(name)) return false;
+    try {
+      await access(join(this.dir, name));
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   async read(name: string): Promise<{ data: Buffer; mime: string } | null> {

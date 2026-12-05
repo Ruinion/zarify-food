@@ -44,6 +44,14 @@
         }
       ],
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Zarify Food lets you send photos from your library in order and support chats.",
+          "cameraPermission": "Zarify Food lets you take photos to send in order and support chats.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-notifications",
         {
           "color": "#147A99"

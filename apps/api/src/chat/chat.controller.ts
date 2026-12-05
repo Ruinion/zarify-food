@@ -3,9 +3,14 @@ import type { User } from "@prisma/client";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { parse } from "../common/http";
+import { FILE_NAME } from "../files/files.service";
 import { ChatService } from "./chat.service";
 
-const message = z.object({ body: z.string().trim().min(1).max(1000) });
+/** Text, a photo (a name from POST chat/uploads), or both. */
+const message = z
+  .object({ body: z.string().trim().max(1000).default(""), image: z.string().regex(FILE_NAME).nullish() })
+  .refine((m) => m.body || m.image, "message_empty")
+  .transform((m) => ({ body: m.body, image: m.image ?? null }));
 
 @Controller()
 export class ChatController {
@@ -20,7 +25,7 @@ export class ChatController {
   @Post("orders/:id/chat")
   @Auth()
   sendOrder(@CurrentUser() user: User, @Param("id") id: string, @Body() body: unknown) {
-    return this.chat.sendOrder(user, id, parse(message, body).body);
+    return this.chat.sendOrder(user, id, parse(message, body));
   }
 
   @Get("me/support")
@@ -32,7 +37,7 @@ export class ChatController {
   @Post("me/support")
   @Auth()
   sendSupport(@CurrentUser() user: User, @Body() body: unknown) {
-    return this.chat.sendSupport(user, parse(message, body).body);
+    return this.chat.sendSupport(user, parse(message, body));
   }
 
   @Get("me/chats/unread")
@@ -56,6 +61,6 @@ export class ChatController {
   @Post("admin/support/:threadId")
   @Auth("admin")
   reply(@CurrentUser() user: User, @Param("threadId") id: string, @Body() body: unknown) {
-    return this.chat.adminReply(user, id, parse(message, body).body);
+    return this.chat.adminReply(user, id, parse(message, body));
   }
 }

@@ -5,6 +5,7 @@ const en: Dict = {
   app: { edit: "Edit", title: "Zarify", loading: "Loading…", retry: "Retry", save: "Save", cancel: "Cancel", close: "Close", saved: "Saved", search: "Search", all: "All", none: "—", yes: "Yes", no: "No", back: "Back", language: "Language" },
   nav: { dashboard: "Overview", orders: "Orders", couriers: "Couriers", stores: "Venues", promos: "Promo codes", support: "Support", logout: "Sign out", cities: "Cities", users: "Users", audit: "Activity log" },
   support: {
+    photo: "Photo", attach: "Attach a photo",
     title: "Support", empty: "No messages yet", threads: "Conversations", pick: "Pick a conversation on the left", reply: "Reply (Ctrl+Enter to send)", send: "Send",
     roles: { customer: "Customer", courier: "Courier", staff: "Venue" },
   },

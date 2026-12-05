@@ -218,6 +218,8 @@ export interface ChatMessage {
   side: "customer" | "courier" | "support";
   senderId: string;
   body: string;
+  /** A photo's file name, served at API_URL/files/:name. */
+  image: string | null;
   createdAt: string;
 }
 

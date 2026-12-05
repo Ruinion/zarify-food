@@ -3,10 +3,16 @@ import type { ChatThread, User } from "@prisma/client";
 import { TERMINAL_STATUSES } from "@zarify/shared";
 import { bad, notFound } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
+import { FilesService } from "../files/files.service";
 import { PushService } from "../push/push.service";
 import { RealtimeService } from "../realtime/realtime.service";
 
 export type Side = "customer" | "courier" | "support";
+export interface Message {
+  body: string;
+  image: string | null;
+}
+const SELECT = { id: true, side: true, senderId: true, body: true, image: true, createdAt: true } as const;
 const MAX_MESSAGES = 300;
 
 /**
@@ -19,6 +25,7 @@ export class ChatService {
     private readonly prisma: PrismaService,
     private readonly live: RealtimeService,
     private readonly push: PushService,
+    private readonly files: FilesService,
   ) {}
 
   // ---------- order chat ----------
@@ -42,15 +49,15 @@ export class ChatService {
     return { side, open, messages: t ? await this.read(t, user) : [] };
   }
 
-  async sendOrder(user: User, orderId: string, body: string) {
+  async sendOrder(user: User, orderId: string, msg: Message) {
     const { o, side, open } = await this.orderAccess(user, orderId);
     if (!open) throw bad("chat_closed");
     const t = await this.orderThread(orderId);
-    const m = await this.add(t, user, side, body);
+    const m = await this.add(t, user, side, msg);
     const to = [o.customerId, o.courierId].filter((id): id is string => !!id && id !== user.id);
     this.live.publish([...to.map((id) => `user:${id}`), `user:${user.id}`, "admin"], { type: "changed", scope: "chat", id: orderId });
     const kind = side === "courier" ? "chat_from_courier" : side === "customer" ? "chat_from_customer" : "chat_from_support";
-    this.push.notify(to, kind, { n: o.number, text: preview(body) }, `/chat/${orderId}`);
+    this.push.notify(to, kind, { n: o.number, text: preview(msg) }, `/chat/${orderId}`);
     return m;
   }
 
@@ -65,10 +72,10 @@ export class ChatService {
     return { messages: t ? await this.read(t, user) : [] };
   }
 
-  async sendSupport(user: User, body: string) {
+  async sendSupport(user: User, msg: Message) {
     const t = await this.supportThread(user.id);
     const side: Side = user.role === "courier" ? "courier" : "customer";
-    const m = await this.add(t, user, side, body);
+    const m = await this.add(t, user, side, msg);
     this.live.publish([`user:${user.id}`, "admin"], { type: "changed", scope: "chat", id: t.id });
     return m;
   }
@@ -102,12 +109,12 @@ export class ChatService {
     return { id: t.id, user: t.user, messages: await this.read(t, admin) };
   }
 
-  async adminReply(admin: User, threadId: string, body: string) {
+  async adminReply(admin: User, threadId: string, msg: Message) {
     const t = await this.prisma.chatThread.findUnique({ where: { id: threadId } });
     if (!t || t.kind !== "support" || !t.userId) throw notFound("chat_not_found");
-    const m = await this.add(t, admin, "support", body);
+    const m = await this.add(t, admin, "support", msg);
     this.live.publish([`user:${t.userId}`, "admin"], { type: "changed", scope: "chat", id: t.id });
-    this.push.notify([t.userId], "chat_from_support", { text: preview(body) }, "/support/chat");
+    this.push.notify([t.userId], "chat_from_support", { text: preview(msg) }, "/support/chat");
     return m;
   }
 
@@ -139,7 +146,7 @@ export class ChatService {
       where: { threadId: t.id },
       orderBy: { createdAt: "desc" },
       take: MAX_MESSAGES,
-      select: { id: true, side: true, senderId: true, body: true, createdAt: true },
+      select: SELECT,
     });
     await this.markRead(t.id, user.id);
     return messages.reverse();
@@ -150,9 +157,10 @@ export class ChatService {
     return this.prisma.chatRead.upsert({ where: { threadId_userId: { threadId, userId } }, create: { threadId, userId, readAt }, update: { readAt } });
   }
 
-  private async add(t: ChatThread, user: User, side: Side, body: string) {
+  private async add(t: ChatThread, user: User, side: Side, msg: Message) {
+    if (msg.image && !(await this.files.exists(msg.image))) throw bad("file_not_found");
     const [m] = await this.prisma.$transaction([
-      this.prisma.chatMessage.create({ data: { threadId: t.id, senderId: user.id, side, body }, select: { id: true, side: true, senderId: true, body: true, createdAt: true } }),
+      this.prisma.chatMessage.create({ data: { threadId: t.id, senderId: user.id, side, body: msg.body, image: msg.image }, select: SELECT }),
       this.prisma.chatThread.update({ where: { id: t.id }, data: { lastMessageAt: new Date() } }),
     ]);
     await this.markRead(t.id, user.id);
@@ -160,6 +168,7 @@ export class ChatService {
   }
 }
 
-function preview(text: string) {
+function preview({ body, image }: Message) {
+  const text = body || (image ? "📷" : "");
   return text.length > 140 ? `${text.slice(0, 139)}…` : text;
 }

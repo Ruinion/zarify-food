@@ -437,7 +437,9 @@ model ChatMessage {
   sender    User       @relation(fields: [senderId], references: [id], onDelete: Cascade)
   /// The side that wrote it: customer, courier or support (any admin).
   side      String
-  body      String
+  body      String // may be empty when the message is a photo
+  /// A photo: an uploaded file's name (served at /v1/files/:name).
+  image     String?
   createdAt DateTime   @default(now())
 
   @@index([threadId, createdAt])

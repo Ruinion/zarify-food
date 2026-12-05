@@ -619,6 +619,21 @@ describe("chat", () => {
     // Admins can read any order chat.
     expect((await admin.get(chat).expect(200)).body.messages).toHaveLength(2);
 
+    // A photo: upload it, then send its name, with or without text.
+    const png = Buffer.from("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000100e221bc330000000049454e44ae426082", "hex");
+    const up = (await request(app.getHttpServer()).post("/v1/chat/uploads").set("Authorization", `Bearer ${courier.token}`).attach("file", png, "door.png").expect(201)).body;
+    expect(up.name).toMatch(/^[a-f0-9]{32}\.png$/);
+    await request(app.getHttpServer()).post("/v1/chat/uploads").attach("file", png, "door.png").expect(401);
+    push.outbox.length = 0;
+    const photo = (await courier.post(chat, { image: up.name }).expect(201)).body;
+    expect(photo).toMatchObject({ body: "", image: up.name, side: "courier" });
+    expect((await customer.post(chat, { image: "0123456789abcdef0123456789abcdef.png" }).expect(400)).body.code).toBe("file_not_found");
+    expect((await customer.post(chat, { image: "../../etc/passwd" }).expect(400)).body.code).toBe("validation_error");
+    expect((await customer.post(chat, {}).expect(400)).body.code).toBe("validation_error");
+    await new Promise((r) => setTimeout(r, 100));
+    expect(push.outbox.find((x) => x.to === "ExponentPushToken[chatcust]")?.body).toBe("📷");
+    expect((await customer.get(chat).expect(200)).body.messages.at(-1)).toMatchObject({ image: up.name });
+
     // After delivery the chat closes.
     await partner.post(`/v1/partner/orders/${o.id}/ready`).expect(200);
     await courier.post(`/v1/courier/orders/${o.id}/pickup`).expect(200);

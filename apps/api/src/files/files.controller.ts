@@ -26,6 +26,17 @@ export class FilesController {
     return { url: `${base}/v1/files/${name}` };
   }
 
+  /** Any signed-in user uploads a photo to send in a chat. Answers `{ name, url }`; send `name` as the message's `image`. */
+  @Post("chat/uploads")
+  @Auth()
+  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: 4 * MAX_UPLOAD_BYTES, files: 1 } }))
+  async chatUpload(@UploadedFile() file: { buffer: Buffer; size: number } | undefined, @Req() req: Request) {
+    if (!file) throw bad("file_required");
+    const name = await this.files.saveImage(file.buffer);
+    const base = process.env.PUBLIC_API_URL ?? `${req.protocol}://${req.get("host")}`;
+    return { name, url: `${base}/v1/files/${name}` };
+  }
+
   @Get("files/:name")
   async get(@Param("name") name: string, @Res() res: Response) {
     const f = await this.files.read(name);

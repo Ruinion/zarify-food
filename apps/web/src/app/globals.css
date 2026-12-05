@@ -208,3 +208,6 @@ label.btn { display: inline-flex; align-items: center; white-space: nowrap; curs
 .thumb-lg { width: 96px; height: 72px; border-radius: 12px; background: var(--tint) center/cover; flex: none; }
 .fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 14px; margin: 0; display: grid; gap: 10px; }
 .fieldset legend { font-weight: 600; padding: 0 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.chat-photo { display: block; margin-bottom: 4px; }
+.chat-photo img { display: block; max-width: 240px; max-height: 240px; border-radius: 10px; object-fit: cover; }

@@ -4,7 +4,7 @@ import { pollMs } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Badge, Button, Empty, ErrorBox, Loading } from "@/components/ui";
-import { api } from "@/lib/api";
+import { api, API_URL } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useInbox } from "@/lib/queries";
 import type { ChatMessage, SupportThread } from "@/lib/types";
@@ -52,7 +52,7 @@ function ThreadRow({ thread: x, active, onOpen }: { thread: SupportThread; activ
         </span>
         <span className="small muted row">
           <Badge tone={x.user.role === "courier" ? "info" : "neutral"}>{t(`support.roles.${x.user.role === "courier" ? "courier" : x.user.role === "store_staff" ? "staff" : "customer"}`)}</Badge>
-          <span className="grow ellipsis">{x.last?.body}</span>
+          <span className="grow ellipsis">{x.last?.body || (x.last?.image ? `📷 ${t("support.photo")}` : "")}</span>
           <span className="num">{date(x.lastMessageAt)}</span>
         </span>
       </button>
@@ -71,7 +71,15 @@ function Conversation({ thread }: { thread: SupportThread }) {
   });
   const [text, setText] = useState("");
   const send = useMutation({
-    mutationFn: (body: string) => api(`/admin/support/${thread.id}`, { body: { body } }),
+    mutationFn: async ({ body, file }: { body: string; file?: File }) => {
+      let image: string | null = null;
+      if (file) {
+        const form = new FormData();
+        form.append("file", file);
+        image = (await api<{ name: string }>("/chat/uploads", { body: form })).name;
+      }
+      return api(`/admin/support/${thread.id}`, { body: { body, image } });
+    },
     onSuccess: () => {
       setText("");
       qc.invalidateQueries({ queryKey: ["admin", "support"] });
@@ -85,7 +93,7 @@ function Conversation({ thread }: { thread: SupportThread }) {
   }, [q.data?.messages.length, qc]);
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (text.trim()) send.mutate(text.trim());
+    if (text.trim()) send.mutate({ body: text.trim() });
   };
 
   return (
@@ -104,7 +112,13 @@ function Conversation({ thread }: { thread: SupportThread }) {
         ) : (
           q.data.messages.map((m) => (
             <div key={m.id} className={`bubble ${m.side === "support" ? "mine" : ""}`}>
-              <div>{m.body}</div>
+              {m.image && (
+                <a href={`${API_URL}/files/${m.image}`} target="_blank" rel="noreferrer" className="chat-photo">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`${API_URL}/files/${m.image}`} alt={t("support.photo")} />
+                </a>
+              )}
+              {m.body && <div>{m.body}</div>}
               <div className="small muted num">{date(m.createdAt, true)}</div>
             </div>
           ))
@@ -124,6 +138,20 @@ function Conversation({ thread }: { thread: SupportThread }) {
             if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) submit(e);
           }}
         />
+        <label className={`btn btn-secondary ${send.isPending ? "is-busy" : ""}`} title={t("support.attach")}>
+          📷<span className="sr-only">{t("support.attach")}</span>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+            disabled={send.isPending}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) send.mutate({ body: text.trim(), file });
+            }}
+          />
+        </label>
         <Button type="submit" disabled={!text.trim()} busy={send.isPending}>
           {t("support.send")}
         </Button>

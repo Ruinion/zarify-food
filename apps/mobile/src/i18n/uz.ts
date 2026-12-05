@@ -73,6 +73,7 @@ const uz: Dict = {
     submit: "Ariza yuborish", withdraw: "Arizani qaytarib olish", withdrawn: "Ariza qaytarib olindi",
   },
   chat: {
+    attach: "Rasm biriktirish", camera: "Rasmga olish", gallery: "Galereyadan tanlash", photo: "Rasm", cameraDenied: "Kameraga ruxsat yo'q. Telefon sozlamalarida ruxsat bering", closePhoto: "Yopish",
     customer: "Mijoz", courier: "Kuryer", support: "Zarify qo'llab-quvvatlash", placeholder: "Xabar", send: "Yuborish",
     withCourier: "Kuryer bilan chat", withCustomer: "Mijoz bilan chat", write: "Yozish", writeCourier: "Kuryerga yozish", writeCustomer: "Mijozga yozish",
     empty: "Hozircha xabar yo'q", closed: "Buyurtma yakunlandi: chat faqat o'qish uchun", supportEmpty: "Muammoni yozing, shu yerda javob beramiz",

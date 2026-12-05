@@ -4,6 +4,7 @@ const ru = {
   app: { edit: "Изменить", title: "Zarify — админка", loading: "Загрузка…", retry: "Повторить", save: "Сохранить", cancel: "Отмена", close: "Закрыть", saved: "Сохранено", search: "Поиск", all: "Все", none: "—", yes: "Да", no: "Нет", back: "Назад", language: "Язык" },
   nav: { dashboard: "Сводка", orders: "Заказы", couriers: "Курьеры", stores: "Заведения", promos: "Промокоды", support: "Поддержка", logout: "Выйти", cities: "Города", users: "Пользователи", audit: "Журнал действий" },
   support: {
+    photo: "Фото", attach: "Прикрепить фото",
     title: "Поддержка", empty: "Обращений пока нет", threads: "Обращения", pick: "Выберите обращение слева", reply: "Ответ (Ctrl+Enter, чтобы отправить)", send: "Отправить",
     roles: { customer: "Клиент", courier: "Курьер", staff: "Заведение" },
   },
