@@ -14,6 +14,7 @@ const NAV = [
   { href: "/admin/orders", key: "orders" },
   { href: "/admin/couriers", key: "couriers" },
   { href: "/admin/stores", key: "stores" },
+  { href: "/admin/partners", key: "partners" },
   { href: "/admin/cities", key: "cities" },
   { href: "/admin/users", key: "users" },
   { href: "/admin/promos", key: "promos" },
