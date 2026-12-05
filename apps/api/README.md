@@ -85,4 +85,4 @@ nothing; tests use `PUSH=log`.
 ## Not done yet
 
 A real SMS provider, PostGIS and OSRM road
-distance (straight-line distance for now), admin zones/tariffs editing, chat.
+distance (straight-line distance for now), admin zones/tariffs editing, file uploads (menu photos, chat photos, courier documents).
