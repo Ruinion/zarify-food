@@ -41,6 +41,8 @@ export function defaultRules(): Rule[] {
   return [
     { name: "otp_request", match: is("POST", "/v1/auth/otp/request"), limiter: new RateLimiter(5, 15 * 60_000) },
     { name: "otp_verify", match: is("POST", "/v1/auth/otp/verify"), limiter: new RateLimiter(20, 15 * 60_000) },
+    // Address lookups go on to a shared geocoder.
+    { name: "geo", match: (req) => req.method === "GET" && req.path.startsWith("/v1/geo/"), limiter: new RateLimiter(30, 60_000) },
     { name: "all", match: () => true, limiter: new RateLimiter(600, 60_000) },
   ];
 }

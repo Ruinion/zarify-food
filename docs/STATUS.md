@@ -11,6 +11,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 
 **API (NestJS + Prisma + PostgreSQL)**
 - Phone sign-in with SMS code (test code in development; no real SMS provider yet).
+- Maps: OpenStreetMap tiles; address lookup by point and by text through the API (Nominatim, cached, one request a second).
 - Catalog: cities, venues with ETA and delivery fee, menus, promo codes, saved addresses; search in any of the 4 languages.
 - Orders: quote and create (cash; card returns "not available yet"), full status flow for delivery and pickup, cancel rules, rating.
 - Couriers: online/offline, location (in the background on phones with "always" access, until they go offline), offers, accept, arrived, picked up, delivered, failed; cash limit; cash summary; earnings.
@@ -53,7 +54,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 
 **Mobile app (one Expo app for all roles; iOS, Android, web)**
 - Opens the section for the user's role; couriers and venue staff can switch to ordering food and back.
-- Customer: favourite venues (♡ on cards and venue page, list in the profile), become a courier (application), home, search, venue menu, cart, checkout (cash, change, tip, promo, delivery or pickup, time slot), sign-in, address, order tracking, cancel, rating, repeat, orders, profile.
+- Customer: favourite venues (♡ on cards and venue page, list in the profile), become a courier (application), home, search, venue menu, cart, checkout (cash, change, tip, promo, delivery or pickup, time slot), sign-in, address on an OpenStreetMap map (drag the pin, the street fills in; search by street or place), order tracking, cancel, rating, repeat, orders, profile.
 - Courier: online switch, offers (with a countdown and "skip" for offers made to them alone), active order (venue → customer, call, route, cash and change, delivered or problem), cash to hand in, earnings, profile.
 - Partner: orders by tab with a chime, vibration and banner for new orders, accept/reject, assign own courier, ready, hand over, cancel; stop-list; own couriers and cash; today's figures and settlement; switch venue.
 - Chat with the courier or customer on an order; support screen with answers to common questions and a chat with support (all roles); photos from the camera or gallery in any chat (scaled to 1600 px and re-encoded as JPEG on the phone before upload), also from support on the web.
@@ -71,7 +72,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Courier documents upload and checks in the admin web; paying couriers out (pay is recorded per delivery, payouts are not tracked yet); bonuses (peak hours, bad weather).
 
 **Mobile**
-- OpenStreetMap map: address picker with reverse geocoding, courier on the map, routes (MapLibre; needs a tile provider and self-hosted geocoding).
+- Maps: courier and customer on the map during delivery, road routes (OSRM). Production needs a paid or own OSM tile server and Nominatim: the public ones allow light use only.
 - Testing on real iOS/Android devices and EAS builds (only the web build was tested here; background location, camera and push need a device). Push notifications need `eas init` (an EAS project id in `app.json`) and, for Android, Firebase credentials in EAS.
 
 **Content and launch**

@@ -53,6 +53,7 @@ const fa: Dict = {
     steps: { placed: "ارسال شد", cooking: "آماده‌سازی", ready: "آماده", picked_up: "در راه", delivered: "تحویل" },
   },
   address: {
+    mapHint: "نقشه را جابه‌جا کنید تا سنجاق جلوی در شما باشد", search: "خیابان، پلاک یا مکان", noResults: "چیزی پیدا نشد", searchFailed: "جست‌وجوی نشانی الان در دسترس نیست؛ نشانی را خودتان بنویسید", finding: "در حال یافتن نشانی…",
     title: "آدرس تحویل", street: "خیابان و پلاک", entrance: "ورودی", floor: "طبقه", flat: "واحد", intercom: "آیفون",
     comment: "توضیح برای پیک", commentPh: "نشانی: روبه‌روی مسجد", saveHome: "ذخیره به‌عنوان «خانه»", saveWork: "«محل کار»",
     deliverHere: "به این آدرس ارسال شود", myLocation: "موقعیت من", home: "خانه", work: "محل کار", saved: "آدرس‌های من", locationDenied: "دسترسی به موقعیت مکانی وجود ندارد",

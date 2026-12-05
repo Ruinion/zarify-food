@@ -50,6 +50,7 @@ const ru = {
     steps: { placed: "Заказ отправлен", cooking: "Готовится", ready: "Готов", picked_up: "Курьер в пути", delivered: "Доставлен" },
   },
   address: {
+    mapHint: "Подвиньте карту, чтобы булавка стояла у вашего входа", search: "Улица, дом или место", noResults: "Ничего не нашлось", searchFailed: "Поиск адресов сейчас недоступен — введите адрес вручную", finding: "ищем адрес…",
     title: "Адрес доставки", street: "Улица и дом", entrance: "Подъезд", floor: "Этаж", flat: "Кв.", intercom: "Домофон",
     comment: "Комментарий курьеру", commentPh: "Ориентир: напротив мечети", saveHome: "Сохранить как «Дом»", saveWork: "«Работа»",
     deliverHere: "Доставить сюда", myLocation: "Моё местоположение", home: "Дом", work: "Работа", saved: "Мои адреса", locationDenied: "Нет доступа к геолокации",

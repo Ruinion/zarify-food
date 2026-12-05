@@ -8,3 +8,4 @@ export * from "./currency.js";
 export * from "./settlement.js";
 export * from "./hours.js";
 export * from "./live.js";
+export * from "./map.js";

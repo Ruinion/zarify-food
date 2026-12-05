@@ -52,6 +52,7 @@ const en: Dict = {
     steps: { placed: "Sent", cooking: "Cooking", ready: "Ready", picked_up: "On the way", delivered: "Delivered" },
   },
   address: {
+    mapHint: "Move the map so the pin is at your door", search: "Street, house or place", noResults: "Nothing found", searchFailed: "Address search is unavailable: type the address yourself", finding: "finding the address…",
     title: "Delivery address", street: "Street and building", entrance: "Entrance", floor: "Floor", flat: "Flat", intercom: "Intercom",
     comment: "Note for the courier", commentPh: "Landmark: opposite the mosque", saveHome: "Save as “Home”", saveWork: "“Work”",
     deliverHere: "Deliver here", myLocation: "My location", home: "Home", work: "Work", saved: "My addresses", locationDenied: "No access to location",

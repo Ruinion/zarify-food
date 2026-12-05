@@ -53,6 +53,7 @@ const uz: Dict = {
     steps: { placed: "Yuborildi", cooking: "Tayyorlanmoqda", ready: "Tayyor", picked_up: "Yo'lda", delivered: "Yetkazildi" },
   },
   address: {
+    mapHint: "Xaritani suring: igna eshigingiz oldida tursin", search: "Ko'cha, uy yoki joy", noResults: "Hech narsa topilmadi", searchFailed: "Manzil qidiruvi hozir ishlamayapti — manzilni qo'lda kiriting", finding: "manzil izlanmoqda…",
     title: "Yetkazish manzili", street: "Ko'cha va uy", entrance: "Podyezd", floor: "Qavat", flat: "Xonadon", intercom: "Domofon",
     comment: "Kuryerga izoh", commentPh: "Mo'ljal: masjid qarshisida", saveHome: "«Uy» sifatida saqlash", saveWork: "«Ish»",
     deliverHere: "Shu yerga yetkazish", myLocation: "Mening joylashuvim", home: "Uy", work: "Ish", saved: "Manzillarim", locationDenied: "Joylashuvga ruxsat yo'q",
