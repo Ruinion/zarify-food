@@ -4,18 +4,11 @@ import { normalizeHours, storePayout, validateHours, WEEKDAYS, type WeeklyHours 
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, forbidden, notFound, parse } from "../common/http";
+import { clean, localized } from "../common/localized";
 import { PrismaService } from "../common/prisma.service";
 
 type StaffRole = "owner" | "manager" | "cashier";
 const phone = z.string().regex(/^\+\d{7,15}$/, "phone_invalid");
-const localized = z.object({
-  ru: z.string().trim().min(1).max(200),
-  en: z.string().trim().max(200).optional(),
-  uz: z.string().trim().max(200).optional(),
-  fa: z.string().trim().max(200).optional(),
-});
-/** Drops empty translations so the apps fall back to Russian. */
-const clean = (t: z.infer<typeof localized>) => Object.fromEntries(Object.entries(t).filter(([, v]) => v)) as Prisma.InputJsonObject;
 const longText = localized.extend({ ru: z.string().trim().max(1000), en: z.string().trim().max(1000).optional(), uz: z.string().trim().max(1000).optional(), fa: z.string().trim().max(1000).optional() });
 const interval = z.tuple([z.string(), z.string()]);
 const hoursBody = z.object({

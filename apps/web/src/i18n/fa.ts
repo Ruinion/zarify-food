@@ -4,7 +4,7 @@ import partner from "./partner/fa";
 // Draft translation: to be reviewed by a native speaker.
 const fa: Dict = {
   app: { edit: "ویرایش", title: "زریفای", loading: "در حال بارگذاری…", retry: "تلاش دوباره", save: "ذخیره", cancel: "انصراف", close: "بستن", saved: "ذخیره شد", search: "جست‌وجو", all: "همه", none: "—", yes: "بله", no: "خیر", back: "بازگشت", language: "زبان" },
-  nav: { dashboard: "خلاصه", orders: "سفارش‌ها", couriers: "پیک‌ها", stores: "رستوران‌ها و فروشگاه‌ها", promos: "کدهای تخفیف", support: "پشتیبانی", logout: "خروج" },
+  nav: { dashboard: "خلاصه", orders: "سفارش‌ها", couriers: "پیک‌ها", stores: "رستوران‌ها و فروشگاه‌ها", promos: "کدهای تخفیف", support: "پشتیبانی", logout: "خروج", cities: "شهرها", users: "کاربران", audit: "گزارش فعالیت‌ها" },
   support: {
     title: "پشتیبانی", empty: "هنوز پیامی نیست", threads: "گفتگوها", pick: "یک گفتگو را از فهرست انتخاب کنید", reply: "پاسخ (برای ارسال Ctrl+Enter)", send: "ارسال",
     roles: { customer: "مشتری", courier: "پیک", staff: "رستوران" },
@@ -15,6 +15,7 @@ const fa: Dict = {
     notAdmin: "این شماره دسترسی ندارد: با حساب کارمند رستوران یا مدیر وارد شوید.",
   },
   errors: {
+    city_exists: "شهری با این کد وجود دارد", city_currency_locked: "در این شهر سفارش ثبت شده است: واحد پول تغییر نمی‌کند", slug_taken: "این نام پیوند گرفته شده است", partner_required: "یک شریک انتخاب کنید یا شریک جدید بسازید", city_not_found: "شهر پیدا نشد", cannot_change_self: "نمی‌توانید خودتان را مسدود کنید یا نقش مدیر را از خود بگیرید", store_not_found: "رستوران پیدا نشد",
     category_not_empty: "اول غذاهای این دسته را حذف یا جابه‌جا کنید", category_not_found: "دسته پیدا نشد", item_not_found: "قلم پیدا نشد", hours_overlap: "بازه‌ها هم‌پوشانی دارند", hours_invalid: "زمان نادرست است (ساعت:دقیقه، شروع ≠ پایان)", last_owner: "رستوران باید مالک داشته باشد", range_invalid: "بازه حداکثر ۹۲ روز", not_store_staff: "شما کارمند این رستوران نیستید", not_own_delivery_order: "این سفارش را پیک زریفای می‌برد", courier_not_in_store: "این پیک رستوران شما نیست", generic: "مشکلی پیش آمد", network: "ارتباط با سرور برقرار نیست", not_found: "پیدا نشد", already_exists: "از قبل وجود دارد",
     invalid_reference: "ارجاع نامعتبر", phone_invalid: "شماره تلفن نادرست است", otp_invalid: "کد نادرست است",
     otp_expired: "کد منقضی شده، کد تازه بخواهید", rate_limited: "درخواست‌ها زیاد است. چند دقیقه دیگر دوباره امتحان کنید", otp_daily_limit: "سقف کدهای امروز پر شده است. فردا دوباره امتحان کنید", already_has_role: "کاربر نقش دیگری دارد", no_pending_application: "درخواستی در حال بررسی نیست", chat_closed: "گفتگو بسته است", chat_not_found: "گفتگو پیدا نشد", file_too_large: "فایل بزرگ‌تر از ۵ مگابایت است", file_type_not_allowed: "فقط JPEG، PNG یا WebP", file_required: "یک فایل انتخاب کنید", otp_too_soon: "پیش از ارسال دوباره کمی صبر کنید", user_blocked: "کاربر مسدود است",
@@ -74,6 +75,7 @@ const fa: Dict = {
     payment: "ثبت پرداخت", paymentTo: "زریفای به رستوران پرداخت کرد", paymentFrom: "رستوران به زریفای پرداخت کرد", amount: "مبلغ",
     paymentDone: "پرداخت ثبت شد", ledger: "گردش تسویه", noLedger: "گردشی نیست", date: "تاریخ", order: "سفارش", reason: "بابت",
     address: "نشانی", empty: "رستورانی نیست",
+    add: "رستوران یا فروشگاه جدید", created: "ایجاد شد. تا وقتی کارکنان منو را پر نکنند و آن را باز نکنند، بسته می‌ماند", slug: "نام در پیوند", slugHint: "حروف لاتین، رقم و خط تیره، مثلاً plov-house", city: "شهر", partner: "شریک (شخص حقوقی)", newPartner: "+ شریک جدید", partnerName: "نام شریک", partnerNameHint: "خالی: همان نام رستوران", kind: "نوع", cuisine: "نوع غذا یا دسته", create: "ایجاد", ownerHint: "مالک می‌تواند بی‌درنگ با این شماره وارد پنل رستوران شود. می‌توانید بعداً هم اضافه کنید.", ownerPhone: "تلفن مالک", ownerName: "نام مالک", profile: "کارت رستوران", promoText: "پیشنهاد ویژه", promoTextHint: "متن کوتاه روی کارت، مثلاً «پلو رایگان برای سفارش بالای ۳۰۰٬۰۰۰»", image: "عکس", priceLevel: "سطح قیمت", discount: "تخفیف منو، ٪", discountHint: "۰: بدون تخفیف", freeDelivery: "ارسال رایگان", halal: "حلال", halalCertUntil: "گواهی حلال معتبر تا", halalCertHint: "اختیاری", halalUntil: "حلال، گواهی تا {{date}}", noImage: "عکس ندارد: مشتریان تصویر جایگزین می‌بینند",
   },
   promos: {
     title: "کدهای تخفیف", add: "کد تخفیف تازه", code: "کد", codeHint: "۳ تا ۲۰ حرف لاتین و رقم", name: "عنوان (روسی)",
@@ -81,6 +83,9 @@ const fa: Dict = {
     kind: "نوع", kinds: { percent: "تخفیف درصدی", free_delivery: "ارسال رایگان" }, percent: "تخفیف، ٪", maxDiscount: "سقف تخفیف",
     maxDiscountHint: "۰ یعنی بدون سقف؛ به ارز سفارش", weekday: "روز هفته", anyDay: "هر روز", active: "فعال", empty: "کد تخفیفی نیست", created: "کد تخفیف ساخته شد",
   },
+  cities: { title: "شهرها", add: "شهر جدید", edit: "ویرایش شهر", empty: "شهری نیست", name: "نام", id: "کد شهر", "idHint": "لاتین، مثلاً tashkent؛ بعداً تغییر نمی‌کند", currency: "واحد پول", "currencyHint": "اگر در شهر سفارشی ثبت شده باشد، تغییر نمی‌کند", timezone: "منطقهٔ زمانی", "timezoneHint": "IANA، مثلاً Asia/Kabul یا Asia/Tashkent", "phoneCode": "پیش‌شمارهٔ تلفن", lat: "عرض جغرافیایی", lng: "طول جغرافیایی", stores: "رستوران‌ها", active: "فعال", inactive: "غیرفعال", hint: "شهر غیرفعال به مشتریان نشان داده نمی‌شود؛ رستوران‌ها و سفارش‌هایش حفظ می‌شوند." },
+  users: { title: "کاربران", "searchHint": "تلفن یا نام", role: "نقش", roles: { customer: "مشتری", courier: "پیک", store_staff: "کارمند رستوران", admin: "مدیر" }, "onlyBlocked": "فقط مسدودشده‌ها", empty: "کسی پیدا نشد", name: "نام", phone: "تلفن", orders: "سفارش‌ها", since: "عضویت از", blocked: "مسدود", "blockConfirm": "{{name}} مسدود شود؟ دیگر نمی‌تواند وارد شود یا سفارش دهد." },
+  audit: { title: "گزارش فعالیت‌ها", hint: "همهٔ تغییراتی که مدیران انجام داده‌اند. بدون محدودیت زمانی نگه داشته می‌شود.", empty: "هنوز موردی نیست", when: "زمان", who: "چه کسی", what: "چه کاری", details: "جزئیات", hide: "پنهان", other: "کار دیگر: {{action}}", actions: { "POST /admin/cities": "شهر اضافه شد", "PATCH /admin/cities/:id": "شهر تغییر کرد", "POST /admin/partners": "شریک اضافه شد", "PATCH /admin/partners/:id": "شریک تغییر کرد", "POST /admin/stores": "رستوران ایجاد شد", "PATCH /admin/stores/:id": "تنظیمات رستوران تغییر کرد", "PATCH /admin/stores/:id/profile": "کارت رستوران تغییر کرد", "POST /admin/stores/:storeId/staff": "کارمند رستوران اضافه شد", "DELETE /admin/stores/:storeId/staff/:userId": "کارمند رستوران حذف شد", "POST /admin/stores/:storeId/settlements": "پرداخت با رستوران ثبت شد", "POST /admin/orders/:id/cancel": "سفارش لغو شد", "POST /admin/orders/:id/assign": "پیک به سفارش سپرده شد", "POST /admin/couriers": "پیک اضافه شد", "PATCH /admin/couriers/:userId": "پیک تغییر کرد", "POST /admin/couriers/:courierId/hand-in": "پول نقد از پیک دریافت شد", "POST /admin/promos": "کد تخفیف ایجاد شد", "PATCH /admin/promos/:code": "کد تخفیف تغییر کرد", "PATCH /admin/users/:id": "کاربر تغییر کرد" } },
   weekdays: ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"],
   partner,
 };

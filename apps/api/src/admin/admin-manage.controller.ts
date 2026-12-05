@@ -1,0 +1,199 @@
+import { Body, Controller, Get, Param, Patch, Post, Query, UseInterceptors } from "@nestjs/common";
+import { Currency, Prisma } from "@prisma/client";
+import { z } from "zod";
+import { Auth } from "../auth/auth.guard";
+import { bad, notFound, parse } from "../common/http";
+import { clean, localized } from "../common/localized";
+import { PrismaService } from "../common/prisma.service";
+import { AuditInterceptor } from "./audit.interceptor";
+
+const phone = z.string().regex(/^\+[1-9]\d{7,14}$/, "phone_invalid");
+const timezone = z.string().refine((tz) => {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}, "timezone_invalid");
+const lat = z.number().min(-90).max(90);
+const lng = z.number().min(-180).max(180);
+const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "slug_invalid").min(2).max(60);
+
+const cityBody = z.object({
+  id: slug,
+  name: localized,
+  currency: z.enum(Currency),
+  timezone,
+  phoneCode: z.string().regex(/^\+\d{1,4}$/),
+  lat,
+  lng,
+  active: z.boolean(),
+});
+
+const partnerBody = z.object({
+  name: z.string().trim().min(1).max(120),
+  type: z.enum(["restaurant", "shop"]),
+  commissionPercent: z.number().int().min(0).max(100),
+});
+const newPartner = partnerBody.extend({ commissionPercent: partnerBody.shape.commissionPercent.default(15) });
+
+/** The venue's public profile, as admins edit it (no defaults: a PATCH changes only what it sends). */
+const storeProfile = z.object({
+  name: z.string().trim().min(1).max(120),
+  cuisine: localized,
+  address: localized,
+  lat,
+  lng,
+  imageUrl: z.union([z.string().url(), z.literal("")]),
+  priceLevel: z.number().int().min(1).max(4),
+  minOrder: z.number().int().min(0),
+  freeDelivery: z.boolean(),
+  discountPercent: z.number().int().min(0).max(90),
+  promoText: localized.nullable(),
+  halal: z.boolean(),
+  halalCertUntil: z.coerce.date().nullable(),
+  deliveryMode: z.enum(["platform", "own"]),
+});
+const newStore = storeProfile.partial().required({ name: true, cuisine: true, address: true, lat: true, lng: true });
+
+/** Admin web: cities, partners and new venues, users, and the audit log. */
+@Controller("admin")
+@Auth("admin")
+@UseInterceptors(AuditInterceptor)
+export class AdminManageController {
+  constructor(private readonly prisma: PrismaService) {}
+
+  // ---------- cities ----------
+
+  @Get("cities")
+  cities() {
+    return this.prisma.city.findMany({ orderBy: { id: "asc" }, include: { _count: { select: { stores: true } } } });
+  }
+
+  @Post("cities")
+  async addCity(@Body() body: unknown) {
+    const b = parse(cityBody.extend({ active: z.boolean().default(true) }), body);
+    if (await this.prisma.city.count({ where: { id: b.id } })) throw bad("city_exists");
+    return this.prisma.city.create({ data: { ...b, name: clean(b.name) } });
+  }
+
+  @Patch("cities/:id")
+  async updateCity(@Param("id") id: string, @Body() body: unknown) {
+    const b = parse(cityBody.omit({ id: true }).partial(), body);
+    if (b.currency) {
+      // Prices and ledgers are in the city's currency: it can't change once there are orders.
+      const city = await this.prisma.city.findUnique({ where: { id } });
+      if (city && city.currency !== b.currency && (await this.prisma.order.count({ where: { cityId: id } }))) throw bad("city_currency_locked");
+    }
+    return this.prisma.city.update({ where: { id }, data: { ...b, name: b.name ? clean(b.name) : undefined } });
+  }
+
+  // ---------- partners ----------
+
+  @Get("partners")
+  partners() {
+    return this.prisma.partner.findMany({ orderBy: { name: "asc" }, include: { stores: { select: { id: true, name: true, slug: true } } } });
+  }
+
+  @Post("partners")
+  addPartner(@Body() body: unknown) {
+    return this.prisma.partner.create({ data: parse(newPartner, body) });
+  }
+
+  @Patch("partners/:id")
+  updatePartner(@Param("id") id: string, @Body() body: unknown) {
+    return this.prisma.partner.update({ where: { id }, data: parse(partnerBody.partial(), body) });
+  }
+
+  // ---------- venues ----------
+
+  /** A new venue starts closed, with no menu; its owner (if given) can sign in to the partner web at once. */
+  @Post("stores")
+  async addStore(@Body() body: unknown) {
+    const b = parse(
+      newStore.extend({
+        slug,
+        cityId: z.string(),
+        partnerId: z.string().optional(),
+        partner: newPartner.optional(),
+        owner: z.object({ phone, name: z.string().trim().min(1).max(60) }).optional(),
+      }),
+      body,
+    );
+    if (!b.partnerId && !b.partner) throw bad("partner_required");
+    if (!(await this.prisma.city.count({ where: { id: b.cityId } }))) throw bad("city_not_found");
+    if (await this.prisma.store.count({ where: { slug: b.slug } })) throw bad("slug_taken");
+    if (b.owner) {
+      const u = await this.prisma.user.findUnique({ where: { phone: b.owner.phone } });
+      if (u && u.role !== "customer" && u.role !== "store_staff") throw bad("already_has_role", { role: u.role });
+    }
+    const { partnerId, partner, owner, cuisine, address, promoText, ...rest } = b;
+    return this.prisma.$transaction(async (tx) => {
+      const pid = partnerId ?? (await tx.partner.create({ data: partner! })).id;
+      const store = await tx.store.create({
+        data: { ...rest, partnerId: pid, cuisine: clean(cuisine), address: clean(address), promoText: promoText ? clean(promoText) : undefined, isOpen: false },
+      });
+      if (owner) {
+        const u = await tx.user.upsert({ where: { phone: owner.phone }, create: { phone: owner.phone, name: owner.name, role: "store_staff" }, update: { role: "store_staff" } });
+        await tx.storeStaff.create({ data: { userId: u.id, storeId: store.id, role: "owner" } });
+      }
+      return store;
+    });
+  }
+
+  @Patch("stores/:id/profile")
+  async updateStoreProfile(@Param("id") id: string, @Body() body: unknown) {
+    const b = parse(storeProfile.partial().extend({ cityId: z.string().optional() }), body);
+    const { cuisine, address, promoText, ...rest } = b;
+    const data: Prisma.StoreUpdateInput = {
+      ...rest,
+      city: rest.cityId ? { connect: { id: rest.cityId } } : undefined,
+      cuisine: cuisine ? clean(cuisine) : undefined,
+      address: address ? clean(address) : undefined,
+      promoText: promoText === undefined ? undefined : promoText ? clean(promoText) : Prisma.DbNull,
+    };
+    delete (data as { cityId?: string }).cityId;
+    if (!(await this.prisma.store.count({ where: { id } }))) throw notFound("store_not_found");
+    return this.prisma.store.update({ where: { id }, data });
+  }
+
+  // ---------- users ----------
+
+  @Get("users")
+  async users(@Query() query: unknown) {
+    const q = parse(
+      z.object({ q: z.string().trim().optional(), role: z.enum(["customer", "courier", "store_staff", "admin"]).optional(), blocked: z.enum(["true", "false"]).optional(), page: z.coerce.number().int().min(1).default(1) }),
+      query,
+    );
+    const where: Prisma.UserWhereInput = {
+      role: q.role,
+      blocked: q.blocked ? q.blocked === "true" : undefined,
+      ...(q.q ? { OR: [{ phone: { contains: q.q.replace(/\s/g, "") } }, { name: { contains: q.q, mode: "insensitive" } }] } : {}),
+    };
+    const [total, rows] = await Promise.all([
+      this.prisma.user.count({ where }),
+      this.prisma.user.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: (q.page - 1) * 50,
+        take: 50,
+        select: { id: true, phone: true, name: true, role: true, blocked: true, locale: true, createdAt: true, _count: { select: { orders: true } } },
+      }),
+    ]);
+    return { total, page: q.page, pageSize: 50, rows };
+  }
+
+  // ---------- audit ----------
+
+  @Get("audit")
+  async audit(@Query() query: unknown) {
+    const q = parse(z.object({ entityId: z.string().optional(), page: z.coerce.number().int().min(1).default(1) }), query);
+    const where = q.entityId ? { entityId: q.entityId } : {};
+    const [total, rows] = await Promise.all([
+      this.prisma.auditEntry.count({ where }),
+      this.prisma.auditEntry.findMany({ where, orderBy: { createdAt: "desc" }, skip: (q.page - 1) * 50, take: 50, include: { actor: { select: { name: true, phone: true } } } }),
+    ]);
+    return { total, page: q.page, pageSize: 50, rows };
+  }
+}

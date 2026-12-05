@@ -1,8 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { BalanceCell } from "@/components/balance";
-import { Badge, Empty, ErrorBox, Loading } from "@/components/ui";
+import { NewStoreDialog } from "@/components/store-forms";
+import { Badge, Button, Empty, ErrorBox, Loading } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
 import { useStores } from "@/lib/queries";
 
@@ -10,11 +12,13 @@ export default function StoresPage() {
   const { t, money, num, loc } = useI18n();
   const router = useRouter();
   const stores = useStores();
+  const [adding, setAdding] = useState(false);
 
   return (
     <div className="stack">
       <div className="page-head">
         <h1>{t("stores.title")}</h1>
+        <Button onClick={() => setAdding(true)}>{t("stores.add")}</Button>
       </div>
       {stores.error ? (
         <ErrorBox error={stores.error} onRetry={() => stores.refetch()} />
@@ -69,6 +73,7 @@ export default function StoresPage() {
           </table>
         </div>
       )}
+      {adding && <NewStoreDialog onClose={() => setAdding(false)} />}
     </div>
   );
 }

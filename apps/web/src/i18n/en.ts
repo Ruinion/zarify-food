@@ -3,7 +3,7 @@ import partner from "./partner/en";
 
 const en: Dict = {
   app: { edit: "Edit", title: "Zarify", loading: "Loading…", retry: "Retry", save: "Save", cancel: "Cancel", close: "Close", saved: "Saved", search: "Search", all: "All", none: "—", yes: "Yes", no: "No", back: "Back", language: "Language" },
-  nav: { dashboard: "Overview", orders: "Orders", couriers: "Couriers", stores: "Venues", promos: "Promo codes", support: "Support", logout: "Sign out" },
+  nav: { dashboard: "Overview", orders: "Orders", couriers: "Couriers", stores: "Venues", promos: "Promo codes", support: "Support", logout: "Sign out", cities: "Cities", users: "Users", audit: "Activity log" },
   support: {
     title: "Support", empty: "No messages yet", threads: "Conversations", pick: "Pick a conversation on the left", reply: "Reply (Ctrl+Enter to send)", send: "Send",
     roles: { customer: "Customer", courier: "Courier", staff: "Venue" },
@@ -14,6 +14,7 @@ const en: Dict = {
     notAdmin: "This number has no access: sign in as venue staff or an admin.",
   },
   errors: {
+    city_exists: "A city with this code exists", city_currency_locked: "The city has orders: its currency can't change", slug_taken: "This link name is taken", partner_required: "Pick a partner or add a new one", city_not_found: "City not found", cannot_change_self: "You can't block yourself or drop your own admin role", store_not_found: "Venue not found",
     category_not_empty: "Delete or move the dishes in this category first", category_not_found: "Category not found", item_not_found: "Item not found", hours_overlap: "Intervals overlap", hours_invalid: "Invalid time (HH:MM, start ≠ end)", last_owner: "The venue must keep an owner", range_invalid: "Period: 92 days at most", not_store_staff: "You're not staff of this venue", not_own_delivery_order: "A Zarify courier delivers this order", courier_not_in_store: "Not your venue's courier", generic: "Something went wrong", network: "Can't reach the server", not_found: "Not found", already_exists: "Already exists",
     invalid_reference: "Invalid reference", phone_invalid: "Invalid phone number", otp_invalid: "Wrong code",
     otp_expired: "Code expired, request a new one", rate_limited: "Too many requests. Try again in a few minutes", otp_daily_limit: "Too many codes today. Try again tomorrow", already_has_role: "The user already has another role", no_pending_application: "No application is waiting for review", chat_closed: "The chat is closed", chat_not_found: "Chat not found", file_too_large: "The file is larger than 5 MB", file_type_not_allowed: "Only JPEG, PNG or WebP", file_required: "Choose a file", otp_too_soon: "Wait before requesting again", user_blocked: "User is blocked",
@@ -73,6 +74,7 @@ const en: Dict = {
     payment: "Record payment", paymentTo: "Zarify paid the venue", paymentFrom: "Venue paid Zarify", amount: "Amount",
     paymentDone: "Payment recorded", ledger: "Settlement entries", noLedger: "No entries", date: "Date", order: "Order", reason: "Reason",
     address: "Address", empty: "No venues",
+    add: "New venue", created: "Venue created. It stays closed until its staff fill in the menu and open it", slug: "Link name", slugHint: "Latin letters, digits and hyphens, e.g. plov-house", city: "City", partner: "Partner (legal entity)", newPartner: "+ New partner", partnerName: "Partner name", partnerNameHint: "Empty: same as the venue", kind: "Type", cuisine: "Cuisine or category", create: "Create", ownerHint: "The owner can sign in to the venue dashboard with this number at once. You can add one later.", ownerPhone: "Owner's phone", ownerName: "Owner's name", profile: "Venue card", promoText: "Offer", promoTextHint: "A short line on the card, e.g. “Free plov over 300,000”", image: "Photo", priceLevel: "Price level", discount: "Menu discount, %", discountHint: "0: no discount", freeDelivery: "Free delivery", halal: "Halal", halalCertUntil: "Halal certificate valid until", halalCertHint: "Optional", halalUntil: "Halal, certificate until {{date}}", noImage: "No photo: customers see a placeholder",
   },
   promos: {
     title: "Promo codes", add: "New promo code", code: "Code", codeHint: "3–20 Latin letters and digits", name: "Title (Russian)",
@@ -80,6 +82,9 @@ const en: Dict = {
     kind: "Type", kinds: { percent: "Percent off", free_delivery: "Free delivery" }, percent: "Discount, %", maxDiscount: "Max discount",
     maxDiscountHint: "0 means no cap; in the order's currency", weekday: "Weekday", anyDay: "Any day", active: "Active", empty: "No promo codes", created: "Promo code created",
   },
+  cities: { title: "Cities", add: "New city", edit: "Edit city", empty: "No cities", name: "Name", id: "City code", "idHint": "Latin letters, e.g. tashkent; can't be changed later", currency: "Currency", "currencyHint": "Can't change once the city has orders", timezone: "Time zone", "timezoneHint": "IANA, e.g. Asia/Tashkent or Europe/Moscow", "phoneCode": "Phone code", lat: "Latitude", lng: "Longitude", stores: "Venues", active: "Live", inactive: "off", hint: "Customers don't see a city that is off; its venues and orders are kept." },
+  users: { title: "Users", "searchHint": "Phone or name", role: "Role", roles: { customer: "Customer", courier: "Courier", store_staff: "Venue staff", admin: "Admin" }, "onlyBlocked": "Blocked only", empty: "Nobody found", name: "Name", phone: "Phone", orders: "Orders", since: "Joined", blocked: "Blocked", "blockConfirm": "Block {{name}}? They won't be able to sign in or order." },
+  audit: { title: "Activity log", hint: "Every change made by admins. Kept indefinitely.", empty: "No entries yet", when: "When", who: "Who", what: "What", details: "Details", hide: "Hide", other: "Other action: {{action}}", actions: { "POST /admin/cities": "City added", "PATCH /admin/cities/:id": "City changed", "POST /admin/partners": "Partner added", "PATCH /admin/partners/:id": "Partner changed", "POST /admin/stores": "Venue created", "PATCH /admin/stores/:id": "Venue settings changed", "PATCH /admin/stores/:id/profile": "Venue card changed", "POST /admin/stores/:storeId/staff": "Venue staff added", "DELETE /admin/stores/:storeId/staff/:userId": "Venue staff removed", "POST /admin/stores/:storeId/settlements": "Venue payment recorded", "POST /admin/orders/:id/cancel": "Order cancelled", "POST /admin/orders/:id/assign": "Courier assigned to an order", "POST /admin/couriers": "Courier added", "PATCH /admin/couriers/:userId": "Courier changed", "POST /admin/couriers/:courierId/hand-in": "Cash taken from a courier", "POST /admin/promos": "Promo code created", "PATCH /admin/promos/:code": "Promo code changed", "PATCH /admin/users/:id": "User changed" } },
   weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
   partner,
 };

@@ -77,7 +77,17 @@ export interface AdminStore {
   ratingCount: number;
   address: LocalizedText;
   cuisine: LocalizedText;
-  partner: { id: string; type: "restaurant" | "shop"; commissionPercent: number };
+  cityId: string;
+  imageUrl: string;
+  lat: number;
+  lng: number;
+  priceLevel: number;
+  freeDelivery: boolean;
+  discountPercent: number;
+  promoText: LocalizedText | null;
+  halal: boolean;
+  halalCertUntil: string | null;
+  partner: { id: string; name: string; type: "restaurant" | "shop"; commissionPercent: number };
   city: { currency: CurrencyCode };
   _count: { staff: number; couriers: number };
   /** Per currency: positive means Zarify owes the venue. */
@@ -217,4 +227,51 @@ export interface SupportThread {
   lastMessageAt: string;
   last: ChatMessage | null;
   unread: number;
+}
+
+export interface City {
+  id: string;
+  name: LocalizedText;
+  currency: CurrencyCode;
+  timezone: string;
+  phoneCode: string;
+  lat: number;
+  lng: number;
+  active: boolean;
+  _count: { stores: number };
+}
+
+export interface Partner {
+  id: string;
+  name: string;
+  type: "restaurant" | "shop";
+  commissionPercent: number;
+  stores: { id: string; name: string; slug: string }[];
+}
+
+export interface AdminUser {
+  id: string;
+  phone: string;
+  name: string;
+  role: User["role"];
+  blocked: boolean;
+  locale: string;
+  createdAt: string;
+  _count: { orders: number };
+}
+
+export interface AuditRow {
+  id: string;
+  action: string;
+  entityId: string | null;
+  data: { params?: Record<string, string>; body?: unknown } | null;
+  createdAt: string;
+  actor: Person;
+}
+
+export interface Page<T> {
+  total: number;
+  page: number;
+  pageSize: number;
+  rows: T[];
 }

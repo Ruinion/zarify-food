@@ -685,3 +685,76 @@ describe("uploads", () => {
     await request(server).get("/v1/files/0123456789abcdef0123456789abcdef.png").expect(404);
   });
 });
+
+describe("admin management", () => {
+  it("adds cities, partners and venues with an owner, finds users, and keeps an audit log", async () => {
+    const admin = await login(app, DEMO.admin);
+    const stranger = await login(app, "+998905558001");
+    await stranger.get("/v1/admin/cities").expect(403);
+
+    const city = { id: "bukhara", name: { ru: "Бухара", en: "Bukhara" }, currency: "UZS", timezone: "Asia/Samarkand", phoneCode: "+998", lat: 39.77, lng: 64.42 };
+    expect((await admin.post("/v1/admin/cities", { ...city, timezone: "Mars/Olympus" }).expect(400)).body.code).toBe("validation_error");
+    const made = await admin.post("/v1/admin/cities", city);
+    expect(made.status, JSON.stringify(made.body)).toBe(201);
+    expect((await admin.post("/v1/admin/cities", city).expect(400)).body.code).toBe("city_exists");
+    await admin.patch("/v1/admin/cities/bukhara", { active: false }).expect(200);
+    const cities = (await admin.get("/v1/admin/cities").expect(200)).body as { id: string; active: boolean }[];
+    expect(cities.find((c) => c.id === "bukhara")?.active).toBe(false);
+    // A city with orders keeps its currency.
+    const used = await prisma.order.findFirst({ select: { cityId: true, currency: true } });
+    if (used) expect((await admin.patch(`/v1/admin/cities/${used.cityId}`, { currency: used.currency === "USD" ? "RUB" : "USD" }).expect(400)).body.code).toBe("city_currency_locked");
+
+    const venue = {
+      slug: "registan-plov",
+      cityId: "bukhara",
+      name: "Registan Plov",
+      cuisine: { ru: "Узбекская" },
+      address: { ru: "ул. Регистан, 1" },
+      lat: 39.655,
+      lng: 66.975,
+      partner: { name: "Registan LLC", type: "restaurant", commissionPercent: 12 },
+      owner: { phone: "+998905558002", name: "Akmal" },
+    };
+    expect((await admin.post("/v1/admin/stores", { ...venue, partner: undefined }).expect(400)).body.code).toBe("partner_required");
+    const store = (await admin.post("/v1/admin/stores", venue).expect(201)).body;
+    expect(store.isOpen).toBe(false);
+    expect((await admin.post("/v1/admin/stores", venue).expect(400)).body.code).toBe("slug_taken");
+    const partners = (await admin.get("/v1/admin/partners").expect(200)).body as { id: string; name: string; commissionPercent: number }[];
+    const p = partners.find((x) => x.name === "Registan LLC")!;
+    expect(p.commissionPercent).toBe(12);
+    await admin.patch(`/v1/admin/partners/${p.id}`, { commissionPercent: 10 }).expect(200);
+
+    // The owner signs in straight to their venue.
+    const owner = await login(app, "+998905558002");
+    const mine = (await owner.get("/v1/partner/stores").expect(200)).body as { id: string }[];
+    expect(mine.map((s) => s.id)).toContain(store.id);
+
+    await admin.patch(`/v1/admin/stores/${store.id}/profile`, { name: "Registan Plov House", promoText: { ru: "−10% на плов" }, halalCertUntil: "2027-06-01" }).expect(200);
+    await admin.patch(`/v1/admin/stores/${store.id}/profile`, { promoText: null }).expect(200);
+    const after = await prisma.store.findUniqueOrThrow({ where: { id: store.id } });
+    expect(after.name).toBe("Registan Plov House");
+    expect(after.promoText).toBeNull();
+    expect(after.halalCertUntil?.toISOString().slice(0, 10)).toBe("2027-06-01");
+
+    // Users: search, filter, block; an admin can't block themselves.
+    const found = (await admin.get("/v1/admin/users?q=8002").expect(200)).body;
+    expect(found.rows.map((u: { phone: string }) => u.phone)).toEqual(["+998905558002"]);
+    expect(found.rows[0].role).toBe("store_staff");
+    await admin.patch(`/v1/admin/users/${stranger.user.id}`, { blocked: true }).expect(200);
+    expect((await admin.get("/v1/admin/users?blocked=true").expect(200)).body.rows.map((u: { id: string }) => u.id)).toContain(stranger.user.id);
+    expect((await admin.patch(`/v1/admin/users/${admin.user.id}`, { blocked: true }).expect(400)).body.code).toBe("cannot_change_self");
+
+    // Every change above is in the audit log, newest first; reads and refused changes are not.
+    await new Promise((r) => setTimeout(r, 100));
+    const log = (await admin.get("/v1/admin/audit").expect(200)).body;
+    const actions = log.rows.map((r: { action: string }) => r.action);
+    expect(actions).toContain("POST /admin/cities");
+    expect(actions).toContain("POST /admin/stores");
+    expect(actions).toContain("PATCH /admin/users/:id");
+    expect(actions.filter((a: string) => a === "POST /admin/cities")).toHaveLength(1);
+    expect(actions.some((a: string) => a.startsWith("GET"))).toBe(false);
+    const byStore = (await admin.get(`/v1/admin/audit?entityId=${store.id}`).expect(200)).body;
+    expect(byStore.rows.map((r: { action: string }) => r.action)).toEqual(["PATCH /admin/stores/:id/profile", "PATCH /admin/stores/:id/profile", "POST /admin/stores"]);
+    expect(byStore.rows[0].actor.phone).toBe(DEMO.admin);
+  });
+});

@@ -114,6 +114,7 @@ model User {
   chatMessages  ChatMessage[]
   chatReads     ChatRead[]
   favorites     Favorite[]
+  auditEntries  AuditEntry[]
 }
 
 /// An Expo push token of one device. A token moves to whoever signs in on that device last.
@@ -460,4 +461,18 @@ model Favorite {
   createdAt DateTime @default(now())
 
   @@id([userId, storeId])
+}
+
+/// Every change made in the admin web: who, what (method and route), on which record, with what input.
+model AuditEntry {
+  id        String   @id @default(cuid())
+  actorId   String
+  actor     User     @relation(fields: [actorId], references: [id], onDelete: Cascade)
+  action    String // e.g. "PATCH /admin/stores/:id"
+  entityId  String?
+  data      Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entityId])
 }

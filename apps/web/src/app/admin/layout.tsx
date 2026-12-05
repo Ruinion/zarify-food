@@ -14,8 +14,11 @@ const NAV = [
   { href: "/admin/orders", key: "orders" },
   { href: "/admin/couriers", key: "couriers" },
   { href: "/admin/stores", key: "stores" },
+  { href: "/admin/cities", key: "cities" },
+  { href: "/admin/users", key: "users" },
   { href: "/admin/promos", key: "promos" },
   { href: "/admin/support", key: "support" },
+  { href: "/admin/audit", key: "audit" },
 ] as const;
 
 export default function AdminLayout({ children }: { children: ReactNode }) {

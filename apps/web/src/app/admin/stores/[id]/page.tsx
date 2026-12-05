@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import type { CurrencyCode } from "@zarify/shared";
 import { BalanceCell } from "@/components/balance";
+import { ProfileDialog } from "@/components/store-forms";
 import { Button, Card, Dialog, Empty, ErrorBox, Field, Loading, MoneyInput, Switch } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -35,6 +36,7 @@ export default function StorePage() {
       </p>
       <div className="grid grid-2">
         <div className="stack">
+          <Profile store={store} />
           <Settings store={store} />
           <Staff storeId={store.id} />
         </div>
@@ -50,6 +52,42 @@ export default function StorePage() {
 function useInvalidate() {
   const qc = useQueryClient();
   return () => qc.invalidateQueries({ queryKey: ["admin"] });
+}
+
+function Profile({ store }: { store: AdminStore }) {
+  const { t, loc, num } = useI18n();
+  const [editing, setEditing] = useState(false);
+  return (
+    <Card
+      title={t("stores.profile")}
+      actions={
+        <Button variant="secondary" onClick={() => setEditing(true)}>
+          {t("app.edit")}
+        </Button>
+      }
+    >
+      <div className="row gap-12" style={{ alignItems: "flex-start" }}>
+        {store.imageUrl ? <span className="thumb-lg" style={{ backgroundImage: `url("${store.imageUrl}")` }} aria-hidden /> : null}
+        <div className="stack grow" style={{ gap: 4 }}>
+          <span>
+            {loc(store.cuisine)} · {"$".repeat(store.priceLevel)}
+          </span>
+          <span className="muted">{loc(store.address)}</span>
+          <span className="small muted ltr">
+            {store.slug} · {num(store.lat)}, {num(store.lng)}
+          </span>
+          <span className="row wrap gap-8 small">
+            {store.halal && <span>☪ {store.halalCertUntil ? t("stores.halalUntil", { date: store.halalCertUntil.slice(0, 10) }) : t("stores.halal")}</span>}
+            {store.freeDelivery && <span>🚚 {t("stores.freeDelivery")}</span>}
+            {store.discountPercent > 0 && <span>−{num(store.discountPercent)}%</span>}
+            {store.promoText && <span>🎁 {loc(store.promoText)}</span>}
+          </span>
+        </div>
+      </div>
+      {!store.imageUrl && <p className="muted small">{t("stores.noImage")}</p>}
+      {editing && <ProfileDialog store={store} onClose={() => setEditing(false)} />}
+    </Card>
+  );
 }
 
 function Settings({ store }: { store: AdminStore }) {

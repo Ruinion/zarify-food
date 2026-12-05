@@ -48,7 +48,7 @@ pnpm -F @zarify/api test
 | Partner web (owners/managers) | `GET partner/stores/:id/profile` (incl. your role), `PUT partner/stores/:id/hours`, `POST partner/stores/:id/categories`, `PATCH/DELETE partner/stores/:id/categories/:catId`, `POST partner/stores/:id/items`, `PUT/DELETE partner/stores/:id/items/:itemId`, `GET/POST partner/stores/:id/staff`, `PATCH/DELETE partner/stores/:id/staff/:userId` (owner only), `GET partner/stores/:id/report?from&to`, `GET partner/stores/:id/ledger`, `POST partner/stores/:id/uploads` (multipart `file`: JPEG/PNG/WebP up to 5 MB → `{url}`), `GET files/:name` |
 | Courier | `GET courier/me`, `POST courier/online`, `POST courier/location`, `GET courier/offers` (Zarify couriers: the one order offered to them, with `offerExpiresAt`; venue couriers: the venue's list), `POST courier/orders/:id/accept\|decline\|arrived\|pickup\|deliver\|fail`, `GET courier/cash`, `GET courier/earnings` |
 | Chat | `GET/POST orders/:id/chat` (customer and courier of the order; admins answer as support; writable while a courier is assigned and the order is in progress), `GET/POST me/support`, `GET me/chats/unread`, `GET admin/support`, `GET/POST admin/support/:threadId` |
-| Admin | `GET admin/summary`, `GET admin/orders?status\|active&storeId&q&page`, `GET admin/orders/:id`, `POST admin/orders/:id/cancel`, `POST admin/orders/:id/assign` (courier or `null`), `GET/POST admin/couriers`, `PATCH admin/couriers/:userId`, `GET admin/couriers/:id/cash`, `POST admin/couriers/:id/hand-in`, `GET admin/stores`, `PATCH admin/stores/:id`, `GET/POST admin/stores/:id/staff`, `DELETE admin/stores/:id/staff/:userId`, `POST admin/stores/:id/settlements` (`to_store`/`from_store`), `GET admin/stores/:id/ledger`, `GET/POST admin/promos`, `PATCH admin/promos/:code`, `PATCH admin/users/:id` |
+| Admin | `GET admin/summary`, `GET admin/orders?status\|active&storeId&q&page`, `GET admin/orders/:id`, `POST admin/orders/:id/cancel`, `POST admin/orders/:id/assign` (courier or `null`), `GET/POST admin/couriers`, `PATCH admin/couriers/:userId`, `GET admin/couriers/:id/cash`, `POST admin/couriers/:id/hand-in`, `GET admin/stores`, `PATCH admin/stores/:id`, `GET/POST admin/stores/:id/staff`, `DELETE admin/stores/:id/staff/:userId`, `POST admin/stores/:id/settlements` (`to_store`/`from_store`), `GET admin/stores/:id/ledger`, `GET/POST admin/promos`, `PATCH admin/promos/:code`, `PATCH admin/users/:id` (role, blocked; not on yourself), `GET admin/users?q&role&blocked&page`, `GET/POST admin/cities`, `PATCH admin/cities/:id`, `GET/POST admin/partners`, `PATCH admin/partners/:id`, `POST admin/stores` (new venue, closed; existing `partnerId` or new `partner`, optional `owner {phone, name}`), `PATCH admin/stores/:id/profile` (name, texts, location, photo, price level, discount, halal), `GET admin/audit?entityId&page` |
 
 Errors are `{ code, ... }` with a stable `code` (e.g. `store_closed`, `below_minimum_order`,
 `courier_cash_limit_reached`) that the apps translate into ru/fa/uz/en.
@@ -81,6 +81,12 @@ The app registers its Expo push token with `POST me/push-token`; the API sends n
 Expo's push service (`EXPO_ACCESS_TOKEN` if the Expo account requires one) in the user's `locale`, with
 `data.path` set to the app screen to open. Tokens of uninstalled apps are dropped. `PUSH=off` sends
 nothing; tests use `PUSH=log`.
+
+## Audit log
+
+Every successful non-GET request an admin makes to `admin/*` is written to `AuditEntry`: who, when,
+`METHOD /route/:param`, the record's id (from the URL, else the id of the record created) and the
+request body. Reads and refused requests are not logged.
 
 ## Not done yet
 

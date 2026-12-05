@@ -1,5 +1,7 @@
 import { Global, Module } from "@nestjs/common";
 import { AdminController } from "./admin/admin.controller";
+import { AdminManageController } from "./admin/admin-manage.controller";
+import { AuditInterceptor } from "./admin/audit.interceptor";
 import { AuthModule } from "./auth/auth.module";
 import { ChatController } from "./chat/chat.controller";
 import { ChatService } from "./chat/chat.service";
@@ -25,7 +27,7 @@ class PrismaModule {}
 
 @Module({
   imports: [PrismaModule, AuthModule],
-  controllers: [CatalogController, OrdersController, StoreController, PartnerManageController, CourierController, AdminController, PushController, CourierApplyController, ChatController, FilesController],
-  providers: [OrdersService, CashService, RealtimeService, DispatchService, PushService, ChatService, FilesService],
+  controllers: [CatalogController, OrdersController, StoreController, PartnerManageController, CourierController, AdminController, PushController, CourierApplyController, ChatController, FilesController, AdminManageController],
+  providers: [OrdersService, CashService, RealtimeService, DispatchService, PushService, ChatService, FilesService, AuditInterceptor],
 })
 export class AppModule {}

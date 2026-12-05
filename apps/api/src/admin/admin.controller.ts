@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, UseInterceptors } from "@nestjs/common";
 import type { Currency, OrderStatus, Prisma, User } from "@prisma/client";
 import { ACTIVE_STATUSES, CURRENCIES } from "@zarify/shared";
 import { z } from "zod";
@@ -8,6 +8,7 @@ import { PrismaService } from "../common/prisma.service";
 import { CashService } from "../orders/cash.service";
 import { OrdersService } from "../orders/orders.service";
 import { PushService } from "../push/push.service";
+import { AuditInterceptor } from "./audit.interceptor";
 import { RealtimeService } from "../realtime/realtime.service";
 
 const phone = z.string().regex(/^\+\d{7,15}$/, "phone_invalid");
@@ -17,6 +18,7 @@ const ORDER_STATUSES = ["awaiting_payment", "placed", "cooking", "ready", "picke
 /** Admin web: the platform's operators. */
 @Controller("admin")
 @Auth("admin")
+@UseInterceptors(AuditInterceptor)
 export class AdminController {
   constructor(
     private readonly prisma: PrismaService,
@@ -337,8 +339,10 @@ export class AdminController {
   // ---------- users ----------
 
   @Patch("users/:id")
-  updateUser(@Param("id") id: string, @Body() body: unknown) {
+  updateUser(@CurrentUser() me: User, @Param("id") id: string, @Body() body: unknown) {
     const b = parse(z.object({ role: z.enum(["customer", "courier", "store_staff", "admin"]).optional(), blocked: z.boolean().optional() }), body);
+    // An admin can't lock themselves out.
+    if (id === me.id && (b.blocked || (b.role && b.role !== "admin"))) throw bad("cannot_change_self");
     return this.prisma.user.update({ where: { id }, data: b });
   }
 }
