@@ -98,17 +98,30 @@ model City {
 }
 
 model User {
-  id        String       @id @default(cuid())
-  phone     String       @unique
-  name      String       @default("")
-  role      Role         @default(customer)
-  locale    String       @default("ru")
-  blocked   Boolean      @default(false)
-  createdAt DateTime     @default(now())
-  addresses Address[]
-  orders    Order[]      @relation("CustomerOrders")
-  courier   Courier?
-  staff     StoreStaff[]
+  id         String       @id @default(cuid())
+  phone      String       @unique
+  name       String       @default("")
+  role       Role         @default(customer)
+  locale     String       @default("ru")
+  blocked    Boolean      @default(false)
+  createdAt  DateTime     @default(now())
+  addresses  Address[]
+  orders     Order[]      @relation("CustomerOrders")
+  courier    Courier?
+  staff      StoreStaff[]
+  pushTokens PushToken[]
+}
+
+/// An Expo push token of one device. A token moves to whoever signs in on that device last.
+model PushToken {
+  token     String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }
 
 model OtpCode {
@@ -220,18 +233,18 @@ model MenuItem {
 }
 
 model Courier {
-  userId     String        @id
-  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  kind       CourierKind   @default(platform)
+  userId     String         @id
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind       CourierKind    @default(platform)
   storeId    String? // set for store-employed couriers
-  store      Store?        @relation(fields: [storeId], references: [id])
-  status     CourierStatus @default(pending)
-  vehicle    String        @default("")
-  online     Boolean       @default(false)
+  store      Store?         @relation(fields: [storeId], references: [id])
+  status     CourierStatus  @default(pending)
+  vehicle    String         @default("")
+  online     Boolean        @default(false)
   lat        Float?
   lng        Float?
   locationAt DateTime?
-  cashLimit  Int           @default(10000)
+  cashLimit  Int            @default(10000)
   orders     Order[]
   handIns    CashHandIn[]
   offers     CourierOffer[]
@@ -366,7 +379,9 @@ enum OfferStatus {
   cancelled
 }
 
-/** Automatic dispatch: one platform order offered to one courier at a time, with a countdown. */
+/**
+ * Automatic dispatch: one platform order offered to one courier at a time, with a countdown.
+ */
 model CourierOffer {
   id        String      @id @default(cuid())
   orderId   String

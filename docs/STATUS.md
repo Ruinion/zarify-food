@@ -22,7 +22,8 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Partner web API: menu editing, hours, staff with roles (owner, manager, cashier), sales report, settlement history.
 - Live updates over WebSocket (`/v1/live`): venues, customers, couriers and admins get a hint as soon as an order, cash or courier position changes, and screens refresh at once; polling stays as a slow fallback.
 - Automatic dispatch for Zarify couriers: each order is offered to the nearest free online courier who can carry its cash, for 40 seconds; on skip or timeout it goes to the next one, and after 2 minutes round again. Venue couriers still pick from their venue's list.
-- 14 end-to-end API tests, 26 unit tests.
+- Push notifications through Expo: new orders for venue staff, offers and assignments for couriers, progress and cancellation for customers, in each user's language; tapping one opens the order.
+- 15 end-to-end API tests, 26 unit tests.
 
 **Admin web (Next.js, `apps/web` → `/admin`)**
 - Phone sign-in for admins; Russian, Farsi (right-to-left), Uzbek, English.
@@ -53,7 +54,6 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Admin web, later: add venues and partners, cities, delivery zones and tariffs, users and bans, support, live map, audit log.
 
 **Server**
-- Push notifications (new order for venues, offers for couriers, status for customers).
 - Scheduled orders released to the venue on time.
 - Real SMS provider; rate limits per IP.
 - Card payments (provider not chosen).
@@ -65,7 +65,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Background location for couriers.
 - Sound for new venue orders.
 - Favourites, support/FAQ screens.
-- Testing on real iOS/Android devices and EAS builds (only the web build was tested here).
+- Testing on real iOS/Android devices and EAS builds (only the web build was tested here). Push notifications need `eas init` (an EAS project id in `app.json`) and, for Android, Firebase credentials in EAS.
 
 **Content and launch**
 - Native-speaker review of Uzbek and Farsi texts.

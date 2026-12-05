@@ -4,6 +4,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DEMO } from "../prisma/seed";
 import { DispatchService } from "../src/orders/dispatch.service";
+import { PushService } from "../src/push/push.service";
 import { login, setupApp } from "./helpers";
 
 let app: INestApplication;
@@ -459,5 +460,48 @@ describe("dispatch", () => {
     await near.post(`/v1/courier/orders/${o.id}/accept`).expect(200);
     expect(await prisma.courierOffer.findFirst({ where: { orderId: o.id, courierId: near.user.id, status: "accepted" } })).not.toBeNull();
     for (const c of [near, far]) await c.post("/v1/courier/online", { online: false }).expect(200);
+  });
+});
+
+describe("push notifications", () => {
+  it("registers device tokens and notifies the venue, the courier and the customer in their language", async () => {
+    const push = app.get(PushService);
+    push.outbox.length = 0;
+    const customer = await login(app, "+998905552001");
+    const partner = await login(app, DEMO.partner);
+    await customer.patch("/v1/me", { locale: "en" }).expect(200);
+    expect((await customer.post("/v1/me/push-token", { token: "nope", platform: "ios" }).expect(400)).body.code).toBeDefined();
+    await customer.post("/v1/me/push-token", { token: "ExponentPushToken[cust]", platform: "ios" }).expect(200);
+    await partner.post("/v1/me/push-token", { token: "ExponentPushToken[staff]", platform: "android" }).expect(200);
+    const store = await storeWithItems("kyzyl");
+    const item = store.items.find((i) => i.available && i.unit === "pcs")!;
+    const res = await customer.post("/v1/orders", { storeId: store.id, items: [{ menuItemId: item.id, quantity: 10 }], address: ADDRESS });
+    expect(res.status, JSON.stringify(res.body)).toBe(201);
+    const o = res.body;
+    const wait = () => new Promise((r) => setTimeout(r, 100));
+    await wait();
+    const staffMsg = push.outbox.find((m) => m.to === "ExponentPushToken[staff]");
+    expect(staffMsg?.title).toBe(`Новый заказ №${o.number}`);
+    expect(staffMsg?.data.path).toBe("/partner");
+
+    await partner.post(`/v1/partner/orders/${o.id}/accept`).expect(200);
+    await wait();
+    const custMsg = push.outbox.find((m) => m.to === "ExponentPushToken[cust]");
+    expect(custMsg?.title).toBe("Order accepted");
+    expect(custMsg?.data.path).toBe(`/order/${o.id}`);
+
+    // The venue's own courier is told when they are assigned.
+    const courier = await login(app, DEMO.ownCourier);
+    await courier.post("/v1/me/push-token", { token: "ExponentPushToken[courier]", platform: "android" }).expect(200);
+    await partner.post(`/v1/partner/orders/${o.id}/assign`, { courierId: courier.user.id }).expect(200);
+    await wait();
+    expect(push.outbox.find((m) => m.to === "ExponentPushToken[courier]")?.data.path).toBe(`/courier/order/${o.id}`);
+
+    // Signing out on a device removes its token; another user signing in there takes it over.
+    await customer.delete("/v1/me/push-token").send({ token: "ExponentPushToken[cust]" }).expect(200);
+    await partner.post(`/v1/partner/orders/${o.id}/cancel`, { reason: "test" }).expect(200);
+    await wait();
+    expect(push.outbox.filter((m) => m.to === "ExponentPushToken[cust]")).toHaveLength(1);
+    expect(await prisma.pushToken.count({ where: { token: "ExponentPushToken[courier]" } })).toBe(1);
   });
 });

@@ -42,6 +42,12 @@
         {
           "locationWhenInUsePermission": "Zarify Food uses your location to fill in the delivery address."
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#147A99"
+        }
       ]
     ],
     "scheme": "zarifyfood",

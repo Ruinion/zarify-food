@@ -11,6 +11,7 @@ export async function setupApp() {
   process.env.DATABASE_URL = TEST_DB;
   process.env.JWT_SECRET = "test-secret";
   process.env.OTP_DEV_CODE = "1234";
+  process.env.PUSH = "log"; // keep notifications in PushService.outbox
   process.env.DISPATCH_TICK = "off"; // tests drive dispatch through the API; no background timer
   const prisma = new PrismaClient({ datasourceUrl: TEST_DB });
   const tables = await prisma.$queryRaw<{ tablename: string }[]>`SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename <> '_prisma_migrations'`;

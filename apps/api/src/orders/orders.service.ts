@@ -16,6 +16,7 @@ import { z } from "zod";
 import { distanceKm, weekdayIn } from "../common/geo";
 import { bad, forbidden, notFound } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
+import { PushService } from "../push/push.service";
 import { RealtimeService } from "../realtime/realtime.service";
 import { CashService } from "./cash.service";
 import { DispatchService } from "./dispatch.service";
@@ -61,6 +62,7 @@ export class OrdersService {
     private readonly live: RealtimeService,
     private readonly cash: CashService,
     private readonly dispatch: DispatchService,
+    private readonly push: PushService,
   ) {}
 
   // ---------- pricing & creation ----------
@@ -145,6 +147,8 @@ export class OrdersService {
       include: orderInclude,
     });
     this.live.orderChanged(order);
+    const staff = await this.prisma.storeStaff.findMany({ where: { storeId: order.storeId }, select: { userId: true } });
+    this.push.notify(staff.map((s) => s.userId), "store_new_order", { n: order.number, store: order.store.name }, "/partner");
     return order;
   }
 
@@ -204,9 +208,28 @@ export class OrdersService {
       return tx.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
     });
     this.live.orderChanged(updated);
+    await this.notifyMove(updated, as);
     // Accepted or ready without a courier → offer it; cancelled or taken → withdraw offers.
     await this.dispatch.offer(updated.id);
     return updated;
+  }
+
+  /** Push notifications for a status change: the customer hears about progress, others about cancellations. */
+  private async notifyMove(o: Order & { store: { name: string } }, by: Actor) {
+    const vars = { n: o.number, store: o.store.name };
+    const customer = `/order/${o.id}`;
+    if (o.status === "cooking") this.push.notify([o.customerId], "order_cooking", vars, customer);
+    else if (o.status === "ready" && o.fulfillment === "pickup") this.push.notify([o.customerId], "order_ready_pickup", vars, customer);
+    else if (o.status === "picked_up") this.push.notify([o.customerId], "order_on_the_way", vars, customer);
+    else if (o.status === "delivered") this.push.notify([o.customerId], "order_delivered", vars, customer);
+    else if (o.status === "cancelled") {
+      if (by !== "customer") this.push.notify([o.customerId], "order_cancelled", vars, customer);
+      if (o.courierId) this.push.notify([o.courierId], "order_cancelled", vars, "/courier");
+      if (by !== "store") {
+        const staff = await this.prisma.storeStaff.findMany({ where: { storeId: o.storeId }, select: { userId: true } });
+        this.push.notify(staff.map((s) => s.userId), "order_cancelled", vars, "/partner");
+      }
+    }
   }
 
   private async writeLedger(tx: Prisma.TransactionClient, order: Order) {
@@ -273,7 +296,13 @@ export class OrdersService {
       data: { courierId },
     });
     if (!count) throw bad("order_not_assignable");
+    this.push.notify([courierId], "courier_assigned", { n: o.number, store: await this.storeName(o.storeId) }, `/courier/order/${o.id}`);
     return this.changed(o.id);
+  }
+
+  private async storeName(storeId: string): Promise<string> {
+    const s = await this.prisma.store.findUniqueOrThrow({ where: { id: storeId }, select: { name: true } });
+    return s.name;
   }
 
   // admin
@@ -301,6 +330,9 @@ export class OrdersService {
     });
     if (!count) throw bad("order_not_assignable");
     await this.dispatch.offer(o.id);
+    if (courierId && courierId !== o.courierId) {
+      this.push.notify([courierId], "courier_assigned", { n: o.number, store: await this.storeName(o.storeId) }, `/courier/order/${o.id}`);
+    }
     return this.changed(o.id, o.courierId);
   }
 

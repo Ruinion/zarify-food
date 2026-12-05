@@ -41,7 +41,7 @@ pnpm -F @zarify/api test
 
 | Area | Endpoints |
 |---|---|
-| Auth | `POST auth/otp/request`, `POST auth/otp/verify`, `GET/PATCH me` |
+| Auth | `POST auth/otp/request`, `POST auth/otp/verify`, `GET/PATCH me` (name, locale), `POST/DELETE me/push-token {token, platform}` |
 | Catalog | `GET cities`, `GET stores?city&type&tag&q&sort&lat&lng`, `GET stores/:idOrSlug`, `GET promos`, `GET/POST/DELETE me/addresses` |
 | Customer orders | `POST orders/quote`, `POST orders`, `GET orders`, `GET orders/:id`, `POST orders/:id/cancel`, `POST orders/:id/rating` |
 | Partner | `GET partner/stores`, `GET partner/stores/:id/summary` (tab counters, today, rating, balance), `GET partner/stores/:id/menu`, `GET partner/stores/:id/orders?tab=new\|work\|ready\|done`, `POST partner/stores/:id/open`, `PATCH partner/stores/:id/items/:itemId` (stop-list), `POST partner/orders/:id/accept\|reject\|ready\|handover\|cancel\|assign`, `GET partner/stores/:id/couriers`, `POST partner/stores/:id/couriers/:courierId/hand-in`, `GET partner/stores/:id/balance` |
@@ -67,7 +67,14 @@ the venue accepts. The offer lasts `OFFER_SECONDS` (40); on decline or timeout i
 and couriers who already passed get it again after 2 minutes. A background tick every 5 s handles
 timeouts and couriers coming online; `DISPATCH_TICK=off` turns it off (tests do).
 
+## Push notifications
+
+The app registers its Expo push token with `POST me/push-token`; the API sends notifications through
+Expo's push service (`EXPO_ACCESS_TOKEN` if the Expo account requires one) in the user's `locale`, with
+`data.path` set to the app screen to open. Tokens of uninstalled apps are dropped. `PUSH=off` sends
+nothing; tests use `PUSH=log`.
+
 ## Not done yet
 
-Push notifications, a real SMS provider, PostGIS and OSRM road
+A real SMS provider, PostGIS and OSRM road
 distance (straight-line distance for now), admin zones/tariffs editing, chat.

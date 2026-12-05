@@ -2,6 +2,7 @@ import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from "@ne
 import type { Order } from "@prisma/client";
 import { distanceKm } from "../common/geo";
 import { PrismaService } from "../common/prisma.service";
+import { PushService } from "../push/push.service";
 import { RealtimeService } from "../realtime/realtime.service";
 import { CashService } from "./cash.service";
 
@@ -29,6 +30,7 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
     private readonly prisma: PrismaService,
     private readonly cash: CashService,
     private readonly live: RealtimeService,
+    private readonly push: PushService,
   ) {}
 
   onModuleInit() {
@@ -68,7 +70,7 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
 
   /** Offer this order to the best free courier, unless it already has a live offer or needs none. */
   async offer(orderId: string) {
-    const o = await this.prisma.order.findUnique({ where: { id: orderId }, include: { store: { select: { lat: true, lng: true } } } });
+    const o = await this.prisma.order.findUnique({ where: { id: orderId }, include: { store: { select: { lat: true, lng: true, name: true } } } });
     if (!o) return null;
     if (!this.needsCourier(o)) {
       await this.cancelOffers(orderId);
@@ -101,6 +103,7 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
       if (!(await this.cash.canCarry(c, o)).ok) continue;
       const offer = await this.prisma.courierOffer.create({ data: { orderId, courierId: c.userId, expiresAt: new Date(now.getTime() + OFFER_SECONDS * 1000) } });
       this.live.publish([`courier:${c.userId}`], { type: "changed", scope: "order", id: orderId });
+      this.push.notify([c.userId], "courier_offer", { n: o.number, store: o.store.name }, "/courier");
       return offer;
     }
     return null;

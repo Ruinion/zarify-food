@@ -75,6 +75,12 @@ interface Auth {
   signOut: () => Promise<void>;
 }
 
+/** This phone's Expo push token, once registered; signing out unregisters it so the next user gets its notifications. */
+let pushToken: string | null = null;
+export function setPushToken(t: string | null) {
+  pushToken = t;
+}
+
 export const useAuth = create<Auth>()((set) => ({
   ready: false,
   token: null,
@@ -101,6 +107,9 @@ export const useAuth = create<Auth>()((set) => ({
   setUser: (user) => set({ user }),
   async signOut() {
     useSettings.setState({ customerMode: false });
+    const push = pushToken;
+    pushToken = null; // before the request: a 401 on it signs out again
+    if (push) await api("/me/push-token", { method: "DELETE", body: { token: push } }).catch(() => undefined);
     await tokenStorage.set(null);
     setApiToken(null);
     set({ token: null, user: null });
