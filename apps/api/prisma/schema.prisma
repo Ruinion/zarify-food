@@ -113,6 +113,7 @@ model User {
   supportThread ChatThread?   @relation("SupportThread")
   chatMessages  ChatMessage[]
   chatReads     ChatRead[]
+  favorites     Favorite[]
 }
 
 /// An Expo push token of one device. A token moves to whoever signs in on that device last.
@@ -196,6 +197,7 @@ model Store {
   orders           Order[]
   staff            StoreStaff[]
   couriers         Courier[]
+  favoritedBy      Favorite[]
 }
 
 model StoreStaff {
@@ -447,4 +449,15 @@ model ChatRead {
   readAt   DateTime
 
   @@id([threadId, userId])
+}
+
+/// A venue a customer saved to find it again quickly.
+model Favorite {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, storeId])
 }

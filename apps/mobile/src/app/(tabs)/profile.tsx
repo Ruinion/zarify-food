@@ -35,6 +35,7 @@ export default function Profile() {
 
         <Card style={{ marginTop: 12 }}>
           <Li icon="🧾" title={t("profile.orders")} onPress={() => router.navigate("/orders")} />
+          <Li icon="♥" title={t("favorites.title")} onPress={() => router.push(token ? "/favorites" : "/login")} />
           <Li icon="📍" title={t("profile.addresses")} onPress={() => router.push("/address")} />
           <Li icon="💵" title={t("profile.payment")} sub={t("profile.paymentValue")} last />
         </Card>

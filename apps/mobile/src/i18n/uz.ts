@@ -90,6 +90,7 @@ const uz: Dict = {
       courier: "Profilda «Kuryer bo'lish»ni bosing va ariza yuboring. Sizga qo'ng'iroq qilib, hisobni yoqamiz.",
     },
   },
+  favorites: { title: "Sevimlilar", empty: "Hozircha bo'sh", emptyHint: "Muassasani shu yerda saqlash uchun ♡ ni bosing", add: "Sevimlilarga qo'shish", remove: "Sevimlilardan olib tashlash" },
   profile: {
     partnerMode: "Muassasa rejimi",
     courierMode: "Kuryer rejimi",

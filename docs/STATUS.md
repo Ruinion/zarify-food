@@ -27,7 +27,8 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Rate limits per IP (sign-in codes 5 per 15 minutes, code checks 20, everything else 600 a minute) and at most 10 codes per phone a day.
 - Courier sign-up: customers apply in the app (name, vehicle), wait for review (and can withdraw), admins approve in the admin web and the courier gets a push.
 - Chat: customer ↔ courier about an order (open while a courier is assigned, then read-only), and support chat for every user, answered from the admin web; live updates, pushes and unread counts.
-- 18 end-to-end API tests, 28 unit tests.
+- Favourite venues per user.
+- 19 end-to-end API tests, 28 unit tests.
 
 **Admin web (Next.js, `apps/web` → `/admin`)**
 - Phone sign-in for admins; Russian, Farsi (right-to-left), Uzbek, English.
@@ -47,7 +48,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 
 **Mobile app (one Expo app for all roles; iOS, Android, web)**
 - Opens the section for the user's role; couriers and venue staff can switch to ordering food and back.
-- Customer: become a courier (application), home, search, venue menu, cart, checkout (cash, change, tip, promo, delivery or pickup, time slot), sign-in, address, order tracking, cancel, rating, repeat, orders, profile.
+- Customer: favourite venues (♡ on cards and venue page, list in the profile), become a courier (application), home, search, venue menu, cart, checkout (cash, change, tip, promo, delivery or pickup, time slot), sign-in, address, order tracking, cancel, rating, repeat, orders, profile.
 - Courier: online switch, offers (with a countdown and "skip" for offers made to them alone), active order (venue → customer, call, route, cash and change, delivered or problem), cash to hand in, earnings, profile.
 - Partner: orders by tab with a chime, vibration and banner for new orders, accept/reject, assign own courier, ready, hand over, cancel; stop-list; own couriers and cash; today's figures and settlement; switch venue.
 - Chat with the courier or customer on an order; support screen with answers to common questions and a chat with support (all roles).
@@ -68,7 +69,6 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 **Mobile**
 - OpenStreetMap map: address picker with reverse geocoding, courier on the map, routes (MapLibre; needs a tile provider and self-hosted geocoding).
 - Background location for couriers.
-- Favourites.
 - Testing on real iOS/Android devices and EAS builds (only the web build was tested here). Push notifications need `eas init` (an EAS project id in `app.json`) and, for Android, Firebase credentials in EAS.
 
 **Content and launch**

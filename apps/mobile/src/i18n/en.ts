@@ -89,6 +89,7 @@ const en: Dict = {
       courier: "In your profile tap Become a courier and send the application. We'll call you and turn your account on.",
     },
   },
+  favorites: { title: "Favourites", empty: "Nothing here yet", emptyHint: "Tap ♡ on a venue to keep it here", add: "Add to favourites", remove: "Remove from favourites" },
   profile: {
     partnerMode: "Venue mode",
     courierMode: "Courier mode",

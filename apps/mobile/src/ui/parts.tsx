@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { CurrencyCode } from "@zarify/shared";
 import type { MenuItem, StoreCard as StoreCardT } from "../lib/api";
+import { useFavorites, useToggleFavorite } from "../lib/favorites";
 import { useT } from "../lib/i18n";
 import { cartCount, cartSubtotal, useCart } from "../lib/state";
 import { Btn, Photo, Row, Sheet, Stepper, T, useMoney, useTheme } from "@zarify/app-kit";
@@ -25,6 +26,9 @@ export function StoreCard({ s }: { s: StoreCardT }) {
           {s.halal ? <Tag text={`☪ ${t("common.halal")}`} bg={th.primary} fg="#fff" /> : null}
           {!s.isOpen ? <Tag text={t("home.closed")} bg="#fff" fg={th.danger} /> : null}
         </Row>
+        <View style={{ position: "absolute", top: 8, end: 8 }}>
+          <HeartBtn storeId={s.id} />
+        </View>
         <View style={{ position: "absolute", bottom: 10, end: 10, backgroundColor: "#fff", borderRadius: 10, paddingVertical: 4, paddingHorizontal: 9 }}>
           <Text style={{ fontWeight: "700", fontSize: 13 }}>{s.etaMinutes[0]}–{s.etaMinutes[1]} {t("common.min")}</Text>
         </View>
@@ -38,6 +42,28 @@ export function StoreCard({ s }: { s: StoreCardT }) {
           {tr(s.cuisine)} · {"$".repeat(s.priceLevel)} · {s.freeDelivery ? `${t("cart.delivery")} ${t("common.free").toLowerCase()}` : `${t("cart.delivery")} ${money(s.deliveryFeeFrom, s.currency)}+`}
         </T>
       </View>
+    </Pressable>
+  );
+}
+
+/** Save or unsave a venue. */
+export function HeartBtn({ storeId }: { storeId: string }) {
+  const { t } = useT();
+  const on = useFavorites().includes(storeId);
+  const toggle = useToggleFavorite();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={on ? t("favorites.remove") : t("favorites.add")}
+      accessibilityState={{ selected: on }}
+      hitSlop={8}
+      onPress={(e) => {
+        e.stopPropagation?.();
+        toggle(storeId, !on);
+      }}
+      style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(255,255,255,.95)", alignItems: "center", justifyContent: "center" }}
+    >
+      <Text style={{ fontSize: 18, color: on ? "#E0393E" : "#5b625f" }}>{on ? "♥" : "♡"}</Text>
     </Pressable>
   );
 }

@@ -9,7 +9,7 @@ import { useT } from "../../lib/i18n";
 import { Empty, Hint, IconBtn, Loading, Photo, Row, Stepper, T, useMoney, useTheme } from "@zarify/app-kit";
 import { distanceKm, etaWindow } from "../../lib/geo";
 import { useSettings } from "../../lib/state";
-import { CartBar, ItemSheet, qtyLabel, SwapSheet, useCartControls } from "../../ui/parts";
+import { CartBar, HeartBtn, ItemSheet, qtyLabel, SwapSheet, useCartControls } from "../../ui/parts";
 
 export default function StoreScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -54,6 +54,7 @@ function Menu({ store }: { store: StoreDetail }) {
           <Photo uri={store.imageUrl} emoji={store.partner.type === "shop" ? "🛒" : "🍽️"} style={{ position: "absolute", top: 0, bottom: 0, start: 0, end: 0 }} />
           <Row style={{ position: "absolute", top: insets.top + 10, start: 14, end: 14, justifyContent: "space-between" }}>
             <IconBtn light icon={rtl ? "›" : "‹"} onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
+            <HeartBtn storeId={store.id} />
           </Row>
         </View>
 

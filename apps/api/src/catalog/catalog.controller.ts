@@ -1,11 +1,10 @@
-import { Body, Controller, Delete, Get, Param, Post, Query } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from "@nestjs/common";
 import type { User } from "@prisma/client";
 import { deliveryFee, isOpenNow, normalizeHours } from "@zarify/shared";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
-import { distanceKm } from "../common/geo";
+import { distanceKm, etaMinutes } from "../common/geo";
 import { notFound, parse } from "../common/http";
-import { etaMinutes } from "../common/geo";
 import { PrismaService } from "../common/prisma.service";
 
 
@@ -93,6 +92,29 @@ export class CatalogController {
   @Get("promos")
   promos() {
     return this.prisma.promo.findMany({ where: { active: true } });
+  }
+
+  /** Saved venues: ids, newest first. The app shows them from the venue list it already has. */
+  @Get("me/favorites")
+  @Auth()
+  async favorites(@CurrentUser() user: User) {
+    const f = await this.prisma.favorite.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, select: { storeId: true } });
+    return f.map((x) => x.storeId);
+  }
+
+  @Put("me/favorites/:storeId")
+  @Auth()
+  async addFavorite(@CurrentUser() user: User, @Param("storeId") storeId: string) {
+    if (!(await this.prisma.store.count({ where: { id: storeId } }))) throw notFound("store_not_found");
+    await this.prisma.favorite.upsert({ where: { userId_storeId: { userId: user.id, storeId } }, create: { userId: user.id, storeId }, update: {} });
+    return { ok: true };
+  }
+
+  @Delete("me/favorites/:storeId")
+  @Auth()
+  async removeFavorite(@CurrentUser() user: User, @Param("storeId") storeId: string) {
+    await this.prisma.favorite.deleteMany({ where: { userId: user.id, storeId } });
+    return { ok: true };
   }
 
   @Get("me/addresses")

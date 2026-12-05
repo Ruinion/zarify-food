@@ -640,3 +640,21 @@ describe("chat", () => {
     await customer.get("/v1/admin/support").expect(403);
   });
 });
+
+describe("favourites", () => {
+  it("saves and removes venues per user", async () => {
+    const u = await login(app, "+998905556001");
+    const other = await login(app, "+998905556002");
+    const [a, b] = await Promise.all([storeWithItems("platan"), storeWithItems("kyzyl")]);
+    expect((await u.get("/v1/me/favorites").expect(200)).body).toEqual([]);
+    await u.put(`/v1/me/favorites/${a.id}`).expect(200);
+    await u.put(`/v1/me/favorites/${b.id}`).expect(200);
+    await u.put(`/v1/me/favorites/${b.id}`).expect(200); // twice is fine
+    expect((await u.put("/v1/me/favorites/nope").expect(404)).body.code).toBe("store_not_found");
+    expect((await u.get("/v1/me/favorites").expect(200)).body).toEqual([b.id, a.id]);
+    expect((await other.get("/v1/me/favorites").expect(200)).body).toEqual([]);
+    await u.delete(`/v1/me/favorites/${b.id}`).expect(200);
+    expect((await u.get("/v1/me/favorites").expect(200)).body).toEqual([a.id]);
+    await request(app.getHttpServer()).get("/v1/me/favorites").expect(401);
+  });
+});
