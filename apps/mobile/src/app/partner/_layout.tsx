@@ -1,4 +1,5 @@
 import { T, useTheme } from "@zarify/app-kit";
+import { createAudioPlayer, setAudioModeAsync } from "expo-audio";
 import { Redirect, Stack } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Platform, Vibration, View } from "react-native";
@@ -7,7 +8,22 @@ import { useT } from "../../lib/i18n";
 import { usePartnerStores, usePartnerSummary } from "../../lib/partner";
 import { useAuth } from "../../lib/state";
 
-/** Vibrate and show a banner when the number of new orders goes up. */
+// One player for the whole partner section; the chime plays even with the phone on silent (iOS).
+let chime: ReturnType<typeof createAudioPlayer> | null = null;
+function playChime() {
+  try {
+    if (!chime) {
+      void setAudioModeAsync({ playsInSilentMode: true }).catch(() => undefined);
+      chime = createAudioPlayer(require("../../../assets/sounds/new-order.wav"));
+    }
+    void chime.seekTo(0);
+    chime.play();
+  } catch {
+    // No audio (e.g. a browser that blocks sound before the first tap): the banner and vibration remain.
+  }
+}
+
+/** Play a chime, vibrate and show a banner when the number of new orders goes up. */
 function NewOrderAlert({ storeId }: { storeId: string }) {
   const th = useTheme();
   const { t } = useT();
@@ -19,6 +35,7 @@ function NewOrderAlert({ storeId }: { storeId: string }) {
     if (count == null) return;
     if (last.current != null && count > last.current) {
       if (Platform.OS !== "web") Vibration.vibrate([0, 400, 200, 400]);
+      playChime();
       setShow(true);
       const id = setTimeout(() => setShow(false), 6000);
       last.current = count;

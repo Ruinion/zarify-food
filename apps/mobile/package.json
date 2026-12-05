@@ -8,6 +8,7 @@
     "@zarify/app-kit": "workspace:*",
     "@zarify/shared": "workspace:*",
     "expo": "~58.1.1",
+    "expo-audio": "~58.0.12",
     "expo-constants": "~58.0.16",
     "expo-device": "~58.0.5",
     "expo-image": "~58.0.19",

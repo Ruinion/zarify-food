@@ -49,7 +49,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Opens the section for the user's role; couriers and venue staff can switch to ordering food and back.
 - Customer: become a courier (application), home, search, venue menu, cart, checkout (cash, change, tip, promo, delivery or pickup, time slot), sign-in, address, order tracking, cancel, rating, repeat, orders, profile.
 - Courier: online switch, offers (with a countdown and "skip" for offers made to them alone), active order (venue → customer, call, route, cash and change, delivered or problem), cash to hand in, earnings, profile.
-- Partner: orders by tab with alert, accept/reject, assign own courier, ready, hand over, cancel; stop-list; own couriers and cash; today's figures and settlement; switch venue.
+- Partner: orders by tab with a chime, vibration and banner for new orders, accept/reject, assign own courier, ready, hand over, cancel; stop-list; own couriers and cash; today's figures and settlement; switch venue.
 - Chat with the courier or customer on an order; support screen with answers to common questions and a chat with support (all roles).
 - Russian, Farsi (right-to-left, no restart), Uzbek, English.
 
@@ -68,7 +68,6 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 **Mobile**
 - OpenStreetMap map: address picker with reverse geocoding, courier on the map, routes (MapLibre; needs a tile provider and self-hosted geocoding).
 - Background location for couriers.
-- Sound for new venue orders.
 - Favourites.
 - Testing on real iOS/Android devices and EAS builds (only the web build was tested here). Push notifications need `eas init` (an EAS project id in `app.json`) and, for Android, Firebase credentials in EAS.
 
