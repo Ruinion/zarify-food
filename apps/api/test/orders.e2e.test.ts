@@ -187,6 +187,69 @@ describe("partner section data", () => {
   });
 });
 
+describe("admin", () => {
+  it("sees the summary, finds, reassigns and cancels orders, manages couriers, venues, payments and promos", async () => {
+    const admin = await login(app, DEMO.admin);
+    const customer = await login(app, "+998905550001");
+    const store = await storeWithItems("platan");
+    const order = (await customer.post("/v1/orders", { storeId: store.id, items: [{ menuItemId: store.items[0]!.id, quantity: 4 }], address: ADDRESS }).expect(201)).body;
+
+    const summary = (await admin.get("/v1/admin/summary").expect(200)).body;
+    expect(summary.active.placed).toBeGreaterThan(0);
+    expect(summary.stores.total).toBe(18);
+    const found = (await admin.get(`/v1/admin/orders?q=${order.number}`).expect(200)).body;
+    expect(found.rows.map((o: { id: string }) => o.id)).toContain(order.id);
+    expect((await admin.get("/v1/admin/orders?q=905550001").expect(200)).body.total).toBeGreaterThan(0);
+
+    // Assign the platform courier, take it off again, then cancel.
+    const courier = await login(app, DEMO.courier);
+    await admin.post(`/v1/admin/orders/${order.id}/assign`, { courierId: courier.user.id }).expect(200);
+    expect((await admin.get(`/v1/admin/orders/${order.id}`).expect(200)).body.courier.user.phone).toBe(DEMO.courier);
+    const own = await login(app, DEMO.ownCourier);
+    expect((await admin.post(`/v1/admin/orders/${order.id}/assign`, { courierId: own.user.id }).expect(400)).body.code).toBe("courier_not_eligible");
+    await admin.post(`/v1/admin/orders/${order.id}/assign`, { courierId: null }).expect(200);
+    await admin.post(`/v1/admin/orders/${order.id}/cancel`, { reason: "Тест" }).expect(200);
+    const detail = (await admin.get(`/v1/admin/orders/${order.id}`).expect(200)).body;
+    expect(detail).toMatchObject({ status: "cancelled", cancelReason: "Тест", courierId: null });
+    expect(detail.events.at(-1)).toMatchObject({ to: "cancelled", actor: "admin" });
+
+    // Couriers: list, then a new pending courier gets approved.
+    const couriers = (await admin.get("/v1/admin/couriers").expect(200)).body;
+    expect(couriers.find((c: { userId: string }) => c.userId === courier.user.id)).toMatchObject({ kind: "platform", activeOrders: 0 });
+    const created = (await admin.post("/v1/admin/couriers", { phone: "+998907770001", name: "New", status: "pending" }).expect(201)).body;
+    await admin.patch(`/v1/admin/couriers/${created.userId}`, { status: "active", cashLimit: 20000 }).expect(200);
+    expect((await admin.post("/v1/admin/couriers", { phone: "123", name: "x" }).expect(400)).body.code).toBeTruthy();
+    await admin.patch("/v1/admin/couriers/nobody", { status: "active" }).expect(404);
+
+    // Venues: commission, staff, and a payment that settles the balance.
+    const stores = (await admin.get("/v1/admin/stores").expect(200)).body;
+    const kyzyl = stores.find((s: { slug: string }) => s.slug === "kyzyl");
+    expect(kyzyl).toMatchObject({ deliveryMode: "own", partner: { commissionPercent: 15 }, city: { currency: "USD" } });
+    await admin.patch(`/v1/admin/stores/${kyzyl.id}`, { commissionPercent: 12, minOrder: 500 }).expect(200);
+    await admin.post(`/v1/admin/stores/${kyzyl.id}/staff`, { phone: "+998907770002", name: "Cashier", role: "cashier" }).expect(201);
+    const staff = (await admin.get(`/v1/admin/stores/${kyzyl.id}/staff`).expect(200)).body;
+    const cashier = staff.find((x: { user: { phone: string } }) => x.user.phone === "+998907770002");
+    expect(cashier.role).toBe("cashier");
+    await admin.delete(`/v1/admin/stores/${kyzyl.id}/staff/${cashier.userId}`).expect(200);
+    expect((await admin.post(`/v1/admin/stores/${kyzyl.id}/staff`, { phone: DEMO.courier }).expect(400)).body.code).toBe("user_has_other_role");
+
+    const owed = -(kyzyl.balance.USD ?? 0); // the own-courier test left the venue owing Zarify
+    expect(owed).toBeGreaterThan(0);
+    expect((await admin.post(`/v1/admin/stores/${kyzyl.id}/settlements`, { direction: "from_store", amount: owed + 1, currency: "USD" }).expect(400)).body.code).toBe("amount_exceeds_balance");
+    const after = (await admin.post(`/v1/admin/stores/${kyzyl.id}/settlements`, { direction: "from_store", amount: owed, currency: "USD" }).expect(201)).body;
+    expect(after.USD).toBe(0);
+
+    // Promo codes.
+    await admin.post("/v1/admin/promos", { code: "navruz20", title: { ru: "−20% на Навруз" }, kind: "percent", percent: 20, maxDiscount: 800 }).expect(201);
+    expect((await admin.post("/v1/admin/promos", { code: "NAVRUZ20", title: { ru: "x" }, kind: "percent", percent: 5 }).expect(409)).body.code).toBe("already_exists");
+    await admin.patch("/v1/admin/promos/NAVRUZ20", { active: false }).expect(200);
+    expect((await admin.get("/v1/admin/promos").expect(200)).body.find((p: { code: string }) => p.code === "NAVRUZ20").active).toBe(false);
+
+    // Non-admins are refused.
+    await customer.get("/v1/admin/summary").expect(403);
+  });
+});
+
 describe("pickup, cancellation, stop-list, permissions", () => {
   it("pickup is handed over by the store, no courier", async () => {
     const customer = await login(app, "+998909990001");

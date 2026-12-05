@@ -43,5 +43,6 @@ export async function login(app: INestApplication, phone: string) {
     get: (url: string) => request(server).get(url).set("Authorization", `Bearer ${token}`),
     post: (url: string, body: object = {}) => request(server).post(url).set("Authorization", `Bearer ${token}`).send(body),
     patch: (url: string, body: object = {}) => request(server).patch(url).set("Authorization", `Bearer ${token}`).send(body),
+    delete: (url: string) => request(server).delete(url).set("Authorization", `Bearer ${token}`),
   };
 }

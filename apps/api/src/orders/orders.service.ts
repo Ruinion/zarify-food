@@ -252,6 +252,33 @@ export class OrdersService {
     return this.load(o.id);
   }
 
+  // admin
+  async adminCancel(user: User, id: string, reason: string) {
+    return this.move(await this.load(id), "cancelled", "admin", user, { cancelReason: reason });
+  }
+
+  /** Give a delivery order to any active courier who may carry it, or take it off its courier (null). */
+  async adminAssign(id: string, courierId: string | null) {
+    const o = await this.load(id);
+    if (o.fulfillment !== "delivery") throw bad("not_delivery_order");
+    if (!["placed", "cooking", "ready"].includes(o.status)) throw bad("order_not_assignable");
+    if (courierId) {
+      const c = await this.prisma.courier.findUnique({ where: { userId: courierId } });
+      if (!c || c.status !== "active") throw bad("courier_not_active");
+      const fits = o.deliveryMode === "own" ? c.storeId === o.storeId : c.kind === "platform";
+      if (!fits) throw bad("courier_not_eligible");
+      const busy = await this.prisma.order.count({ where: { courierId, status: { in: COURIER_ACTIVE }, id: { not: o.id } } });
+      if (busy) throw bad("courier_has_active_order");
+      await this.assertCashCapacity(c.userId, c.cashLimit, o);
+    }
+    const { count } = await this.prisma.order.updateMany({
+      where: { id: o.id, status: { in: ["placed", "cooking", "ready"] } },
+      data: { courierId, courierArrivedAt: null },
+    });
+    if (!count) throw bad("order_not_assignable");
+    return this.load(o.id);
+  }
+
   // courier
   async courierCashOnHand(courierId: string): Promise<number> {
     const [ledger, active] = await Promise.all([

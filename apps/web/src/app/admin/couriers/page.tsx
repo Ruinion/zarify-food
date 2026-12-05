@@ -1,0 +1,272 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState, type FormEvent } from "react";
+import type { CurrencyCode } from "@zarify/shared";
+import { Badge, Button, Dialog, Empty, ErrorBox, Field, Loading, MoneyInput } from "@/components/ui";
+import { api } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
+import { useCouriers, useStores } from "@/lib/queries";
+import { useToast } from "@/lib/toast";
+import type { AdminCourier } from "@/lib/types";
+
+const FILTERS = ["all", "pending", "platform", "store"] as const;
+type Filter = (typeof FILTERS)[number];
+const STATUS_TONE = { pending: "warn", active: "good", blocked: "bad" } as const;
+
+export default function CouriersPage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Couriers />
+    </Suspense>
+  );
+}
+
+function Couriers() {
+  const { t, money, num } = useI18n();
+  const params = useSearchParams();
+  const router = useRouter();
+  const path = usePathname();
+  const filter = (FILTERS.includes(params.get("filter") as Filter) ? params.get("filter") : "all") as Filter;
+  const couriers = useCouriers();
+  const [editing, setEditing] = useState<AdminCourier | "new" | null>(null);
+  const [handIn, setHandIn] = useState<AdminCourier | null>(null);
+  const save = useSaveCourier();
+
+  const rows = (couriers.data ?? []).filter((c) => (filter === "all" ? true : filter === "pending" ? c.status === "pending" : c.kind === filter));
+
+  return (
+    <div className="stack">
+      <div className="page-head">
+        <h1>{t("couriers.title")}</h1>
+        <Button onClick={() => setEditing("new")}>{t("couriers.add")}</Button>
+      </div>
+      <div className="tabs" role="group" aria-label={t("couriers.title")}>
+        {FILTERS.map((f) => (
+          <button key={f} type="button" aria-pressed={filter === f} onClick={() => router.replace(f === "all" ? path : `${path}?filter=${f}`)}>
+            {t(`couriers.filter.${f}`)}
+          </button>
+        ))}
+      </div>
+
+      {couriers.error ? (
+        <ErrorBox error={couriers.error} onRetry={() => couriers.refetch()} />
+      ) : !couriers.data ? (
+        <Loading />
+      ) : !rows.length ? (
+        <Empty>{t("couriers.empty")}</Empty>
+      ) : (
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{t("couriers.name")}</th>
+                <th>{t("couriers.kind")}</th>
+                <th>{t("couriers.status")}</th>
+                <th>{t("couriers.vehicle")}</th>
+                <th className="end">{t("couriers.activeOrders")}</th>
+                <th className="end">{t("couriers.cash")}</th>
+                <th className="end">{t("couriers.cashLimit")}</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((c) => (
+                <tr key={c.userId}>
+                  <td>
+                    {c.user.name}
+                    <div className="small muted ltr">{c.user.phone}</div>
+                  </td>
+                  <td>{c.kind === "platform" ? t("couriers.platform") : c.store?.name}</td>
+                  <td>
+                    <div className="row gap-8 wrap">
+                      <Badge tone={STATUS_TONE[c.status]}>{t(`couriers.statuses.${c.status}`)}</Badge>
+                      {c.status === "active" && <Badge tone={c.online ? "info" : "neutral"}>{c.online ? t("couriers.online") : t("couriers.offline")}</Badge>}
+                    </div>
+                  </td>
+                  <td>{c.vehicle || <span className="muted">—</span>}</td>
+                  <td className="end num">{num(c.activeOrders)}</td>
+                  <td className="end num">
+                    {c.openCash.length ? c.openCash.map((x) => <div key={x.currency}>{money(x.amount, x.currency)}</div>) : <span className="muted">—</span>}
+                  </td>
+                  <td className="end num muted">{num(c.cashLimit / 100)}</td>
+                  <td className="end">
+                    <div className="row gap-8" style={{ justifyContent: "flex-end" }}>
+                      {c.status === "pending" && (
+                        <Button busy={save.isPending && save.variables?.userId === c.userId} onClick={() => save.mutate({ userId: c.userId, body: { status: "active" }, done: t("couriers.approved") })}>
+                          {t("couriers.approve")}
+                        </Button>
+                      )}
+                      {c.kind === "platform" && c.openCash.length > 0 && (
+                        <Button variant="secondary" onClick={() => setHandIn(c)}>
+                          {t("couriers.handIn")}
+                        </Button>
+                      )}
+                      <Button variant="ghost" onClick={() => setEditing(c)}>
+                        {t("app.edit")}
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {save.error && <ErrorBox error={save.error} />}
+
+      {editing && <CourierDialog courier={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
+      {handIn && <HandInDialog courier={handIn} onClose={() => setHandIn(null)} />}
+    </div>
+  );
+}
+
+function useSaveCourier() {
+  const qc = useQueryClient();
+  const toast = useToast();
+  return useMutation({
+    mutationFn: (v: { userId: string | null; body: Record<string, unknown>; done: string }) =>
+      v.userId ? api(`/admin/couriers/${v.userId}`, { method: "PATCH", body: v.body }) : api("/admin/couriers", { body: v.body }),
+    onSuccess: (_, v) => {
+      qc.invalidateQueries({ queryKey: ["admin"] });
+      toast(v.done);
+    },
+  });
+}
+
+function CourierDialog({ courier, onClose }: { courier: AdminCourier | null; onClose: () => void }) {
+  const { t, error } = useI18n();
+  const stores = useStores();
+  const save = useSaveCourier();
+  const [f, setF] = useState({
+    name: courier?.user.name ?? "",
+    phone: courier?.user.phone ?? "+",
+    kind: courier?.kind ?? ("platform" as "platform" | "store"),
+    storeId: courier?.store?.id ?? "",
+    status: courier?.status ?? ("active" as AdminCourier["status"]),
+    vehicle: courier?.vehicle ?? "",
+    cashLimit: (courier?.cashLimit ?? 0) as number | "",
+  });
+  const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    const body: Record<string, unknown> = {
+      name: f.name.trim(),
+      kind: f.kind,
+      storeId: f.kind === "store" ? f.storeId : null,
+      status: f.status,
+      vehicle: f.vehicle.trim(),
+      ...(f.cashLimit ? { cashLimit: f.cashLimit } : {}),
+    };
+    if (!courier) {
+      body.phone = f.phone.replace(/[\s()-]/g, "");
+      if (body.storeId === null) delete body.storeId;
+    }
+    save.mutate({ userId: courier?.userId ?? null, body, done: t("app.saved") }, { onSuccess: onClose });
+  }
+
+  return (
+    <Dialog open onClose={onClose} title={courier ? `${t("couriers.edit")}: ${courier.user.name}` : t("couriers.add")}>
+      <form className="form" onSubmit={submit}>
+        <div className="form-row">
+          <Field label={t("couriers.name")}>
+            <input required value={f.name} onChange={(e) => set("name", e.target.value)} />
+          </Field>
+          <Field label={t("couriers.phone")}>
+            <input type="tel" dir="ltr" required disabled={!!courier} value={f.phone} onChange={(e) => set("phone", e.target.value)} />
+          </Field>
+        </div>
+        <div className="form-row">
+          <Field label={t("couriers.kind")}>
+            <select value={f.kind} onChange={(e) => set("kind", e.target.value as "platform" | "store")}>
+              <option value="platform">{t("couriers.platform")}</option>
+              <option value="store">{t("couriers.store")}</option>
+            </select>
+          </Field>
+          {f.kind === "store" && (
+            <Field label={t("couriers.storeLabel")}>
+              <select required value={f.storeId} onChange={(e) => set("storeId", e.target.value)}>
+                <option value="" disabled>
+                  —
+                </option>
+                {stores.data?.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
+        </div>
+        <div className="form-row">
+          <Field label={t("couriers.status")}>
+            <select value={f.status} onChange={(e) => set("status", e.target.value as AdminCourier["status"])}>
+              {(["pending", "active", "blocked"] as const).map((s) => (
+                <option key={s} value={s}>
+                  {t(`couriers.statuses.${s}`)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label={t("couriers.vehicle")}>
+            <input value={f.vehicle} onChange={(e) => set("vehicle", e.target.value)} />
+          </Field>
+        </div>
+        <Field label={t("couriers.cashLimit")}>
+          <MoneyInput value={f.cashLimit} onChange={(v) => set("cashLimit", v)} />
+        </Field>
+        {save.error && <p className="form-error">{error(save.error)}</p>}
+        <div className="dialog-foot">
+          <Button type="button" variant="secondary" onClick={onClose}>
+            {t("app.cancel")}
+          </Button>
+          <Button type="submit" busy={save.isPending}>
+            {t("app.save")}
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+function HandInDialog({ courier, onClose }: { courier: AdminCourier; onClose: () => void }) {
+  const { t, error, money } = useI18n();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const cash = useQuery({
+    queryKey: ["admin", "courier-cash", courier.userId],
+    queryFn: () => api<{ amount: number; entries: { id: string; currency: CurrencyCode }[] }>(`/admin/couriers/${courier.userId}/cash`),
+  });
+  const currency = cash.data?.entries[0]?.currency;
+  const amount = cash.data && currency ? money(cash.data.amount, currency) : "";
+  const m = useMutation({
+    mutationFn: () => api(`/admin/couriers/${courier.userId}/hand-in`, { body: { amount: cash.data!.amount } }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin"] });
+      toast(t("couriers.handInDone", { amount }));
+      onClose();
+    },
+  });
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={amount ? t("couriers.handInTitle", { amount, name: courier.user.name }) : t("couriers.handIn")}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            {t("app.cancel")}
+          </Button>
+          <Button busy={m.isPending} disabled={!cash.data?.amount} onClick={() => m.mutate()}>
+            {t("couriers.handIn")}
+          </Button>
+        </>
+      }
+    >
+      {cash.error ? <ErrorBox error={cash.error} /> : !cash.data ? <Loading /> : <p style={{ margin: 0 }}>{t("couriers.handInText", { n: cash.data.entries.length })}</p>}
+      {m.error && <p className="form-error">{error(m.error)}</p>}
+    </Dialog>
+  );
+}

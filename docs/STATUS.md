@@ -15,10 +15,18 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Orders: quote and create (cash; card returns "not available yet"), full status flow for delivery and pickup, cancel rules, rating.
 - Couriers: online/offline, location, offers, accept, arrived, picked up, delivered, failed; cash limit; cash summary; earnings.
 - Venue staff: orders by tab, summary, open/closed, stop-list, accept/reject/ready/hand over/cancel, assign own courier, accept cash from own couriers, balance with Zarify.
-- Admin: confirm cash from platform couriers (no admin UI yet).
+- Admin: overview, order search, order details, cancel, assign or remove a courier; couriers (add, approve, block, cash limit, cash hand-in); venues (open/closed, delivery mode, minimum order, commission, staff, settlement payments and history); promo codes.
 - Settlement ledger written on delivery for all cash cases (platform courier, own courier, pickup).
 - Demo data from the prototype in Russian, English, Uzbek and Farsi; demo accounts.
-- 10 end-to-end API tests, 22 unit tests.
+- 11 end-to-end API tests, 22 unit tests.
+
+**Admin web (Next.js, `apps/web` → `/admin`)**
+- Phone sign-in for admins; Russian, Farsi (right-to-left), Uzbek, English.
+- Overview: today by currency, orders in progress, couriers online and awaiting review, open venues, cash held by Zarify couriers.
+- Orders: filters by status and venue, search by number or customer, details with history and settlement, cancel with reason, assign/change/remove courier.
+- Couriers: add, edit, approve, block, cash limit, accept cash from Zarify couriers.
+- Venues: open/closed, delivery mode, minimum order, commission, staff, balance with Zarify, record payments, settlement history.
+- Promo codes: create, turn on/off.
 
 **Mobile app (one Expo app for all roles; iOS, Android, web)**
 - Opens the section for the user's role; couriers and venue staff can switch to ordering food and back.
@@ -30,8 +38,8 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 ## Left
 
 **Next**
-- Partner web (Next.js): menu editing (items, prices, photos, categories), opening hours, staff, own couriers, reports and payouts.
-- Admin web (Next.js): venues and partners, couriers (sign-up approval, cash limits, cash hand-ins), cities and tariffs, all orders and manual reassign, promo codes, finance and settlement.
+- Partner web (`/partner` in `apps/web`): menu editing (items, prices, photos, categories), opening hours, staff, own couriers, reports and payouts.
+- Admin web, later: add venues and partners, cities, delivery zones and tariffs, users and bans, support, live map, audit log.
 
 **Server**
 - Realtime updates over WebSocket (screens poll every 5 s now).

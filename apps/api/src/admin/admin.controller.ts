@@ -1,27 +1,147 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from "@nestjs/common";
-import type { User } from "@prisma/client";
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from "@nestjs/common";
+import type { Currency, OrderStatus, Prisma, User } from "@prisma/client";
+import { ACTIVE_STATUSES, CURRENCIES } from "@zarify/shared";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
-import { parse } from "../common/http";
+import { bad, notFound, parse } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
 import { CashService } from "../orders/cash.service";
+import { OrdersService } from "../orders/orders.service";
 
+const phone = z.string().regex(/^\+\d{7,15}$/, "phone_invalid");
+const localized = z.object({ ru: z.string().min(1), en: z.string().optional(), uz: z.string().optional(), fa: z.string().optional() });
+const ORDER_STATUSES = ["awaiting_payment", "placed", "cooking", "ready", "picked_up", "delivered", "failed_delivery", "rejected", "cancelled"] as const;
+
+/** Admin web: the platform's operators. */
 @Controller("admin")
 @Auth("admin")
 export class AdminController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cash: CashService,
+    private readonly orders: OrdersService,
   ) {}
 
+  // ---------- dashboard ----------
+
+  @Get("summary")
+  async summary() {
+    const dayStart = new Date();
+    dayStart.setHours(0, 0, 0, 0);
+    const [today, active, onlineCouriers, pendingCouriers, openStores, stores, platformCash] = await Promise.all([
+      this.prisma.order.groupBy({ by: ["currency", "status"], where: { createdAt: { gte: dayStart } }, _count: true, _sum: { total: true } }),
+      this.prisma.order.groupBy({ by: ["status"], where: { status: { in: [...ACTIVE_STATUSES] as OrderStatus[] } }, _count: true }),
+      this.prisma.courier.count({ where: { online: true, status: "active" } }),
+      this.prisma.courier.count({ where: { status: "pending" } }),
+      this.prisma.store.count({ where: { isOpen: true } }),
+      this.prisma.store.count(),
+      // Cash platform couriers hold for Zarify and have not handed in yet.
+      this.prisma.ledgerEntry.groupBy({ by: ["currency"], where: { fromParty: "courier", toParty: "platform", reason: "cash_collected", handInId: null }, _sum: { amount: true } }),
+    ]);
+    const byCurrency: Partial<Record<Currency, { orders: number; delivered: number; revenue: number }>> = {};
+    for (const r of today) {
+      const x = (byCurrency[r.currency] ??= { orders: 0, delivered: 0, revenue: 0 });
+      x.orders += r._count;
+      if (r.status === "delivered") {
+        x.delivered += r._count;
+        x.revenue += r._sum.total ?? 0;
+      }
+    }
+    return {
+      today: byCurrency,
+      active: Object.fromEntries(active.map((r) => [r.status, r._count])),
+      couriers: { online: onlineCouriers, pending: pendingCouriers },
+      stores: { open: openStores, total: stores },
+      courierCash: Object.fromEntries(platformCash.map((r) => [r.currency, r._sum.amount ?? 0])),
+    };
+  }
+
+  // ---------- orders ----------
+
   @Get("orders")
-  orders(@Query("status") status?: string) {
-    return this.prisma.order.findMany({
-      where: status ? { status: status as never } : {},
-      include: { store: { select: { name: true } }, customer: { select: { name: true, phone: true } } },
-      orderBy: { createdAt: "desc" },
-      take: 200,
+  async listOrders(@Query() query: unknown) {
+    const q = parse(
+      z.object({
+        status: z.enum([...ORDER_STATUSES, "active"]).optional(),
+        storeId: z.string().optional(),
+        q: z.string().trim().optional(),
+        page: z.coerce.number().int().min(1).default(1),
+      }),
+      query,
+    );
+    const status = q.status === "active" ? { in: [...ACTIVE_STATUSES] as OrderStatus[] } : q.status;
+    const n = q.q && /^\d+$/.test(q.q) ? Number(q.q) : null;
+    const where: Prisma.OrderWhereInput = {
+      status,
+      storeId: q.storeId,
+      OR: q.q ? [...(n ? [{ number: n }] : []), { customer: { phone: { contains: q.q } } }, { customer: { name: { contains: q.q, mode: "insensitive" } } }] : undefined,
+    };
+    const size = 50;
+    const [total, rows] = await Promise.all([
+      this.prisma.order.count({ where }),
+      this.prisma.order.findMany({
+        where,
+        include: {
+          store: { select: { id: true, name: true } },
+          customer: { select: { name: true, phone: true } },
+          courier: { include: { user: { select: { name: true, phone: true } } } },
+        },
+        orderBy: { createdAt: "desc" },
+        skip: (q.page - 1) * size,
+        take: size,
+      }),
+    ]);
+    return { total, page: q.page, pageSize: size, rows };
+  }
+
+  @Get("orders/:id")
+  async order(@Param("id") id: string) {
+    const o = await this.prisma.order.findUnique({
+      where: { id },
+      include: {
+        items: true,
+        events: { orderBy: { createdAt: "asc" } },
+        store: { select: { id: true, name: true, deliveryMode: true } },
+        customer: { select: { id: true, name: true, phone: true } },
+        courier: { include: { user: { select: { name: true, phone: true } } } },
+        ledger: true,
+        rating: true,
+      },
     });
+    if (!o) throw notFound("order_not_found");
+    return o;
+  }
+
+  @Post("orders/:id/cancel")
+  @HttpCode(200)
+  cancel(@CurrentUser() user: User, @Param("id") id: string, @Body() body: unknown) {
+    return this.orders.adminCancel(user, id, parse(z.object({ reason: z.string().min(1).max(200) }), body).reason);
+  }
+
+  /** Assign or reassign a courier; `courierId: null` takes the order off its courier. */
+  @Post("orders/:id/assign")
+  @HttpCode(200)
+  assign(@Param("id") id: string, @Body() body: unknown) {
+    return this.orders.adminAssign(id, parse(z.object({ courierId: z.string().nullable() }), body).courierId);
+  }
+
+  // ---------- couriers ----------
+
+  @Get("couriers")
+  async couriers() {
+    const list = await this.prisma.courier.findMany({
+      include: { user: { select: { name: true, phone: true, blocked: true } }, store: { select: { id: true, name: true } } },
+      orderBy: [{ status: "asc" }, { user: { name: "asc" } }],
+    });
+    const [open, active] = await Promise.all([
+      this.prisma.ledgerEntry.groupBy({ by: ["fromId", "currency"], where: { fromParty: "courier", reason: "cash_collected", handInId: null }, _sum: { amount: true } }),
+      this.prisma.order.groupBy({ by: ["courierId"], where: { courierId: { not: null }, status: { in: ["placed", "cooking", "ready", "picked_up"] } }, _count: true }),
+    ]);
+    return list.map((c) => ({
+      ...c,
+      openCash: open.filter((r) => r.fromId === c.userId).map((r) => ({ currency: r.currency, amount: r._sum.amount ?? 0 })),
+      activeOrders: active.find((r) => r.courierId === c.userId)?._count ?? 0,
+    }));
   }
 
   /** Make a user a courier (platform or store-employed) or update courier settings. */
@@ -29,8 +149,8 @@ export class AdminController {
   async upsertCourier(@Body() body: unknown) {
     const b = parse(
       z.object({
-        phone: z.string(),
-        name: z.string().min(1),
+        phone,
+        name: z.string().trim().min(1),
         kind: z.enum(["platform", "store"]).default("platform"),
         storeId: z.string().optional(),
         status: z.enum(["pending", "active", "blocked"]).default("active"),
@@ -39,6 +159,7 @@ export class AdminController {
       }),
       body,
     );
+    if (b.kind === "store" && !b.storeId) throw bad("store_required");
     const user = await this.prisma.user.upsert({
       where: { phone: b.phone },
       create: { phone: b.phone, name: b.name, role: "courier" },
@@ -48,25 +169,25 @@ export class AdminController {
     return this.prisma.courier.upsert({ where: { userId: user.id }, create: { userId: user.id, ...data }, update: data });
   }
 
-  @Patch("users/:id")
-  updateUser(@Param("id") id: string, @Body() body: unknown) {
-    const b = parse(z.object({ role: z.enum(["customer", "courier", "store_staff", "admin"]).optional(), blocked: z.boolean().optional() }), body);
-    return this.prisma.user.update({ where: { id }, data: b });
-  }
-
-  @Post("stores/:storeId/staff")
-  async addStaff(@Param("storeId") storeId: string, @Body() body: unknown) {
-    const b = parse(z.object({ phone: z.string(), name: z.string().default(""), role: z.string().default("manager") }), body);
-    const user = await this.prisma.user.upsert({
-      where: { phone: b.phone },
-      create: { phone: b.phone, name: b.name, role: "store_staff" },
-      update: { role: "store_staff" },
-    });
-    return this.prisma.storeStaff.upsert({
-      where: { userId_storeId: { userId: user.id, storeId } },
-      create: { userId: user.id, storeId, role: b.role },
-      update: { role: b.role },
-    });
+  @Patch("couriers/:userId")
+  async updateCourier(@Param("userId") userId: string, @Body() body: unknown) {
+    const b = parse(
+      z.object({
+        name: z.string().trim().min(1).optional(),
+        status: z.enum(["pending", "active", "blocked"]).optional(),
+        vehicle: z.string().optional(),
+        cashLimit: z.number().int().positive().optional(),
+        kind: z.enum(["platform", "store"]).optional(),
+        storeId: z.string().nullable().optional(),
+      }),
+      body,
+    );
+    const { name, ...data } = b;
+    if (data.kind === "platform") data.storeId = null;
+    if (data.kind === "store" && !data.storeId) throw bad("store_required");
+    const c = await this.prisma.courier.update({ where: { userId }, data: { ...data, online: data.status && data.status !== "active" ? false : undefined } });
+    if (name) await this.prisma.user.update({ where: { id: userId }, data: { name } });
+    return c;
   }
 
   @Get("couriers/:courierId/cash")
@@ -79,5 +200,137 @@ export class AdminController {
   handIn(@CurrentUser() user: User, @Param("courierId") courierId: string, @Body() body: unknown) {
     const { amount } = parse(z.object({ amount: z.number().int().positive() }), body);
     return this.cash.handIn(user, courierId, "platform", null, amount);
+  }
+
+  // ---------- venues ----------
+
+  @Get("stores")
+  async stores() {
+    const list = await this.prisma.store.findMany({
+      include: { partner: true, city: { select: { currency: true } }, _count: { select: { staff: true, couriers: true } } },
+      orderBy: { name: "asc" },
+    });
+    return Promise.all(list.map(async (s) => ({ ...s, balance: await this.cash.storeBalance(s.id) })));
+  }
+
+  @Patch("stores/:id")
+  async updateStore(@Param("id") id: string, @Body() body: unknown) {
+    const b = parse(
+      z.object({
+        isOpen: z.boolean().optional(),
+        deliveryMode: z.enum(["platform", "own"]).optional(),
+        platformFallback: z.boolean().optional(),
+        minOrder: z.number().int().min(0).optional(),
+        commissionPercent: z.number().int().min(0).max(100).optional(),
+      }),
+      body,
+    );
+    const { commissionPercent, ...data } = b;
+    const s = await this.prisma.store.update({ where: { id }, data });
+    if (commissionPercent != null) await this.prisma.partner.update({ where: { id: s.partnerId }, data: { commissionPercent } });
+    return s;
+  }
+
+  @Get("stores/:storeId/staff")
+  staff(@Param("storeId") storeId: string) {
+    return this.prisma.storeStaff.findMany({ where: { storeId }, include: { user: { select: { id: true, name: true, phone: true } } } });
+  }
+
+  @Post("stores/:storeId/staff")
+  async addStaff(@Param("storeId") storeId: string, @Body() body: unknown) {
+    const b = parse(z.object({ phone, name: z.string().default(""), role: z.enum(["owner", "manager", "cashier"]).default("manager") }), body);
+    const existing = await this.prisma.user.findUnique({ where: { phone: b.phone } });
+    if (existing && existing.role !== "customer" && existing.role !== "store_staff") throw bad("user_has_other_role", { role: existing.role });
+    const user = await this.prisma.user.upsert({
+      where: { phone: b.phone },
+      create: { phone: b.phone, name: b.name, role: "store_staff" },
+      update: { role: "store_staff", ...(b.name ? { name: b.name } : {}) },
+    });
+    return this.prisma.storeStaff.upsert({
+      where: { userId_storeId: { userId: user.id, storeId } },
+      create: { userId: user.id, storeId, role: b.role },
+      update: { role: b.role },
+    });
+  }
+
+  @Delete("stores/:storeId/staff/:userId")
+  async removeStaff(@Param("storeId") storeId: string, @Param("userId") userId: string) {
+    await this.prisma.storeStaff.delete({ where: { userId_storeId: { userId, storeId } } });
+    // Back to a plain customer when they no longer work anywhere.
+    if (!(await this.prisma.storeStaff.count({ where: { userId } }))) await this.prisma.user.update({ where: { id: userId }, data: { role: "customer" } });
+    return { ok: true };
+  }
+
+  /**
+   * Record a payment between Zarify and a venue. `direction: "to_store"` = Zarify paid the venue;
+   * `"from_store"` = the venue paid Zarify. It is written as a reverse obligation, so the balance
+   * moves toward zero; the amount may not exceed what is owed.
+   */
+  @Post("stores/:storeId/settlements")
+  async settle(@CurrentUser() user: User, @Param("storeId") storeId: string, @Body() body: unknown) {
+    const b = parse(
+      z.object({ direction: z.enum(["to_store", "from_store"]), amount: z.number().int().positive(), currency: z.enum(Object.keys(CURRENCIES) as [Currency, ...Currency[]]) }),
+      body,
+    );
+    const owed = (await this.cash.storeBalance(storeId))[b.currency] ?? 0; // > 0: Zarify owes the venue
+    const max = b.direction === "to_store" ? owed : -owed;
+    if (b.amount > max) throw bad("amount_exceeds_balance", { max: Math.max(0, max) });
+    await this.prisma.ledgerEntry.create({
+      data:
+        b.direction === "to_store"
+          ? { currency: b.currency, fromParty: "store", fromId: storeId, toParty: "platform", amount: b.amount, reason: "payout_paid" }
+          : { currency: b.currency, fromParty: "platform", toParty: "store", toId: storeId, amount: b.amount, reason: "store_payment_received" },
+    });
+    void user;
+    return this.cash.storeBalance(storeId);
+  }
+
+  @Get("stores/:storeId/ledger")
+  ledger(@Param("storeId") storeId: string) {
+    return this.prisma.ledgerEntry.findMany({
+      where: { OR: [{ fromParty: "store", fromId: storeId }, { toParty: "store", toId: storeId }] },
+      include: { order: { select: { number: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 200,
+    });
+  }
+
+  // ---------- promo codes ----------
+
+  @Get("promos")
+  promos() {
+    return this.prisma.promo.findMany({ orderBy: { code: "asc" } });
+  }
+
+  @Post("promos")
+  createPromo(@Body() body: unknown) {
+    const b = parse(
+      z.object({
+        code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{3,20}$/, "code_invalid"),
+        title: localized,
+        kind: z.enum(["percent", "free_delivery"]),
+        percent: z.number().int().min(0).max(90).default(0),
+        maxDiscount: z.number().int().min(0).default(0),
+        weekday: z.number().int().min(0).max(6).nullable().default(null),
+        active: z.boolean().default(true),
+      }),
+      body,
+    );
+    if (b.kind === "percent" && !b.percent) throw bad("percent_required");
+    return this.prisma.promo.create({ data: b });
+  }
+
+  @Patch("promos/:code")
+  updatePromo(@Param("code") code: string, @Body() body: unknown) {
+    const b = parse(z.object({ active: z.boolean().optional(), percent: z.number().int().min(0).max(90).optional(), maxDiscount: z.number().int().min(0).optional() }), body);
+    return this.prisma.promo.update({ where: { code }, data: b });
+  }
+
+  // ---------- users ----------
+
+  @Patch("users/:id")
+  updateUser(@Param("id") id: string, @Body() body: unknown) {
+    const b = parse(z.object({ role: z.enum(["customer", "courier", "store_staff", "admin"]).optional(), blocked: z.boolean().optional() }), body);
+    return this.prisma.user.update({ where: { id }, data: b });
   }
 }
