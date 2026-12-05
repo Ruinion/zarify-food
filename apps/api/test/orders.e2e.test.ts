@@ -692,7 +692,7 @@ describe("admin management", () => {
     const stranger = await login(app, "+998905558001");
     await stranger.get("/v1/admin/cities").expect(403);
 
-    const city = { id: "bukhara", name: { ru: "Бухара", en: "Bukhara" }, currency: "UZS", timezone: "Asia/Samarkand", phoneCode: "+998", lat: 39.77, lng: 64.42 };
+    const city = { id: "bukhara", name: { ru: "Бухара", en: "Bukhara" }, currency: "UZS", timezone: "Asia/Samarkand", phoneCode: "+998", lat: 39.77, lng: 64.42, tariff: { baseDeliveryFee: 900000, includedKm: 2, perKmFee: 200000, freeDeliveryFrom: 0, serviceFee: 0 } };
     expect((await admin.post("/v1/admin/cities", { ...city, timezone: "Mars/Olympus" }).expect(400)).body.code).toBe("validation_error");
     const made = await admin.post("/v1/admin/cities", city);
     expect(made.status, JSON.stringify(made.body)).toBe(201);
@@ -756,5 +756,36 @@ describe("admin management", () => {
     const byStore = (await admin.get(`/v1/admin/audit?entityId=${store.id}`).expect(200)).body;
     expect(byStore.rows.map((r: { action: string }) => r.action)).toEqual(["PATCH /admin/stores/:id/profile", "PATCH /admin/stores/:id/profile", "POST /admin/stores"]);
     expect(byStore.rows[0].actor.phone).toBe(DEMO.admin);
+  });
+});
+
+describe("delivery tariffs", () => {
+  it("prices delivery with the city's tariff, set by an admin", async () => {
+    const admin = await login(app, DEMO.admin);
+    const customer = await login(app, "+998905559001");
+    const store = await storeWithItems("platan");
+    const item = store.items.find((i) => i.available && i.unit === "pcs" && i.price >= 300)!;
+    const city = await prisma.city.findUniqueOrThrow({ where: { id: store.cityId } });
+    const body = { storeId: store.id, items: [{ menuItemId: item.id, quantity: 1 }], address: { ...ADDRESS, lat: store.lat + 0.045, lng: store.lng } }; // ~5 km
+    const before = (await customer.post("/v1/orders/quote", body).expect(200)).body;
+    expect(before.serviceFee).toBe(29);
+
+    const tariff = { baseDeliveryFee: 100, includedKm: 1, perKmFee: 50, freeDeliveryFrom: 0, serviceFee: 10 };
+    expect((await admin.patch(`/v1/admin/cities/${city.id}`, { tariff: { ...tariff, perKmFee: -1 } }).expect(400)).body.code).toBe("validation_error");
+    await admin.patch(`/v1/admin/cities/${city.id}`, { tariff }).expect(200);
+    try {
+      const q = (await customer.post("/v1/orders/quote", body).expect(200)).body;
+      const km = before.distanceKm ?? 5;
+      expect(q.serviceFee).toBe(10);
+      expect(q.deliveryFee).toBe(100 + Math.round(Math.max(0, km - 1) * 50));
+      expect(q.toFreeDelivery).toBe(0);
+      // Apps read the tariff with the venue and the city list.
+      const detail = (await request(app.getHttpServer()).get(`/v1/stores/${store.slug}`).expect(200)).body;
+      expect(detail.city.tariff).toEqual(tariff);
+      const list = (await request(app.getHttpServer()).get(`/v1/stores?city=${city.id}`).expect(200)).body as { id: string; deliveryFeeFrom: number }[];
+      expect(list.find((s) => s.id === store.id)!.deliveryFeeFrom).toBeGreaterThanOrEqual(100);
+    } finally {
+      await prisma.city.update({ where: { id: city.id }, data: { tariff: city.tariff ?? undefined } });
+    }
   });
 });

@@ -1,4 +1,4 @@
-import type { CurrencyCode, LocalizedText, OrderStatus, WeeklyHours } from "@zarify/shared";
+import type { CurrencyCode, LocalizedText, OrderStatus, Tariff, WeeklyHours } from "@zarify/shared";
 
 export interface User {
   id: string;
@@ -238,6 +238,7 @@ export interface City {
   lat: number;
   lng: number;
   active: boolean;
+  tariff: Tariff | null;
   _count: { stores: number };
 }
 

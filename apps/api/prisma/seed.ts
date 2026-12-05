@@ -3,7 +3,7 @@
  * plus demo accounts matching the prototype's demo logins. Not for production.
  */
 import { PrismaClient, type Prisma } from "@prisma/client";
-import { normalizeHours } from "@zarify/shared";
+import { DEFAULT_TARIFF, normalizeHours } from "@zarify/shared";
 import data from "./seed-data.json";
 import i18n from "./seed-i18n.json";
 
@@ -94,7 +94,7 @@ export async function seed(prisma: PrismaClient) {
   const c = data.city;
   await prisma.city.upsert({
     where: { id: c.id },
-    create: { ...c, currency: c.currency as "USD" },
+    create: { ...c, currency: c.currency as "USD", tariff: { ...DEFAULT_TARIFF } },
     update: { ...c, currency: c.currency as "USD" },
   });
 

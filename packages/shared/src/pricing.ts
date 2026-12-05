@@ -2,13 +2,13 @@ import type { FulfillmentMode } from "./order.js";
 
 /**
  * Checkout pricing. All amounts are integer minor units (cents) of the market currency.
- * Defaults mirror the prototype; real values come from admin-configured tariffs.
+ * Each city has its own tariff in its currency (admin web → Cities); the default mirrors the USD prototype.
  */
 export interface Tariff {
   baseDeliveryFee: number; // prototype: $0.49
   includedKm: number; // prototype: 1.5 km included in base fee
   perKmFee: number; // prototype: $0.30 per km beyond includedKm
-  freeDeliveryFrom: number; // prototype: free delivery from $20 subtotal
+  freeDeliveryFrom: number; // prototype: free delivery from $20 subtotal; 0 = never free by order size
   serviceFee: number; // prototype: $0.29, delivery only
 }
 
@@ -19,6 +19,11 @@ export const DEFAULT_TARIFF: Tariff = {
   freeDeliveryFrom: 2000,
   serviceFee: 29,
 };
+
+/** A city's stored tariff (possibly partial or missing) with defaults filled in. */
+export function cityTariff(t?: Partial<Tariff> | null): Tariff {
+  return { ...DEFAULT_TARIFF, ...(t ?? {}) };
+}
 
 export type Promo =
   | { kind: "percent"; percent: number; maxDiscount: number }
@@ -49,7 +54,7 @@ export interface PricingResult {
 }
 
 export function deliveryFee(subtotal: number, distanceKm: number, storeFreeDelivery = false, t: Tariff = DEFAULT_TARIFF): number {
-  if (storeFreeDelivery || subtotal >= t.freeDeliveryFrom) return 0;
+  if (storeFreeDelivery || (t.freeDeliveryFrom > 0 && subtotal >= t.freeDeliveryFrom)) return 0;
   return t.baseDeliveryFee + Math.round(Math.max(0, distanceKm - t.includedKm) * t.perKmFee);
 }
 
@@ -63,7 +68,7 @@ export function priceOrder(i: PricingInput): PricingResult {
     i.promo?.kind === "percent" ? Math.min(Math.round((i.subtotal * i.promo.percent) / 100), i.promo.maxDiscount) : 0;
   const tip = isDelivery ? (i.tip ?? 0) : 0;
   const total = i.subtotal + fee + serviceFee + tip - discount;
-  const toFreeDelivery = isDelivery && fee > 0 && !i.storeFreeDelivery ? Math.max(0, t.freeDeliveryFrom - i.subtotal) : 0;
+  const toFreeDelivery = isDelivery && fee > 0 && !i.storeFreeDelivery && t.freeDeliveryFrom > 0 ? Math.max(0, t.freeDeliveryFrom - i.subtotal) : 0;
   return {
     subtotal: i.subtotal,
     deliveryFee: fee,

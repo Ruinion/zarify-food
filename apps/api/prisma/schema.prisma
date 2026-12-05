@@ -90,6 +90,7 @@ model City {
   currency  Currency
   timezone  String
   phoneCode String // e.g. "+998"
+  tariff    Json? // Tariff (packages/shared/src/pricing.ts) in the city's currency; null = DEFAULT_TARIFF
   lat       Float
   lng       Float
   active    Boolean  @default(true)

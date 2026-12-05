@@ -7,10 +7,12 @@ import {
   canTransition,
   initialOrderStatus,
   lineTotal,
+  cityTariff,
   priceOrder,
   type Promo as PricingPromo,
   quantityStep,
   settle,
+  type Tariff,
 } from "@zarify/shared";
 import { z } from "zod";
 import { distanceKm, etaMinutes, weekdayIn } from "../common/geo";
@@ -121,7 +123,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
 
     const price = priceOrder({
       subtotal, distanceKm: km, mode: input.fulfillment, storeFreeDelivery: store.freeDelivery,
-      minOrder: store.minOrder, tip: input.tip, promo: pricingPromo,
+      minOrder: store.minOrder, tip: input.tip, promo: pricingPromo, tariff: cityTariff(store.city.tariff as Partial<Tariff> | null),
     });
     if (input.changeFrom != null && input.changeFrom < price.total) throw bad("change_from_less_than_total");
     if (input.scheduledFor) {

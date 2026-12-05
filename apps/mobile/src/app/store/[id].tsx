@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { Pressable, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { deliveryFee, DEFAULT_TARIFF } from "@zarify/shared";
+import { deliveryFee } from "@zarify/shared";
 import { api, type MenuItem, type StoreDetail } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { Empty, Hint, IconBtn, Loading, Photo, Row, Stepper, T, useMoney, useTheme } from "@zarify/app-kit";
@@ -64,12 +64,15 @@ function Menu({ store }: { store: StoreDetail }) {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginTop: 12 }}>
             <Stat big={`★ ${store.rating}`} small={`${store.ratingCount} ${t("common.ratings")}`} />
             <Stat big={`${etaFrom}–${etaTo} ${t("common.min")}`} small={t("store.delivery")} />
-            <Stat big={store.freeDelivery ? t("common.free") : `${money(deliveryFee(0, km), cur)}`} small={t("store.deliveryFee")} />
+            <Stat big={store.freeDelivery ? t("common.free") : `${money(deliveryFee(0, km, false, store.city.tariff), cur)}`} small={t("store.deliveryFee")} />
             <Stat big={money(store.minOrder, cur)} small={t("store.minOrder")} />
             <Stat big="☪" small={t("common.halal")} />
           </ScrollView>
           {store.promoText ? (
-            <Hint style={{ marginTop: 12 }}>🎁 {tr(store.promoText)} · {t("store.freeFrom", { amount: money(DEFAULT_TARIFF.freeDeliveryFrom, cur) })}</Hint>
+            <Hint style={{ marginTop: 12 }}>
+              🎁 {tr(store.promoText)}
+              {store.city.tariff.freeDeliveryFrom > 0 && !store.freeDelivery ? ` · ${t("store.freeFrom", { amount: money(store.city.tariff.freeDeliveryFrom, cur) })}` : ""}
+            </Hint>
           ) : null}
           {!store.isOpen ? <Hint style={{ marginTop: 12 }}>🔒 {t("home.closed")}</Hint> : null}
         </View>

@@ -20,6 +20,16 @@ const lat = z.number().min(-90).max(90);
 const lng = z.number().min(-180).max(180);
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "slug_invalid").min(2).max(60);
 
+const money = z.number().int().min(0).max(1_000_000_000);
+/** Delivery prices in the city's currency, minor units. */
+const tariff = z.object({
+  baseDeliveryFee: money,
+  includedKm: z.number().min(0).max(50),
+  perKmFee: money,
+  freeDeliveryFrom: money,
+  serviceFee: money,
+});
+
 const cityBody = z.object({
   id: slug,
   name: localized,
@@ -29,6 +39,7 @@ const cityBody = z.object({
   lat,
   lng,
   active: z.boolean(),
+  tariff,
 });
 
 const partnerBody = z.object({

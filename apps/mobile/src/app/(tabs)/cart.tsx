@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { deliveryFee, DEFAULT_TARIFF } from "@zarify/shared";
+import { deliveryFee } from "@zarify/shared";
 import { api, type StoreDetail } from "../../lib/api";
 import { distanceKm } from "../../lib/geo";
 import { useT } from "../../lib/i18n";
@@ -38,7 +38,8 @@ export default function CartScreen() {
   const s = store.data;
   const cur = s.city.currency;
   const sub = cartSubtotal(cart.items);
-  const fee = s.freeDelivery ? 0 : deliveryFee(sub, distanceKm(address ?? s.city, s));
+  const tariff = s.city.tariff;
+  const fee = s.freeDelivery ? 0 : deliveryFee(sub, distanceKm(address ?? s.city, s), false, tariff);
   const lack = s.minOrder - sub;
   const storeRef = { id: s.id, name: s.name };
 
@@ -68,7 +69,7 @@ export default function CartScreen() {
             <Chip label={t("cart.addMore")} onPress={() => router.push(`/store/${s.slug}`)} />
           </View>
         </Card>
-        {fee > 0 ? <Hint style={{ marginHorizontal: 16 }}>{t("cart.freeHint", { amount: money(DEFAULT_TARIFF.freeDeliveryFrom - sub, cur) })}</Hint> : null}
+        {fee > 0 && tariff.freeDeliveryFrom > 0 ? <Hint style={{ marginHorizontal: 16 }}>{t("cart.freeHint", { amount: money(tariff.freeDeliveryFrom - sub, cur) })}</Hint> : null}
         <Card>
           <SumRow label={t("cart.items")} value={money(sub, cur)} />
           <SumRow label={t("cart.delivery")} value={fee ? money(fee, cur) : t("common.free")} green={!fee} />

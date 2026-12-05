@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Post, Put, Query } from "@nestjs/common";
 import type { User } from "@prisma/client";
-import { deliveryFee, isOpenNow, normalizeHours } from "@zarify/shared";
+import { cityTariff, deliveryFee, isOpenNow, normalizeHours, type Tariff } from "@zarify/shared";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { distanceKm, etaMinutes } from "../common/geo";
@@ -36,8 +36,9 @@ export class CatalogController {
   constructor(private readonly prisma: PrismaService) {}
 
   @Get("cities")
-  cities() {
-    return this.prisma.city.findMany({ where: { active: true } });
+  async cities() {
+    const cities = await this.prisma.city.findMany({ where: { active: true } });
+    return cities.map((c) => ({ ...c, tariff: cityTariff(c.tariff as Partial<Tariff> | null) }));
   }
 
   @Get("stores")
@@ -56,13 +57,14 @@ export class CatalogController {
       },
       include: { partner: { select: { type: true } } },
     });
+    const tariff = cityTariff(city.tariff as Partial<Tariff> | null);
     const out = stores.map((s) => {
       const km = distanceKm(from, s);
       return {
         id: s.id, slug: s.slug, name: s.name, type: s.partner.type, cuisine: s.cuisine, address: s.address,
         imageUrl: s.imageUrl, rating: s.rating, ratingCount: s.ratingCount, priceLevel: s.priceLevel,
         minOrder: s.minOrder, freeDelivery: s.freeDelivery, promoText: s.promoText, halal: s.halal, isOpen: s.isOpen && isOpenNow(normalizeHours(s.hours), city.timezone),
-        currency: city.currency, distanceKm: km, etaMinutes: etaMinutes(km), deliveryFeeFrom: deliveryFee(0, km, s.freeDelivery),
+        currency: city.currency, distanceKm: km, etaMinutes: etaMinutes(km), deliveryFeeFrom: deliveryFee(0, km, s.freeDelivery, tariff),
       };
     });
     const sorters = {
@@ -86,7 +88,8 @@ export class CatalogController {
     });
     if (!store) throw notFound("store_not_found");
     const hours = normalizeHours(store.hours);
-    return { ...store, hours, isOpen: store.isOpen && isOpenNow(hours, store.city.timezone) };
+    const city = { ...store.city, tariff: cityTariff(store.city.tariff as Partial<Tariff> | null) };
+    return { ...store, city, hours, isOpen: store.isOpen && isOpenNow(hours, store.city.timezone) };
   }
 
   @Get("promos")

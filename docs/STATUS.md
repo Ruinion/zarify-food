@@ -15,7 +15,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Orders: quote and create (cash; card returns "not available yet"), full status flow for delivery and pickup, cancel rules, rating.
 - Couriers: online/offline, location, offers, accept, arrived, picked up, delivered, failed; cash limit; cash summary; earnings.
 - Venue staff: orders by tab, summary, open/closed, stop-list, accept/reject/ready/hand over/cancel, assign own courier, accept cash from own couriers, balance with Zarify.
-- Admin: overview, order search, order details, cancel, assign or remove a courier; couriers (add, approve, block, cash limit, cash hand-in); venues (create a venue with its partner and owner, edit the venue card with photo upload, open/closed, delivery mode, minimum order, commission, staff, settlement payments and history); cities (add, edit, switch off; currency locked once a city has orders); users (search, filter by role, block); promo codes; an audit log of every admin change.
+- Admin: overview, order search, order details, cancel, assign or remove a courier; couriers (add, approve, block, cash limit, cash hand-in); venues (create a venue with its partner and owner, edit the venue card with photo upload, open/closed, delivery mode, minimum order, commission, staff, settlement payments and history); cities (add, edit, switch off; currency locked once a city has orders) with a delivery tariff per city (base price, included km, price per further km, free-delivery threshold, service fee) used by checkout and shown in the app; users (search, filter by role, block); promo codes; an audit log of every admin change.
 - Settlement ledger written on delivery for all cash cases (platform courier, own courier, pickup).
 - Demo data from the prototype in Russian, English, Uzbek and Farsi; demo accounts.
 - Opening hours per weekday (with breaks and past-midnight intervals) enforced at checkout and in the venue list, in the venue's time zone.
@@ -59,7 +59,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 
 **Next**
 - Object storage (S3-compatible) for uploads once there is more than one API server; image resizing.
-- Admin web, later: delivery zones and tariffs, live map; a separate partner list page (partners are now picked or created with a venue, commission is edited on the venue).
+- Admin web, later: delivery zones (polygons) and per-zone tariffs, live map; a separate partner list page (partners are now picked or created with a venue, commission is edited on the venue).
 
 **Server**
 - Real SMS provider; shared rate limits (Redis) once there is more than one API server.
