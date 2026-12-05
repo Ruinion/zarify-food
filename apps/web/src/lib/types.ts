@@ -61,6 +61,8 @@ export interface AdminCourier {
   locationAt: string | null;
   user: Person & { blocked: boolean };
   store: { id: string; name: string } | null;
+  /** Where they work; null for older accounts (offered orders from any city). */
+  city: { id: string; name: LocalizedText; currency: CurrencyCode } | null;
   openCash: { currency: CurrencyCode; amount: number }[];
   activeOrders: number;
 }

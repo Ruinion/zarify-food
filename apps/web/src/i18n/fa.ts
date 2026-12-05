@@ -59,6 +59,7 @@ const fa: Dict = {
   },
   couriers: {
     approved: "پیک تأیید شد", title: "پیک‌ها", add: "افزودن پیک", edit: "پیک", name: "نام", phone: "تلفن", kind: "نوع", platform: "زریفای", store: "پیک رستوران",
+    city: "شهر", cityHint: "سفارش‌ها فقط در این شهر پیشنهاد می‌شوند", anyCity: "هر شهری",
     storeLabel: "رستوران", status: "وضعیت", statuses: { pending: "در حال بررسی", active: "فعال", blocked: "مسدود" },
     vehicles: { foot: "پیاده", bike: "دوچرخه", scooter: "موتور / اسکوتر", car: "خودرو" }, vehicle: "وسیله نقلیه", cashLimit: "سقف پول نقد", online: "آنلاین", offline: "آفلاین", cash: "نقد", activeOrders: "سفارش‌ها",
     approve: "تأیید", block: "مسدود کردن", unblock: "رفع مسدودی", handIn: "دریافت پول نقد", noCash: "—",

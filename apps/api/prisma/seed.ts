@@ -148,10 +148,10 @@ export async function seed(prisma: PrismaClient) {
   const store = (slug: string) => prisma.store.findUniqueOrThrow({ where: { slug } });
   await prisma.user.upsert({ where: { phone: DEMO.admin }, create: { phone: DEMO.admin, name: "Admin", role: "admin" }, update: {} });
   const courier = await prisma.user.upsert({ where: { phone: DEMO.courier }, create: { phone: DEMO.courier, name: "Azamat", role: "courier" }, update: {} });
-  await prisma.courier.upsert({ where: { userId: courier.id }, create: { userId: courier.id, status: "active", vehicle: "Moped" }, update: {} });
+  await prisma.courier.upsert({ where: { userId: courier.id }, create: { userId: courier.id, status: "active", vehicle: "Moped", cityId: c.id }, update: {} });
   const own = await prisma.user.upsert({ where: { phone: DEMO.ownCourier }, create: { phone: DEMO.ownCourier, name: "Bobur", role: "courier" }, update: {} });
   const ownStore = await store(DEMO.ownCourierStore);
-  await prisma.courier.upsert({ where: { userId: own.id }, create: { userId: own.id, kind: "store", storeId: ownStore.id, status: "active" }, update: {} });
+  await prisma.courier.upsert({ where: { userId: own.id }, create: { userId: own.id, kind: "store", storeId: ownStore.id, cityId: ownStore.cityId, status: "active" }, update: {} });
   const staff = await prisma.user.upsert({ where: { phone: DEMO.partner }, create: { phone: DEMO.partner, name: "Manager", role: "store_staff" }, update: {} });
   for (const slug of [DEMO.partnerStore, DEMO.ownCourierStore]) {
     const s = await store(slug);

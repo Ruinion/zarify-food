@@ -7,7 +7,7 @@ import type { CurrencyCode } from "@zarify/shared";
 import { Badge, Button, Dialog, Empty, ErrorBox, Field, Loading, MoneyInput } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
-import { useCouriers, useStores } from "@/lib/queries";
+import { useCities, useCouriers, useStores } from "@/lib/queries";
 import { useToast } from "@/lib/toast";
 
 /** Vehicle codes couriers pick when they apply in the app; admins may also type anything. */
@@ -27,7 +27,7 @@ export default function CouriersPage() {
 }
 
 function Couriers() {
-  const { t, money, num } = useI18n();
+  const { t, money, num, loc } = useI18n();
   const params = useSearchParams();
   const router = useRouter();
   const path = usePathname();
@@ -81,7 +81,10 @@ function Couriers() {
                     {c.user.name}
                     <div className="small muted ltr">{c.user.phone}</div>
                   </td>
-                  <td>{c.kind === "platform" ? t("couriers.platform") : c.store?.name}</td>
+                  <td>
+                    {c.kind === "platform" ? t("couriers.platform") : c.store?.name}
+                    <div className="small muted">{c.city ? loc(c.city.name) : t("couriers.anyCity")}</div>
+                  </td>
                   <td>
                     <div className="row gap-8 wrap">
                       <Badge tone={STATUS_TONE[c.status]}>{t(`couriers.statuses.${c.status}`)}</Badge>
@@ -93,7 +96,7 @@ function Couriers() {
                   <td className="end num">
                     {c.openCash.length ? c.openCash.map((x) => <div key={x.currency}>{money(x.amount, x.currency)}</div>) : <span className="muted">—</span>}
                   </td>
-                  <td className="end num muted">{num(c.cashLimit / 100)}</td>
+                  <td className="end num muted">{c.city ? money(c.cashLimit, c.city.currency) : num(c.cashLimit / 100)}</td>
                   <td className="end">
                     <div className="row gap-8" style={{ justifyContent: "flex-end" }}>
                       {c.status === "pending" && (
@@ -139,19 +142,23 @@ function useSaveCourier() {
 }
 
 function CourierDialog({ courier, onClose }: { courier: AdminCourier | null; onClose: () => void }) {
-  const { t, error } = useI18n();
+  const { t, error, loc } = useI18n();
   const stores = useStores();
+  const cities = useCities();
   const save = useSaveCourier();
   const [f, setF] = useState({
     name: courier?.user.name ?? "",
     phone: courier?.user.phone ?? "+",
     kind: courier?.kind ?? ("platform" as "platform" | "store"),
     storeId: courier?.store?.id ?? "",
+    cityId: courier?.city?.id ?? "",
     status: courier?.status ?? ("active" as AdminCourier["status"]),
     vehicle: courier?.vehicle ?? "",
     cashLimit: (courier?.cashLimit ?? 0) as number | "",
   });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
+  const limitCurrency =
+    f.kind === "store" ? stores.data?.find((s) => s.id === f.storeId)?.city.currency : cities.data?.find((c) => c.id === f.cityId)?.currency;
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -159,6 +166,7 @@ function CourierDialog({ courier, onClose }: { courier: AdminCourier | null; onC
       name: f.name.trim(),
       kind: f.kind,
       storeId: f.kind === "store" ? f.storeId : null,
+      ...(f.kind === "platform" && f.cityId ? { cityId: f.cityId } : {}),
       status: f.status,
       vehicle: f.vehicle.trim(),
       ...(f.cashLimit ? { cashLimit: f.cashLimit } : {}),
@@ -188,6 +196,20 @@ function CourierDialog({ courier, onClose }: { courier: AdminCourier | null; onC
               <option value="store">{t("couriers.store")}</option>
             </select>
           </Field>
+          {f.kind === "platform" && (
+            <Field label={t("couriers.city")} hint={t("couriers.cityHint")}>
+              <select required={!courier || !!courier.city} value={f.cityId} onChange={(e) => set("cityId", e.target.value)}>
+                <option value="" disabled={!!courier?.city || !courier}>
+                  {t("couriers.anyCity")}
+                </option>
+                {cities.data?.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {loc(c.name)} · {c.currency}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
           {f.kind === "store" && (
             <Field label={t("couriers.storeLabel")}>
               <select required value={f.storeId} onChange={(e) => set("storeId", e.target.value)}>
@@ -217,7 +239,7 @@ function CourierDialog({ courier, onClose }: { courier: AdminCourier | null; onC
             <input value={f.vehicle} onChange={(e) => set("vehicle", e.target.value)} />
           </Field>
         </div>
-        <Field label={t("couriers.cashLimit")}>
+        <Field label={`${t("couriers.cashLimit")}${limitCurrency ? `, ${limitCurrency}` : ""}`}>
           <MoneyInput value={f.cashLimit} onChange={(v) => set("cashLimit", v)} />
         </Field>
         {save.error && <p className="form-error">{error(save.error)}</p>}

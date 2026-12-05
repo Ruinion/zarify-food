@@ -57,6 +57,7 @@ const ru = {
   },
   couriers: {
     approved: "Курьер одобрен", title: "Курьеры", add: "Добавить курьера", edit: "Курьер", name: "Имя", phone: "Телефон", kind: "Тип", platform: "Zarify", store: "Свой у заведения",
+    city: "Город", cityHint: "Заказы предлагаются только в этом городе", anyCity: "Любой город",
     storeLabel: "Заведение", status: "Статус", statuses: { pending: "На проверке", active: "Активен", blocked: "Заблокирован" },
     vehicles: { foot: "Пешком", bike: "Велосипед", scooter: "Мопед / скутер", car: "Автомобиль" }, vehicle: "Транспорт", cashLimit: "Лимит наличных", online: "На линии", offline: "Не на линии", cash: "Наличные", activeOrders: "Заказы",
     approve: "Одобрить", block: "Заблокировать", unblock: "Разблокировать", handIn: "Принять наличные", noCash: "—",

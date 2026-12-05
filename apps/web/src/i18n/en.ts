@@ -58,6 +58,7 @@ const en: Dict = {
   },
   couriers: {
     approved: "Courier approved", title: "Couriers", add: "Add courier", edit: "Courier", name: "Name", phone: "Phone", kind: "Type", platform: "Zarify", store: "Venue's own",
+    city: "City", cityHint: "Orders are offered only in this city", anyCity: "Any city",
     storeLabel: "Venue", status: "Status", statuses: { pending: "Under review", active: "Active", blocked: "Blocked" },
     vehicles: { foot: "On foot", bike: "Bicycle", scooter: "Moped / scooter", car: "Car" }, vehicle: "Vehicle", cashLimit: "Cash limit", online: "Online", offline: "Offline", cash: "Cash", activeOrders: "Orders",
     approve: "Approve", block: "Block", unblock: "Unblock", handIn: "Accept cash", noCash: "—",

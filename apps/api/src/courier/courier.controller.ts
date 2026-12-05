@@ -36,7 +36,8 @@ export class CourierController {
    * Currency for the courier's totals: their store's city, else the city of their last order, else the
    * active city nearest to where they last were, else the first city.
    */
-  private async currency(c: { userId: string; lat: number | null; lng: number | null; store: { city: { currency: Currency } } | null }): Promise<Currency> {
+  private async currency(c: { userId: string; lat: number | null; lng: number | null; city: { currency: Currency } | null; store: { city: { currency: Currency } } | null }): Promise<Currency> {
+    if (c.city) return c.city.currency;
     if (c.store) return c.store.city.currency;
     const last = await this.prisma.order.findFirst({ where: { courierId: c.userId }, orderBy: { createdAt: "desc" }, select: { currency: true } });
     if (last) return last.currency;
@@ -49,7 +50,7 @@ export class CourierController {
   @Get("me")
   async profile(@CurrentUser() user: User) {
     await this.me(user);
-    const c = await this.prisma.courier.findUniqueOrThrow({ where: { userId: user.id }, include: { store: { include: { city: true } } } });
+    const c = await this.prisma.courier.findUniqueOrThrow({ where: { userId: user.id }, include: { store: { include: { city: true } }, city: true } });
     const active = await this.prisma.order.findFirst({
       where: { courierId: user.id, status: { in: ["placed", "cooking", "ready", "picked_up"] } },
       include: { store: true, items: true, customer: { select: { name: true, phone: true } } },
@@ -72,7 +73,7 @@ export class CourierController {
   @Get("cash")
   async cashSummary(@CurrentUser() user: User) {
     await this.me(user);
-    const c = await this.prisma.courier.findUniqueOrThrow({ where: { userId: user.id }, include: { store: { include: { city: true } } } });
+    const c = await this.prisma.courier.findUniqueOrThrow({ where: { userId: user.id }, include: { store: { include: { city: true } }, city: true } });
     const { toParty, toId } = this.cashParty(c);
     const [open, handIns] = await Promise.all([
       this.prisma.ledgerEntry.findMany({

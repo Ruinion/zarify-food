@@ -21,7 +21,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Opening hours per weekday (with breaks and past-midnight intervals) enforced at checkout and in the venue list, in the venue's time zone.
 - Partner web API: menu editing, hours, staff with roles (owner, manager, cashier), sales report, settlement history.
 - Live updates over WebSocket (`/v1/live`): venues, customers, couriers and admins get a hint as soon as an order, cash or courier position changes, and screens refresh at once; polling stays as a slow fallback.
-- Automatic dispatch for Zarify couriers: each order is offered to the nearest free online courier who can carry its cash, for 40 seconds; on skip or timeout it goes to the next one, and after 2 minutes round again. Venue couriers still pick from their venue's list.
+- Automatic dispatch for Zarify couriers: each order is offered to the nearest free online courier of the order's city who can carry its cash, for 40 seconds; on skip or timeout it goes to the next one, and after 2 minutes round again. Venue couriers still pick from their venue's list.
 - Push notifications through Expo: new orders for venue staff, offers and assignments for couriers, progress and cancellation for customers, in each user's language; tapping one opens the order.
 - Scheduled orders wait in the venue's "Pre-orders" list and move to "New" (with a sound and a push) in time to cook and deliver: delivery estimate + 15 minutes before the chosen time, 30 minutes for pickup; venues can accept them earlier.
 - Rate limits per IP (sign-in codes 5 per 15 minutes, code checks 20, everything else 600 a minute) and at most 10 codes per phone a day.
@@ -35,7 +35,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Phone sign-in for admins; Russian, Farsi (right-to-left), Uzbek, English.
 - Overview: today by currency, orders in progress, couriers online and awaiting review, open venues, cash held by Zarify couriers.
 - Orders: filters by status and venue, search by number or customer, details with history and settlement, cancel with reason, assign/change/remove courier.
-- Couriers: add, edit, approve, block, cash limit, accept cash from Zarify couriers.
+- Couriers: add, edit, approve, block, city (venue couriers take their venue's), cash limit in the city's currency, accept cash from Zarify couriers.
 - Venues: create (with a new or existing partner and an owner), venue card with photo, open/closed, delivery mode, minimum order, commission, staff, balance with Zarify, record payments, settlement history.
 - Cities: add, edit, switch off; delivery tariff and courier pay per city.
 - Users: search by phone or name, filter by role, block.
@@ -65,7 +65,6 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Admin web, later: delivery zones (polygons) and per-zone tariffs, live map; a separate partner list page (partners are now picked or created with a venue, commission is edited on the venue).
 
 **Server**
-- Couriers have no home city: a Zarify courier's cash limit is one number whatever the currency, and their totals use the currency of their last order or the nearest city.
 - Real SMS provider; shared rate limits (Redis) once there is more than one API server.
 - Card payments (provider not chosen).
 - Courier documents upload and checks in the admin web; paying couriers out (pay is recorded per delivery, payouts are not tracked yet); bonuses (peak hours, bad weather).

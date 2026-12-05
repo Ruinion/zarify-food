@@ -59,6 +59,7 @@ const uz: Dict = {
   },
   couriers: {
     approved: "Kuryer tasdiqlandi", title: "Kuryerlar", add: "Kuryer qo'shish", edit: "Kuryer", name: "Ism", phone: "Telefon", kind: "Turi", platform: "Zarify", store: "Muassasaning o'zi",
+    city: "Shahar", cityHint: "Buyurtmalar faqat shu shaharda taklif qilinadi", anyCity: "Istalgan shahar",
     storeLabel: "Muassasa", status: "Holati", statuses: { pending: "Tekshiruvda", active: "Faol", blocked: "Bloklangan" },
     vehicles: { foot: "Piyoda", bike: "Velosiped", scooter: "Moped / skuter", car: "Avtomobil" }, vehicle: "Transport", cashLimit: "Naqd pul limiti", online: "Liniyada", offline: "Liniyada emas", cash: "Naqd", activeOrders: "Buyurtmalar",
     approve: "Tasdiqlash", block: "Bloklash", unblock: "Blokdan chiqarish", handIn: "Naqd pulni qabul qilish", noCash: "—",

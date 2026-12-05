@@ -466,6 +466,35 @@ describe("dispatch", () => {
     expect(await prisma.courierOffer.findFirst({ where: { orderId: o.id, courierId: near.user.id, status: "accepted" } })).not.toBeNull();
     for (const c of [near, far]) await c.post("/v1/courier/online", { online: false }).expect(200);
   });
+
+  it("offers orders only to couriers of the order's city", async () => {
+    const admin = await login(app, DEMO.admin);
+    const store = await storeWithItems("platan");
+    await prisma.city.upsert({ where: { id: "termez" }, create: { id: "termez", name: { ru: "Термез" }, currency: "UZS", timezone: "Asia/Tashkent", phoneCode: "+998", lat: 37.22, lng: 67.28 }, update: {} });
+    expect((await admin.post("/v1/admin/couriers", { phone: "+998905551004", name: "Elsewhere", cityId: "nowhere" }).expect(400)).body.code).toBe("city_not_found");
+    await admin.post("/v1/admin/couriers", { phone: "+998905551004", name: "Elsewhere", kind: "platform", cityId: "termez", cashLimit: 10_000_000 }).expect(201);
+    const c = await login(app, "+998905551004");
+    await prisma.courier.updateMany({ where: { kind: "platform", userId: { not: c.user.id } }, data: { online: false } });
+    await prisma.courierOffer.updateMany({ where: { status: "offered" }, data: { status: "cancelled" } });
+    await prisma.order.updateMany({ where: { courierId: null, status: { in: ["placed", "cooking", "ready"] } }, data: { status: "cancelled" } });
+    await c.post("/v1/courier/online", { online: true }).expect(200);
+    await c.post("/v1/courier/location", { lat: store.lat, lng: store.lng }).expect(200);
+    // Money in the courier's city's currency, even before their first order.
+    expect((await c.get("/v1/courier/me").expect(200)).body.currency).toBe("UZS");
+
+    const customer = await login(app, "+998905551005");
+    const partner = await login(app, DEMO.partner);
+    const o = (await customer.post("/v1/orders", { storeId: store.id, items: [{ menuItemId: store.items[0]!.id, quantity: 4 }], address: ADDRESS }).expect(201)).body;
+    await partner.post(`/v1/partner/orders/${o.id}/accept`).expect(200);
+    const ids = async () => (await c.get("/v1/courier/offers").expect(200)).body.map((x: { id: string }) => x.id);
+    expect(await ids()).toEqual([]); // standing at the venue, but in another city's fleet
+
+    await admin.patch(`/v1/admin/couriers/${c.user.id}`, { cityId: store.cityId }).expect(200);
+    await app.get(DispatchService).tick();
+    expect(await ids()).toEqual([o.id]);
+    expect((await admin.get("/v1/admin/couriers").expect(200)).body.find((x: { userId: string }) => x.userId === c.user.id).city.id).toBe(store.cityId);
+    await c.post("/v1/courier/online", { online: false }).expect(200);
+  });
 });
 
 describe("push notifications", () => {

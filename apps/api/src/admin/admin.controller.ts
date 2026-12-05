@@ -136,7 +136,7 @@ export class AdminController {
   @Get("couriers")
   async couriers() {
     const list = await this.prisma.courier.findMany({
-      include: { user: { select: { name: true, phone: true, blocked: true } }, store: { select: { id: true, name: true } } },
+      include: { user: { select: { name: true, phone: true, blocked: true } }, store: { select: { id: true, name: true } }, city: { select: { id: true, name: true, currency: true } } },
       orderBy: [{ status: "asc" }, { user: { name: "asc" } }],
     });
     const [open, active] = await Promise.all([
@@ -162,16 +162,18 @@ export class AdminController {
         status: z.enum(["pending", "active", "blocked"]).default("active"),
         vehicle: z.string().default(""),
         cashLimit: z.number().int().positive().optional(),
+        cityId: z.string().optional(),
       }),
       body,
     );
     if (b.kind === "store" && !b.storeId) throw bad("store_required");
+    const cityId = await this.courierCity(b.kind, b.storeId, b.cityId);
     const user = await this.prisma.user.upsert({
       where: { phone: b.phone },
       create: { phone: b.phone, name: b.name, role: "courier" },
       update: { name: b.name, role: "courier" },
     });
-    const data = { kind: b.kind, storeId: b.kind === "store" ? b.storeId : null, status: b.status, vehicle: b.vehicle, cashLimit: b.cashLimit };
+    const data = { kind: b.kind, storeId: b.kind === "store" ? b.storeId : null, status: b.status, vehicle: b.vehicle, cashLimit: b.cashLimit, cityId };
     return this.prisma.courier.upsert({ where: { userId: user.id }, create: { userId: user.id, ...data }, update: data });
   }
 
@@ -185,6 +187,7 @@ export class AdminController {
         cashLimit: z.number().int().positive().optional(),
         kind: z.enum(["platform", "store"]).optional(),
         storeId: z.string().nullable().optional(),
+        cityId: z.string().nullable().optional(),
       }),
       body,
     );
@@ -193,11 +196,24 @@ export class AdminController {
     if (data.kind === "store" && !data.storeId) throw bad("store_required");
     const before = await this.prisma.courier.findUnique({ where: { userId } });
     if (!before) throw notFound("courier_not_found");
+    const kind = data.kind ?? before.kind;
+    if (data.cityId !== undefined || data.kind || data.storeId) data.cityId = await this.courierCity(kind, data.storeId ?? before.storeId, data.cityId === undefined ? before.cityId : data.cityId);
     const c = await this.prisma.courier.update({ where: { userId }, data: { ...data, online: data.status && data.status !== "active" ? false : undefined } });
     if (name) await this.prisma.user.update({ where: { id: userId }, data: { name } });
     if (before.status === "pending" && c.status === "active") this.push.notify([userId], "courier_approved", {}, "/courier");
     if (before.status !== c.status) this.live.publish([`user:${userId}`], { type: "changed", scope: "courier", id: userId });
     return c;
+  }
+
+  /** A venue courier works in the venue's city; a Zarify courier in the city given (which must exist). */
+  private async courierCity(kind: string, storeId: string | null | undefined, cityId: string | null | undefined) {
+    if (kind === "store" && storeId) {
+      const s = await this.prisma.store.findUnique({ where: { id: storeId }, select: { cityId: true } });
+      if (!s) throw bad("store_not_found");
+      return s.cityId;
+    }
+    if (cityId && !(await this.prisma.city.count({ where: { id: cityId } }))) throw bad("city_not_found");
+    return cityId ?? null;
   }
 
   @Get("couriers/:courierId/cash")

@@ -22,17 +22,19 @@ export class CourierApplyController {
 
   @Get()
   async get(@CurrentUser() user: User) {
-    return this.prisma.courier.findUnique({ where: { userId: user.id }, select: { status: true, vehicle: true, kind: true } });
+    return this.prisma.courier.findUnique({ where: { userId: user.id }, select: { status: true, vehicle: true, kind: true, cityId: true } });
   }
 
   @Post()
   @HttpCode(200)
   async apply(@CurrentUser() user: User, @Body() body: unknown) {
-    const b = parse(z.object({ name: z.string().trim().min(2).max(60), vehicle: z.enum(VEHICLES) }), body);
+    const b = parse(z.object({ name: z.string().trim().min(2).max(60), vehicle: z.enum(VEHICLES), cityId: z.string().optional() }), body);
     if (user.role !== "customer") throw bad("already_has_role", { role: user.role });
+    // The app's chosen city; an unknown one is left for the admin to set.
+    const cityId = b.cityId && (await this.prisma.city.count({ where: { id: b.cityId, active: true } })) ? b.cityId : null;
     const [updated] = await this.prisma.$transaction([
       this.prisma.user.update({ where: { id: user.id }, data: { name: b.name, role: "courier" } }),
-      this.prisma.courier.create({ data: { userId: user.id, kind: "platform", status: "pending", vehicle: b.vehicle } }),
+      this.prisma.courier.create({ data: { userId: user.id, kind: "platform", status: "pending", vehicle: b.vehicle, cityId } }),
     ]);
     this.live.publish(["admin"], { type: "changed", scope: "courier", id: user.id });
     return updated;

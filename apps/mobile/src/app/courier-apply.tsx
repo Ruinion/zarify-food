@@ -21,7 +21,8 @@ export default function CourierApply() {
   const [name, setName] = useState(user?.name ?? "");
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
   const send = useMutation({
-    mutationFn: () => api<User>("/me/courier-application", { body: { name: name.trim(), vehicle } }),
+    // The city chosen in the app is where they will work; admins can change it.
+    mutationFn: () => api<User>("/me/courier-application", { body: { name: name.trim(), vehicle, cityId: useSettings.getState().city } }),
     onSuccess: (u) => {
       useAuth.getState().setUser(u);
       useSettings.getState().setCustomerMode(false);

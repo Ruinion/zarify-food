@@ -80,7 +80,8 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
     if (await this.prisma.courierOffer.count({ where: { orderId, status: "offered", expiresAt: { gt: now } } })) return null;
 
     const [couriers, busy, offered, tried] = await Promise.all([
-      this.prisma.courier.findMany({ where: { kind: "platform", status: "active", online: true, user: { blocked: false } } }),
+      // Couriers of the order's city (and older accounts with no city).
+      this.prisma.courier.findMany({ where: { kind: "platform", status: "active", online: true, user: { blocked: false }, OR: [{ cityId: o.cityId }, { cityId: null }] } }),
       this.prisma.order.findMany({ where: { courierId: { not: null }, status: { in: [...BUSY] } }, select: { courierId: true } }),
       this.prisma.courierOffer.findMany({ where: { status: "offered", expiresAt: { gt: now } }, select: { courierId: true } }),
       this.prisma.courierOffer.findMany({ where: { orderId, status: { in: ["declined", "expired"] } }, select: { courierId: true, createdAt: true } }),
