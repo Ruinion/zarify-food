@@ -61,6 +61,16 @@ const en: Dict = {
     codeTitle: "Enter the code", codeSent: "Sent an SMS to {{phone}}", resend: "Send the code again", resendIn: "Resend in {{s}} s",
     nameTitle: "What's your name?", nameHint: "The courier will see it", name: "Name", continue: "Continue", devHint: "Test mode: code 1234",
   },
+  apply: {
+    entry: "Become a courier", entrySub: "Deliver orders and earn",
+    title: "Zarify courier", lead: "Work when it suits you: go online in the app and take orders nearby.",
+    how1: "You get an order with a timer and decide whether to take it.",
+    how2: "Customers pay cash: you give change and hand the money in at the Zarify office. The cash you can hold has a limit.",
+    how3: "Pay for every delivery plus tips; your earnings are in the app.",
+    name: "Full name", vehicle: "How will you deliver",
+    note: "We will call you, check your documents and turn your account on. Until then you can't take orders.",
+    submit: "Send application", withdraw: "Withdraw application", withdrawn: "Application withdrawn",
+  },
   profile: {
     partnerMode: "Venue mode",
     courierMode: "Courier mode",
@@ -70,7 +80,7 @@ const en: Dict = {
   },
   errors: {
     generic: "Something went wrong. Please try again.", network: "Can't reach the server", otp_invalid: "Wrong code", otp_expired: "The code has expired, request a new one",
-    rate_limited: "Too many requests. Try again in a few minutes", otp_daily_limit: "Too many codes today. Try again tomorrow", otp_too_soon: "Wait a minute before requesting again", store_closed: "The venue is closed now", item_unavailable: "Some items are out of stock",
+    rate_limited: "Too many requests. Try again in a few minutes", otp_daily_limit: "Too many codes today. Try again tomorrow", already_has_role: "You already have another role in Zarify", no_pending_application: "No application is waiting for review", otp_too_soon: "Wait a minute before requesting again", store_closed: "The venue is closed now", item_unavailable: "Some items are out of stock",
     below_minimum_order: "Below the minimum order", promo_not_found: "Promo code not found", promo_not_today: "This promo code isn't valid today",
     address_required: "Add a delivery address", change_from_less_than_total: "Change amount is less than the total", invalid_transition: "This action isn't available now",
     card_payments_not_available: "Card payments are coming soon",

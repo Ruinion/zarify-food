@@ -13,7 +13,7 @@ const uz: Dict = {
   errors: {
     category_not_empty: "Avval kategoriyadagi taomlarni o'chiring yoki ko'chiring", category_not_found: "Kategoriya topilmadi", item_not_found: "Pozitsiya topilmadi", hours_overlap: "Oraliqlar ustma-ust tushadi", hours_invalid: "Vaqt noto'g'ri (SS:DD, boshi ≠ oxiri)", last_owner: "Muassasada egasi qolishi kerak", range_invalid: "Davr — 92 kundan oshmasin", not_store_staff: "Siz bu muassasa xodimi emassiz", not_own_delivery_order: "Bu buyurtmani Zarify kuryeri yetkazadi", courier_not_in_store: "Bu sizning muassasangiz kuryeri emas", generic: "Nimadir xato ketdi", network: "Server bilan aloqa yo'q", not_found: "Topilmadi", already_exists: "Allaqachon mavjud",
     invalid_reference: "Noto'g'ri havola", phone_invalid: "Telefon raqami noto'g'ri", otp_invalid: "Kod noto'g'ri",
-    otp_expired: "Kod eskirdi, yangisini so'rang", rate_limited: "So'rovlar juda ko'p. Bir necha daqiqadan keyin urinib ko'ring", otp_daily_limit: "Bugungi kodlar limiti tugadi. Ertaga urinib ko'ring", otp_too_soon: "Qayta yuborishdan oldin kuting", user_blocked: "Foydalanuvchi bloklangan",
+    otp_expired: "Kod eskirdi, yangisini so'rang", rate_limited: "So'rovlar juda ko'p. Bir necha daqiqadan keyin urinib ko'ring", otp_daily_limit: "Bugungi kodlar limiti tugadi. Ertaga urinib ko'ring", already_has_role: "Foydalanuvchida boshqa rol bor", no_pending_application: "Ko'rib chiqilayotgan ariza yo'q", otp_too_soon: "Qayta yuborishdan oldin kuting", user_blocked: "Foydalanuvchi bloklangan",
     role_not_allowed: "Ruxsat yo'q", unauthorized: "Qayta kiring", invalid_token: "Qayta kiring", validation_error: "Maydonlarni tekshiring",
     code_invalid: "Kod: 3–20 lotin harfi va raqam", percent_required: "Chegirma foizini kiriting",
     courier_not_eligible: "Bu kuryer ushbu muassasa buyurtmasini olib bora olmaydi", courier_has_active_order: "Kuryerda allaqachon buyurtma bor",
@@ -54,7 +54,7 @@ const uz: Dict = {
   couriers: {
     approved: "Kuryer tasdiqlandi", title: "Kuryerlar", add: "Kuryer qo'shish", edit: "Kuryer", name: "Ism", phone: "Telefon", kind: "Turi", platform: "Zarify", store: "Muassasaning o'zi",
     storeLabel: "Muassasa", status: "Holati", statuses: { pending: "Tekshiruvda", active: "Faol", blocked: "Bloklangan" },
-    vehicle: "Transport", cashLimit: "Naqd pul limiti", online: "Liniyada", offline: "Liniyada emas", cash: "Naqd", activeOrders: "Buyurtmalar",
+    vehicles: { foot: "Piyoda", bike: "Velosiped", scooter: "Moped / skuter", car: "Avtomobil" }, vehicle: "Transport", cashLimit: "Naqd pul limiti", online: "Liniyada", offline: "Liniyada emas", cash: "Naqd", activeOrders: "Buyurtmalar",
     approve: "Tasdiqlash", block: "Bloklash", unblock: "Blokdan chiqarish", handIn: "Naqd pulni qabul qilish", noCash: "—",
     handInTitle: "{{name}}dan {{amount}} qabul qilinsinmi?", handInText: "Kuryer butun summani naqd topshirganini tasdiqlang. Buyurtmalar: {{n}}.",
     handInDone: "{{amount}} qabul qilindi", onlyPlatform: "O'z kuryerlarining naqd pulini muassasa qabul qiladi.", empty: "Kuryerlar yo'q",

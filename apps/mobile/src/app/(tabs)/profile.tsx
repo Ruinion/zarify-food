@@ -41,6 +41,11 @@ export default function Profile() {
           <Li icon="🌐" title={t("profile.language")} sub={LOCALE_NAMES[locale]} onPress={() => setSheet("lang")} />
           <Li icon="🎨" title={t("profile.theme")} sub={t(`profile.themes.${theme}`)} onPress={() => setSheet("theme")} last />
         </Card>
+        {!user || user.role === "customer" ? (
+          <Card>
+            <Li icon="🛵" title={t("apply.entry")} sub={t("apply.entrySub")} onPress={() => router.push(user ? "/courier-apply" : "/login")} last />
+          </Card>
+        ) : null}
         {user?.role === "courier" || user?.role === "store_staff" ? (
           <Card>
             <Li

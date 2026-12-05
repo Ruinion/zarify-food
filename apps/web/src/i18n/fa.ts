@@ -13,7 +13,7 @@ const fa: Dict = {
   errors: {
     category_not_empty: "اول غذاهای این دسته را حذف یا جابه‌جا کنید", category_not_found: "دسته پیدا نشد", item_not_found: "قلم پیدا نشد", hours_overlap: "بازه‌ها هم‌پوشانی دارند", hours_invalid: "زمان نادرست است (ساعت:دقیقه، شروع ≠ پایان)", last_owner: "رستوران باید مالک داشته باشد", range_invalid: "بازه حداکثر ۹۲ روز", not_store_staff: "شما کارمند این رستوران نیستید", not_own_delivery_order: "این سفارش را پیک زریفای می‌برد", courier_not_in_store: "این پیک رستوران شما نیست", generic: "مشکلی پیش آمد", network: "ارتباط با سرور برقرار نیست", not_found: "پیدا نشد", already_exists: "از قبل وجود دارد",
     invalid_reference: "ارجاع نامعتبر", phone_invalid: "شماره تلفن نادرست است", otp_invalid: "کد نادرست است",
-    otp_expired: "کد منقضی شده، کد تازه بخواهید", rate_limited: "درخواست‌ها زیاد است. چند دقیقه دیگر دوباره امتحان کنید", otp_daily_limit: "سقف کدهای امروز پر شده است. فردا دوباره امتحان کنید", otp_too_soon: "پیش از ارسال دوباره کمی صبر کنید", user_blocked: "کاربر مسدود است",
+    otp_expired: "کد منقضی شده، کد تازه بخواهید", rate_limited: "درخواست‌ها زیاد است. چند دقیقه دیگر دوباره امتحان کنید", otp_daily_limit: "سقف کدهای امروز پر شده است. فردا دوباره امتحان کنید", already_has_role: "کاربر نقش دیگری دارد", no_pending_application: "درخواستی در حال بررسی نیست", otp_too_soon: "پیش از ارسال دوباره کمی صبر کنید", user_blocked: "کاربر مسدود است",
     role_not_allowed: "دسترسی ندارید", unauthorized: "دوباره وارد شوید", invalid_token: "دوباره وارد شوید", validation_error: "فیلدها را بررسی کنید",
     code_invalid: "کد: ۳ تا ۲۰ حرف لاتین و رقم", percent_required: "درصد تخفیف را وارد کنید",
     courier_not_eligible: "این پیک نمی‌تواند سفارش این رستوران را برساند", courier_has_active_order: "پیک سفارش دیگری دارد",
@@ -54,7 +54,7 @@ const fa: Dict = {
   couriers: {
     approved: "پیک تأیید شد", title: "پیک‌ها", add: "افزودن پیک", edit: "پیک", name: "نام", phone: "تلفن", kind: "نوع", platform: "زریفای", store: "پیک رستوران",
     storeLabel: "رستوران", status: "وضعیت", statuses: { pending: "در حال بررسی", active: "فعال", blocked: "مسدود" },
-    vehicle: "وسیله نقلیه", cashLimit: "سقف پول نقد", online: "آنلاین", offline: "آفلاین", cash: "نقد", activeOrders: "سفارش‌ها",
+    vehicles: { foot: "پیاده", bike: "دوچرخه", scooter: "موتور / اسکوتر", car: "خودرو" }, vehicle: "وسیله نقلیه", cashLimit: "سقف پول نقد", online: "آنلاین", offline: "آفلاین", cash: "نقد", activeOrders: "سفارش‌ها",
     approve: "تأیید", block: "مسدود کردن", unblock: "رفع مسدودی", handIn: "دریافت پول نقد", noCash: "—",
     handInTitle: "{{amount}} از {{name}} دریافت شود؟", handInText: "تأیید کنید که پیک کل این مبلغ را نقد تحویل داده است. سفارش‌ها: {{n}}.",
     handInDone: "{{amount}} دریافت شد", onlyPlatform: "پیک‌های رستوران پول نقد را به رستوران خود می‌دهند.", empty: "پیکی نیست",

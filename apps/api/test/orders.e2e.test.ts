@@ -545,3 +545,34 @@ describe("scheduled orders", () => {
     for (const x of [o, early]) await partner.post(`/v1/partner/orders/${x.id}/${x === o ? "reject" : "cancel"}`, { reason: "test" }).expect(200);
   });
 });
+
+describe("courier sign-up", () => {
+  it("lets a customer apply, withdraw and apply again; an admin approves and the courier is told", async () => {
+    const push = app.get(PushService);
+    const admin = await login(app, DEMO.admin);
+    const u = await login(app, "+998905554001");
+    await u.post("/v1/me/push-token", { token: "ExponentPushToken[newcourier]", platform: "android" }).expect(200);
+    expect((await u.get("/v1/me/courier-application").expect(200)).body).toEqual({});
+    expect((await u.post("/v1/me/courier-application", { name: "Бобур", vehicle: "plane" }).expect(400)).body.code).toBeDefined();
+
+    expect((await u.post("/v1/me/courier-application", { name: "Бобур", vehicle: "scooter" }).expect(200)).body.role).toBe("courier");
+    expect((await u.get("/v1/me/courier-application").expect(200)).body).toMatchObject({ status: "pending", vehicle: "scooter", kind: "platform" });
+    expect((await u.post("/v1/me/courier-application", { name: "Бобур", vehicle: "car" }).expect(400)).body.code).toBe("already_has_role");
+    // Pending couriers can't go online.
+    expect((await u.post("/v1/courier/online", { online: true }).expect(403)).body.code).toBe("courier_not_active");
+
+    expect((await u.delete("/v1/me/courier-application").expect(200)).body.role).toBe("customer");
+    await u.post("/v1/me/courier-application", { name: "Бобур", vehicle: "bike" }).expect(200);
+
+    const list = (await admin.get("/v1/admin/couriers").expect(200)).body as { userId: string; status: string; vehicle: string }[];
+    expect(list.find((c) => c.userId === u.user.id)).toMatchObject({ status: "pending", vehicle: "bike" });
+    push.outbox.length = 0;
+    await admin.patch(`/v1/admin/couriers/${u.user.id}`, { status: "active" }).expect(200);
+    await new Promise((r) => setTimeout(r, 100));
+    expect(push.outbox.find((m) => m.to === "ExponentPushToken[newcourier]")?.data).toEqual({ kind: "courier_approved", path: "/courier" });
+    await u.post("/v1/courier/online", { online: true }).expect(200);
+    await u.post("/v1/courier/online", { online: false }).expect(200);
+    // An approved courier can't withdraw.
+    expect((await u.delete("/v1/me/courier-application").expect(400)).body.code).toBe("no_pending_application");
+  });
+});

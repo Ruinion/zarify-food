@@ -6,6 +6,7 @@ const en: CourierDict = {
     back: "Back", close: "Close", retry: "Retry", cancel: "Cancel", loading: "Loading…", error: "Something went wrong",
     call: "Call", route: "Route", km: "{{n}} km", min: "min",
   },
+  vehicles: { foot: "On foot", bike: "Bicycle", scooter: "Moped / scooter", car: "Car" },
   work: {
     online: "Online", offline: "Offline", goOnline: "Go online", goOffline: "Go offline",
     offlineHint: "Go online to receive orders", skip: "Skip", offerFor: "For you · {{s}} s", waiting: "Looking for orders nearby…", waitingHint: "New orders will appear here automatically",

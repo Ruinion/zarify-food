@@ -7,6 +7,7 @@ const fa: CourierDict = {
     back: "بازگشت", close: "بستن", retry: "تلاش دوباره", cancel: "لغو", loading: "در حال بارگذاری…", error: "مشکلی پیش آمد",
     call: "تماس", route: "مسیر", km: "{{n}} کیلومتر", min: "دقیقه",
   },
+  vehicles: { foot: "پیاده", bike: "دوچرخه", scooter: "موتور / اسکوتر", car: "خودرو" },
   work: {
     online: "آنلاین", offline: "آفلاین", goOnline: "آنلاین شوید", goOffline: "آفلاین شوید",
     offlineHint: "برای دریافت سفارش آنلاین شوید", skip: "رد کردن", offerFor: "برای شما · {{s}} ثانیه", waiting: "در جست‌وجوی سفارش‌های نزدیک…", waitingHint: "سفارش‌های تازه خودکار اینجا نمایش داده می‌شوند",

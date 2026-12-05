@@ -62,6 +62,16 @@ const uz: Dict = {
     codeTitle: "Kodni kiriting", codeSent: "{{phone}} raqamiga SMS yuborildi", resend: "Kodni qayta yuborish", resendIn: "{{s}} soniyadan so'ng qayta yuborish",
     nameTitle: "Sizga qanday murojaat qilaylik?", nameHint: "Ismingizni kuryer ko'radi", name: "Ism", continue: "Davom etish", devHint: "Test rejimi: kod 1234",
   },
+  apply: {
+    entry: "Kuryer bo'lish", entrySub: "Buyurtmalarni yetkazing va pul ishlang",
+    title: "Zarify kuryeri", lead: "Qulay paytda ishlang: ilovada liniyaga chiqing va yaqin atrofdagi buyurtmalarni oling.",
+    how1: "Buyurtma taymer bilan keladi, olish-olmaslikni o'zingiz hal qilasiz.",
+    how2: "Mijozlar naqd to'laydi: qaytimni berasiz va tushumni Zarify ofisiga topshirasiz. Qo'ldagi naqd pul limit bilan cheklangan.",
+    how3: "Har bir yetkazish uchun haq va choychaqa; daromad ilovada ko'rinadi.",
+    name: "Ism va familiya", vehicle: "Nimada yetkazasiz",
+    note: "Sizga qo'ng'iroq qilamiz, hujjatlarni tekshiramiz va hisobni yoqamiz. Ariza ko'rib chiqilguncha buyurtmalar mavjud emas.",
+    submit: "Ariza yuborish", withdraw: "Arizani qaytarib olish", withdrawn: "Ariza qaytarib olindi",
+  },
   profile: {
     partnerMode: "Muassasa rejimi",
     courierMode: "Kuryer rejimi",
@@ -71,7 +81,7 @@ const uz: Dict = {
   },
   errors: {
     generic: "Xatolik yuz berdi. Qayta urinib ko'ring.", network: "Server bilan aloqa yo'q", otp_invalid: "Noto'g'ri kod", otp_expired: "Kod eskirgan, yangisini so'rang",
-    rate_limited: "So'rovlar juda ko'p. Bir necha daqiqadan keyin urinib ko'ring", otp_daily_limit: "Bugungi kodlar limiti tugadi. Ertaga urinib ko'ring", otp_too_soon: "Qayta yuborishdan oldin bir daqiqa kuting", store_closed: "Joy hozir yopiq", item_unavailable: "Ba'zi mahsulotlar mavjud emas",
+    rate_limited: "So'rovlar juda ko'p. Bir necha daqiqadan keyin urinib ko'ring", otp_daily_limit: "Bugungi kodlar limiti tugadi. Ertaga urinib ko'ring", already_has_role: "Sizda Zarify'da boshqa rol bor", no_pending_application: "Ko'rib chiqilayotgan ariza yo'q", otp_too_soon: "Qayta yuborishdan oldin bir daqiqa kuting", store_closed: "Joy hozir yopiq", item_unavailable: "Ba'zi mahsulotlar mavjud emas",
     below_minimum_order: "Summa minimal buyurtmadan kam", promo_not_found: "Promokod topilmadi", promo_not_today: "Promokod bugun amal qilmaydi",
     address_required: "Yetkazish manzilini kiriting", change_from_less_than_total: "Qaytim summasi buyurtmadan kam", invalid_transition: "Bu amal hozir mavjud emas",
     card_payments_not_available: "Karta orqali to'lov tez orada",

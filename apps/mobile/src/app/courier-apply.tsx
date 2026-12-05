@@ -1,0 +1,71 @@
+import { useMutation } from "@tanstack/react-query";
+import { type ApiError, Bar, Btn, Card, Chip, Hint, Row, T, useTheme } from "@zarify/app-kit";
+import { router } from "expo-router";
+import { useState } from "react";
+import { ScrollView, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { api, type User } from "../lib/api";
+import { errorText, useT } from "../lib/i18n";
+import { useAuth, useSettings } from "../lib/state";
+
+const VEHICLES = ["foot", "bike", "scooter", "car"] as const;
+type Vehicle = (typeof VEHICLES)[number];
+const ICONS: Record<Vehicle, string> = { foot: "🚶", bike: "🚲", scooter: "🛵", car: "🚗" };
+
+/** A customer applies to deliver for Zarify; the account waits for an admin's approval. */
+export default function CourierApply() {
+  const th = useTheme();
+  const { t, start } = useT();
+  const insets = useSafeAreaInsets();
+  const user = useAuth((s) => s.user);
+  const [name, setName] = useState(user?.name ?? "");
+  const [vehicle, setVehicle] = useState<Vehicle | null>(null);
+  const send = useMutation({
+    mutationFn: () => api<User>("/me/courier-application", { body: { name: name.trim(), vehicle } }),
+    onSuccess: (u) => {
+      useAuth.getState().setUser(u);
+      useSettings.getState().setCustomerMode(false);
+      router.replace("/courier");
+    },
+  });
+  const ok = name.trim().length >= 2 && !!vehicle;
+
+  return (
+    <View style={{ flex: 1, paddingTop: insets.top }}>
+      <Bar title={t("apply.title")} />
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30 }}>
+        <T size={16} style={{ marginHorizontal: 16, marginTop: 4 }}>{t("apply.lead")}</T>
+        <Card style={{ marginTop: 14, gap: 12 }}>
+          {(["how1", "how2", "how3"] as const).map((k, i) => (
+            <Row key={k} style={{ alignItems: "flex-start" }}>
+              <T size={18} style={{ width: 28, textAlign: "center" }}>{["⏱️", "💵", "💰"][i]}</T>
+              <T style={{ flex: 1 }}>{t(`apply.${k}`)}</T>
+            </Row>
+          ))}
+        </Card>
+        <Card>
+          <View style={{ backgroundColor: th.background, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 14 }}>
+            <T muted size={12}>{t("apply.name")}</T>
+            <TextInput
+              testID="apply-name"
+              value={name}
+              onChangeText={setName}
+              autoComplete="name"
+              maxLength={60}
+              style={{ fontSize: 16, color: th.text, paddingVertical: 2, textAlign: start }}
+            />
+          </View>
+          <T bold style={{ marginTop: 16, marginBottom: 8 }}>{t("apply.vehicle")}</T>
+          <Row gap={8} style={{ flexWrap: "wrap" }}>
+            {VEHICLES.map((v) => (
+              <Chip key={v} label={`${ICONS[v]} ${t(`courier.vehicles.${v}`)}`} on={vehicle === v} onPress={() => setVehicle(v)} />
+            ))}
+          </Row>
+        </Card>
+        <Hint style={{ marginHorizontal: 16 }}>🪪 {t("apply.note")}</Hint>
+        {send.error ? <Hint style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (send.error as ApiError).code)}</Hint> : null}
+        <Btn title={t("apply.submit")} disabled={!ok} loading={send.isPending} style={{ margin: 16 }} onPress={() => send.mutate()} />
+      </ScrollView>
+    </View>
+  );
+}

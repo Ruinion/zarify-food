@@ -35,7 +35,7 @@ export default function CourierProfile() {
         </View>
         <Card style={{ marginTop: 12 }}>
           <Li icon="🪪" title={t("courier.profile.kind")} sub={me.storeName ? t("courier.profile.kindStore", { name: me.storeName }) : t("courier.profile.kindPlatform")} />
-          <Li icon="🛵" title={t("courier.profile.vehicle")} sub={me.vehicle || "—"} last />
+          <Li icon="🛵" title={t("courier.profile.vehicle")} sub={me.vehicle ? (["foot", "bike", "scooter", "car"].includes(me.vehicle) ? t(`courier.vehicles.${me.vehicle}`) : me.vehicle) : "—"} last />
         </Card>
         <Card>
           <Li icon="🌐" title={t("courier.profile.language")} sub={LOCALE_NAMES[locale]} onPress={() => setSheet("lang")} />

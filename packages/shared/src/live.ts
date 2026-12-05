@@ -5,7 +5,7 @@
  */
 export interface LiveEvent {
   type: "changed";
-  scope: "order" | "cash" | "location" | "store";
+  scope: "order" | "cash" | "location" | "store" | "courier";
   id?: string;
 }
 

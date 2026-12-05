@@ -7,6 +7,7 @@ const uz: CourierDict = {
     back: "Orqaga", close: "Yopish", retry: "Qayta urinish", cancel: "Bekor qilish", loading: "Yuklanmoqda…", error: "Nimadir xato ketdi",
     call: "Qo‘ng‘iroq", route: "Yo‘nalish", km: "{{n}} km", min: "daq",
   },
+  vehicles: { foot: "Piyoda", bike: "Velosiped", scooter: "Moped / skuter", car: "Avtomobil" },
   work: {
     online: "Liniyada", offline: "Liniyada emas", goOnline: "Liniyaga chiqish", goOffline: "Liniyadan chiqish",
     offlineHint: "Buyurtmalarni olish uchun liniyaga chiqing", skip: "O'tkazib yuborish", offerFor: "Siz uchun · {{s}} s", waiting: "Yaqin atrofdagi buyurtmalar qidirilmoqda…", waitingHint: "Yangi buyurtmalar shu yerda avtomatik chiqadi",

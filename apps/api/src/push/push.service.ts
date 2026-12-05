@@ -14,10 +14,15 @@ export type PushKind =
   | "order_ready_pickup"
   | "order_on_the_way"
   | "order_delivered"
-  | "order_cancelled";
+  | "order_cancelled"
+  | "courier_approved";
 
 type Text = Record<Locale, string>;
 const MESSAGES: Record<PushKind, { title: Text; body: Text }> = {
+  courier_approved: {
+    title: { ru: "Вы курьер Zarify!", en: "You're a Zarify courier!", uz: "Siz Zarify kuryerisiz!", fa: "شما پیک زریفای هستید!" },
+    body: { ru: "Заявка одобрена. Выходите на линию, чтобы получать заказы", en: "Your application is approved. Go online to get orders", uz: "Ariza tasdiqlandi. Buyurtma olish uchun liniyaga chiqing", fa: "درخواست شما تأیید شد. برای گرفتن سفارش آنلاین شوید" },
+  },
   store_new_order: {
     title: { ru: "Новый заказ №{{n}}", en: "New order #{{n}}", uz: "Yangi buyurtma №{{n}}", fa: "سفارش جدید شماره {{n}}" },
     body: { ru: "{{store}}: примите заказ", en: "{{store}}: please accept it", uz: "{{store}}: buyurtmani qabul qiling", fa: "{{store}}: سفارش را بپذیرید" },
@@ -84,19 +89,19 @@ export class PushService {
   }
 
   /** Tell `userIds` about order `n` of `store`. `path` is the app screen to open on tap. */
-  notify(userIds: (string | null | undefined)[], kind: PushKind, vars: { n: number; store: string }, path: string) {
+  notify(userIds: (string | null | undefined)[], kind: PushKind, vars: { n?: number; store?: string }, path: string) {
     const ids = [...new Set(userIds.filter((x): x is string => !!x))];
     if (!ids.length || process.env.PUSH === "off") return;
     void this.send(ids, kind, vars, path).catch((e) => this.log.warn(`push failed: ${(e as Error).message}`));
   }
 
-  private async send(userIds: string[], kind: PushKind, vars: { n: number; store: string }, path: string) {
+  private async send(userIds: string[], kind: PushKind, vars: { n?: number; store?: string }, path: string) {
     const tokens = await this.prisma.pushToken.findMany({ where: { userId: { in: userIds } }, include: { user: { select: { locale: true } } } });
     if (!tokens.length) return;
     const m = MESSAGES[kind];
     const messages: PushMessage[] = tokens.map((t) => {
       const locale = (LOCALES as readonly string[]).includes(t.user.locale) ? (t.user.locale as Locale) : "ru";
-      const fill = (s: string) => s.replaceAll("{{n}}", String(vars.n)).replaceAll("{{store}}", vars.store);
+      const fill = (s: string) => s.replaceAll("{{n}}", String(vars.n ?? "")).replaceAll("{{store}}", vars.store ?? "");
       return { to: t.token, title: fill(m.title[locale]), body: fill(m.body[locale]), data: { kind, path }, sound: "default", channelId: "orders", priority: "high" };
     });
     if (process.env.PUSH === "log") {

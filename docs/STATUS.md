@@ -25,7 +25,8 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Push notifications through Expo: new orders for venue staff, offers and assignments for couriers, progress and cancellation for customers, in each user's language; tapping one opens the order.
 - Scheduled orders wait in the venue's "Pre-orders" list and move to "New" (with a sound and a push) in time to cook and deliver: delivery estimate + 15 minutes before the chosen time, 30 minutes for pickup; venues can accept them earlier.
 - Rate limits per IP (sign-in codes 5 per 15 minutes, code checks 20, everything else 600 a minute) and at most 10 codes per phone a day.
-- 16 end-to-end API tests, 28 unit tests.
+- Courier sign-up: customers apply in the app (name, vehicle), wait for review (and can withdraw), admins approve in the admin web and the courier gets a push.
+- 17 end-to-end API tests, 28 unit tests.
 
 **Admin web (Next.js, `apps/web` → `/admin`)**
 - Phone sign-in for admins; Russian, Farsi (right-to-left), Uzbek, English.
@@ -44,7 +45,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 
 **Mobile app (one Expo app for all roles; iOS, Android, web)**
 - Opens the section for the user's role; couriers and venue staff can switch to ordering food and back.
-- Customer: home, search, venue menu, cart, checkout (cash, change, tip, promo, delivery or pickup, time slot), sign-in, address, order tracking, cancel, rating, repeat, orders, profile.
+- Customer: become a courier (application), home, search, venue menu, cart, checkout (cash, change, tip, promo, delivery or pickup, time slot), sign-in, address, order tracking, cancel, rating, repeat, orders, profile.
 - Courier: online switch, offers (with a countdown and "skip" for offers made to them alone), active order (venue → customer, call, route, cash and change, delivered or problem), cash to hand in, earnings, profile.
 - Partner: orders by tab with alert, accept/reject, assign own courier, ready, hand over, cancel; stop-list; own couriers and cash; today's figures and settlement; switch venue.
 - Russian, Farsi (right-to-left, no restart), Uzbek, English.
@@ -58,7 +59,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 **Server**
 - Real SMS provider; shared rate limits (Redis) once there is more than one API server.
 - Card payments (provider not chosen).
-- Courier sign-up and approval flow; courier pay rules (now a fixed amount per delivery).
+- Courier documents upload and checks in the admin web; courier pay rules (now a fixed amount per delivery).
 - Chat (customer ↔ courier, support).
 
 **Mobile**

@@ -6,7 +6,9 @@ import { useEffect, useState } from "react";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { type CourierOrder, useCourierMe, useLocationState } from "../../../lib/courier";
+import type { User } from "../../../lib/api";
 import { errorText, useT } from "../../../lib/i18n";
+import { useAuth } from "../../../lib/state";
 
 export default function Work() {
   const th = useTheme();
@@ -35,6 +37,14 @@ export default function Work() {
       router.push({ pathname: "/courier/order/[id]", params: { id: o.id } });
     },
     onError: () => void qc.invalidateQueries({ queryKey: ["courier", "offers"] }),
+  });
+  const withdraw = useMutation({
+    mutationFn: () => api<User>("/me/courier-application", { method: "DELETE" }),
+    onSuccess: (u) => {
+      useAuth.getState().setUser(u);
+      qc.removeQueries({ queryKey: ["courier"] });
+      router.replace("/");
+    },
   });
   const skip = useMutation({
     mutationFn: (id: string) => api(`/courier/orders/${id}/decline`, { method: "POST" }),
@@ -95,7 +105,16 @@ export default function Work() {
       {full ? <Hint style={{ margin: 16, marginBottom: 0 }}>💵 {t("courier.work.limitReached")}</Hint> : null}
 
       {me.status !== "active" ? (
-        <Empty emoji="⏳" title={t("courier.work.pending")} text={t("courier.work.pendingHint")} />
+        <Empty
+          emoji="⏳"
+          title={t("courier.work.pending")}
+          text={t("courier.work.pendingHint")}
+          action={
+            me.status === "pending" && me.kind === "platform" ? (
+              <Btn kind="secondary" title={t("apply.withdraw")} loading={withdraw.isPending} onPress={() => withdraw.mutate()} />
+            ) : undefined
+          }
+        />
       ) : me.activeOrder ? (
         <Card style={{ marginTop: 14 }}>
           <T muted size={13}>{t("courier.work.activeOrder")}</T>

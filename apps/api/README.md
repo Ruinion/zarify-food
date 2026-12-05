@@ -41,7 +41,7 @@ pnpm -F @zarify/api test
 
 | Area | Endpoints |
 |---|---|
-| Auth | `POST auth/otp/request`, `POST auth/otp/verify`, `GET/PATCH me` (name, locale), `POST/DELETE me/push-token {token, platform}` |
+| Auth | `POST auth/otp/request`, `POST auth/otp/verify`, `GET/PATCH me` (name, locale), `POST/DELETE me/push-token {token, platform}`, `GET/POST/DELETE me/courier-application` (customers apply as Zarify couriers: `{name, vehicle: foot\|bike\|scooter\|car}`; admins approve with `PATCH admin/couriers/:userId {status: "active"}`) |
 | Catalog | `GET cities`, `GET stores?city&type&tag&q&sort&lat&lng`, `GET stores/:idOrSlug`, `GET promos`, `GET/POST/DELETE me/addresses` |
 | Customer orders | `POST orders/quote`, `POST orders`, `GET orders`, `GET orders/:id`, `POST orders/:id/cancel`, `POST orders/:id/rating` |
 | Partner | `GET partner/stores`, `GET partner/stores/:id/summary` (tab counters, today, rating, balance), `GET partner/stores/:id/menu`, `GET partner/stores/:id/orders?tab=new\|work\|ready\|done\|scheduled` (pre-orders not yet released), `POST partner/stores/:id/open`, `PATCH partner/stores/:id/items/:itemId` (stop-list), `POST partner/orders/:id/accept\|reject\|ready\|handover\|cancel\|assign`, `GET partner/stores/:id/couriers`, `POST partner/stores/:id/couriers/:courierId/hand-in`, `GET partner/stores/:id/balance` |
@@ -71,7 +71,7 @@ timeouts and couriers coming online; `BACKGROUND_TICKS=off` turns this and the s
 
 Per client IP, in memory: `POST auth/otp/request` 5 per 15 minutes, `POST auth/otp/verify` 20 per 15 minutes,
 everything else 600 per minute; over the limit the API answers 429 `{ code: "rate_limited", retryAfterSec }`.
-A phone number gets at most 10 codes a day (`otp_daily_limit`). Behind a proxy set `TRUST_PROXY` (number
+A phone number gets at most 10 codes a day (`otp_daily_limit`; not with the development code). Behind a proxy set `TRUST_PROXY` (number
 of hops) so the real client IP is used; `RATE_LIMITS=off` turns them off (tests).
 
 ## Push notifications

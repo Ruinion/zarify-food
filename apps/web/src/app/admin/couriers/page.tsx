@@ -9,6 +9,9 @@ import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useCouriers, useStores } from "@/lib/queries";
 import { useToast } from "@/lib/toast";
+
+/** Vehicle codes couriers pick when they apply in the app; admins may also type anything. */
+const VEHICLES = ["foot", "bike", "scooter", "car"];
 import type { AdminCourier } from "@/lib/types";
 
 const FILTERS = ["all", "pending", "platform", "store"] as const;
@@ -85,7 +88,7 @@ function Couriers() {
                       {c.status === "active" && <Badge tone={c.online ? "info" : "neutral"}>{c.online ? t("couriers.online") : t("couriers.offline")}</Badge>}
                     </div>
                   </td>
-                  <td>{c.vehicle || <span className="muted">—</span>}</td>
+                  <td>{c.vehicle ? (VEHICLES.includes(c.vehicle) ? t(`couriers.vehicles.${c.vehicle}`) : c.vehicle) : <span className="muted">—</span>}</td>
                   <td className="end num">{num(c.activeOrders)}</td>
                   <td className="end num">
                     {c.openCash.length ? c.openCash.map((x) => <div key={x.currency}>{money(x.amount, x.currency)}</div>) : <span className="muted">—</span>}

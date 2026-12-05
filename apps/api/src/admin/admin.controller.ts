@@ -7,6 +7,8 @@ import { bad, notFound, parse } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
 import { CashService } from "../orders/cash.service";
 import { OrdersService } from "../orders/orders.service";
+import { PushService } from "../push/push.service";
+import { RealtimeService } from "../realtime/realtime.service";
 
 const phone = z.string().regex(/^\+\d{7,15}$/, "phone_invalid");
 const localized = z.object({ ru: z.string().min(1), en: z.string().optional(), uz: z.string().optional(), fa: z.string().optional() });
@@ -20,6 +22,8 @@ export class AdminController {
     private readonly prisma: PrismaService,
     private readonly cash: CashService,
     private readonly orders: OrdersService,
+    private readonly push: PushService,
+    private readonly live: RealtimeService,
   ) {}
 
   // ---------- dashboard ----------
@@ -185,8 +189,12 @@ export class AdminController {
     const { name, ...data } = b;
     if (data.kind === "platform") data.storeId = null;
     if (data.kind === "store" && !data.storeId) throw bad("store_required");
+    const before = await this.prisma.courier.findUnique({ where: { userId } });
+    if (!before) throw notFound("courier_not_found");
     const c = await this.prisma.courier.update({ where: { userId }, data: { ...data, online: data.status && data.status !== "active" ? false : undefined } });
     if (name) await this.prisma.user.update({ where: { id: userId }, data: { name } });
+    if (before.status === "pending" && c.status === "active") this.push.notify([userId], "courier_approved", {}, "/courier");
+    if (before.status !== c.status) this.live.publish([`user:${userId}`], { type: "changed", scope: "courier", id: userId });
     return c;
   }
 
