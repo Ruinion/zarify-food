@@ -118,6 +118,22 @@ export class ChatService {
     return m;
   }
 
+  // ---------- canned replies ----------
+
+  cannedReplies() {
+    return this.prisma.cannedReply.findMany({ orderBy: { title: "asc" } });
+  }
+
+  addCannedReply(r: { title: string; body: string }) {
+    return this.prisma.cannedReply.create({ data: r });
+  }
+
+  async removeCannedReply(id: string) {
+    const { count } = await this.prisma.cannedReply.deleteMany({ where: { id } });
+    if (!count) throw notFound("not_found");
+    return { ok: true };
+  }
+
   // ---------- unread ----------
 
   /** Unread messages for the app's badges: support, and each order chat the user takes part in. */

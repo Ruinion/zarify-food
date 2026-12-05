@@ -3,24 +3,31 @@
 import { pollMs } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Badge, Button, Empty, ErrorBox, Loading } from "@/components/ui";
+import { Badge, Button, Dialog, Empty, ErrorBox, Field, Loading } from "@/components/ui";
 import { api, API_URL } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useInbox } from "@/lib/queries";
-import type { ChatMessage, SupportThread } from "@/lib/types";
+import type { CannedReply, ChatMessage, SupportThread } from "@/lib/types";
+
+const useReplies = () => useQuery({ queryKey: ["admin", "support", "replies"], queryFn: () => api<CannedReply[]>("/admin/support/replies") });
 
 /** Support inbox: one thread per user; reading a thread marks it read, replies reach the user's phone. */
 export default function SupportPage() {
   const { t } = useI18n();
   const inbox = useInbox();
   const [openId, setOpenId] = useState<string | null>(null);
+  const [managing, setManaging] = useState(false);
   const current = inbox.data?.find((x) => x.id === openId) ?? null;
 
   return (
     <div className="stack">
       <div className="page-head">
         <h1>{t("support.title")}</h1>
+        <Button variant="secondary" onClick={() => setManaging(true)}>
+          {t("support.replies")}
+        </Button>
       </div>
+      {managing && <RepliesDialog onClose={() => setManaging(false)} />}
       {inbox.error ? (
         <ErrorBox error={inbox.error} onRetry={() => inbox.refetch()} />
       ) : !inbox.data ? (
@@ -70,6 +77,7 @@ function Conversation({ thread }: { thread: SupportThread }) {
     refetchInterval: () => pollMs(10_000),
   });
   const [text, setText] = useState("");
+  const replies = useReplies();
   const send = useMutation({
     mutationFn: async ({ body, file }: { body: string; file?: File }) => {
       let image: string | null = null;
@@ -126,6 +134,15 @@ function Conversation({ thread }: { thread: SupportThread }) {
         <div ref={end} />
       </div>
       {send.error && <p className="error small">{error(send.error)}</p>}
+      {!!replies.data?.length && (
+        <div className="canned" role="group" aria-label={t("support.replies")}>
+          {replies.data.map((r) => (
+            <button key={r.id} type="button" className="chip" title={r.body} onClick={() => setText((x) => (x.trim() ? `${x.trimEnd()}\n${r.body}` : r.body))}>
+              {r.title}
+            </button>
+          ))}
+        </div>
+      )}
       <form className="reply" onSubmit={submit}>
         <textarea
           aria-label={t("support.reply")}
@@ -157,5 +174,76 @@ function Conversation({ thread }: { thread: SupportThread }) {
         </Button>
       </form>
     </section>
+  );
+}
+
+function RepliesDialog({ onClose }: { onClose: () => void }) {
+  const { t, error } = useI18n();
+  const qc = useQueryClient();
+  const replies = useReplies();
+  const [f, setF] = useState({ title: "", body: "" });
+  const done = () => qc.invalidateQueries({ queryKey: ["admin", "support", "replies"] });
+  const add = useMutation({
+    mutationFn: () => api("/admin/support/replies", { body: { title: f.title.trim(), body: f.body.trim() } }),
+    onSuccess: () => {
+      setF({ title: "", body: "" });
+      void done();
+    },
+  });
+  const remove = useMutation({ mutationFn: (id: string) => api(`/admin/support/replies/${id}`, { method: "DELETE" }), onSuccess: done });
+
+  return (
+    <Dialog open onClose={onClose} className="wide" title={t("support.replies")}>
+      <div className="stack">
+        <p className="muted small" style={{ margin: 0 }}>
+          {t("support.repliesHint")}
+        </p>
+        {replies.error ? (
+          <ErrorBox error={replies.error} onRetry={() => replies.refetch()} />
+        ) : !replies.data ? (
+          <Loading />
+        ) : !replies.data.length ? (
+          <Empty>{t("support.noReplies")}</Empty>
+        ) : (
+          <ul className="replies-list">
+            {replies.data.map((r) => (
+              <li key={r.id} className="row gap-12">
+                <div className="grow">
+                  <strong>{r.title}</strong>
+                  <div className="muted small">{r.body}</div>
+                </div>
+                <Button variant="ghost" busy={remove.isPending && remove.variables === r.id} onClick={() => remove.mutate(r.id)}>
+                  {t("support.deleteReply")}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {remove.error && <p className="form-error">{error(remove.error)}</p>}
+        <form
+          className="form"
+          onSubmit={(e: FormEvent) => {
+            e.preventDefault();
+            add.mutate();
+          }}
+        >
+          <Field label={t("support.replyTitle")}>
+            <input required maxLength={60} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
+          </Field>
+          <Field label={t("support.replyBody")}>
+            <textarea required maxLength={1000} rows={3} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} />
+          </Field>
+          {add.error && <p className="form-error">{error(add.error)}</p>}
+          <div className="dialog-foot">
+            <Button type="button" variant="secondary" onClick={onClose}>
+              {t("app.close")}
+            </Button>
+            <Button type="submit" busy={add.isPending}>
+              {t("support.addReply")}
+            </Button>
+          </div>
+        </form>
+      </div>
+    </Dialog>
   );
 }

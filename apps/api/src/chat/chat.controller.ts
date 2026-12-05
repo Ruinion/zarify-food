@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Param, Post } from "@nestjs/common";
 import type { User } from "@prisma/client";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
@@ -50,6 +50,25 @@ export class ChatController {
   @Auth("admin")
   inbox() {
     return this.chat.inbox();
+  }
+
+  @Get("admin/support/replies")
+  @Auth("admin")
+  replies() {
+    return this.chat.cannedReplies();
+  }
+
+  @Post("admin/support/replies")
+  @Auth("admin")
+  addReply(@Body() body: unknown) {
+    return this.chat.addCannedReply(parse(z.object({ title: z.string().trim().min(1).max(60), body: z.string().trim().min(1).max(1000) }), body));
+  }
+
+  @Delete("admin/support/replies/:id")
+  @Auth("admin")
+  @HttpCode(200)
+  removeReply(@Param("id") id: string) {
+    return this.chat.removeCannedReply(id);
   }
 
   @Get("admin/support/:threadId")

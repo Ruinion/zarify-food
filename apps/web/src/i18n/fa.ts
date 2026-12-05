@@ -6,6 +6,7 @@ const fa: Dict = {
   app: { edit: "ویرایش", title: "زریفای", loading: "در حال بارگذاری…", retry: "تلاش دوباره", save: "ذخیره", cancel: "انصراف", close: "بستن", saved: "ذخیره شد", search: "جست‌وجو", all: "همه", none: "—", yes: "بله", no: "خیر", back: "بازگشت", language: "زبان" },
   nav: { dashboard: "خلاصه", orders: "سفارش‌ها", couriers: "پیک‌ها", stores: "رستوران‌ها و فروشگاه‌ها", promos: "کدهای تخفیف", support: "پشتیبانی", logout: "خروج", cities: "شهرها", users: "کاربران", audit: "گزارش فعالیت‌ها" },
   support: {
+    replies: "پاسخ‌های آماده", repliesHint: "برای همهٔ مدیران مشترک است. برای افزودن به پاسخ، روی آن زیر گفتگو بزنید.", noReplies: "هنوز پاسخ آماده‌ای نیست", replyTitle: "عنوان", replyBody: "متن", addReply: "افزودن پاسخ", deleteReply: "حذف",
     photo: "عکس", attach: "پیوست عکس",
     title: "پشتیبانی", empty: "هنوز پیامی نیست", threads: "گفتگوها", pick: "یک گفتگو را از فهرست انتخاب کنید", reply: "پاسخ (برای ارسال Ctrl+Enter)", send: "ارسال",
     roles: { customer: "مشتری", courier: "پیک", staff: "رستوران" },

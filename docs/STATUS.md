@@ -41,7 +41,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Users: search by phone or name, filter by role, block.
 - Activity log: every change made by admins, with details.
 - Promo codes: create, turn on/off.
-- Support inbox: conversations with customers and couriers, unread counts, replies (text or photo) that reach the phone.
+- Support inbox: conversations with customers and couriers, unread counts, replies (text or photo) that reach the phone, saved reply templates inserted with one click.
 
 **Partner web (Next.js, `apps/web` → `/partner`)**
 - Same sign-in page; staff go to their venue, admins can open any venue.
@@ -68,7 +68,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Real SMS provider; shared rate limits (Redis) once there is more than one API server.
 - Card payments (provider not chosen).
 - Courier documents upload and checks in the admin web; paying couriers out (pay is recorded per delivery, payouts are not tracked yet); bonuses (peak hours, bad weather).
-- Canned replies and assignment of support threads to agents; resizing chat photos before upload.
+- Assignment of support threads to agents; resizing chat photos before upload.
 
 **Mobile**
 - OpenStreetMap map: address picker with reverse geocoding, courier on the map, routes (MapLibre; needs a tile provider and self-hosted geocoding).

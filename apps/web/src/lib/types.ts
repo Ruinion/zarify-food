@@ -280,3 +280,9 @@ export interface Page<T> {
   pageSize: number;
   rows: T[];
 }
+
+export interface CannedReply {
+  id: string;
+  title: string;
+  body: string;
+}

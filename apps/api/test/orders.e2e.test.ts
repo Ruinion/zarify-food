@@ -686,6 +686,14 @@ describe("chat", () => {
     await new Promise((r) => setTimeout(r, 100));
     expect(push.outbox.find((x) => x.to === "ExponentPushToken[chatcust]")?.data.path).toBe("/support/chat");
     await customer.get("/v1/admin/support").expect(403);
+
+    // Canned replies, shared by support agents.
+    const r = (await admin.post("/v1/admin/support/replies", { title: "Сдача", body: "Вернём разницу на следующий заказ" }).expect(201)).body;
+    expect((await admin.get("/v1/admin/support/replies").expect(200)).body).toEqual([expect.objectContaining({ id: r.id, title: "Сдача" })]);
+    await customer.get("/v1/admin/support/replies").expect(403);
+    await admin.delete(`/v1/admin/support/replies/${r.id}`).expect(200);
+    await admin.delete(`/v1/admin/support/replies/${r.id}`).expect(404);
+    expect((await admin.get("/v1/admin/support/replies").expect(200)).body).toEqual([]);
   });
 });
 

@@ -484,3 +484,11 @@ model AuditEntry {
   @@index([createdAt])
   @@index([entityId])
 }
+
+/// Saved answers support agents insert into a reply (admin web), shared by all admins.
+model CannedReply {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+}
