@@ -14,6 +14,7 @@ export interface Message {
 }
 const SELECT = { id: true, side: true, senderId: true, body: true, image: true, createdAt: true } as const;
 const MAX_MESSAGES = 300;
+const AGENT = { id: true, name: true, phone: true } as const;
 
 /**
  * Order chats (the customer and the order's courier; admins can read and answer as support) and
@@ -88,6 +89,7 @@ export class ChatService {
       take: 100,
       include: {
         user: { select: { id: true, name: true, phone: true, role: true } },
+        assignee: { select: AGENT },
         messages: { orderBy: { createdAt: "desc" }, take: 1 },
         reads: { where: { user: { role: "admin" } }, orderBy: { readAt: "desc" }, take: 1 },
       },
@@ -96,6 +98,7 @@ export class ChatService {
       threads.map(async (t) => ({
         id: t.id,
         user: t.user,
+        assignee: t.assignee,
         lastMessageAt: t.lastMessageAt,
         last: t.messages[0] ?? null,
         unread: await this.prisma.chatMessage.count({ where: { threadId: t.id, side: { not: "support" }, createdAt: { gt: t.reads[0]?.readAt ?? new Date(0) } } }),
@@ -104,15 +107,27 @@ export class ChatService {
   }
 
   async adminThread(admin: User, threadId: string) {
-    const t = await this.prisma.chatThread.findUnique({ where: { id: threadId }, include: { user: { select: { id: true, name: true, phone: true, role: true } } } });
+    const t = await this.prisma.chatThread.findUnique({ where: { id: threadId }, include: { user: { select: { id: true, name: true, phone: true, role: true } }, assignee: { select: AGENT } } });
     if (!t || t.kind !== "support") throw notFound("chat_not_found");
-    return { id: t.id, user: t.user, messages: await this.read(t, admin) };
+    return { id: t.id, user: t.user, assignee: t.assignee, messages: await this.read(t, admin) };
+  }
+
+  /** Hand a support thread to an admin, or release it (null). */
+  async assign(threadId: string, assigneeId: string | null) {
+    const t = await this.prisma.chatThread.findUnique({ where: { id: threadId } });
+    if (!t || t.kind !== "support") throw notFound("chat_not_found");
+    if (assigneeId && (await this.prisma.user.findUnique({ where: { id: assigneeId } }))?.role !== "admin") throw bad("not_an_admin");
+    const row = await this.prisma.chatThread.update({ where: { id: threadId }, data: { assigneeId }, select: { id: true, assignee: { select: AGENT } } });
+    this.live.publish(["admin"], { type: "changed", scope: "chat", id: threadId });
+    return row;
   }
 
   async adminReply(admin: User, threadId: string, msg: Message) {
     const t = await this.prisma.chatThread.findUnique({ where: { id: threadId } });
     if (!t || t.kind !== "support" || !t.userId) throw notFound("chat_not_found");
     const m = await this.add(t, admin, "support", msg);
+    // Whoever answers an unassigned conversation takes it.
+    if (!t.assigneeId) await this.prisma.chatThread.updateMany({ where: { id: t.id, assigneeId: null }, data: { assigneeId: admin.id } });
     this.live.publish([`user:${t.userId}`, "admin"], { type: "changed", scope: "chat", id: t.id });
     this.push.notify([t.userId], "chat_from_support", { text: preview(msg) }, "/support/chat");
     return m;

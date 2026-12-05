@@ -675,7 +675,7 @@ describe("chat", () => {
     await customer.post("/v1/me/support", { body: "Курьер не дал сдачу" }).expect(201);
     const inbox = (await admin.get("/v1/admin/support").expect(200)).body;
     const t = inbox.find((x: { user: { id: string } }) => x.user.id === customer.user.id);
-    expect(t).toMatchObject({ unread: 1, last: { body: "Курьер не дал сдачу", side: "customer" } });
+    expect(t).toMatchObject({ unread: 1, assignee: null, last: { body: "Курьер не дал сдачу", side: "customer" } });
     expect((await admin.get(`/v1/admin/support/${t.id}`).expect(200)).body.messages).toHaveLength(1);
     expect((await admin.get("/v1/admin/support").expect(200)).body.find((x: { id: string }) => x.id === t.id).unread).toBe(0);
     push.outbox.length = 0;
@@ -686,6 +686,14 @@ describe("chat", () => {
     await new Promise((r) => setTimeout(r, 100));
     expect(push.outbox.find((x) => x.to === "ExponentPushToken[chatcust]")?.data.path).toBe("/support/chat");
     await customer.get("/v1/admin/support").expect(403);
+
+    // Whoever answers takes the conversation; it can be released or handed to another admin, never to a non-admin.
+    expect((await admin.get(`/v1/admin/support/${t.id}`).expect(200)).body.assignee).toMatchObject({ id: admin.user.id });
+    expect((await admin.patch(`/v1/admin/support/${t.id}`, { assigneeId: null }).expect(200)).body.assignee).toBeNull();
+    expect((await admin.patch(`/v1/admin/support/${t.id}`, { assigneeId: customer.user.id }).expect(400)).body.code).toBe("not_an_admin");
+    await customer.patch(`/v1/admin/support/${t.id}`, { assigneeId: null }).expect(403);
+    expect((await admin.patch(`/v1/admin/support/${t.id}`, { assigneeId: admin.user.id }).expect(200)).body.assignee.id).toBe(admin.user.id);
+    expect((await admin.get("/v1/admin/support").expect(200)).body.find((x: { id: string }) => x.id === t.id).assignee.id).toBe(admin.user.id);
 
     // Canned replies, shared by support agents.
     const r = (await admin.post("/v1/admin/support/replies", { title: "Сдача", body: "Вернём разницу на следующий заказ" }).expect(201)).body;

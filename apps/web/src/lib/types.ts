@@ -228,6 +228,8 @@ export interface ChatMessage {
 export interface SupportThread {
   id: string;
   user: { id: string; name: string; phone: string; role: string };
+  /** The admin handling the conversation. */
+  assignee: { id: string; name: string; phone: string } | null;
   lastMessageAt: string;
   last: ChatMessage | null;
   unread: number;

@@ -85,7 +85,7 @@ enum ReplacePolicy {
 }
 
 model City {
-  id        String   @id
+  id        String    @id
   name      Json
   currency  Currency
   timezone  String
@@ -93,30 +93,31 @@ model City {
   tariff    Json? // Tariff (packages/shared/src/pricing.ts) in the city's currency; null = DEFAULT_TARIFF
   lat       Float
   lng       Float
-  active    Boolean  @default(true)
+  active    Boolean   @default(true)
   stores    Store[]
   orders    Order[]
   couriers  Courier[]
 }
 
 model User {
-  id            String        @id @default(cuid())
-  phone         String        @unique
-  name          String        @default("")
-  role          Role          @default(customer)
-  locale        String        @default("ru")
-  blocked       Boolean       @default(false)
-  createdAt     DateTime      @default(now())
-  addresses     Address[]
-  orders        Order[]       @relation("CustomerOrders")
-  courier       Courier?
-  staff         StoreStaff[]
-  pushTokens    PushToken[]
-  supportThread ChatThread?   @relation("SupportThread")
-  chatMessages  ChatMessage[]
-  chatReads     ChatRead[]
-  favorites     Favorite[]
-  auditEntries  AuditEntry[]
+  id              String        @id @default(cuid())
+  phone           String        @unique
+  name            String        @default("")
+  role            Role          @default(customer)
+  locale          String        @default("ru")
+  blocked         Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  addresses       Address[]
+  orders          Order[]       @relation("CustomerOrders")
+  courier         Courier?
+  staff           StoreStaff[]
+  pushTokens      PushToken[]
+  supportThread   ChatThread?   @relation("SupportThread")
+  supportAssigned ChatThread[]  @relation("SupportAssignee")
+  chatMessages    ChatMessage[]
+  chatReads       ChatRead[]
+  favorites       Favorite[]
+  auditEntries    AuditEntry[]
 }
 
 /// An Expo push token of one device. A token moves to whoever signs in on that device last.
@@ -425,6 +426,8 @@ model ChatThread {
   order         Order?        @relation(fields: [orderId], references: [id], onDelete: Cascade)
   userId        String?       @unique // support: whose thread
   user          User?         @relation("SupportThread", fields: [userId], references: [id], onDelete: Cascade)
+  assigneeId    String? // support: the admin handling it
+  assignee      User?         @relation("SupportAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
   lastMessageAt DateTime      @default(now())
   createdAt     DateTime      @default(now())
   messages      ChatMessage[]

@@ -5,19 +5,25 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Badge, Button, Dialog, Empty, ErrorBox, Field, Loading } from "@/components/ui";
 import { api, API_URL } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { useInbox } from "@/lib/queries";
-import type { CannedReply, ChatMessage, SupportThread } from "@/lib/types";
+import type { AdminUser, CannedReply, ChatMessage, Page, SupportThread } from "@/lib/types";
 
 const useReplies = () => useQuery({ queryKey: ["admin", "support", "replies"], queryFn: () => api<CannedReply[]>("/admin/support/replies") });
+const useAgents = () => useQuery({ queryKey: ["admin", "users", "agents"], queryFn: () => api<Page<AdminUser>>("/admin/users?role=admin"), staleTime: 300_000 });
+const FILTERS = ["all", "mine", "unassigned"] as const;
 
 /** Support inbox: one thread per user; reading a thread marks it read, replies reach the user's phone. */
 export default function SupportPage() {
   const { t } = useI18n();
+  const { user } = useAuth();
   const inbox = useInbox();
   const [openId, setOpenId] = useState<string | null>(null);
   const [managing, setManaging] = useState(false);
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
   const current = inbox.data?.find((x) => x.id === openId) ?? null;
+  const shown = (inbox.data ?? []).filter((x) => filter === "all" || (filter === "mine" ? x.assignee?.id === user?.id : !x.assignee));
 
   return (
     <div className="stack">
@@ -36,11 +42,24 @@ export default function SupportPage() {
         <Empty>{t("support.empty")}</Empty>
       ) : (
         <div className="inbox">
-          <ul className="threads card" aria-label={t("support.threads")}>
-            {inbox.data.map((x) => (
-              <ThreadRow key={x.id} thread={x} active={x.id === openId} onOpen={() => setOpenId(x.id)} />
-            ))}
-          </ul>
+          <div className="stack threads-col">
+            <div className="tabs" role="group" aria-label={t("support.filter")}>
+              {FILTERS.map((f) => (
+                <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+                  {t(`support.filters.${f}`)}
+                </button>
+              ))}
+            </div>
+            {shown.length ? (
+              <ul className="threads card" aria-label={t("support.threads")}>
+                {shown.map((x) => (
+                  <ThreadRow key={x.id} thread={x} active={x.id === openId} onOpen={() => setOpenId(x.id)} />
+                ))}
+              </ul>
+            ) : (
+              <p className="muted pad center card">{t("support.noneHere")}</p>
+            )}
+          </div>
           {current ? <Conversation key={current.id} thread={current} /> : <p className="muted pad center card">{t("support.pick")}</p>}
         </div>
       )}
@@ -62,8 +81,41 @@ function ThreadRow({ thread: x, active, onOpen }: { thread: SupportThread; activ
           <span className="grow ellipsis">{x.last?.body || (x.last?.image ? `📷 ${t("support.photo")}` : "")}</span>
           <span className="num">{date(x.lastMessageAt)}</span>
         </span>
+        {x.assignee && <span className="small muted ellipsis">👤 {x.assignee.name || <span className="ltr">{x.assignee.phone}</span>}</span>}
       </button>
     </li>
+  );
+}
+
+/** Who handles the conversation: take it, hand it to another admin, or release it. */
+function Assignee({ thread }: { thread: SupportThread }) {
+  const { t, error } = useI18n();
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const agents = useAgents();
+  const assign = useMutation({
+    mutationFn: (assigneeId: string | null) => api(`/admin/support/${thread.id}`, { method: "PATCH", body: { assigneeId } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "support"], exact: true }),
+  });
+  const options = [...(agents.data?.rows ?? [])];
+  if (thread.assignee && !options.some((a) => a.id === thread.assignee!.id)) options.push({ ...thread.assignee } as AdminUser);
+  return (
+    <span className="row gap-8">
+      {thread.assignee?.id !== user?.id && (
+        <Button variant="secondary" busy={assign.isPending && assign.variables === user?.id} onClick={() => user && assign.mutate(user.id)}>
+          {t("support.take")}
+        </Button>
+      )}
+      <select aria-label={t("support.assignee")} value={thread.assignee?.id ?? ""} disabled={assign.isPending} onChange={(e) => assign.mutate(e.target.value || null)}>
+        <option value="">{t("support.nobody")}</option>
+        {options.map((a) => (
+          <option key={a.id} value={a.id}>
+            {a.id === user?.id ? t("support.me", { name: a.name || a.phone }) : a.name || a.phone}
+          </option>
+        ))}
+      </select>
+      {assign.error && <span className="error small">{error(assign.error)}</span>}
+    </span>
   );
 }
 
@@ -106,11 +158,12 @@ function Conversation({ thread }: { thread: SupportThread }) {
 
   return (
     <section className="card conversation" aria-label={thread.user.name || thread.user.phone}>
-      <header className="row">
+      <header className="row wrap gap-8">
         <strong className="grow">{thread.user.name || "—"}</strong>
         <a className="ltr num" href={`tel:${thread.user.phone}`}>
           {thread.user.phone}
         </a>
+        <Assignee thread={thread} />
       </header>
       <div className="messages">
         {q.error ? (

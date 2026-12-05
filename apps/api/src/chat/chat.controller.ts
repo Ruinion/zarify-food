@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from "@nestjs/common";
 import type { User } from "@prisma/client";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
@@ -81,5 +81,12 @@ export class ChatController {
   @Auth("admin")
   reply(@CurrentUser() user: User, @Param("threadId") id: string, @Body() body: unknown) {
     return this.chat.adminReply(user, id, parse(message, body));
+  }
+
+  /** Assign the conversation to an admin; `assigneeId: null` releases it. */
+  @Patch("admin/support/:threadId")
+  @Auth("admin")
+  assign(@Param("threadId") id: string, @Body() body: unknown) {
+    return this.chat.assign(id, parse(z.object({ assigneeId: z.string().nullable() }), body).assigneeId);
   }
 }
