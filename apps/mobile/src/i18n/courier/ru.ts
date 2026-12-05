@@ -18,6 +18,7 @@ const ru = {
     storeCourier: "Курьер заведения «{{name}}»",
   },
   order: {
+    you: "Вы",
     title: "Заказ №{{n}}",
     stepStore: "В заведение", stepCustomer: "К клиенту", stepDone: "Доставлено",
     arrived: "Я на месте", pickedUp: "Забрал заказ", delivered: "Заказ передан", problem: "Проблема с доставкой",

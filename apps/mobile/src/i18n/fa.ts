@@ -41,6 +41,7 @@ const fa: Dict = {
     serviceFee: "هزینه خدمات", discount: "تخفیف", total: "جمع کل", place: "ثبت سفارش", byCash: "نقدی", readyIn: "حدود {{min}} دقیقه دیگر آماده است",
   },
   order: {
+    noLocation: "مکان هنوز معلوم نیست",
     placed: "در انتظار تأیید", placedSub: "سفارش به فروشنده ارسال شد", cooking: "در حال آماده‌سازی", cookingShop: "در حال جمع‌آوری سفارش",
     ready: "سفارش آماده است", readyPickup: "آماده است — می‌توانید تحویل بگیرید", picked_up: "پیک در راه است", delivered: "تحویل داده شد",
     deliveredPickup: "تحویل گرفته شد", cancelled: "سفارش لغو شد", rejected: "فروشنده سفارش را رد کرد", failed_delivery: "تحویل انجام نشد",

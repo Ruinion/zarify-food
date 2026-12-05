@@ -38,6 +38,7 @@ const ru = {
     serviceFee: "Сервисный сбор", discount: "Скидка", total: "Итого", place: "Заказать", byCash: "наличными", readyIn: "будет готово через ~{{min}} мин",
   },
   order: {
+    noLocation: "место пока неизвестно",
     placed: "Ждём подтверждения", placedSub: "Отправили заказ в заведение", cooking: "Готовим ваш заказ", cookingShop: "Собираем заказ",
     ready: "Заказ готов", readyPickup: "Заказ готов — можно забирать", picked_up: "Курьер в пути", delivered: "Заказ доставлен",
     deliveredPickup: "Заказ выдан", cancelled: "Заказ отменён", rejected: "Заведение отклонило заказ", failed_delivery: "Не удалось доставить",

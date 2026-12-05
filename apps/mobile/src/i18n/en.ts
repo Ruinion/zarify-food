@@ -40,6 +40,7 @@ const en: Dict = {
     serviceFee: "Service fee", discount: "Discount", total: "Total", place: "Place order", byCash: "cash", readyIn: "ready in ~{{min}} min",
   },
   order: {
+    noLocation: "location not known yet",
     placed: "Waiting for confirmation", placedSub: "Your order was sent to the venue", cooking: "Cooking your order", cookingShop: "Packing your order",
     ready: "Order is ready", readyPickup: "Ready — you can collect it", picked_up: "Courier is on the way", delivered: "Delivered",
     deliveredPickup: "Collected", cancelled: "Order cancelled", rejected: "The venue declined the order", failed_delivery: "Delivery failed",

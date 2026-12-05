@@ -129,11 +129,12 @@ export interface Order {
   comment: string;
   createdAt: string;
   storeId: string;
-  store: { id: string; name: string; address: LocalizedText; slug: string; partnerId: string };
+  store: { id: string; name: string; address: LocalizedText; slug: string; partnerId: string; lat: number; lng: number };
   items: { id: string; menuItemId: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; lineTotal: number }[];
   events: { to: OrderStatus; createdAt: string }[];
   rating: { food: number } | null;
-  courier?: { user: { name: string } } | null;
+  /** For the customer: the courier's position only while the order is on its way and the fix is fresh. */
+  courier?: { user: { name: string }; vehicle?: string; location?: { lat: number; lng: number; at: string } | null } | null;
 }
 
 export interface OrderInput {

@@ -20,6 +20,7 @@ const fa: CourierDict = {
     storeCourier: "پیک «{{name}}»",
   },
   order: {
+    you: "شما",
     title: "سفارش شماره {{n}}",
     stepStore: "به رستوران", stepCustomer: "به مشتری", stepDone: "تحویل شد",
     arrived: "رسیدم", pickedUp: "سفارش را گرفتم", delivered: "تحویل دادم", problem: "مشکل در تحویل",

@@ -20,6 +20,7 @@ const uz: CourierDict = {
     storeCourier: "“{{name}}” kuryeri",
   },
   order: {
+    you: "Siz",
     title: "Buyurtma №{{n}}",
     stepStore: "Muassasaga", stepCustomer: "Mijozga", stepDone: "Yetkazildi",
     arrived: "Yetib keldim", pickedUp: "Buyurtmani oldim", delivered: "Topshirdim", problem: "Yetkazishda muammo",

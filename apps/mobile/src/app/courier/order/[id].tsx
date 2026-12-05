@@ -8,6 +8,7 @@ import { type CourierOrder, useCourierMe } from "../../../lib/courier";
 import { errorText, useT } from "../../../lib/i18n";
 import { call, openMap } from "../../../lib/links";
 import { useUnread } from "../../../lib/chat";
+import { Map } from "../../../ui/map";
 
 type Step = "arrived" | "pickup" | "deliver" | "fail";
 const REASONS = ["noAnswer", "wrongAddress", "refused", "other"] as const;
@@ -89,6 +90,20 @@ export default function CourierOrder() {
             })}
           </Row>
         </View>
+
+        <Card style={{ marginTop: 12, padding: 0, overflow: "hidden" }}>
+          <Map
+            height={200}
+            fit
+            center={toCustomer && a ? { lat: a.lat, lng: a.lng } : { lat: o.store.lat, lng: o.store.lng }}
+            markers={[
+              { id: "store", lat: o.store.lat, lng: o.store.lng, emoji: "🍽️", label: o.store.name },
+              ...(a ? [{ id: "home", lat: a.lat, lng: a.lng, emoji: "🏠", label: a.street }] : []),
+              ...(me.data?.lat != null && me.data.lng != null ? [{ id: "me", lat: me.data.lat, lng: me.data.lng, emoji: "🛵", label: t("courier.order.you") }] : []),
+            ]}
+            line={a ? [{ lat: o.store.lat, lng: o.store.lng }, { lat: a.lat, lng: a.lng }] : undefined}
+          />
+        </Card>
 
         {act.error ? <Hint style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (act.error as ApiError).code)}</Hint> : null}
 

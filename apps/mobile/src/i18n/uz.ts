@@ -41,6 +41,7 @@ const uz: Dict = {
     serviceFee: "Xizmat haqi", discount: "Chegirma", total: "Jami", place: "Buyurtma berish", byCash: "naqd", readyIn: "~{{min}} daqiqada tayyor",
   },
   order: {
+    noLocation: "joylashuvi hali noma'lum",
     placed: "Tasdiqlash kutilmoqda", placedSub: "Buyurtma joyga yuborildi", cooking: "Buyurtmangiz tayyorlanmoqda", cookingShop: "Buyurtma yig'ilmoqda",
     ready: "Buyurtma tayyor", readyPickup: "Tayyor — olib ketishingiz mumkin", picked_up: "Kuryer yo'lda", delivered: "Yetkazildi",
     deliveredPickup: "Topshirildi", cancelled: "Buyurtma bekor qilindi", rejected: "Joy buyurtmani rad etdi", failed_delivery: "Yetkazib bo'lmadi",

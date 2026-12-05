@@ -57,6 +57,9 @@ export interface CourierMe {
   vehicle: string;
   online: boolean;
   cashLimit: number;
+  /** Last reported position. */
+  lat: number | null;
+  lng: number | null;
   user: { name: string; phone: string };
   storeName: string | null;
   currency: CurrencyCode;

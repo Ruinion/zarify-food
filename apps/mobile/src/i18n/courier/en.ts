@@ -19,6 +19,7 @@ const en: CourierDict = {
     storeCourier: "Courier of “{{name}}”",
   },
   order: {
+    you: "You",
     title: "Order #{{n}}",
     stepStore: "To the venue", stepCustomer: "To the customer", stepDone: "Delivered",
     arrived: "I'm here", pickedUp: "Picked up", delivered: "Handed over", problem: "Delivery problem",

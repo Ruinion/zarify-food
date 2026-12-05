@@ -494,6 +494,16 @@ describe("dispatch", () => {
     await app.get(DispatchService).tick();
     expect(await ids()).toEqual([o.id]);
     expect((await admin.get("/v1/admin/couriers").expect(200)).body.find((x: { userId: string }) => x.userId === c.user.id).city.id).toBe(store.cityId);
+
+    // Once the courier takes it, the customer sees the courier's name and position, and nothing else about them.
+    await c.post(`/v1/courier/orders/${o.id}/accept`).expect(200);
+    const seen = (await customer.get(`/v1/orders/${o.id}`).expect(200)).body.courier;
+    expect(seen).toEqual({ user: { name: "Elsewhere" }, vehicle: "", location: { lat: store.lat, lng: store.lng, at: expect.any(String) } });
+    expect((await admin.get(`/v1/orders/${o.id}`).expect(200)).body.courier.cashLimit).toBe(10_000_000);
+    // A position the phone stopped updating is hidden.
+    await prisma.courier.update({ where: { userId: c.user.id }, data: { locationAt: new Date(Date.now() - 11 * 60_000) } });
+    expect((await customer.get(`/v1/orders/${o.id}`).expect(200)).body.courier.location).toBeNull();
+    await admin.post(`/v1/admin/orders/${o.id}/cancel`, { reason: "test" }).expect(200);
     await c.post("/v1/courier/online", { online: false }).expect(200);
   });
 });

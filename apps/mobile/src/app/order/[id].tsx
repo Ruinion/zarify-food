@@ -10,6 +10,7 @@ import { errorText, useT } from "../../lib/i18n";
 import { useUnread } from "../../lib/chat";
 import { repeatOrder, statusTitle } from "../../lib/orders";
 import { Btn, Card, Empty, Hint, Li, Loading, Opt, PatternBg, Row, Sheet, SumRow, T, useMoney, useTheme } from "@zarify/app-kit";
+import { Map } from "../../ui/map";
 
 export default function Track() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -73,13 +74,28 @@ export default function Track() {
           ) : null}
         </View>
 
+        {o.fulfillment === "delivery" && active && o.address ? (
+          <Card style={{ marginTop: 12, padding: 0, overflow: "hidden" }}>
+            <Map
+              height={220}
+              fit
+              center={{ lat: o.address.lat, lng: o.address.lng }}
+              markers={[
+                { id: "store", lat: o.store.lat, lng: o.store.lng, emoji: "🍽️", label: o.store.name },
+                { id: "home", lat: o.address.lat, lng: o.address.lng, emoji: "🏠", label: o.address.street },
+                ...(o.courier?.location ? [{ id: "courier", lat: o.courier.location.lat, lng: o.courier.location.lng, emoji: "🛵", label: o.courier.user.name }] : []),
+              ]}
+            />
+          </Card>
+        ) : null}
+
         {o.courier && o.fulfillment === "delivery" && active ? (
           <Card style={{ marginTop: 12 }}>
             <Row>
               <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: th.tint, alignItems: "center", justifyContent: "center" }}><Text style={{ fontSize: 24 }}>🛵</Text></View>
               <View style={{ flex: 1 }}>
                 <T bold>{o.courier.user.name}</T>
-                <T muted size={13}>{t("order.courier")}</T>
+                <T muted size={13}>{o.courier.location ? t("order.courier") : `${t("order.courier")} · ${t("order.noLocation")}`}</T>
               </View>
             </Row>
             <Btn

@@ -56,6 +56,11 @@ export const orderInput = z.object({
 });
 export type OrderInput = z.infer<typeof orderInput>;
 
+/** Statuses in which the customer sees the courier on the map. */
+const TRACKED: OrderStatus[] = ["cooking", "ready", "picked_up"];
+/** An older position is hidden: the courier's phone has stopped reporting. */
+const LOCATION_FRESH_MS = 10 * 60_000;
+
 const orderInclude = { items: true, events: { orderBy: { createdAt: "asc" } }, store: true, rating: true } as const;
 
 @Injectable()
@@ -207,7 +212,11 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       order.courierId === user.id ||
       (await this.isStaff(user.id, order.storeId));
     if (!allowed) throw notFound("order_not_found");
-    return order;
+    if (user.role === "admin" || order.courierId === user.id || order.customerId !== user.id) return order;
+    // The customer sees who brings the order and, only while it is on its way and the fix is fresh, where they are.
+    const c = order.courier;
+    const live = c && TRACKED.includes(order.status) && c.lat != null && c.lng != null && c.locationAt && Date.now() - c.locationAt.getTime() < LOCATION_FRESH_MS;
+    return { ...order, courier: c ? { user: c.user, vehicle: c.vehicle, location: live ? { lat: c.lat, lng: c.lng, at: c.locationAt } : null } : null };
   }
 
   // ---------- transitions ----------
