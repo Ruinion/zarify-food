@@ -7,6 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useT } from "../lib/i18n";
 import { KitProvider, Loading, useTheme } from "@zarify/app-kit";
 import { useLiveUpdates } from "../lib/live";
+import "../lib/background-location"; // registers the courier location task at startup
 import { usePushNotifications } from "../lib/push";
 import { useAuth, useSettings } from "../lib/state";
 

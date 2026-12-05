@@ -98,4 +98,5 @@ export function useCourierMe() {
 }
 
 /** Whether location sharing works; offers are shown without distance when it doesn't. */
-export const useLocationState = create<{ denied: boolean }>(() => ({ denied: false }));
+/** `denied`: no location at all; `foregroundOnly`: shared only while the app is open (no "always" access, or the web). */
+export const useLocationState = create<{ denied: boolean; foregroundOnly: boolean }>(() => ({ denied: false, foregroundOnly: false }));

@@ -13,7 +13,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Phone sign-in with SMS code (test code in development; no real SMS provider yet).
 - Catalog: cities, venues with ETA and delivery fee, menus, promo codes, saved addresses; search in any of the 4 languages.
 - Orders: quote and create (cash; card returns "not available yet"), full status flow for delivery and pickup, cancel rules, rating.
-- Couriers: online/offline, location, offers, accept, arrived, picked up, delivered, failed; cash limit; cash summary; earnings.
+- Couriers: online/offline, location (in the background on phones with "always" access, until they go offline), offers, accept, arrived, picked up, delivered, failed; cash limit; cash summary; earnings.
 - Venue staff: orders by tab, summary, open/closed, stop-list, accept/reject/ready/hand over/cancel, assign own courier, accept cash from own couriers, balance with Zarify.
 - Admin: overview, order search, order details, cancel, assign or remove a courier; couriers (add, approve, block, cash limit, cash hand-in); venues (create a venue with its partner and owner, edit the venue card with photo upload, open/closed, delivery mode, minimum order, commission, staff, settlement payments and history); cities (add, edit, switch off; currency locked once a city has orders) with a delivery tariff per city (base price, included km, price per further km, free-delivery threshold, service fee, courier pay per delivery and per km) used by checkout and shown in the app; a Zarify courier's pay is fixed on the order when it is delivered and shown in their earnings; users (search, filter by role, block); promo codes; an audit log of every admin change.
 - Settlement ledger written on delivery for all cash cases (platform courier, own courier, pickup).
@@ -29,16 +29,19 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Chat: customer ↔ courier about an order (open while a courier is assigned, then read-only), and support chat for every user, answered from the admin web; live updates, pushes and unread counts.
 - Favourite venues per user.
 - Picture uploads for venues (JPEG, PNG, WebP up to 5 MB, type checked from the file itself), stored on the server's disk and served by the API.
-- 20 end-to-end API tests, 28 unit tests.
+- 22 end-to-end API tests, 29 unit tests (27 shared, 2 API).
 
 **Admin web (Next.js, `apps/web` → `/admin`)**
 - Phone sign-in for admins; Russian, Farsi (right-to-left), Uzbek, English.
 - Overview: today by currency, orders in progress, couriers online and awaiting review, open venues, cash held by Zarify couriers.
 - Orders: filters by status and venue, search by number or customer, details with history and settlement, cancel with reason, assign/change/remove courier.
 - Couriers: add, edit, approve, block, cash limit, accept cash from Zarify couriers.
-- Venues: open/closed, delivery mode, minimum order, commission, staff, balance with Zarify, record payments, settlement history.
+- Venues: create (with a new or existing partner and an owner), venue card with photo, open/closed, delivery mode, minimum order, commission, staff, balance with Zarify, record payments, settlement history.
+- Cities: add, edit, switch off; delivery tariff and courier pay per city.
+- Users: search by phone or name, filter by role, block.
+- Activity log: every change made by admins, with details.
 - Promo codes: create, turn on/off.
-- Support inbox: conversations with customers and couriers, unread counts, replies that reach the phone.
+- Support inbox: conversations with customers and couriers, unread counts, replies (text or photo) that reach the phone.
 
 **Partner web (Next.js, `apps/web` → `/partner`)**
 - Same sign-in page; staff go to their venue, admins can open any venue.
@@ -62,6 +65,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Admin web, later: delivery zones (polygons) and per-zone tariffs, live map; a separate partner list page (partners are now picked or created with a venue, commission is edited on the venue).
 
 **Server**
+- Couriers have no home city: a Zarify courier's cash limit is one number whatever the currency, and their totals use the currency of their last order or the nearest city.
 - Real SMS provider; shared rate limits (Redis) once there is more than one API server.
 - Card payments (provider not chosen).
 - Courier documents upload and checks in the admin web; paying couriers out (pay is recorded per delivery, payouts are not tracked yet); bonuses (peak hours, bad weather).
@@ -69,8 +73,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 
 **Mobile**
 - OpenStreetMap map: address picker with reverse geocoding, courier on the map, routes (MapLibre; needs a tile provider and self-hosted geocoding).
-- Background location for couriers.
-- Testing on real iOS/Android devices and EAS builds (only the web build was tested here). Push notifications need `eas init` (an EAS project id in `app.json`) and, for Android, Firebase credentials in EAS.
+- Testing on real iOS/Android devices and EAS builds (only the web build was tested here; background location, camera and push need a device). Push notifications need `eas init` (an EAS project id in `app.json`) and, for Android, Firebase credentials in EAS.
 
 **Content and launch**
 - Native-speaker review of Uzbek and Farsi texts.

@@ -436,7 +436,7 @@ describe("dispatch", () => {
     const store = await storeWithItems("platan");
     for (const [c, km] of [[near, 0.01], [far, 0.05]] as const) {
       await c.post("/v1/courier/online", { online: true }).expect(200);
-      await c.post("/v1/courier/location", { lat: store.lat + km, lng: store.lng }).expect(200);
+      expect((await c.post("/v1/courier/location", { lat: store.lat + km, lng: store.lng }).expect(200)).body).toEqual({ ok: true, online: true });
     }
     const customer = await login(app, "+998905551003");
     const partner = await login(app, DEMO.partner);

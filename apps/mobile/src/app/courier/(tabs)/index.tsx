@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiError, Btn, Card, Empty, Hint, Loading, PatternBg, Row, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { RefreshControl, ScrollView, Text, View } from "react-native";
+import { Platform, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { type CourierOrder, useCourierMe, useLocationState } from "../../../lib/courier";
 import type { User } from "../../../lib/api";
@@ -20,6 +20,7 @@ export default function Work() {
   const meQ = useCourierMe();
   const me = meQ.data;
   const denied = useLocationState((s) => s.denied);
+  const foregroundOnly = useLocationState((s) => s.foregroundOnly) && Platform.OS !== "web";
   const offers = useQuery({
     queryKey: ["courier", "offers"],
     queryFn: () => api<CourierOrder[]>("/courier/offers"),
@@ -128,6 +129,7 @@ export default function Work() {
       ) : (
         <>
           {denied ? <Hint style={{ margin: 16, marginBottom: 0 }}>📍 {t("courier.work.locationOff")}</Hint> : null}
+          {!denied && foregroundOnly ? <Hint style={{ margin: 16, marginBottom: 0 }}>📍 {t("courier.location.foregroundOnly")}</Hint> : null}
           <T bold size={20} style={{ marginHorizontal: 16, marginTop: 18, marginBottom: 4 }}>{t("courier.work.offers")}</T>
           {offers.isLoading ? <Loading /> : null}
           {offers.data?.length === 0 ? <Empty emoji="🔎" title={t("courier.work.waiting")} text={t("courier.work.waitingHint")} /> : null}

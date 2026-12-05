@@ -8,6 +8,7 @@ const uz: CourierDict = {
     call: "Qo‘ng‘iroq", route: "Yo‘nalish", km: "{{n}} km", min: "daq",
   },
   vehicles: { foot: "Piyoda", bike: "Velosiped", scooter: "Moped / skuter", car: "Avtomobil" },
+  location: { notifTitle: "Siz liniyadasiz", notifBody: "Liniyada ekansiz, Zarify joylashuvingizni uzatadi", foregroundOnly: "Joylashuv faqat ilova ochiq bo'lganda uzatiladi. Ilova yopiq bo'lganda ham mijozlar sizni ko'rishi uchun «Doim» ruxsatini bering" },
   work: {
     online: "Liniyada", offline: "Liniyada emas", goOnline: "Liniyaga chiqish", goOffline: "Liniyadan chiqish",
     offlineHint: "Buyurtmalarni olish uchun liniyaga chiqing", skip: "O'tkazib yuborish", offerFor: "Siz uchun · {{s}} s", waiting: "Yaqin atrofdagi buyurtmalar qidirilmoqda…", waitingHint: "Yangi buyurtmalar shu yerda avtomatik chiqadi",

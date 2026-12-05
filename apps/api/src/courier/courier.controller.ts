@@ -8,6 +8,7 @@ import { CashService } from "../orders/cash.service";
 import { OrdersService } from "../orders/orders.service";
 import { RealtimeService } from "../realtime/realtime.service";
 import { DispatchService } from "../orders/dispatch.service";
+import { distanceKm } from "../common/geo";
 
 @Controller("courier")
 @Auth("courier")
@@ -31,12 +32,18 @@ export class CourierController {
     return c.kind === "store" ? { toParty: "store" as const, toId: c.storeId } : { toParty: "platform" as const, toId: null };
   }
 
-  /** Currency for the courier's totals: their store's city, else the city of their last order, else the first city. */
-  private async currency(c: { userId: string; store: { city: { currency: Currency } } | null }): Promise<Currency> {
+  /**
+   * Currency for the courier's totals: their store's city, else the city of their last order, else the
+   * active city nearest to where they last were, else the first city.
+   */
+  private async currency(c: { userId: string; lat: number | null; lng: number | null; store: { city: { currency: Currency } } | null }): Promise<Currency> {
     if (c.store) return c.store.city.currency;
     const last = await this.prisma.order.findFirst({ where: { courierId: c.userId }, orderBy: { createdAt: "desc" }, select: { currency: true } });
     if (last) return last.currency;
-    return (await this.prisma.city.findFirst({ orderBy: { id: "asc" }, select: { currency: true } }))?.currency ?? "USD";
+    const cities = await this.prisma.city.findMany({ where: { active: true }, orderBy: { id: "asc" }, select: { currency: true, lat: true, lng: true } });
+    const here = c.lat != null && c.lng != null ? { lat: c.lat, lng: c.lng } : null;
+    if (here) cities.sort((a, b) => distanceKm(here, a) - distanceKm(here, b));
+    return cities[0]?.currency ?? "USD";
   }
 
   @Get("me")
@@ -106,13 +113,14 @@ export class CourierController {
   @Post("location")
   @HttpCode(200)
   async location(@CurrentUser() user: User, @Body() body: unknown) {
-    await this.me(user);
+    const c = await this.me(user);
     const p = parse(z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }), body);
     await this.prisma.courier.update({ where: { userId: user.id }, data: { ...p, locationAt: new Date() } });
     // The customer's tracking screen refreshes the courier's position.
     const active = await this.prisma.order.findFirst({ where: { courierId: user.id, status: { in: ["cooking", "ready", "picked_up"] } }, select: { customerId: true } });
     if (active) this.live.publish([`user:${active.customerId}`], { type: "changed", scope: "location" });
-    return { ok: true };
+    // The app's background location task stops itself once this is false.
+    return { ok: true, online: c.online };
   }
 
   @Get("offers")

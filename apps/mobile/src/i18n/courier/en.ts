@@ -7,6 +7,7 @@ const en: CourierDict = {
     call: "Call", route: "Route", km: "{{n}} km", min: "min",
   },
   vehicles: { foot: "On foot", bike: "Bicycle", scooter: "Moped / scooter", car: "Car" },
+  location: { notifTitle: "You're online", notifBody: "Zarify shares your location while you're online", foregroundOnly: "Your location is shared only while the app is open. Allow “Always” access so customers see you when it's closed" },
   work: {
     online: "Online", offline: "Offline", goOnline: "Go online", goOffline: "Go offline",
     offlineHint: "Go online to receive orders", skip: "Skip", offerFor: "For you · {{s}} s", waiting: "Looking for orders nearby…", waitingHint: "New orders will appear here automatically",

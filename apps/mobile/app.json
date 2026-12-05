@@ -40,7 +40,11 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Zarify Food uses your location to fill in the delivery address."
+          "locationWhenInUsePermission": "Zarify Food uses your location to fill in the delivery address and, for couriers, to show nearby orders.",
+          "locationAlwaysAndWhenInUsePermission": "While you are online as a courier, Zarify Food shares your location so customers can see you coming, also when the app is in the background.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
         }
       ],
       [
