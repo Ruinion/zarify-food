@@ -13,7 +13,7 @@ const CODES = ["+998", "+7", "+93", "+992"];
 
 export default function Login() {
   const th = useTheme();
-  const { t } = useT();
+  const { t, start } = useT();
   const insets = useSafeAreaInsets();
   const { next } = useLocalSearchParams<{ next?: string }>();
   const signIn = useAuth((s) => s.signIn);
@@ -161,7 +161,7 @@ export default function Login() {
               autoFocus
               placeholder={t("login.name")}
               placeholderTextColor={th.muted}
-              style={{ fontSize: 28, fontWeight: "700", color: th.text, borderBottomWidth: 2, borderBottomColor: th.primary, paddingVertical: 8, marginTop: 24, textAlign: "auto" }}
+              style={{ fontSize: 28, fontWeight: "700", color: th.text, borderBottomWidth: 2, borderBottomColor: th.primary, paddingVertical: 8, marginTop: 24, textAlign: start }}
             />
             <View style={{ flex: 1 }} />
             <Btn title={t("login.continue")} disabled={!name.trim()} loading={busy} onPress={saveName} />

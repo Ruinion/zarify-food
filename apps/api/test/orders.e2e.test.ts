@@ -44,6 +44,20 @@ describe("catalog", () => {
     const page = await request(app.getHttpServer()).get("/v1/stores/platan").expect(200);
     expect(page.body.categories.length).toBeGreaterThan(3);
   });
+
+  it("has demo texts in all four languages and searches in any of them", async () => {
+    const page = await request(app.getHttpServer()).get("/v1/stores/platan").expect(200);
+    const item = page.body.categories[0].items[0];
+    for (const l of ["ru", "en", "uz", "fa"]) {
+      expect(item.name[l]).toBeTruthy();
+      expect(page.body.address[l]).toBeTruthy();
+      expect(page.body.categories[0].name[l]).toBeTruthy();
+    }
+    const slugs = async (q: string) =>
+      (await request(app.getHttpServer()).get(`/v1/stores?q=${encodeURIComponent(q)}`).expect(200)).body.map((s: { slug: string }) => s.slug);
+    for (const q of ["lagman", "ЛАГМАН", "lag‘mon", "لغمان"]) expect(await slugs(q)).toContain("kyzyl");
+    expect(await slugs("100%_")).toEqual([]);
+  });
 });
 
 describe("delivery order with a platform courier, cash", () => {

@@ -22,7 +22,7 @@ const PRESETS: Draft[] = [
 
 export default function AddressScreen() {
   const th = useTheme();
-  const { t } = useT();
+  const { t, start } = useT();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const { address, setAddress, city } = useSettings();
@@ -56,7 +56,7 @@ export default function AddressScreen() {
   const field = (k: keyof Draft, label: string, props: Partial<React.ComponentProps<typeof TextInput>> = {}, grow = false) => (
     <View style={{ backgroundColor: th.background, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 14, marginBottom: 10, flex: grow ? 1 : undefined }}>
       <T muted size={12}>{label}</T>
-      <TextInput value={String(d[k] ?? "")} onChangeText={(v) => setD({ ...d, [k]: v })} placeholderTextColor={th.muted} style={{ fontSize: 16, color: th.text, paddingVertical: 2, textAlign: "auto" }} {...props} />
+      <TextInput value={String(d[k] ?? "")} onChangeText={(v) => setD({ ...d, [k]: v })} placeholderTextColor={th.muted} style={{ fontSize: 16, color: th.text, paddingVertical: 2, textAlign: start }} {...props} />
     </View>
   );
   const ok = d.street.trim().length > 2;

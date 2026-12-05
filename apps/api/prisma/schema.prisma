@@ -157,7 +157,7 @@ model Store {
   city             City           @relation(fields: [cityId], references: [id])
   name             String
   cuisine          Json
-  address          String
+  address          Json // localized street address
   lat              Float
   lng              Float
   imageUrl         String         @default("")
@@ -209,7 +209,7 @@ model MenuItem {
   category    MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   name        Json
   description Json?
-  weightLabel String       @default("")
+  weightLabel Json? // localized portion, e.g. { ru: "450 г", en: "450 g" }
   unit        Unit         @default(pcs)
   price       Int
   imageUrl    String       @default("")

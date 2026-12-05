@@ -13,7 +13,7 @@ const POPULAR = ["Плов", "Самса", "Шашлык", "Лагман", "Пи
 
 export default function Search() {
   const th = useTheme();
-  const { t } = useT();
+  const { t, start } = useT();
   const insets = useSafeAreaInsets();
   const city = useSettings((s) => s.city);
   const [q, setQ] = useState("");
@@ -35,7 +35,7 @@ export default function Search() {
             placeholder={t("search.placeholder")}
             placeholderTextColor={th.muted}
             autoFocus
-            style={{ flex: 1, paddingVertical: 11, fontSize: 16, color: th.text, textAlign: "auto" }}
+            style={{ flex: 1, paddingVertical: 11, fontSize: 16, color: th.text, textAlign: start }}
           />
         </View>
       </View>

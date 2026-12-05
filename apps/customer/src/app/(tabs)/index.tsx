@@ -17,7 +17,7 @@ type Filter = "top" | "fast" | "free" | "cheap";
 
 export default function Home() {
   const th = useTheme();
-  const { t, tr } = useT();
+  const { t, tr, start } = useT();
   const insets = useSafeAreaInsets();
   const { city: cityId, address } = useSettings();
   const signedIn = !!useAuth((s) => s.token);
@@ -58,8 +58,8 @@ export default function Home() {
           <Pressable onPress={() => router.push("/address")} style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 12 }}>
             <Text style={{ fontSize: 20 }}>📍</Text>
             <View style={{ flex: 1 }}>
-              <Text style={{ color: "rgba(255,255,255,.75)", fontSize: 12, textAlign: "auto" }}>{t("home.deliverTo")} · {tr(city.data?.name)}</Text>
-              <Text numberOfLines={1} style={{ color: "#fff", fontSize: 16, fontWeight: "700", textAlign: "auto" }}>{address?.street ?? t("home.chooseAddress")} ⌄</Text>
+              <Text style={{ color: "rgba(255,255,255,.75)", fontSize: 12, textAlign: start }}>{t("home.deliverTo")} · {tr(city.data?.name)}</Text>
+              <Text numberOfLines={1} style={{ color: "#fff", fontSize: 16, fontWeight: "700", textAlign: start }}>{address?.street ?? t("home.chooseAddress")} ⌄</Text>
             </View>
           </Pressable>
           <Pressable onPress={() => router.push("/search")} style={{ marginTop: 12, backgroundColor: "#fff", borderRadius: 14, flexDirection: "row", gap: 8, paddingVertical: 11, paddingHorizontal: 14 }}>
@@ -157,12 +157,13 @@ export default function Home() {
 }
 
 function Banner({ title, sub, emoji, colors, onPress }: { title: string; sub: string; emoji: string; colors: [string, string]; onPress?: () => void }) {
+  const { start } = useT();
   return (
     <Pressable onPress={onPress} style={{ width: 280, height: 128, borderRadius: 20, padding: 16, overflow: "hidden", justifyContent: "space-between", backgroundColor: colors[0] }}>
       <Gradient from={colors[0]} to={colors[1]} id={`b${emoji.codePointAt(0)}`} />
       <Text style={{ position: "absolute", end: 10, bottom: 6, fontSize: 52 }}>{emoji}</Text>
-      <Text style={{ color: "#fff", fontSize: 19, fontWeight: "700", marginEnd: 64, textAlign: "auto" }}>{title}</Text>
-      <Text style={{ color: "rgba(255,255,255,.9)", fontSize: 13, marginEnd: 64, textAlign: "auto" }}>{sub}</Text>
+      <Text style={{ color: "#fff", fontSize: 19, fontWeight: "700", marginEnd: 64, textAlign: start }}>{title}</Text>
+      <Text style={{ color: "rgba(255,255,255,.9)", fontSize: 13, marginEnd: 64, textAlign: start }}>{sub}</Text>
     </Pressable>
   );
 }

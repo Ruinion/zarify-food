@@ -97,7 +97,8 @@ export interface CartItem {
   name: LocalizedText;
   emoji: string;
   imageUrl: string;
-  weightLabel: string;
+  /** Localized portion label; a plain string in carts saved by older versions. */
+  weightLabel: LocalizedText | string | null;
 }
 
 interface Cart {

@@ -32,6 +32,8 @@ export function useT() {
     t,
     locale,
     rtl: isRtl(locale),
+    /** Text alignment for the start of a line. Set explicitly: "auto" follows each text's own script on web and the system language on phones. */
+    start: (isRtl(locale) ? "right" : "left") as "right" | "left",
     /** Pick the current language from a `{ ru, fa?, uz?, en? }` value coming from the API. */
     tr: (v: LocalizedText | string | null | undefined) => (v == null ? "" : typeof v === "string" ? v : localize(v, locale)),
   };

@@ -10,7 +10,7 @@ import { useTheme } from "../../ui/theme";
 
 export default function Profile() {
   const th = useTheme();
-  const { t } = useT();
+  const { t, start } = useT();
   const insets = useSafeAreaInsets();
   const { user, token, signOut } = useAuth();
   const { locale, setLocale, theme, setTheme } = useSettings();
@@ -26,8 +26,8 @@ export default function Profile() {
               <Text style={{ fontSize: 24 }}>{token ? "👤" : "🔑"}</Text>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ color: "#fff", fontSize: 20, fontWeight: "700", textAlign: "auto" }}>{token ? user?.name || user?.phone : t("profile.guest")}</Text>
-              <Text style={{ color: "rgba(255,255,255,.8)", fontSize: 14, textAlign: "auto" }}>{token ? user?.phone : t("profile.guestHint")}</Text>
+              <Text style={{ color: "#fff", fontSize: 20, fontWeight: "700", textAlign: start }}>{token ? user?.name || user?.phone : t("profile.guest")}</Text>
+              <Text style={{ color: "rgba(255,255,255,.8)", fontSize: 14, textAlign: start }}>{token ? user?.phone : t("profile.guestHint")}</Text>
             </View>
           </Row>
           {!token ? <Btn title={t("profile.signIn")} kind="outline" style={{ marginTop: 14, borderWidth: 0 }} onPress={() => router.push("/login")} /> : null}

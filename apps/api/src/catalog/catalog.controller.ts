@@ -57,7 +57,7 @@ export class CatalogController {
         partner: q.type ? { type: q.type } : undefined,
         items: q.tag ? { some: { tag: q.tag } } : undefined,
         freeDelivery: q.freeDelivery || undefined,
-        OR: q.q ? [{ name: { contains: q.q, mode: "insensitive" } }, { items: { some: { name: { path: ["ru"], string_contains: q.q } } } }] : undefined,
+        id: q.q ? { in: await this.search(q.q) } : undefined,
       },
       include: { partner: { select: { type: true } } },
     });
@@ -116,5 +116,16 @@ export class CatalogController {
     const { count } = await this.prisma.address.deleteMany({ where: { id, userId: user.id } });
     if (!count) throw notFound();
     return { ok: true };
+  }
+
+  /** Stores whose name, cuisine or any menu item name matches, in any language, ignoring case. */
+  private async search(text: string): Promise<string[]> {
+    const like = `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT s.id FROM "Store" s
+      WHERE s.name ILIKE ${like}
+         OR EXISTS (SELECT 1 FROM jsonb_each_text(s.cuisine) c WHERE c.value ILIKE ${like})
+         OR EXISTS (SELECT 1 FROM "MenuItem" i, jsonb_each_text(i.name) n WHERE i."storeId" = s.id AND n.value ILIKE ${like})`;
+    return rows.map((r) => r.id);
   }
 }

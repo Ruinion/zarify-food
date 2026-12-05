@@ -15,6 +15,8 @@ pnpm -F @zarify/api db:seed   # Samarkand demo catalog from the prototype + demo
 pnpm -F @zarify/api dev       # http://localhost:3000/v1
 ```
 
+The demo catalog is in Russian, English, Uzbek and Farsi: `prisma/seed-data.json` holds the Russian source and `prisma/seed-i18n.json` the translations (Uzbek and Farsi are drafts for native speakers to review). Running the seed again refreshes the texts of stores that are already in the database.
+
 Sign in: `POST /v1/auth/otp/request {phone}` then `POST /v1/auth/otp/verify {phone, code}`.
 In development the code is `OTP_DEV_CODE` (1234). Demo accounts from the seed:
 

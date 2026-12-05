@@ -12,9 +12,10 @@ export function T({ style, children, numberOfLines, bold, muted, size }: {
   style?: StyleProp<TextStyle>; children: ReactNode; numberOfLines?: number; bold?: boolean | 600 | 700 | 800; muted?: boolean; size?: number;
 }) {
   const th = useTheme();
+  const { start } = useT();
   const weight = bold === true ? "700" : bold ? (String(bold) as TextStyle["fontWeight"]) : "400";
   return (
-    <Text numberOfLines={numberOfLines} style={[{ color: muted ? th.muted : th.text, fontSize: size ?? 15, fontWeight: weight, textAlign: "auto" }, style]}>
+    <Text numberOfLines={numberOfLines} style={[{ color: muted ? th.muted : th.text, fontSize: size ?? 15, fontWeight: weight, textAlign: start }, style]}>
       {children}
     </Text>
   );

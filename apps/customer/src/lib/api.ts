@@ -65,7 +65,7 @@ export interface StoreCard {
   name: string;
   type: "restaurant" | "shop";
   cuisine: LocalizedText;
-  address: string;
+  address: LocalizedText;
   imageUrl: string;
   rating: number;
   ratingCount: number;
@@ -85,7 +85,7 @@ export interface MenuItem {
   id: string;
   name: LocalizedText;
   description: LocalizedText | null;
-  weightLabel: string;
+  weightLabel: LocalizedText | null;
   unit: "pcs" | "kg";
   price: number;
   imageUrl: string;
@@ -99,7 +99,7 @@ export interface StoreDetail {
   slug: string;
   name: string;
   cuisine: LocalizedText;
-  address: string;
+  address: LocalizedText;
   imageUrl: string;
   rating: number;
   ratingCount: number;
@@ -160,7 +160,7 @@ export interface Order {
   comment: string;
   createdAt: string;
   storeId: string;
-  store: { id: string; name: string; address: string; slug: string; partnerId: string };
+  store: { id: string; name: string; address: LocalizedText; slug: string; partnerId: string };
   items: { id: string; menuItemId: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; lineTotal: number }[];
   events: { to: OrderStatus; createdAt: string }[];
   rating: { food: number } | null;

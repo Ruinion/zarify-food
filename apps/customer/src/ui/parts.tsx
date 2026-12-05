@@ -123,7 +123,7 @@ export function ItemSheet({ item, currency, ctl, onClose }: { item: MenuItem | n
         <Photo uri={item.imageUrl} emoji={item.emoji} style={{ height: 260, marginHorizontal: 12, borderRadius: 20 }} />
         <View style={{ padding: 18, gap: 6 }}>
           <T bold size={22}>{tr(item.name)}</T>
-          <T muted>{item.weightLabel}</T>
+          <T muted>{tr(item.weightLabel)}</T>
           {item.description ? <T style={{ lineHeight: 21, marginTop: 4 }}>{tr(item.description)}</T> : null}
           <Row gap={8} style={{ marginTop: 8 }}>
             <Tag text={`☪ ${t("common.halal")}`} bg={th.tint} fg={th.primaryDark} />

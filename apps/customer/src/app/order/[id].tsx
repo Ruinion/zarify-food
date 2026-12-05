@@ -15,7 +15,7 @@ export default function Track() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const th = useTheme();
   const money = useMoney();
-  const { t, tr, locale, rtl } = useT();
+  const { t, tr, locale, rtl, start } = useT();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -63,8 +63,8 @@ export default function Track() {
             <HeaderBtn icon={rtl ? "›" : "‹"} onPress={() => (router.canGoBack() ? router.back() : router.replace("/orders"))} />
             <HeaderBtn icon="✕" onPress={() => router.navigate("/")} />
           </Row>
-          <Text style={{ color: "#fff", fontSize: 26, fontWeight: "800", marginTop: 14, marginBottom: 4, textAlign: "auto" }}>{statusTitle(t, o)}</Text>
-          <Text style={{ color: "rgba(255,255,255,.85)", textAlign: "auto" }}>{active ? t("order.eta", { time: eta }) : o.status === "delivered" ? "🙏" : ""}</Text>
+          <Text style={{ color: "#fff", fontSize: 26, fontWeight: "800", marginTop: 14, marginBottom: 4, textAlign: start }}>{statusTitle(t, o)}</Text>
+          <Text style={{ color: "rgba(255,255,255,.85)", textAlign: start }}>{active ? t("order.eta", { time: eta }) : o.status === "delivered" ? "🙏" : ""}</Text>
           {!cancelled ? (
             <Row gap={5} style={{ marginTop: 16 }}>
               {steps.map((s, i) => <View key={s} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: i <= idx ? th.accent : "rgba(255,255,255,.3)" }} />)}
@@ -147,7 +147,7 @@ const TAGS = ["tasty", "hot", "fast", "polite", "pack"] as const;
 
 function RateSheet({ order, visible, onClose, onDone }: { order: Order; visible: boolean; onClose: () => void; onDone: () => void }) {
   const th = useTheme();
-  const { t } = useT();
+  const { t, start } = useT();
   const [food, setFood] = useState(0);
   const [courier, setCourier] = useState(0);
   const [tags, setTags] = useState<string[]>([]);
@@ -180,7 +180,7 @@ function RateSheet({ order, visible, onClose, onDone }: { order: Order; visible:
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center", marginBottom: 14 }}>
           {TAGS.map((k) => <Opt key={k} label={t(`order.tags.${k}`)} on={tags.includes(k)} onPress={() => setTags(tags.includes(k) ? tags.filter((x) => x !== k) : [...tags, k])} />)}
         </View>
-        <TextInput value={comment} onChangeText={setComment} multiline placeholder="…" placeholderTextColor={th.muted} style={{ backgroundColor: th.background, borderRadius: 14, padding: 12, minHeight: 60, fontSize: 16, color: th.text, marginBottom: 12, textAlign: "auto" }} />
+        <TextInput value={comment} onChangeText={setComment} multiline placeholder="…" placeholderTextColor={th.muted} style={{ backgroundColor: th.background, borderRadius: 14, padding: 12, minHeight: 60, fontSize: 16, color: th.text, marginBottom: 12, textAlign: start }} />
         <Btn title={t("order.send")} disabled={!food} loading={send.isPending} onPress={() => send.mutate()} />
       </ScrollView>
     </Sheet>

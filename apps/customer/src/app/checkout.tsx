@@ -29,7 +29,7 @@ function hourlySlots(hours = 8): { label: string; iso: string }[] {
 export default function Checkout() {
   const th = useTheme();
   const money = useMoney();
-  const { t } = useT();
+  const { t, tr, start } = useT();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const cart = useCart();
@@ -116,7 +116,7 @@ export default function Checkout() {
               <Li icon="🚪" title={t("checkout.leaveAtDoor")} sub={t("checkout.leaveAtDoorHint")} onPress={() => setLeaveAtDoor(!leaveAtDoor)} last right={<Toggle on={leaveAtDoor} />} />
             </>
           ) : (
-            <Li icon="🏪" title={<T bold>{s.name}</T>} sub={`${s.address} · ${t("checkout.readyIn", { min: 20 })}`} last />
+            <Li icon="🏪" title={<T bold>{s.name}</T>} sub={`${tr(s.address)} · ${t("checkout.readyIn", { min: 20 })}`} last />
           )}
         </Card>
 
@@ -168,7 +168,7 @@ export default function Checkout() {
         <Card>
           <View style={{ backgroundColor: th.background, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 14 }}>
             <T muted size={12}>{t("checkout.comment")}</T>
-            <TextInput value={comment} onChangeText={setComment} placeholder={t("checkout.commentPh")} placeholderTextColor={th.muted} multiline maxLength={500} style={{ minHeight: 44, fontSize: 16, color: th.text, textAlign: "auto" }} />
+            <TextInput value={comment} onChangeText={setComment} placeholder={t("checkout.commentPh")} placeholderTextColor={th.muted} multiline maxLength={500} style={{ minHeight: 44, fontSize: 16, color: th.text, textAlign: start }} />
           </View>
         </Card>
 

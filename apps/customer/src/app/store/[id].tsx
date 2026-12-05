@@ -60,7 +60,7 @@ function Menu({ store }: { store: StoreDetail }) {
 
         <View style={{ backgroundColor: th.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, marginTop: -22, paddingHorizontal: 16, paddingTop: 18, paddingBottom: 6 }}>
           <T bold={800} size={25}>{store.name}</T>
-          <T muted size={14} style={{ marginTop: 3 }}>{tr(store.cuisine)} · {store.address}</T>
+          <T muted size={14} style={{ marginTop: 3 }}>{tr(store.cuisine)} · {tr(store.address)}</T>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginTop: 12 }}>
             <Stat big={`★ ${store.rating}`} small={`${store.ratingCount} ${t("common.ratings")}`} />
             <Stat big={`${etaFrom}–${etaTo} ${t("common.min")}`} small={t("store.delivery")} />
@@ -100,7 +100,7 @@ function Menu({ store }: { store: StoreDetail }) {
                         {old ? <Text style={{ color: th.muted, fontWeight: "500", fontSize: 13, textDecorationLine: "line-through" }}> {money(old, cur)}</Text> : null}
                       </T>
                       <T size={14} numberOfLines={2} style={{ marginVertical: 2, minHeight: 36 }}>{tr(it.name)}</T>
-                      <T muted size={12} style={{ marginBottom: 8 }}>{it.weightLabel}{it.available ? "" : ` · ${t("common.outOfStock")}`}</T>
+                      <T muted size={12} style={{ marginBottom: 8 }}>{tr(it.weightLabel)}{it.available ? "" : ` · ${t("common.outOfStock")}`}</T>
                       {it.available ? (
                         <Stepper qty={qty} label={qty ? qtyLabel(qty, it.unit, locale) : t("common.add")} onInc={() => ctl.add(it)} onDec={() => ctl.dec(it.id)} />
                       ) : null}

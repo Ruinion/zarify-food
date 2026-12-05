@@ -57,7 +57,7 @@ export default function CartScreen() {
               <Photo uri={l.imageUrl} emoji={l.emoji} style={{ width: 64, height: 64, borderRadius: 14 }} />
               <View style={{ flex: 1 }}>
                 <T size={14} numberOfLines={2}>{tr(l.name)}</T>
-                <T muted size={13}>{l.weightLabel}</T>
+                <T muted size={13}>{tr(l.weightLabel)}</T>
                 <T bold>{money(Math.round(l.price * l.quantity), cur)}</T>
               </View>
               <View style={{ width: 110 }}>
