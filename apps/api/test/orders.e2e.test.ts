@@ -3,6 +3,7 @@ import type { PrismaClient } from "@prisma/client";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DEMO } from "../prisma/seed";
+import { DispatchService } from "../src/orders/dispatch.service";
 import { login, setupApp } from "./helpers";
 
 let app: INestApplication;
@@ -411,5 +412,52 @@ describe("live updates", () => {
     expect(await until(() => mine.events.length > 1)).toBe(true);
     expect(other.events).toEqual([]);
     for (const c of [venue, mine, other]) c.ws.close();
+  });
+});
+
+describe("dispatch", () => {
+  it("offers to the nearest free courier, then the next on skip or timeout", async () => {
+    const admin = await login(app, DEMO.admin);
+    await admin.post("/v1/admin/couriers", { phone: "+998905551001", name: "Near", kind: "platform", cashLimit: 10_000_000 }).expect(201);
+    await admin.post("/v1/admin/couriers", { phone: "+998905551002", name: "Far", kind: "platform", cashLimit: 10_000_000 }).expect(201);
+    const near = await login(app, "+998905551001");
+    const far = await login(app, "+998905551002");
+    // Other platform couriers off the road for this test.
+    await prisma.courier.updateMany({ where: { kind: "platform", userId: { notIn: [near.user.id, far.user.id] } }, data: { online: false } });
+    // Orders left by earlier tests still waiting for a courier would be offered first.
+    await prisma.courierOffer.updateMany({ where: { status: "offered" }, data: { status: "cancelled" } });
+    await prisma.order.updateMany({ where: { courierId: null, status: { in: ["placed", "cooking", "ready"] } }, data: { status: "cancelled" } });
+    const store = await storeWithItems("platan");
+    for (const [c, km] of [[near, 0.01], [far, 0.05]] as const) {
+      await c.post("/v1/courier/online", { online: true }).expect(200);
+      await c.post("/v1/courier/location", { lat: store.lat + km, lng: store.lng }).expect(200);
+    }
+    const customer = await login(app, "+998905551003");
+    const partner = await login(app, DEMO.partner);
+    const o = (await customer.post("/v1/orders", { storeId: store.id, items: [{ menuItemId: store.items[0]!.id, quantity: 4 }], address: ADDRESS }).expect(201)).body;
+    await partner.post(`/v1/partner/orders/${o.id}/accept`).expect(200);
+
+    const ids = async (c: typeof near) => (await c.get("/v1/courier/offers").expect(200)).body.map((x: { id: string; offerExpiresAt: string }) => x.id);
+    expect(await ids(near)).toEqual([o.id]);
+    expect(await ids(far)).toEqual([]);
+    expect((await far.post(`/v1/courier/orders/${o.id}/accept`).expect(400)).body.code).toBe("offer_expired");
+
+    await near.post(`/v1/courier/orders/${o.id}/decline`).expect(200);
+    expect(await ids(near)).toEqual([]);
+    expect(await ids(far)).toEqual([o.id]);
+
+    // Far lets the countdown run out: nobody else is free, and Near skipped it less than 2 min ago.
+    await prisma.courierOffer.updateMany({ where: { orderId: o.id, status: "offered" }, data: { expiresAt: new Date(Date.now() - 1000) } });
+    await app.get(DispatchService).tick();
+    expect(await ids(far)).toEqual([]);
+    expect(await prisma.courierOffer.count({ where: { orderId: o.id, status: "offered" } })).toBe(0);
+
+    // Two minutes later it goes round again, nearest first.
+    await prisma.courierOffer.updateMany({ where: { orderId: o.id }, data: { createdAt: new Date(Date.now() - 3 * 60_000) } });
+    await app.get(DispatchService).tick();
+    expect(await ids(near)).toEqual([o.id]);
+    await near.post(`/v1/courier/orders/${o.id}/accept`).expect(200);
+    expect(await prisma.courierOffer.findFirst({ where: { orderId: o.id, courierId: near.user.id, status: "accepted" } })).not.toBeNull();
+    for (const c of [near, far]) await c.post("/v1/courier/online", { online: false }).expect(200);
   });
 });

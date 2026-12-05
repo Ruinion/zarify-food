@@ -5,7 +5,6 @@ import {
   normalizeHours,
   type Actor,
   canTransition,
-  courierCanTakeCashOrder,
   initialOrderStatus,
   lineTotal,
   priceOrder,
@@ -18,6 +17,8 @@ import { distanceKm, weekdayIn } from "../common/geo";
 import { bad, forbidden, notFound } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
 import { RealtimeService } from "../realtime/realtime.service";
+import { CashService } from "./cash.service";
+import { DispatchService } from "./dispatch.service";
 
 /** How far ahead a customer can schedule an order (prototype offers the next 8 hourly slots). */
 export const MAX_SCHEDULE_HOURS = 8;
@@ -58,6 +59,8 @@ export class OrdersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly live: RealtimeService,
+    private readonly cash: CashService,
+    private readonly dispatch: DispatchService,
   ) {}
 
   // ---------- pricing & creation ----------
@@ -201,6 +204,8 @@ export class OrdersService {
       return tx.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
     });
     this.live.orderChanged(updated);
+    // Accepted or ready without a courier → offer it; cancelled or taken → withdraw offers.
+    await this.dispatch.offer(updated.id);
     return updated;
   }
 
@@ -295,28 +300,19 @@ export class OrdersService {
       data: { courierId, courierArrivedAt: null },
     });
     if (!count) throw bad("order_not_assignable");
+    await this.dispatch.offer(o.id);
     return this.changed(o.id, o.courierId);
   }
 
   // courier
-  async courierCashOnHand(courierId: string): Promise<number> {
-    const [ledger, active] = await Promise.all([
-      this.prisma.ledgerEntry.aggregate({
-        where: { fromParty: "courier", fromId: courierId, reason: "cash_collected", handInId: null },
-        _sum: { amount: true },
-      }),
-      this.prisma.order.findMany({ where: { courierId, payment: "cash", status: { in: COURIER_ACTIVE } }, select: { total: true, tip: true } }),
-    ]);
-    return (ledger._sum.amount ?? 0) + active.reduce((a, o) => a + o.total - o.tip, 0);
+  courierCashOnHand(courierId: string): Promise<number> {
+    return this.cash.cashOnHand(courierId);
   }
 
   private async assertCashCapacity(courierId: string, cashLimit: number, o: Order) {
     if (o.payment !== "cash") return;
-    const onHand = await this.courierCashOnHand(courierId);
-    const cur = o.currency;
-    if (!courierCanTakeCashOrder({ amount: onHand, currency: cur }, { amount: o.total - o.tip, currency: cur }, { amount: cashLimit, currency: cur })) {
-      throw bad("courier_cash_limit_reached", { onHand, limit: cashLimit });
-    }
+    const { ok, onHand } = await this.cash.canCarry({ userId: courierId, cashLimit }, o);
+    if (!ok) throw bad("courier_cash_limit_reached", { onHand, limit: cashLimit });
   }
 
   async courierAccept(user: User, id: string) {
@@ -330,11 +326,15 @@ export class OrdersService {
     const busy = await this.prisma.order.count({ where: { courierId: user.id, status: { in: COURIER_ACTIVE } } });
     if (busy) throw bad("courier_has_active_order");
     await this.assertCashCapacity(c.userId, c.cashLimit, o);
+    // Zarify couriers take orders offered to them by dispatch; venue couriers pick from their venue's list.
+    const offer = o.deliveryMode === "platform" ? await this.dispatch.liveOffer(user.id, id) : null;
+    if (o.deliveryMode === "platform" && !offer) throw bad("offer_expired");
     const { count } = await this.prisma.order.updateMany({
       where: { id, courierId: null, status: { in: ["cooking", "ready"] } },
       data: { courierId: user.id },
     });
     if (!count) throw bad("order_already_taken");
+    if (offer) await this.prisma.courierOffer.update({ where: { id: offer.id }, data: { status: "accepted" } });
     return this.changed(id);
   }
 
@@ -364,15 +364,21 @@ export class OrdersService {
   }
 
   /** Orders a courier may accept now: accepted by the store, unassigned, nearest first. */
+  /**
+   * What a courier may take now. Zarify couriers: the order dispatch offered them, with its deadline.
+   * Venue couriers: their venue's orders waiting for a courier.
+   */
   async offers(user: User) {
     const c = await this.prisma.courier.findUnique({ where: { userId: user.id } });
     if (!c || c.status !== "active" || !c.online) return [];
+    const now = new Date();
+    const live = c.kind === "platform" ? await this.prisma.courierOffer.findMany({ where: { courierId: c.userId, status: "offered", expiresAt: { gt: now } } }) : [];
     const orders = await this.prisma.order.findMany({
       where: {
         fulfillment: "delivery",
         courierId: null,
         status: { in: ["cooking", "ready"] },
-        ...(c.kind === "store" ? { storeId: c.storeId ?? "-", deliveryMode: "own" } : { deliveryMode: "platform" }),
+        ...(c.kind === "store" ? { storeId: c.storeId ?? "-", deliveryMode: "own" } : { deliveryMode: "platform", id: { in: live.map((o) => o.orderId) } }),
       },
       include: { store: true, items: true },
       orderBy: { createdAt: "asc" },
@@ -380,7 +386,11 @@ export class OrdersService {
     });
     const here = c.lat != null && c.lng != null ? { lat: c.lat, lng: c.lng } : null;
     return orders
-      .map((o) => ({ ...o, distanceToStoreKm: here ? distanceKm(here, o.store) : null }))
+      .map((o) => ({
+        ...o,
+        distanceToStoreKm: here ? distanceKm(here, o.store) : null,
+        offerExpiresAt: live.find((x) => x.orderId === o.id)?.expiresAt ?? null,
+      }))
       .sort((a, b) => (a.distanceToStoreKm ?? 0) - (b.distanceToStoreKm ?? 0));
   }
 }

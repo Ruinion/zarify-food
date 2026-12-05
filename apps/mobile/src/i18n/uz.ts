@@ -75,7 +75,7 @@ const uz: Dict = {
     below_minimum_order: "Summa minimal buyurtmadan kam", promo_not_found: "Promokod topilmadi", promo_not_today: "Promokod bugun amal qilmaydi",
     address_required: "Yetkazish manzilini kiriting", change_from_less_than_total: "Qaytim summasi buyurtmadan kam", invalid_transition: "Bu amal hozir mavjud emas",
     card_payments_not_available: "Karta orqali to'lov tez orada",
-    courier_offline: "Avval liniyaga chiqing", courier_not_active: "Kuryer hisobi faollashtirilmagan", courier_has_active_order: "Avval joriy buyurtmani yakunlang", courier_cash_limit_reached: "Naqd pul limiti tugadi: pulni topshiring", order_already_taken: "Buyurtmani boshqa kuryer oldi", order_not_offered: "Bu buyurtma siz uchun mavjud emas",
+    courier_offline: "Avval liniyaga chiqing", courier_not_active: "Kuryer hisobi faollashtirilmagan", courier_has_active_order: "Avval joriy buyurtmani yakunlang", courier_cash_limit_reached: "Naqd pul limiti tugadi: pulni topshiring", order_already_taken: "Buyurtmani boshqa kuryer oldi", offer_expired: "Taklif vaqti tugadi, buyurtma boshqa kuryerga berildi", order_not_offered: "Bu buyurtma siz uchun mavjud emas",
     courier_not_in_store: "Bu kuryer muassasada ishlamaydi", order_not_assignable: "Bu buyurtmaga endi kuryer tayinlab bo‘lmaydi", not_own_delivery_order: "Bu buyurtmani Zarify yetkazadi", amount_mismatch: "Summa topshiriladigan summaga mos emas", no_open_cash: "Topshiriladigan naqd pul yo‘q",
   },
 };

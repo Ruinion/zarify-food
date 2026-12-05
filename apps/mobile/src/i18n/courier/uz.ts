@@ -9,7 +9,7 @@ const uz: CourierDict = {
   },
   work: {
     online: "Liniyada", offline: "Liniyada emas", goOnline: "Liniyaga chiqish", goOffline: "Liniyadan chiqish",
-    offlineHint: "Buyurtmalarni olish uchun liniyaga chiqing", waiting: "Yaqin atrofdagi buyurtmalar qidirilmoqda…", waitingHint: "Yangi buyurtmalar shu yerda avtomatik chiqadi",
+    offlineHint: "Buyurtmalarni olish uchun liniyaga chiqing", skip: "O'tkazib yuborish", offerFor: "Siz uchun · {{s}} s", waiting: "Yaqin atrofdagi buyurtmalar qidirilmoqda…", waitingHint: "Yangi buyurtmalar shu yerda avtomatik chiqadi",
     offers: "Mavjud buyurtmalar", accept: "Buyurtmani olish", toStore: "muassasagacha", items: "Mahsulotlar: {{n}}",
     collect: "Mijozdan olish", tip: "choychaqa {{amount}}", earn: "Daromadingiz", cashOnHand: "Qo‘ldagi naqd pul", cashLimit: "limit {{amount}}",
     limitReached: "Naqd pul limiti tugadi. Yangi naqd buyurtmalarni olish uchun pulni topshiring.",

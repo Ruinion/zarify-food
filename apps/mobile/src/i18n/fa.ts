@@ -75,7 +75,7 @@ const fa: Dict = {
     below_minimum_order: "مبلغ کمتر از حداقل سفارش است", promo_not_found: "کد تخفیف پیدا نشد", promo_not_today: "این کد امروز معتبر نیست",
     address_required: "آدرس تحویل را وارد کنید", change_from_less_than_total: "مبلغ کمتر از جمع سفارش است", invalid_transition: "این کار اکنون ممکن نیست",
     card_payments_not_available: "پرداخت با کارت به‌زودی",
-    courier_offline: "ابتدا آنلاین شوید", courier_not_active: "حساب پیک فعال نیست", courier_has_active_order: "ابتدا سفارش فعلی را تمام کنید", courier_cash_limit_reached: "سقف پول نقد پر شده: پول را تحویل دهید", order_already_taken: "پیک دیگری این سفارش را گرفته است", order_not_offered: "این سفارش برای شما در دسترس نیست",
+    courier_offline: "ابتدا آنلاین شوید", courier_not_active: "حساب پیک فعال نیست", courier_has_active_order: "ابتدا سفارش فعلی را تمام کنید", courier_cash_limit_reached: "سقف پول نقد پر شده: پول را تحویل دهید", order_already_taken: "پیک دیگری این سفارش را گرفته است", offer_expired: "مهلت پیشنهاد تمام شد و به پیک دیگری رسید", order_not_offered: "این سفارش برای شما در دسترس نیست",
     courier_not_in_store: "این پیک برای رستوران کار نمی‌کند", order_not_assignable: "دیگر نمی‌توان برای این سفارش پیک تعیین کرد", not_own_delivery_order: "این سفارش را زریفای می‌رساند", amount_mismatch: "مبلغ با مبلغ قابل تحویل یکی نیست", no_open_cash: "پول نقدی برای تحویل نیست",
   },
 };

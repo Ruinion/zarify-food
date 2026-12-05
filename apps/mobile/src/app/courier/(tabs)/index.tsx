@@ -2,6 +2,7 @@ import { pollMs } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiError, Btn, Card, Empty, Hint, Loading, PatternBg, Row, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { router } from "expo-router";
+import { useEffect, useState } from "react";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { type CourierOrder, useCourierMe, useLocationState } from "../../../lib/courier";
@@ -34,6 +35,10 @@ export default function Work() {
       router.push({ pathname: "/courier/order/[id]", params: { id: o.id } });
     },
     onError: () => void qc.invalidateQueries({ queryKey: ["courier", "offers"] }),
+  });
+  const skip = useMutation({
+    mutationFn: (id: string) => api(`/courier/orders/${id}/decline`, { method: "POST" }),
+    onSettled: () => void qc.invalidateQueries({ queryKey: ["courier", "offers"] }),
   });
 
   if (meQ.isLoading) return <Loading />;
@@ -130,18 +135,59 @@ export default function Work() {
                   {o.tip ? `  ·  ${t("courier.work.tip", { amount: money(o.tip, o.currency) })}` : ""}
                 </T>
               </Row>
-              <Btn
-                title={t("courier.work.accept")}
-                style={{ marginTop: 12 }}
-                disabled={o.payment === "cash" && me.cashOnHand + o.total - o.tip > me.cashLimit}
-                loading={accept.isPending && accept.variables === o.id}
-                onPress={() => accept.mutate(o.id)}
-              />
+              {o.offerExpiresAt ? <Countdown until={o.offerExpiresAt} onEnd={() => void offers.refetch()} /> : null}
+              <Row gap={8} style={{ marginTop: 12 }}>
+                {o.offerExpiresAt ? (
+                  <Btn
+                    kind="secondary"
+                    title={t("courier.work.skip")}
+                    style={{ flex: 1 }}
+                    loading={skip.isPending && skip.variables === o.id}
+                    onPress={() => skip.mutate(o.id)}
+                  />
+                ) : null}
+                <Btn
+                  title={t("courier.work.accept")}
+                  style={{ flex: 2 }}
+                  disabled={o.payment === "cash" && me.cashOnHand + o.total - o.tip > me.cashLimit}
+                  loading={accept.isPending && accept.variables === o.id}
+                  onPress={() => accept.mutate(o.id)}
+                />
+              </Row>
             </Card>
           ))}
         </>
       )}
     </ScrollView>
+  );
+}
+
+/** Seconds left on an offer made to this courier alone, with a shrinking bar. */
+function Countdown({ until, onEnd }: { until: string; onEnd: () => void }) {
+  const th = useTheme();
+  const { t } = useT();
+  const num = useNum();
+  const end = new Date(until).getTime();
+  const [now, setNow] = useState(Date.now());
+  const [total] = useState(() => Math.max(1, end - Date.now()));
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const left = Math.max(0, end - now);
+  useEffect(() => {
+    if (left === 0) onEnd();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [left === 0]);
+  return (
+    <View style={{ marginTop: 12 }}>
+      <T bold size={13} style={{ color: left < 10_000 ? th.danger : th.primary }}>
+        ⏱ {t("courier.work.offerFor", { s: num(Math.ceil(left / 1000)) })}
+      </T>
+      <View style={{ height: 4, borderRadius: 2, backgroundColor: th.background, marginTop: 6, overflow: "hidden" }}>
+        <View style={{ height: 4, width: `${Math.min(100, (left / total) * 100)}%`, backgroundColor: left < 10_000 ? th.danger : th.primary }} />
+      </View>
+    </View>
   );
 }
 

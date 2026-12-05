@@ -17,7 +17,7 @@ const uz: Dict = {
     role_not_allowed: "Ruxsat yo'q", unauthorized: "Qayta kiring", invalid_token: "Qayta kiring", validation_error: "Maydonlarni tekshiring",
     code_invalid: "Kod: 3–20 lotin harfi va raqam", percent_required: "Chegirma foizini kiriting",
     courier_not_eligible: "Bu kuryer ushbu muassasa buyurtmasini olib bora olmaydi", courier_has_active_order: "Kuryerda allaqachon buyurtma bor",
-    courier_not_active: "Kuryer faol emas", courier_cash_limit_reached: "Kuryerda naqd pul juda ko'p",
+    courier_not_active: "Kuryer faol emas", offer_expired: "Kuryerga taklif muddati tugadi", courier_cash_limit_reached: "Kuryerda naqd pul juda ko'p",
     invalid_transition: "Bu amal hozir mavjud emas", order_not_assignable: "Kuryerni faqat buyurtma topshirilgunga qadar almashtirish mumkin",
     not_delivery_order: "Bu olib ketish buyurtmasi", store_required: "Muassasani tanlang", order_changed_concurrently: "Buyurtma o'zgardi, sahifani yangilang",
     user_has_other_role: "Foydalanuvchining boshqa roli bor (kuryer yoki admin)", amount_exceeds_balance: "Summa qarzdan katta",

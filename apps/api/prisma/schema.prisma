@@ -234,6 +234,7 @@ model Courier {
   cashLimit  Int           @default(10000)
   orders     Order[]
   handIns    CashHandIn[]
+  offers     CourierOffer[]
 }
 
 model Order {
@@ -274,6 +275,7 @@ model Order {
   events           OrderEvent[]
   ledger           LedgerEntry[]
   rating           Rating?
+  offers           CourierOffer[]
 
   @@index([storeId, status])
   @@index([customerId, createdAt])
@@ -354,4 +356,27 @@ model Rating {
   tags      String[]
   comment   String   @default("")
   createdAt DateTime @default(now())
+}
+
+enum OfferStatus {
+  offered
+  accepted
+  declined
+  expired
+  cancelled
+}
+
+/** Automatic dispatch: one platform order offered to one courier at a time, with a countdown. */
+model CourierOffer {
+  id        String      @id @default(cuid())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  courierId String
+  courier   Courier     @relation(fields: [courierId], references: [userId], onDelete: Cascade)
+  status    OfferStatus @default(offered)
+  createdAt DateTime    @default(now())
+  expiresAt DateTime
+
+  @@index([courierId, status])
+  @@index([orderId, status])
 }

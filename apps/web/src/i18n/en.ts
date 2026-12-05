@@ -16,7 +16,7 @@ const en: Dict = {
     role_not_allowed: "No access", unauthorized: "Please sign in again", invalid_token: "Please sign in again", validation_error: "Check the fields",
     code_invalid: "Code: 3–20 Latin letters and digits", percent_required: "Enter the discount percent",
     courier_not_eligible: "This courier can't deliver for this venue", courier_has_active_order: "Courier already has an order",
-    courier_not_active: "Courier is not active", courier_cash_limit_reached: "Courier holds too much cash",
+    courier_not_active: "Courier is not active", offer_expired: "The courier offer has expired", courier_cash_limit_reached: "Courier holds too much cash",
     invalid_transition: "This action isn't available now", order_not_assignable: "Courier can only be changed before pickup",
     not_delivery_order: "This is a pickup order", store_required: "Choose a venue", order_changed_concurrently: "Order changed, refresh the page",
     user_has_other_role: "User has another role (courier or admin)", amount_exceeds_balance: "Amount is more than the balance",

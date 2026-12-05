@@ -46,6 +46,8 @@ export interface CourierOrder {
   customer?: { name: string; phone: string };
   /** Offers only: straight-line distance from the courier to the venue. */
   distanceToStoreKm?: number | null;
+  /** Offers made to this courier alone (Zarify couriers): when the offer passes to the next courier. */
+  offerExpiresAt?: string | null;
 }
 
 export interface CourierMe {

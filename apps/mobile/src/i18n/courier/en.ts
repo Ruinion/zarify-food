@@ -8,7 +8,7 @@ const en: CourierDict = {
   },
   work: {
     online: "Online", offline: "Offline", goOnline: "Go online", goOffline: "Go offline",
-    offlineHint: "Go online to receive orders", waiting: "Looking for orders nearby…", waitingHint: "New orders will appear here automatically",
+    offlineHint: "Go online to receive orders", skip: "Skip", offerFor: "For you · {{s}} s", waiting: "Looking for orders nearby…", waitingHint: "New orders will appear here automatically",
     offers: "Available orders", accept: "Take order", toStore: "to the venue", items: "Items: {{n}}",
     collect: "Collect from customer", tip: "tip {{amount}}", earn: "You earn", cashOnHand: "Cash on hand", cashLimit: "limit {{amount}}",
     limitReached: "Cash limit reached. Hand in your cash to take new cash orders.",

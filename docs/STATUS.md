@@ -21,7 +21,8 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Opening hours per weekday (with breaks and past-midnight intervals) enforced at checkout and in the venue list, in the venue's time zone.
 - Partner web API: menu editing, hours, staff with roles (owner, manager, cashier), sales report, settlement history.
 - Live updates over WebSocket (`/v1/live`): venues, customers, couriers and admins get a hint as soon as an order, cash or courier position changes, and screens refresh at once; polling stays as a slow fallback.
-- 13 end-to-end API tests, 26 unit tests.
+- Automatic dispatch for Zarify couriers: each order is offered to the nearest free online courier who can carry its cash, for 40 seconds; on skip or timeout it goes to the next one, and after 2 minutes round again. Venue couriers still pick from their venue's list.
+- 14 end-to-end API tests, 26 unit tests.
 
 **Admin web (Next.js, `apps/web` → `/admin`)**
 - Phone sign-in for admins; Russian, Farsi (right-to-left), Uzbek, English.
@@ -41,7 +42,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 **Mobile app (one Expo app for all roles; iOS, Android, web)**
 - Opens the section for the user's role; couriers and venue staff can switch to ordering food and back.
 - Customer: home, search, venue menu, cart, checkout (cash, change, tip, promo, delivery or pickup, time slot), sign-in, address, order tracking, cancel, rating, repeat, orders, profile.
-- Courier: online switch, offers, active order (venue → customer, call, route, cash and change, delivered or problem), cash to hand in, earnings, profile.
+- Courier: online switch, offers (with a countdown and "skip" for offers made to them alone), active order (venue → customer, call, route, cash and change, delivered or problem), cash to hand in, earnings, profile.
 - Partner: orders by tab with alert, accept/reject, assign own courier, ready, hand over, cancel; stop-list; own couriers and cash; today's figures and settlement; switch venue.
 - Russian, Farsi (right-to-left, no restart), Uzbek, English.
 
@@ -53,7 +54,6 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 
 **Server**
 - Push notifications (new order for venues, offers for couriers, status for customers).
-- Automatic courier dispatch (offer to the nearest courier with a countdown, then the next); now couriers pick from a list.
 - Scheduled orders released to the venue on time.
 - Real SMS provider; rate limits per IP.
 - Card payments (provider not chosen).
@@ -62,7 +62,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 
 **Mobile**
 - OpenStreetMap map: address picker with reverse geocoding, courier on the map, routes (MapLibre; needs a tile provider and self-hosted geocoding).
-- Background location for couriers; offer countdown and "skip".
+- Background location for couriers.
 - Sound for new venue orders.
 - Favourites, support/FAQ screens.
 - Testing on real iOS/Android devices and EAS builds (only the web build was tested here).

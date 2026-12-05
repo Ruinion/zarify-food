@@ -91,6 +91,8 @@ cooking/ready ──► cancelled (store/admin)      picked_up ──► failed_
 2. Score by distance/ETA, current load, rating; offer to best courier with 30 s timeout ("Skip" hides it for 60 s), then next.
 3. Admin can manually assign/reassign. Batching (2 orders per trip) — Phase 2.
 
+Built (`apps/api/src/orders/dispatch.service.ts`): nearest free online courier by straight-line distance, cash limit checked, 40 s offers, retried after 2 minutes; no Redis, zones or rating yet.
+
 ## 4. Features per app (MVP) — from prototype
 
 **Customer section**

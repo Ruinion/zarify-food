@@ -46,7 +46,7 @@ pnpm -F @zarify/api test
 | Customer orders | `POST orders/quote`, `POST orders`, `GET orders`, `GET orders/:id`, `POST orders/:id/cancel`, `POST orders/:id/rating` |
 | Partner | `GET partner/stores`, `GET partner/stores/:id/summary` (tab counters, today, rating, balance), `GET partner/stores/:id/menu`, `GET partner/stores/:id/orders?tab=new\|work\|ready\|done`, `POST partner/stores/:id/open`, `PATCH partner/stores/:id/items/:itemId` (stop-list), `POST partner/orders/:id/accept\|reject\|ready\|handover\|cancel\|assign`, `GET partner/stores/:id/couriers`, `POST partner/stores/:id/couriers/:courierId/hand-in`, `GET partner/stores/:id/balance` |
 | Partner web (owners/managers) | `GET partner/stores/:id/profile` (incl. your role), `PUT partner/stores/:id/hours`, `POST partner/stores/:id/categories`, `PATCH/DELETE partner/stores/:id/categories/:catId`, `POST partner/stores/:id/items`, `PUT/DELETE partner/stores/:id/items/:itemId`, `GET/POST partner/stores/:id/staff`, `PATCH/DELETE partner/stores/:id/staff/:userId` (owner only), `GET partner/stores/:id/report?from&to`, `GET partner/stores/:id/ledger` |
-| Courier | `GET courier/me`, `POST courier/online`, `POST courier/location`, `GET courier/offers`, `POST courier/orders/:id/accept\|arrived\|pickup\|deliver\|fail`, `GET courier/cash`, `GET courier/earnings` |
+| Courier | `GET courier/me`, `POST courier/online`, `POST courier/location`, `GET courier/offers` (Zarify couriers: the one order offered to them, with `offerExpiresAt`; venue couriers: the venue's list), `POST courier/orders/:id/accept\|decline\|arrived\|pickup\|deliver\|fail`, `GET courier/cash`, `GET courier/earnings` |
 | Admin | `GET admin/summary`, `GET admin/orders?status\|active&storeId&q&page`, `GET admin/orders/:id`, `POST admin/orders/:id/cancel`, `POST admin/orders/:id/assign` (courier or `null`), `GET/POST admin/couriers`, `PATCH admin/couriers/:userId`, `GET admin/couriers/:id/cash`, `POST admin/couriers/:id/hand-in`, `GET admin/stores`, `PATCH admin/stores/:id`, `GET/POST admin/stores/:id/staff`, `DELETE admin/stores/:id/staff/:userId`, `POST admin/stores/:id/settlements` (`to_store`/`from_store`), `GET admin/stores/:id/ledger`, `GET/POST admin/promos`, `PATCH admin/promos/:code`, `PATCH admin/users/:id` |
 
 Errors are `{ code, ... }` with a stable `code` (e.g. `store_closed`, `below_minimum_order`,
@@ -59,8 +59,15 @@ and then sends `{"type":"changed","scope":"order|cash|location|store","id"?}` wh
 can see changes (own orders, the venue's orders, offers for couriers, everything for admins). Events
 carry no data: clients refetch. Bad tokens close with code 4003.
 
+## Dispatch
+
+Orders of venues that use Zarify couriers are offered to one courier at a time: the nearest free online
+courier (position under 10 minutes old; others come last) whose cash limit allows the order, starting when
+the venue accepts. The offer lasts `OFFER_SECONDS` (40); on decline or timeout it goes to the next courier,
+and couriers who already passed get it again after 2 minutes. A background tick every 5 s handles
+timeouts and couriers coming online; `DISPATCH_TICK=off` turns it off (tests do).
+
 ## Not done yet
 
-Push notifications, automatic dispatch
-(offers are a pull list today), a real SMS provider, PostGIS and OSRM road
+Push notifications, a real SMS provider, PostGIS and OSRM road
 distance (straight-line distance for now), admin zones/tariffs editing, chat.

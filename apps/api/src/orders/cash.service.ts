@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import type { Party, User } from "@prisma/client";
+import type { Order, Party, User } from "@prisma/client";
+import { courierCanTakeCashOrder } from "@zarify/shared";
 import { bad } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
 import { RealtimeService } from "../realtime/realtime.service";
@@ -16,6 +17,30 @@ export class CashService {
     private readonly prisma: PrismaService,
     private readonly live: RealtimeService,
   ) {}
+
+  /** Cash a courier holds now: collected and not handed in, plus cash orders they are carrying. */
+  async cashOnHand(courierId: string): Promise<number> {
+    const [ledger, active] = await Promise.all([
+      this.prisma.ledgerEntry.aggregate({
+        where: { fromParty: "courier", fromId: courierId, reason: "cash_collected", handInId: null },
+        _sum: { amount: true },
+      }),
+      this.prisma.order.findMany({
+        where: { courierId, payment: "cash", status: { in: ["placed", "cooking", "ready", "picked_up"] } },
+        select: { total: true, tip: true },
+      }),
+    ]);
+    return (ledger._sum.amount ?? 0) + active.reduce((a, o) => a + o.total - o.tip, 0);
+  }
+
+  /** Can this courier take this order without going over their cash limit? */
+  async canCarry(courier: { userId: string; cashLimit: number }, o: Pick<Order, "payment" | "currency" | "total" | "tip">) {
+    if (o.payment !== "cash") return { ok: true, onHand: 0 };
+    const onHand = await this.cashOnHand(courier.userId);
+    const cur = o.currency;
+    const ok = courierCanTakeCashOrder({ amount: onHand, currency: cur }, { amount: o.total - o.tip, currency: cur }, { amount: courier.cashLimit, currency: cur });
+    return { ok, onHand };
+  }
 
   async openCash(courierId: string, toParty: Party, toId: string | null) {
     const entries = await this.prisma.ledgerEntry.findMany({

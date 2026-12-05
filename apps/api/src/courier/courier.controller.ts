@@ -2,11 +2,12 @@ import { Body, Controller, Get, HttpCode, Param, Post } from "@nestjs/common";
 import type { Currency, User } from "@prisma/client";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
-import { forbidden, parse } from "../common/http";
+import { bad, forbidden, parse } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
 import { CashService } from "../orders/cash.service";
 import { OrdersService } from "../orders/orders.service";
 import { RealtimeService } from "../realtime/realtime.service";
+import { DispatchService } from "../orders/dispatch.service";
 
 @Controller("courier")
 @Auth("courier")
@@ -16,6 +17,7 @@ export class CourierController {
     private readonly orders: OrdersService,
     private readonly cash: CashService,
     private readonly live: RealtimeService,
+    private readonly dispatch: DispatchService,
   ) {}
 
   private async me(user: User) {
@@ -91,7 +93,14 @@ export class CourierController {
     const c = await this.me(user);
     const { online } = parse(z.object({ online: z.boolean() }), body);
     if (online && c.status !== "active") throw forbidden("courier_not_active");
-    return this.prisma.courier.update({ where: { userId: user.id }, data: { online } });
+    const updated = await this.prisma.courier.update({ where: { userId: user.id }, data: { online } });
+    if (online) await this.dispatch.offerAll();
+    else {
+      // Going offline hands back any offer the courier was holding.
+      const held = await this.prisma.courierOffer.findMany({ where: { courierId: user.id, status: "offered" }, select: { orderId: true } });
+      for (const h of held) await this.dispatch.decline(user.id, h.orderId);
+    }
+    return updated;
   }
 
   @Post("location")
@@ -109,6 +118,14 @@ export class CourierController {
   @Get("offers")
   offers(@CurrentUser() user: User) {
     return this.orders.offers(user);
+  }
+
+  /** Skip an offer: it goes to the next courier at once. */
+  @Post("orders/:id/decline")
+  @HttpCode(200)
+  async decline(@CurrentUser() user: User, @Param("id") id: string) {
+    if (!(await this.dispatch.decline(user.id, id))) throw bad("offer_expired");
+    return { ok: true };
   }
 
   @Post("orders/:id/accept")

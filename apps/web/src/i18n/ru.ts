@@ -15,7 +15,7 @@ const ru = {
     role_not_allowed: "Нет доступа", unauthorized: "Войдите снова", invalid_token: "Войдите снова", validation_error: "Проверьте поля",
     code_invalid: "Код: 3–20 латинских букв и цифр", percent_required: "Укажите процент скидки",
     courier_not_eligible: "Этот курьер не может везти заказ этого заведения", courier_has_active_order: "У курьера уже есть заказ",
-    courier_not_active: "Курьер не активен", courier_cash_limit_reached: "У курьера на руках слишком много наличных",
+    courier_not_active: "Курьер не активен", offer_expired: "Предложение курьеру истекло", courier_cash_limit_reached: "У курьера на руках слишком много наличных",
     invalid_transition: "Сейчас это действие недоступно", order_not_assignable: "Курьера можно менять только до передачи заказа курьеру",
     not_delivery_order: "Это заказ на самовывоз", store_required: "Выберите заведение", order_changed_concurrently: "Заказ изменился, обновите страницу",
     user_has_other_role: "У пользователя другая роль (курьер или админ)", amount_exceeds_balance: "Сумма больше долга",

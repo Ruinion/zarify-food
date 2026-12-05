@@ -17,7 +17,7 @@ const fa: Dict = {
     role_not_allowed: "دسترسی ندارید", unauthorized: "دوباره وارد شوید", invalid_token: "دوباره وارد شوید", validation_error: "فیلدها را بررسی کنید",
     code_invalid: "کد: ۳ تا ۲۰ حرف لاتین و رقم", percent_required: "درصد تخفیف را وارد کنید",
     courier_not_eligible: "این پیک نمی‌تواند سفارش این رستوران را برساند", courier_has_active_order: "پیک سفارش دیگری دارد",
-    courier_not_active: "پیک فعال نیست", courier_cash_limit_reached: "پول نقد همراه پیک بیش از حد است",
+    courier_not_active: "پیک فعال نیست", offer_expired: "مهلت پیشنهاد به پیک تمام شد", courier_cash_limit_reached: "پول نقد همراه پیک بیش از حد است",
     invalid_transition: "این کار اکنون ممکن نیست", order_not_assignable: "پیک را فقط پیش از تحویل سفارش به پیک می‌توان عوض کرد",
     not_delivery_order: "این سفارش تحویل حضوری است", store_required: "رستوران را انتخاب کنید", order_changed_concurrently: "سفارش تغییر کرد، صفحه را تازه کنید",
     user_has_other_role: "کاربر نقش دیگری دارد (پیک یا مدیر)", amount_exceeds_balance: "مبلغ بیشتر از بدهی است",
