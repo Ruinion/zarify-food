@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Param, Post } from "@nestjs/common";
-import type { User } from "@prisma/client";
+import type { Currency, User } from "@prisma/client";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { forbidden, parse } from "../common/http";
@@ -22,16 +22,65 @@ export class CourierController {
     return c;
   }
 
+  /** Who this courier hands cash to: their store, or the platform. */
+  private cashParty(c: { kind: string; storeId: string | null }) {
+    return c.kind === "store" ? { toParty: "store" as const, toId: c.storeId } : { toParty: "platform" as const, toId: null };
+  }
+
+  /** Currency for the courier's totals: their store's city, else the city of their last order, else the first city. */
+  private async currency(c: { userId: string; store: { city: { currency: Currency } } | null }): Promise<Currency> {
+    if (c.store) return c.store.city.currency;
+    const last = await this.prisma.order.findFirst({ where: { courierId: c.userId }, orderBy: { createdAt: "desc" }, select: { currency: true } });
+    if (last) return last.currency;
+    return (await this.prisma.city.findFirst({ orderBy: { id: "asc" }, select: { currency: true } }))?.currency ?? "USD";
+  }
+
   @Get("me")
   async profile(@CurrentUser() user: User) {
-    const c = await this.me(user);
+    await this.me(user);
+    const c = await this.prisma.courier.findUniqueOrThrow({ where: { userId: user.id }, include: { store: { include: { city: true } } } });
     const active = await this.prisma.order.findFirst({
       where: { courierId: user.id, status: { in: ["placed", "cooking", "ready", "picked_up"] } },
-      include: { store: true, items: true },
+      include: { store: true, items: true, customer: { select: { name: true, phone: true } } },
     });
-    const toParty = c.kind === "store" ? "store" : "platform";
-    const open = await this.cash.openCash(user.id, toParty, c.kind === "store" ? c.storeId : null);
-    return { ...c, activeOrder: active, cashOnHand: await this.orders.courierCashOnHand(user.id), cashToHandIn: open.amount };
+    const { toParty, toId } = this.cashParty(c);
+    const open = await this.cash.openCash(user.id, toParty, toId);
+    const { store, ...courier } = c;
+    return {
+      ...courier,
+      user: { name: user.name, phone: user.phone },
+      storeName: store?.name ?? null,
+      currency: await this.currency(c),
+      activeOrder: active,
+      cashOnHand: await this.orders.courierCashOnHand(user.id),
+      cashToHandIn: open.amount,
+    };
+  }
+
+  /** Cash not yet handed in, by order, and past hand-ins. */
+  @Get("cash")
+  async cashSummary(@CurrentUser() user: User) {
+    await this.me(user);
+    const c = await this.prisma.courier.findUniqueOrThrow({ where: { userId: user.id }, include: { store: { include: { city: true } } } });
+    const { toParty, toId } = this.cashParty(c);
+    const [open, handIns] = await Promise.all([
+      this.prisma.ledgerEntry.findMany({
+        where: { fromParty: "courier", fromId: user.id, reason: "cash_collected", handInId: null, toParty, toId },
+        include: { order: { select: { number: true, store: { select: { name: true } } } } },
+        orderBy: { createdAt: "desc" },
+      }),
+      this.prisma.cashHandIn.findMany({ where: { courierId: user.id }, orderBy: { createdAt: "desc" }, take: 50 }),
+    ]);
+    return {
+      to: toParty,
+      storeName: c.store?.name ?? null,
+      currency: await this.currency(c),
+      cashLimit: c.cashLimit,
+      cashOnHand: await this.orders.courierCashOnHand(user.id),
+      open: open.map((e) => ({ id: e.id, amount: e.amount, currency: e.currency, createdAt: e.createdAt, orderNumber: e.order?.number ?? null, storeName: e.order?.store.name ?? null })),
+      openTotal: open.reduce((a, e) => a + e.amount, 0),
+      handIns: handIns.map((h) => ({ id: h.id, amount: h.amount, currency: h.currency, createdAt: h.createdAt })),
+    };
   }
 
   @Post("online")

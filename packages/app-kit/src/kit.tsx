@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import { ActivityIndicator, Modal, Pressable, type StyleProp, StyleSheet, Text, type TextStyle, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, G, LinearGradient, Path, Pattern, Rect, Stop, Circle } from "react-native-svg";
@@ -20,18 +20,27 @@ export function T({ style, children, numberOfLines, bold, muted, size }: {
   );
 }
 
+/**
+ * SVG ids are global in a web page. Screens kept in the navigation stack stay mounted (hidden), and
+ * a shared id would point at a hidden screen's definition, so each instance gets its own.
+ */
+function useSvgId() {
+  return useId().replace(/[^a-zA-Z0-9]/g, "");
+}
+
 /** The 8-point-star geometric pattern from the prototype, over a primary gradient. */
 export function PatternBg({ radius = 0 }: { radius?: number }) {
   const th = useTheme();
+  const id = useSvgId();
   return (
     <View style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: "hidden" }]} pointerEvents="none">
       <Svg width="100%" height="100%">
         <Defs>
-          <LinearGradient id="g" x1="0" y1="0" x2="0.6" y2="1">
+          <LinearGradient id={`g${id}`} x1="0" y1="0" x2="0.6" y2="1">
             <Stop offset="0" stopColor={th.primary} />
             <Stop offset="1" stopColor={th.primaryDark} />
           </LinearGradient>
-          <Pattern id="p" width="56" height="56" patternUnits="userSpaceOnUse">
+          <Pattern id={`p${id}`} width="56" height="56" patternUnits="userSpaceOnUse">
             <G fill="none" stroke="#fff" strokeOpacity={0.13} strokeWidth={1.2}>
               <Path d="M28 6l6.4 15.6L50 28l-15.6 6.4L28 50l-6.4-15.6L6 28l15.6-6.4z" />
               <Rect x="16" y="16" width="24" height="24" transform="rotate(45 28 28)" />
@@ -40,15 +49,16 @@ export function PatternBg({ radius = 0 }: { radius?: number }) {
             </G>
           </Pattern>
         </Defs>
-        <Rect width="100%" height="100%" fill="url(#g)" />
-        <Rect width="100%" height="100%" fill="url(#p)" />
+        <Rect width="100%" height="100%" fill={`url(#g${id})`} />
+        <Rect width="100%" height="100%" fill={`url(#p${id})`} />
       </Svg>
     </View>
   );
 }
 
 /** Diagonal two-colour gradient filling its parent. */
-export function Gradient({ from, to, id }: { from: string; to: string; id: string }) {
+export function Gradient({ from, to }: { from: string; to: string }) {
+  const id = `d${useSvgId()}`;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <Svg width="100%" height="100%">

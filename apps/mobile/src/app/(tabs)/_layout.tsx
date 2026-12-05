@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { Tabs } from "expo-router";
+import { Redirect, Tabs } from "expo-router";
 import { Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ACTIVE_STATUSES } from "@zarify/shared";
 import { api, type Order } from "../../lib/api";
 import { useT } from "../../lib/i18n";
-import { cartCount, useAuth, useCart } from "../../lib/state";
+import { cartCount, homeFor, useAuth, useCart, useSettings } from "../../lib/state";
 import { useTheme } from "@zarify/app-kit";
 
 const icon = (e: string) =>
@@ -20,7 +20,11 @@ export default function TabsLayout() {
   const n = cartCount(useCart((s) => s.items));
   const signedIn = !!useAuth((s) => s.token);
   const orders = useQuery({ queryKey: ["orders"], queryFn: () => api<Order[]>("/orders"), enabled: signedIn });
+  const home = homeFor(useAuth((s) => s.user), useSettings((s) => s.customerMode));
   const active = orders.data?.filter((o) => ACTIVE_STATUSES.includes(o.status)).length ?? 0;
+
+  // Couriers start in their own section unless they chose to order food.
+  if (home !== "/") return <Redirect href={home} />;
 
   return (
     <Tabs

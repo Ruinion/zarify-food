@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useT } from "../lib/i18n";
@@ -19,7 +19,11 @@ const queryClient = new QueryClient({
 function Root() {
   const { rtl, locale } = useT();
   const th = useTheme();
-  const ready = useAuth((s) => s.ready);
+  // Route only once the token is checked and saved settings (language, customer mode) are loaded.
+  const authReady = useAuth((s) => s.ready);
+  const [hydrated, setHydrated] = useState(() => useSettings.persist.hasHydrated());
+  useEffect(() => (hydrated ? undefined : useSettings.persist.onFinishHydration(() => setHydrated(true))), [hydrated]);
+  const ready = authReady && hydrated;
 
   useEffect(() => {
     void useAuth.getState().init();
@@ -39,6 +43,7 @@ function Root() {
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: th.background } }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="login" options={{ presentation: "modal" }} />
+            <Stack.Screen name="courier" />
           </Stack>
         ) : (
           <Loading />

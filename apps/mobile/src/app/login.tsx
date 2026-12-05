@@ -4,7 +4,7 @@ import { Pressable, TextInput, type TextInputInstance, View } from "react-native
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, ApiError, type User } from "../lib/api";
 import { errorText, useT } from "../lib/i18n";
-import { useAuth } from "../lib/state";
+import { homeFor, useAuth, useSettings } from "../lib/state";
 import { Bar, Btn, Hint, Logo, Opt, Row, T, useTheme } from "@zarify/app-kit";
 
 /** Country codes offered at sign-in: Uzbekistan, Russia, Afghanistan, Tajikistan. */
@@ -34,8 +34,11 @@ export default function Login() {
     return () => clearTimeout(id);
   }, [wait]);
 
-  const finish = () => {
+  const finish = (user: User | null = useAuth.getState().user) => {
+    const home = homeFor(user, useSettings.getState().customerMode);
     if (next) router.replace(next as never);
+    // Couriers go to their section; customers return to where they came from.
+    else if (home !== "/") router.replace(home);
     else if (router.canGoBack()) router.back();
     else router.replace("/");
   };
@@ -65,7 +68,7 @@ export default function Login() {
       const r = await api<{ token: string; user: User; isNew: boolean }>("/auth/otp/verify", { body: { phone, code: value } });
       await signIn(r.token, r.user);
       if (r.isNew) setStep("name");
-      else finish();
+      else finish(r.user);
     } catch (e) {
       setErr((e as ApiError).code);
       setCode("");

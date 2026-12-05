@@ -60,6 +60,7 @@ const ru = {
     nameTitle: "Как к вам обращаться?", nameHint: "Имя увидит курьер", name: "Имя", continue: "Продолжить", devHint: "Тестовый режим: код 1234",
   },
   profile: {
+    courierMode: "Режим курьера",
     guest: "Гость", guestHint: "Войдите, чтобы оформлять заказы", signIn: "Войти по номеру телефона", orders: "Мои заказы", addresses: "Мои адреса",
     payment: "Способ оплаты", paymentValue: "Наличными курьеру", language: "Язык", theme: "Оформление", support: "Поддержка", logout: "Выйти",
     themes: { registan: "Регистан", emerald: "Изумруд", garnet: "Гранат" },
@@ -70,6 +71,7 @@ const ru = {
     below_minimum_order: "Сумма меньше минимального заказа", promo_not_found: "Промокод не найден", promo_not_today: "Промокод сегодня не действует",
     address_required: "Укажите адрес доставки", change_from_less_than_total: "Сумма для сдачи меньше суммы заказа", invalid_transition: "Это действие сейчас недоступно",
     card_payments_not_available: "Оплата картой скоро появится",
+    courier_offline: "Сначала выйдите на линию", courier_not_active: "Аккаунт курьера не активирован", courier_has_active_order: "Сначала завершите текущий заказ", courier_cash_limit_reached: "Лимит наличных исчерпан: сдайте наличные", order_already_taken: "Заказ уже взял другой курьер", order_not_offered: "Этот заказ вам недоступен",
   },
 };
 export default ru;

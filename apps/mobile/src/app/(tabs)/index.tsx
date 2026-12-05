@@ -159,7 +159,7 @@ function Banner({ title, sub, emoji, colors, onPress }: { title: string; sub: st
   const { start } = useT();
   return (
     <Pressable onPress={onPress} style={{ width: 280, height: 128, borderRadius: 20, padding: 16, overflow: "hidden", justifyContent: "space-between", backgroundColor: colors[0] }}>
-      <Gradient from={colors[0]} to={colors[1]} id={`b${emoji.codePointAt(0)}`} />
+      <Gradient from={colors[0]} to={colors[1]} />
       <Text style={{ position: "absolute", end: 10, bottom: 6, fontSize: 52 }}>{emoji}</Text>
       <Text style={{ color: "#fff", fontSize: 19, fontWeight: "700", marginEnd: 64, textAlign: start }}>{title}</Text>
       <Text style={{ color: "rgba(255,255,255,.9)", fontSize: 13, marginEnd: 64, textAlign: start }}>{sub}</Text>

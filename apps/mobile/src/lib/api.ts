@@ -12,7 +12,7 @@ export interface User {
   id: string;
   phone: string;
   name: string;
-  role: string;
+  role: "customer" | "courier" | "store_staff" | "admin";
   locale: string;
 }
 

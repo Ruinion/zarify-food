@@ -63,6 +63,7 @@ const fa: Dict = {
     nameTitle: "شما را چه صدا کنیم؟", nameHint: "پیک نام شما را می‌بیند", name: "نام", continue: "ادامه", devHint: "حالت آزمایشی: کد 1234",
   },
   profile: {
+    courierMode: "حالت پیک",
     guest: "مهمان", guestHint: "برای ثبت سفارش وارد شوید", signIn: "ورود با شماره تلفن", orders: "سفارش‌های من", addresses: "آدرس‌های من",
     payment: "روش پرداخت", paymentValue: "نقدی به پیک", language: "زبان", theme: "ظاهر", support: "پشتیبانی", logout: "خروج",
     themes: { registan: "ریگستان", emerald: "زمرد", garnet: "انار" },
@@ -73,6 +74,7 @@ const fa: Dict = {
     below_minimum_order: "مبلغ کمتر از حداقل سفارش است", promo_not_found: "کد تخفیف پیدا نشد", promo_not_today: "این کد امروز معتبر نیست",
     address_required: "آدرس تحویل را وارد کنید", change_from_less_than_total: "مبلغ کمتر از جمع سفارش است", invalid_transition: "این کار اکنون ممکن نیست",
     card_payments_not_available: "پرداخت با کارت به‌زودی",
+    courier_offline: "ابتدا آنلاین شوید", courier_not_active: "حساب پیک فعال نیست", courier_has_active_order: "ابتدا سفارش فعلی را تمام کنید", courier_cash_limit_reached: "سقف پول نقد پر شده: پول را تحویل دهید", order_already_taken: "پیک دیگری این سفارش را گرفته است", order_not_offered: "این سفارش برای شما در دسترس نیست",
   },
 };
 export default fa;

@@ -13,12 +13,12 @@ Launch market (from prototype): **Samarkand, Uzbekistan** — phone `+998`, hala
 
 | # | Product | Platform | Users |
 |---|---------|----------|-------|
-| 1 | **Customer app** | iOS + Android | People ordering food/groceries |
-| 2 | **Courier app** | iOS + Android | Platform couriers and store-employed couriers |
-| 3 | **Partner app** | iOS + Android | Restaurant/shop staff: accept orders, mark ready, toggle items/open status |
-| 4 | **Partner web** | Web | Restaurant/shop owners/managers: menu, hours, staff, own couriers, reports, payouts |
-| 5 | **Admin web** | Web | Platform operators: partners, couriers, zones, tariffs, orders, support, finance |
-| 6 | **Backend API** | Cloud | Everything above |
+| 1 | **Mobile app** (one app, a section per role) | iOS + Android | **Customer** section: people ordering food/groceries. **Courier** section: platform couriers and store-employed couriers. **Partner** section: restaurant/shop staff (accept orders, mark ready, toggle items/open status) |
+| 2 | **Partner web** | Web | Restaurant/shop owners/managers: menu, hours, staff, own couriers, reports, payouts |
+| 3 | **Admin web** | Web | Platform operators: partners, couriers, zones, tariffs, orders, support, finance |
+| 4 | **Backend API** | Cloud | Everything above |
+
+One mobile app serves every role (decided 2026-12-05). After sign-in the app opens the section for the user's role: customers get the customer screens (`/`), couriers `/courier`, partner staff `/partner`. Couriers and staff can switch to ordering food from their profile and back.
 
 ## 2. Tech stack
 
@@ -27,21 +27,19 @@ Launch market (from prototype): **Samarkand, Uzbekistan** — phone `+998`, hala
 - **Web**: Next.js (App Router), Tailwind, shadcn/ui-style components, TanStack Table.
 - **Backend**: NestJS (REST + WebSocket gateway), PostgreSQL + PostGIS, Prisma, Redis (cache, geo index of couriers, queues via BullMQ), S3-compatible storage for images.
 - **Realtime**: Socket.IO for order status and courier location; FCM/APNs push via Expo.
-- **i18n**: i18next with `ru`, `fa`, `uz`, `en`; RTL via `I18nManager` (mobile) and `dir="rtl"` + logical CSS properties (web). Numbers/dates formatted with `Intl` (Persian digits optional per user setting).
+- **i18n**: i18next with `ru`, `fa`, `uz`, `en`; RTL via `direction: rtl` on the root view, so switching language needs no restart (mobile) and `dir="rtl"` + logical CSS properties (web). Numbers/dates formatted with `Intl` (Persian digits optional per user setting).
 - **Infra**: Docker, CI on GitHub Actions, staging + production environments, Sentry, OpenTelemetry logs.
 
 ```
 apps/
-  customer/        Expo app
-  courier/         Expo app
-  partner/         Expo app (restaurant/shop tablet + phone)
+  mobile/          Expo app: src/app/ (customer), src/app/courier/, src/app/partner/
   partner-web/     Next.js
   admin-web/       Next.js
   api/             NestJS
 packages/
   shared/          domain types, order state machine, money, validation (zod)
   api-client/      typed client generated from OpenAPI
-  ui-mobile/       shared RN components + theme (RTL-aware)
+  app-kit/         shared RN components, theme, API client (RTL-aware)
   ui-web/          shared web components
   i18n/            translations ru/fa/uz/en
   config/          eslint, tsconfig, prettier
@@ -96,7 +94,7 @@ cooking/ready ──► cancelled (store/admin)      picked_up ──► failed_
 
 ## 4. Features per app (MVP) — from prototype
 
-**Customer**
+**Customer section**
 - Phone OTP login (+998), name; guest browsing allowed, login required at checkout.
 - Home: address picker, search, **Restaurants / Shops** switch, promo banners (Iftar sets, first-order, Friday), category row (plov, shashlik, somsa, soups, burgers, pizza, bakery, desserts, coffee, iftar), filters (4.6+, fast, free delivery, deals, cheap) and sort (recommended, rating, time, price), "fast delivery" carousel, active-order card.
 - Venue page: hero, rating/ETA/fee/min-order/halal stats, promo hint, sticky category tabs with scroll-spy, item grid with old/discounted price, stop-listed items greyed out.
@@ -106,9 +104,9 @@ cooking/ready ──► cancelled (store/admin)      picked_up ──► failed_
 - Tracking: progress bar + timeline with times, ETA, courier card with masked call and chat, cancel (only before cooking, with reason), rate food + courier with tags, repeat order, support.
 - Orders history, favourites (venues and dishes), saved addresses ("Home", "Work"), map with reverse geocoding, support FAQ + chat, language, theme.
 
-**Courier**: online/offline toggle · today earnings KPI · offer cards with 30 s countdown, accept / skip · active order: go to venue → "I've arrived" → wait → "Picked up" → navigate to customer → "Delivered, collected $X" · call customer / venue · earnings by day chart and history · profile (vehicle, status, shift, acceptance rate) · courier support chat · background location.
+**Courier section**: online/offline toggle · today earnings KPI · offer cards with 30 s countdown, accept / skip · active order: go to venue → "I've arrived" → wait → "Picked up" → navigate to customer → "Delivered, collected $X" · call customer / venue · earnings by day chart and history · profile (vehicle, status, shift, acceptance rate) · courier support chat · background location.
 
-**Partner app**: open/closed toggle · order tabs New / Cooking / Ready / History with counters · loud alert for new orders · accept / reject · "Ready — call courier" · hand-over for pickup orders · courier status on ready orders · stop-list toggles per item · stats (revenue, orders, average check, rating, orders by hour, top items, commission & payout) · assign own courier (own-delivery stores).
+**Partner section**: open/closed toggle · order tabs New / Cooking / Ready / History with counters · loud alert for new orders · accept / reject · "Ready — call courier" · hand-over for pickup orders · courier status on ready orders · stop-list toggles per item · stats (revenue, orders, average check, rating, orders by hour, top items, commission & payout) · assign own courier (own-delivery stores).
 
 **Partner web**: menu editor with photos, weights, units (pcs/kg), categories · opening hours incl. Friday prayer break (12:30–13:30) · halal certificate & expiry · branches · staff & roles · own couriers · order history, reports, payouts and cash reconciliation.
 

@@ -76,7 +76,7 @@ importers:
         specifier: ^3.2.7
         version: 3.2.7(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)
 
-  apps/customer:
+  apps/mobile:
     dependencies:
       '@react-native-async-storage/async-storage':
         specifier: 2.2.0

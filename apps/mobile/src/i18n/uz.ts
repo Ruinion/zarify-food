@@ -63,6 +63,7 @@ const uz: Dict = {
     nameTitle: "Sizga qanday murojaat qilaylik?", nameHint: "Ismingizni kuryer ko'radi", name: "Ism", continue: "Davom etish", devHint: "Test rejimi: kod 1234",
   },
   profile: {
+    courierMode: "Kuryer rejimi",
     guest: "Mehmon", guestHint: "Buyurtma berish uchun kiring", signIn: "Telefon orqali kirish", orders: "Buyurtmalarim", addresses: "Manzillarim",
     payment: "To'lov usuli", paymentValue: "Kuryerga naqd", language: "Til", theme: "Mavzu", support: "Yordam", logout: "Chiqish",
     themes: { registan: "Registon", emerald: "Zumrad", garnet: "Anor" },
@@ -73,6 +74,7 @@ const uz: Dict = {
     below_minimum_order: "Summa minimal buyurtmadan kam", promo_not_found: "Promokod topilmadi", promo_not_today: "Promokod bugun amal qilmaydi",
     address_required: "Yetkazish manzilini kiriting", change_from_less_than_total: "Qaytim summasi buyurtmadan kam", invalid_transition: "Bu amal hozir mavjud emas",
     card_payments_not_available: "Karta orqali to'lov tez orada",
+    courier_offline: "Avval liniyaga chiqing", courier_not_active: "Kuryer hisobi faollashtirilmagan", courier_has_active_order: "Avval joriy buyurtmani yakunlang", courier_cash_limit_reached: "Naqd pul limiti tugadi: pulni topshiring", order_already_taken: "Buyurtmani boshqa kuryer oldi", order_not_offered: "Bu buyurtma siz uchun mavjud emas",
   },
 };
 export default uz;

@@ -1,0 +1,154 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api, type ApiError, Btn, Card, Empty, Hint, Loading, PatternBg, Row, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
+import { router } from "expo-router";
+import { RefreshControl, ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { type CourierOrder, useCourierMe, useLocationState } from "../../../lib/courier";
+import { errorText, useT } from "../../../lib/i18n";
+
+export default function Work() {
+  const th = useTheme();
+  const money = useMoney();
+  const num = useNum();
+  const { t, tr, start } = useT();
+  const insets = useSafeAreaInsets();
+  const qc = useQueryClient();
+  const meQ = useCourierMe();
+  const me = meQ.data;
+  const denied = useLocationState((s) => s.denied);
+  const offers = useQuery({
+    queryKey: ["courier", "offers"],
+    queryFn: () => api<CourierOrder[]>("/courier/offers"),
+    enabled: !!me?.online && !me.activeOrder,
+    refetchInterval: 5000,
+  });
+  const online = useMutation({
+    mutationFn: (on: boolean) => api("/courier/online", { body: { online: on } }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["courier"] }),
+  });
+  const accept = useMutation({
+    mutationFn: (id: string) => api<{ id: string }>(`/courier/orders/${id}/accept`, { method: "POST" }),
+    onSuccess: async (o) => {
+      await qc.invalidateQueries({ queryKey: ["courier"] });
+      router.push({ pathname: "/courier/order/[id]", params: { id: o.id } });
+    },
+    onError: () => void qc.invalidateQueries({ queryKey: ["courier", "offers"] }),
+  });
+
+  if (meQ.isLoading) return <Loading />;
+  if (!me) return <Empty emoji="🤷" title={t("common.error")} action={<Btn kind="secondary" title={t("courier.common.retry")} onPress={() => void meQ.refetch()} />} />;
+
+  const km = (n: number) => t("courier.common.km", { n: num(n, 1) });
+  const used = me.cashLimit ? Math.min(1, me.cashOnHand / me.cashLimit) : 0;
+  const full = me.cashOnHand >= me.cashLimit;
+
+  return (
+    <ScrollView
+      refreshControl={<RefreshControl refreshing={meQ.isRefetching} onRefresh={() => void qc.invalidateQueries({ queryKey: ["courier"] })} />}
+      contentContainerStyle={{ paddingBottom: 30 }}
+    >
+      <View style={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: 20, borderBottomLeftRadius: 26, borderBottomRightRadius: 26, overflow: "hidden" }}>
+        <PatternBg />
+        <Row style={{ justifyContent: "space-between" }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: "#fff", fontSize: 22, fontWeight: "800", textAlign: start }}>{me.user.name || me.user.phone}</Text>
+            <Text style={{ color: "rgba(255,255,255,.8)", fontSize: 13, textAlign: start }}>
+              {me.storeName ? t("courier.work.storeCourier", { name: me.storeName }) : "Zarify"}
+            </Text>
+          </View>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "rgba(255,255,255,.16)", borderRadius: 20, paddingVertical: 6, paddingHorizontal: 12 }}>
+            <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: me.online ? "#3DDC84" : "rgba(255,255,255,.5)" }} />
+            <Text style={{ color: "#fff", fontWeight: "700" }}>{me.online ? t("courier.work.online") : t("courier.work.offline")}</Text>
+          </View>
+        </Row>
+        {me.status === "active" ? (
+          <Btn
+            kind={me.online ? "outline" : "primary"}
+            title={me.online ? t("courier.work.goOffline") : t("courier.work.goOnline")}
+            loading={online.isPending}
+            disabled={me.online && !!me.activeOrder}
+            onPress={() => online.mutate(!me.online)}
+            style={{ marginTop: 16, ...(me.online ? { borderWidth: 0 } : { backgroundColor: th.accent }) }}
+          />
+        ) : null}
+        <View style={{ marginTop: 16 }}>
+          <Row style={{ justifyContent: "space-between" }}>
+            <Text style={{ color: "rgba(255,255,255,.85)", fontSize: 13 }}>{t("courier.work.cashOnHand")}</Text>
+            <Text style={{ color: "#fff", fontSize: 13, fontWeight: "700" }}>
+              {money(me.cashOnHand, me.currency)} · {t("courier.work.cashLimit", { amount: money(me.cashLimit, me.currency) })}
+            </Text>
+          </Row>
+          <View style={{ height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,.25)", marginTop: 6, overflow: "hidden" }}>
+            <View style={{ width: `${used * 100}%`, height: 6, backgroundColor: used > 0.85 ? "#FF8A80" : th.accent }} />
+          </View>
+        </View>
+      </View>
+
+      {online.error ? <Hint style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (online.error as ApiError).code)}</Hint> : null}
+      {accept.error ? <Hint style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (accept.error as ApiError).code)}</Hint> : null}
+      {full ? <Hint style={{ margin: 16, marginBottom: 0 }}>💵 {t("courier.work.limitReached")}</Hint> : null}
+
+      {me.status !== "active" ? (
+        <Empty emoji="⏳" title={t("courier.work.pending")} text={t("courier.work.pendingHint")} />
+      ) : me.activeOrder ? (
+        <Card style={{ marginTop: 14 }}>
+          <T muted size={13}>{t("courier.work.activeOrder")}</T>
+          <T bold size={20} style={{ marginVertical: 4 }}>{t("courier.order.title", { n: num(me.activeOrder.number) })}</T>
+          <T>🏪 {me.activeOrder.store.name} · {tr(me.activeOrder.store.address)}</T>
+          {me.activeOrder.address ? <T muted style={{ marginTop: 2 }}>📍 {me.activeOrder.address.street}</T> : null}
+          <Btn title={t("courier.work.open")} style={{ marginTop: 12 }} onPress={() => router.push({ pathname: "/courier/order/[id]", params: { id: me.activeOrder!.id } })} />
+        </Card>
+      ) : !me.online ? (
+        <Empty emoji="😴" title={t("courier.work.offline")} text={t("courier.work.offlineHint")} />
+      ) : (
+        <>
+          {denied ? <Hint style={{ margin: 16, marginBottom: 0 }}>📍 {t("courier.work.locationOff")}</Hint> : null}
+          <T bold size={20} style={{ marginHorizontal: 16, marginTop: 18, marginBottom: 4 }}>{t("courier.work.offers")}</T>
+          {offers.isLoading ? <Loading /> : null}
+          {offers.data?.length === 0 ? <Empty emoji="🔎" title={t("courier.work.waiting")} text={t("courier.work.waitingHint")} /> : null}
+          {offers.data?.map((o) => (
+            <Card key={o.id}>
+              <Row style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+                <View style={{ flex: 1 }}>
+                  <T bold size={17}>{o.store.name}</T>
+                  <T muted size={13}>{tr(o.store.address)}</T>
+                </View>
+                <T bold size={17} style={{ color: th.primary }}>{t("courier.order.title", { n: num(o.number) })}</T>
+              </Row>
+              <Row gap={8} style={{ marginTop: 10, flexWrap: "wrap" }}>
+                {o.distanceToStoreKm != null ? <Pill text={`🛵 ${km(o.distanceToStoreKm)} ${t("courier.work.toStore")}`} /> : null}
+                <Pill text={`🏁 ${km(o.distanceKm)}`} />
+                <Pill text={`🧾 ${t("courier.work.items", { n: num(o.items.length) })}`} />
+                {o.status === "ready" ? <Pill text={`✅ ${t("courier.order.ready")}`} /> : null}
+              </Row>
+              {o.address ? <T style={{ marginTop: 10 }}>📍 {o.address.street}</T> : null}
+              <Row style={{ justifyContent: "space-between", marginTop: 10 }}>
+                <T muted>{o.payment === "cash" ? t("courier.work.collect") : ""}</T>
+                <T bold>
+                  {o.payment === "cash" ? money(o.total, o.currency) : ""}
+                  {o.tip ? `  ·  ${t("courier.work.tip", { amount: money(o.tip, o.currency) })}` : ""}
+                </T>
+              </Row>
+              <Btn
+                title={t("courier.work.accept")}
+                style={{ marginTop: 12 }}
+                disabled={o.payment === "cash" && me.cashOnHand + o.total - o.tip > me.cashLimit}
+                loading={accept.isPending && accept.variables === o.id}
+                onPress={() => accept.mutate(o.id)}
+              />
+            </Card>
+          ))}
+        </>
+      )}
+    </ScrollView>
+  );
+}
+
+function Pill({ text }: { text: string }) {
+  const th = useTheme();
+  return (
+    <View style={{ backgroundColor: th.background, borderRadius: 10, paddingVertical: 5, paddingHorizontal: 9 }}>
+      <T size={13}>{text}</T>
+    </View>
+  );
+}

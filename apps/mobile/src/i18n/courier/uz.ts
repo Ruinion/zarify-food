@@ -1,0 +1,53 @@
+import type { CourierDict } from "./ru";
+
+// Draft translation: to be reviewed by a native speaker.
+const uz: CourierDict = {
+  tabs: { work: "Ish", cash: "Naqd pul", earnings: "Daromad", profile: "Profil" },
+  common: {
+    back: "Orqaga", close: "Yopish", retry: "Qayta urinish", cancel: "Bekor qilish", loading: "Yuklanmoqda…", error: "Nimadir xato ketdi",
+    call: "Qo‘ng‘iroq", route: "Yo‘nalish", km: "{{n}} km", min: "daq",
+  },
+  work: {
+    online: "Liniyada", offline: "Liniyada emas", goOnline: "Liniyaga chiqish", goOffline: "Liniyadan chiqish",
+    offlineHint: "Buyurtmalarni olish uchun liniyaga chiqing", waiting: "Yaqin atrofdagi buyurtmalar qidirilmoqda…", waitingHint: "Yangi buyurtmalar shu yerda avtomatik chiqadi",
+    offers: "Mavjud buyurtmalar", accept: "Buyurtmani olish", toStore: "muassasagacha", items: "Mahsulotlar: {{n}}",
+    collect: "Mijozdan olish", tip: "choychaqa {{amount}}", earn: "Daromadingiz", cashOnHand: "Qo‘ldagi naqd pul", cashLimit: "limit {{amount}}",
+    limitReached: "Naqd pul limiti tugadi. Yangi naqd buyurtmalarni olish uchun pulni topshiring.",
+    activeOrder: "Joriy buyurtma", open: "Ochish", locationOff: "Joylashuv o‘chiq: buyurtmalar masofasiz ko‘rsatiladi",
+    pending: "Hisobingiz hali faollashtirilmagan", pendingHint: "Liniyaga chiqish mumkin bo‘lganda xabar beramiz.",
+    storeCourier: "“{{name}}” kuryeri",
+  },
+  order: {
+    title: "Buyurtma №{{n}}",
+    stepStore: "Muassasaga", stepCustomer: "Mijozga", stepDone: "Yetkazildi",
+    arrived: "Yetib keldim", pickedUp: "Buyurtmani oldim", delivered: "Topshirdim", problem: "Yetkazishda muammo",
+    cooking: "Buyurtma tayyorlanmoqda", ready: "Buyurtma tayyor, olib ketish mumkin", waitHint: "Muassasaga yetib kelganingizni bildiring",
+    arrivedAt: "Siz {{time}} da belgilandingiz",
+    store: "Muassasa", customer: "Mijoz", items: "Buyurtma tarkibi",
+    entrance: "{{v}}-podyezd", floor: "{{v}}-qavat", flat: "{{v}}-xonadon", intercom: "domofon {{v}}",
+    leaveAtDoor: "Eshik oldida qoldirish", comment: "Izoh",
+    collect: "Naqd pulda olish", changeFrom: "Mijoz {{from}} bilan to‘laydi: qaytim {{change}}", noChange: "Qaytim kerak emas",
+    tipIncluded: "{{amount}} choychaqa bilan",
+    confirmTitle: "Buyurtma topshirildimi?", confirmText: "{{amount}} naqd pul olganingizni tasdiqlang.", confirm: "Ha, oldim",
+    failTitle: "Nima bo‘ldi?", failText: "Buyurtma yetkazilmagan deb yopiladi. Muassasa va yordam xizmati xabardor qilinadi.",
+    reasons: { noAnswer: "Mijoz javob bermayapti", wrongAddress: "Manzil noto‘g‘ri", refused: "Mijoz rad etdi", other: "Boshqa" },
+    doneTitle: "Tayyor!", doneText: "Buyurtma №{{n}} yetkazildi. Rahmat!", toWork: "Buyurtmalarga",
+    failedText: "Buyurtma №{{n}} yetkazilmagan deb yopildi.",
+  },
+  cash: {
+    title: "Naqd pul", toStore: "“{{name}}” muassasasiga topshirish", toPlatform: "Zarify ofisiga topshirish",
+    hint: "Topshirishni xodim tasdiqlaydi. Shundan so‘ng summa nolga tushadi.",
+    open: "Topshirish kerak", onHand: "Hozir qo‘lda", limit: "Limit", byOrder: "Buyurtmalar bo‘yicha", history: "Avval topshirilgan", empty: "Topshiriladigan naqd pul yo‘q",
+    order: "Buyurtma №{{n}}",
+  },
+  earnings: {
+    title: "Daromad", today: "Bugun", week: "7 kun", all: "Jami", deliveries: "Yetkazishlar", pay: "Yetkazish uchun", tip: "Choychaqa",
+    empty: "Bajarilgan yetkazishlar shu yerda chiqadi", order: "№{{n}} · {{store}}",
+  },
+  profile: {
+    orderFood: "O‘zingizga ovqat buyurtma qilish",
+    kind: "Turi", kindPlatform: "Zarify kuryeri", kindStore: "“{{name}}” kuryeri", vehicle: "Transport",
+    language: "Til", theme: "Mavzu", logout: "Chiqish", themes: { registan: "Registon", emerald: "Zumrad", garnet: "Anor" },
+  },
+};
+export default uz;

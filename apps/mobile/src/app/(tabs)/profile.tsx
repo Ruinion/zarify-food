@@ -1,18 +1,18 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { LOCALE_NAMES, LOCALES, THEMES, type ThemeName } from "@zarify/shared";
+import { LOCALE_NAMES } from "@zarify/shared";
 import { useT } from "../../lib/i18n";
 import { useAuth, useSettings } from "../../lib/state";
-import { Btn, Card, Li, PatternBg, Row, Sheet, T, useTheme } from "@zarify/app-kit";
+import { LanguageSheet, ThemeSheet } from "../../ui/settings";
+import { Btn, Card, Li, PatternBg, Row } from "@zarify/app-kit";
 
 export default function Profile() {
-  const th = useTheme();
   const { t, start } = useT();
   const insets = useSafeAreaInsets();
   const { user, token, signOut } = useAuth();
-  const { locale, setLocale, theme, setTheme } = useSettings();
+  const { locale, theme, setCustomerMode } = useSettings();
   const [sheet, setSheet] = useState<"lang" | "theme" | null>(null);
 
   return (
@@ -41,30 +41,16 @@ export default function Profile() {
           <Li icon="🌐" title={t("profile.language")} sub={LOCALE_NAMES[locale]} onPress={() => setSheet("lang")} />
           <Li icon="🎨" title={t("profile.theme")} sub={t(`profile.themes.${theme}`)} onPress={() => setSheet("theme")} last />
         </Card>
+        {user?.role === "courier" ? (
+          <Card>
+            <Li icon="🛵" title={t("profile.courierMode")} onPress={() => { setCustomerMode(false); router.replace("/courier"); }} last />
+          </Card>
+        ) : null}
         {token ? <Btn kind="danger" title={t("profile.logout")} style={{ marginHorizontal: 16, marginTop: 6 }} onPress={() => void signOut()} /> : null}
       </ScrollView>
 
-      <Sheet visible={sheet === "lang"} onClose={() => setSheet(null)}>
-        <View style={{ paddingHorizontal: 18, paddingBottom: 12 }}>
-          <T bold size={22}>{t("profile.language")}</T>
-          {LOCALES.map((l, i) => (
-            <Li key={l} title={LOCALE_NAMES[l]} last={i === LOCALES.length - 1} right={locale === l ? <T bold style={{ color: th.primary }}>✓</T> : <View />} onPress={() => { setLocale(l); setSheet(null); }} />
-          ))}
-        </View>
-      </Sheet>
-      <Sheet visible={sheet === "theme"} onClose={() => setSheet(null)}>
-        <View style={{ paddingHorizontal: 18, paddingBottom: 16, gap: 12 }}>
-          <T bold size={22}>{t("profile.theme")}</T>
-          <Row gap={10}>
-            {(Object.keys(THEMES) as ThemeName[]).map((k) => (
-              <Pressable key={k} onPress={() => setTheme(k)} style={{ flex: 1, borderRadius: 16, overflow: "hidden", borderWidth: 2, borderColor: theme === k ? th.text : th.line, backgroundColor: "#fff" }}>
-                <View style={{ height: 64, backgroundColor: THEMES[k].primary }} />
-                <T bold size={13} style={{ padding: 8 }}>{t(`profile.themes.${k}`)}</T>
-              </Pressable>
-            ))}
-          </Row>
-        </View>
-      </Sheet>
+      <LanguageSheet visible={sheet === "lang"} onClose={() => setSheet(null)} />
+      <ThemeSheet visible={sheet === "theme"} onClose={() => setSheet(null)} />
     </View>
   );
 }

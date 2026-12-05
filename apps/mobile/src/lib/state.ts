@@ -13,6 +13,9 @@ interface Settings {
   theme: ThemeName;
   city: string;
   address: Omit<Address, "id"> | null;
+  /** Couriers and partner staff can switch to ordering food like a customer. */
+  customerMode: boolean;
+  setCustomerMode: (on: boolean) => void;
   setLocale: (l: Locale) => void;
   setTheme: (t: ThemeName) => void;
   setAddress: (a: Omit<Address, "id">) => void;
@@ -25,6 +28,8 @@ export const useSettings = create<Settings>()(
       theme: "registan",
       city: "samarkand",
       address: null,
+      customerMode: false,
+      setCustomerMode: (customerMode) => set({ customerMode }),
       setLocale: (locale) => {
         void i18next.changeLanguage(locale);
         set({ locale });
@@ -42,6 +47,14 @@ export const useSettings = create<Settings>()(
   ),
 );
 void i18next.changeLanguage(useSettings.getState().locale);
+
+// ---------- role sections ----------
+
+/** Where a signed-in user starts: their work section, or the customer screens. */
+export function homeFor(user: User | null, customerMode: boolean): "/" | "/courier" {
+  if (!user || customerMode) return "/";
+  return user.role === "courier" ? "/courier" : "/";
+}
 
 // ---------- auth ----------
 
@@ -73,12 +86,14 @@ export const useAuth = create<Auth>()((set) => ({
     set({ ready: true });
   },
   async signIn(token, user) {
+    useSettings.setState({ customerMode: false });
     await tokenStorage.set(token);
     setApiToken(token);
     set({ token, user });
   },
   setUser: (user) => set({ user }),
   async signOut() {
+    useSettings.setState({ customerMode: false });
     await tokenStorage.set(null);
     setApiToken(null);
     set({ token: null, user: null });

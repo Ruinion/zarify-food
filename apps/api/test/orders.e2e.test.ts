@@ -140,9 +140,14 @@ describe("own-courier store, cash", () => {
     await own.post(`/v1/courier/orders/${order.id}/deliver`).expect(200);
 
     const cash = order.total;
+    const summary = (await own.get("/v1/courier/cash").expect(200)).body;
+    expect(summary).toMatchObject({ to: "store", storeName: "Kyzyl Chaikhana", currency: "USD", openTotal: cash });
+    expect(summary.open[0]).toMatchObject({ amount: cash, orderNumber: order.number });
     const couriers = (await partner.get(`/v1/partner/stores/${store.id}/couriers`).expect(200)).body;
     expect(couriers.find((c: { userId: string }) => c.userId === own.user.id).openCash).toBe(cash);
     await partner.post(`/v1/partner/stores/${store.id}/couriers/${own.user.id}/hand-in`, { amount: cash }).expect(201);
+    const after = (await own.get("/v1/courier/cash").expect(200)).body;
+    expect(after).toMatchObject({ openTotal: 0, handIns: [{ amount: cash }] });
 
     const balance = (await partner.get(`/v1/partner/stores/${store.id}/balance`).expect(200)).body;
     const commission = Math.round(order.subtotal * 0.15);
