@@ -1,0 +1,357 @@
+// Zarify Food database schema.
+// Money: integer minor units in the order's/zone's currency. Localized text: JSON { ru, fa?, uz?, en? }.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  customer
+  courier
+  store_staff
+  admin
+}
+
+enum Currency {
+  RUB
+  USD
+  UZS
+  AFN
+}
+
+enum PartnerType {
+  restaurant
+  shop
+}
+
+enum DeliveryMode {
+  platform
+  own
+}
+
+enum FulfillmentMode {
+  delivery
+  pickup
+}
+
+enum PaymentMethod {
+  cash
+  card
+}
+
+enum OrderStatus {
+  awaiting_payment
+  placed
+  cooking
+  ready
+  picked_up
+  delivered
+  failed_delivery
+  rejected
+  cancelled
+}
+
+enum Unit {
+  pcs
+  kg
+}
+
+enum CourierKind {
+  platform
+  store
+}
+
+enum CourierStatus {
+  pending
+  active
+  blocked
+}
+
+enum Party {
+  courier
+  store
+  platform
+}
+
+enum ReplacePolicy {
+  call
+  replace
+  remove
+}
+
+model City {
+  id        String   @id
+  name      Json
+  currency  Currency
+  timezone  String
+  phoneCode String // e.g. "+998"
+  lat       Float
+  lng       Float
+  active    Boolean  @default(true)
+  stores    Store[]
+  orders    Order[]
+}
+
+model User {
+  id        String       @id @default(cuid())
+  phone     String       @unique
+  name      String       @default("")
+  role      Role         @default(customer)
+  locale    String       @default("ru")
+  blocked   Boolean      @default(false)
+  createdAt DateTime     @default(now())
+  addresses Address[]
+  orders    Order[]      @relation("CustomerOrders")
+  courier   Courier?
+  staff     StoreStaff[]
+}
+
+model OtpCode {
+  id         String    @id @default(cuid())
+  phone      String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, createdAt])
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String   @default("")
+  street    String
+  lat       Float
+  lng       Float
+  entrance  String   @default("")
+  floor     String   @default("")
+  flat      String   @default("")
+  intercom  String   @default("")
+  comment   String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model Partner {
+  id                String      @id @default(cuid())
+  name              String
+  type              PartnerType
+  commissionPercent Int         @default(15)
+  createdAt         DateTime    @default(now())
+  stores            Store[]
+}
+
+model Store {
+  id               String         @id @default(cuid())
+  slug             String         @unique
+  partnerId        String
+  partner          Partner        @relation(fields: [partnerId], references: [id])
+  cityId           String
+  city             City           @relation(fields: [cityId], references: [id])
+  name             String
+  cuisine          Json
+  address          String
+  lat              Float
+  lng              Float
+  imageUrl         String         @default("")
+  rating           Float          @default(0)
+  ratingCount      Int            @default(0)
+  priceLevel       Int            @default(2)
+  minOrder         Int            @default(0)
+  freeDelivery     Boolean        @default(false)
+  discountPercent  Int            @default(0)
+  promoText        Json?
+  halal            Boolean        @default(true)
+  halalCertUntil   DateTime?
+  deliveryMode     DeliveryMode   @default(platform)
+  platformFallback Boolean        @default(true)
+  isOpen           Boolean        @default(true)
+  hours            Json? // { mon: [["08:00","23:00"]], fri: [["08:00","12:30"],["13:30","23:00"]], ... }
+  createdAt        DateTime       @default(now())
+  categories       MenuCategory[]
+  items            MenuItem[]
+  orders           Order[]
+  staff            StoreStaff[]
+  couriers         Courier[]
+}
+
+model StoreStaff {
+  userId  String
+  storeId String
+  role    String @default("manager") // owner | manager | cashier
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  store   Store  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, storeId])
+}
+
+model MenuCategory {
+  id      String     @id @default(cuid())
+  storeId String
+  store   Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name    Json
+  sort    Int        @default(0)
+  items   MenuItem[]
+}
+
+model MenuItem {
+  id          String       @id @default(cuid())
+  storeId     String
+  store       Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  categoryId  String
+  category    MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name        Json
+  description Json?
+  weightLabel String       @default("")
+  unit        Unit         @default(pcs)
+  price       Int
+  imageUrl    String       @default("")
+  emoji       String       @default("")
+  tag         String       @default("") // home-screen category (plov, shashlik, ...)
+  available   Boolean      @default(true) // false = on stop-list
+  sort        Int          @default(0)
+}
+
+model Courier {
+  userId     String        @id
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind       CourierKind   @default(platform)
+  storeId    String? // set for store-employed couriers
+  store      Store?        @relation(fields: [storeId], references: [id])
+  status     CourierStatus @default(pending)
+  vehicle    String        @default("")
+  online     Boolean       @default(false)
+  lat        Float?
+  lng        Float?
+  locationAt DateTime?
+  cashLimit  Int           @default(10000)
+  orders     Order[]
+  handIns    CashHandIn[]
+}
+
+model Order {
+  id               String          @id @default(cuid())
+  number           Int             @unique @default(autoincrement())
+  customerId       String
+  customer         User            @relation("CustomerOrders", fields: [customerId], references: [id])
+  storeId          String
+  store            Store           @relation(fields: [storeId], references: [id])
+  cityId           String
+  city             City            @relation(fields: [cityId], references: [id])
+  currency         Currency
+  status           OrderStatus
+  fulfillment      FulfillmentMode
+  deliveryMode     DeliveryMode
+  payment          PaymentMethod
+  scheduledFor     DateTime?
+  address          Json? // snapshot of the delivery address
+  leaveAtDoor      Boolean         @default(false)
+  replacePolicy    ReplacePolicy   @default(call)
+  comment          String          @default("")
+  changeFrom       Int?
+  promoCode        String?
+  subtotal         Int
+  deliveryFee      Int
+  serviceFee       Int
+  discount         Int
+  tip              Int
+  total            Int
+  distanceKm       Float           @default(0)
+  courierId        String?
+  courier          Courier?        @relation(fields: [courierId], references: [userId])
+  courierArrivedAt DateTime?
+  cancelReason     String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  items            OrderItem[]
+  events           OrderEvent[]
+  ledger           LedgerEntry[]
+  rating           Rating?
+
+  @@index([storeId, status])
+  @@index([customerId, createdAt])
+  @@index([courierId, status])
+}
+
+model OrderItem {
+  id         String @id @default(cuid())
+  orderId    String
+  order      Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId String
+  name       Json
+  unit       Unit
+  unitPrice  Int
+  quantity   Float
+  lineTotal  Int
+}
+
+model OrderEvent {
+  id          String       @id @default(cuid())
+  orderId     String
+  order       Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  from        OrderStatus?
+  to          OrderStatus
+  actor       String
+  actorUserId String?
+  createdAt   DateTime     @default(now())
+}
+
+model LedgerEntry {
+  id        String      @id @default(cuid())
+  orderId   String?
+  order     Order?      @relation(fields: [orderId], references: [id])
+  currency  Currency
+  fromParty Party
+  fromId    String? // courier userId / store id; null for platform
+  toParty   Party
+  toId      String?
+  amount    Int
+  reason    String
+  handInId  String?
+  handIn    CashHandIn? @relation(fields: [handInId], references: [id])
+  createdAt DateTime    @default(now())
+
+  @@index([fromParty, fromId])
+  @@index([toParty, toId])
+}
+
+/// Cash physically handed in by a courier: to the platform (hub/admin) or to a store (own couriers).
+model CashHandIn {
+  id            String        @id @default(cuid())
+  courierId     String
+  courier       Courier       @relation(fields: [courierId], references: [userId])
+  toParty       Party
+  toId          String?
+  currency      Currency
+  amount        Int
+  confirmedById String
+  createdAt     DateTime      @default(now())
+  entries       LedgerEntry[]
+}
+
+model Promo {
+  code        String  @id
+  title       Json
+  kind        String // percent | free_delivery
+  percent     Int     @default(0)
+  maxDiscount Int     @default(0)
+  weekday     Int? // 0-6 (Sun-Sat), e.g. 5 = Friday
+  active      Boolean @default(true)
+}
+
+model Rating {
+  orderId   String   @id
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  food      Int
+  courier   Int?
+  tags      String[]
+  comment   String   @default("")
+  createdAt DateTime @default(now())
+}

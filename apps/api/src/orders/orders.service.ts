@@ -1,0 +1,339 @@
+import { Injectable } from "@nestjs/common";
+import type { Order, OrderStatus, Prisma, Promo, User } from "@prisma/client";
+import {
+  type Actor,
+  canTransition,
+  courierCanTakeCashOrder,
+  initialOrderStatus,
+  lineTotal,
+  priceOrder,
+  type Promo as PricingPromo,
+  quantityStep,
+  settle,
+} from "@zarify/shared";
+import { z } from "zod";
+import { distanceKm, weekdayIn } from "../common/geo";
+import { bad, forbidden, notFound } from "../common/http";
+import { PrismaService } from "../common/prisma.service";
+
+/** How far ahead a customer can schedule an order (prototype offers the next 8 hourly slots). */
+export const MAX_SCHEDULE_HOURS = 8;
+const COURIER_ACTIVE: OrderStatus[] = ["placed", "cooking", "ready", "picked_up"];
+
+const addressSnapshot = z.object({
+  street: z.string().trim().min(1).max(200),
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+  entrance: z.string().max(10).default(""),
+  floor: z.string().max(10).default(""),
+  flat: z.string().max(10).default(""),
+  intercom: z.string().max(20).default(""),
+  comment: z.string().max(300).default(""),
+});
+
+export const orderInput = z.object({
+  storeId: z.string(),
+  items: z.array(z.object({ menuItemId: z.string(), quantity: z.number().positive().max(100) })).min(1).max(50),
+  fulfillment: z.enum(["delivery", "pickup"]).default("delivery"),
+  payment: z.enum(["cash", "card"]).default("cash"),
+  addressId: z.string().optional(),
+  address: addressSnapshot.optional(),
+  leaveAtDoor: z.boolean().default(false),
+  scheduledFor: z.coerce.date().optional(),
+  replacePolicy: z.enum(["call", "replace", "remove"]).default("call"),
+  comment: z.string().max(500).default(""),
+  tip: z.number().int().min(0).max(100_000_00).default(0),
+  promoCode: z.string().trim().toUpperCase().optional(),
+  changeFrom: z.number().int().positive().optional(),
+});
+export type OrderInput = z.infer<typeof orderInput>;
+
+const orderInclude = { items: true, events: { orderBy: { createdAt: "asc" } }, store: true, rating: true } as const;
+
+@Injectable()
+export class OrdersService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  // ---------- pricing & creation ----------
+
+  async quote(user: User, input: OrderInput) {
+    const store = await this.prisma.store.findUnique({ where: { id: input.storeId }, include: { city: true, partner: true } });
+    if (!store) throw notFound("store_not_found");
+    if (!store.isOpen) throw bad("store_closed");
+    if (input.payment === "card") throw bad("card_payments_not_available");
+
+    const menu = await this.prisma.menuItem.findMany({
+      where: { storeId: store.id, id: { in: input.items.map((i) => i.menuItemId) } },
+    });
+    const lines = input.items.map((i) => {
+      const item = menu.find((m) => m.id === i.menuItemId);
+      if (!item) throw bad("item_not_in_store", { menuItemId: i.menuItemId });
+      if (!item.available) throw bad("item_unavailable", { menuItemId: item.id });
+      const step = quantityStep(item.unit);
+      if (Math.abs(i.quantity / step - Math.round(i.quantity / step)) > 1e-9) throw bad("invalid_quantity", { menuItemId: item.id, step });
+      return { item, quantity: i.quantity, lineTotal: lineTotal(item.price, i.quantity) };
+    });
+    const subtotal = lines.reduce((a, l) => a + l.lineTotal, 0);
+
+    let address: z.infer<typeof addressSnapshot> | null = null;
+    if (input.fulfillment === "delivery") {
+      if (input.addressId) {
+        const saved = await this.prisma.address.findFirst({ where: { id: input.addressId, userId: user.id } });
+        if (!saved) throw bad("address_not_found");
+        address = addressSnapshot.parse(saved);
+      } else if (input.address) address = input.address;
+      else throw bad("address_required");
+    }
+    const km = address ? distanceKm(store, address) : 0;
+
+    let promo: Promo | null = null;
+    if (input.promoCode) {
+      promo = await this.prisma.promo.findUnique({ where: { code: input.promoCode } });
+      if (!promo || !promo.active) throw bad("promo_not_found");
+      if (promo.weekday != null && weekdayIn(store.city.timezone) !== promo.weekday) throw bad("promo_not_today");
+    }
+    const pricingPromo: PricingPromo | undefined = !promo
+      ? undefined
+      : promo.kind === "free_delivery"
+        ? { kind: "free_delivery" }
+        : { kind: "percent", percent: promo.percent, maxDiscount: promo.maxDiscount };
+
+    const price = priceOrder({
+      subtotal, distanceKm: km, mode: input.fulfillment, storeFreeDelivery: store.freeDelivery,
+      minOrder: store.minOrder, tip: input.tip, promo: pricingPromo,
+    });
+    if (input.changeFrom != null && input.changeFrom < price.total) throw bad("change_from_less_than_total");
+    if (input.scheduledFor) {
+      const ms = input.scheduledFor.getTime() - Date.now();
+      if (ms < 30 * 60_000 || ms > MAX_SCHEDULE_HOURS * 3600_000) throw bad("invalid_schedule_time");
+    }
+    return { store, lines, address, distanceKm: km, price, promo };
+  }
+
+  async create(user: User, input: OrderInput) {
+    const q = await this.quote(user, input);
+    if (q.price.belowMinimumBy > 0) throw bad("below_minimum_order", { missing: q.price.belowMinimumBy });
+    const status = initialOrderStatus(input.payment);
+    return this.prisma.order.create({
+      data: {
+        customerId: user.id, storeId: q.store.id, cityId: q.store.cityId, currency: q.store.city.currency, status,
+        fulfillment: input.fulfillment, deliveryMode: q.store.deliveryMode, payment: input.payment,
+        scheduledFor: input.scheduledFor, address: q.address ?? undefined, leaveAtDoor: input.leaveAtDoor,
+        replacePolicy: input.replacePolicy, comment: input.comment, changeFrom: input.changeFrom,
+        promoCode: q.promo?.code, subtotal: q.price.subtotal, deliveryFee: q.price.deliveryFee,
+        serviceFee: q.price.serviceFee, discount: q.price.discount, tip: q.price.tip, total: q.price.total,
+        distanceKm: q.distanceKm,
+        items: {
+          create: q.lines.map((l) => ({
+            menuItemId: l.item.id, name: l.item.name as Prisma.InputJsonValue, unit: l.item.unit,
+            unitPrice: l.item.price, quantity: l.quantity, lineTotal: l.lineTotal,
+          })),
+        },
+        events: { create: { to: status, actor: "customer", actorUserId: user.id } },
+      },
+      include: orderInclude,
+    });
+  }
+
+  // ---------- reading ----------
+
+  listForCustomer(user: User) {
+    return this.prisma.order.findMany({ where: { customerId: user.id }, orderBy: { createdAt: "desc" }, include: orderInclude, take: 100 });
+  }
+
+  async getVisible(user: User, id: string) {
+    const order = await this.prisma.order.findUnique({ where: { id }, include: { ...orderInclude, courier: { include: { user: { select: { name: true } } } } } });
+    if (!order) throw notFound("order_not_found");
+    const allowed =
+      user.role === "admin" ||
+      order.customerId === user.id ||
+      order.courierId === user.id ||
+      (await this.isStaff(user.id, order.storeId));
+    if (!allowed) throw notFound("order_not_found");
+    return order;
+  }
+
+  // ---------- transitions ----------
+
+  async isStaff(userId: string, storeId: string): Promise<boolean> {
+    return !!(await this.prisma.storeStaff.findUnique({ where: { userId_storeId: { userId, storeId } } }));
+  }
+
+  async assertStaff(user: User, storeId: string) {
+    if (user.role !== "admin" && !(await this.isStaff(user.id, storeId))) throw forbidden("not_store_staff");
+  }
+
+  private async load(id: string): Promise<Order> {
+    const o = await this.prisma.order.findUnique({ where: { id } });
+    if (!o) throw notFound("order_not_found");
+    return o;
+  }
+
+  /**
+   * Move an order to `to`. The update is conditional on the current status, so two people pressing
+   * buttons at once cannot both win. Delivery writes the settlement ledger in the same transaction.
+   */
+  private async move(order: Order, to: OrderStatus, actor: Actor, user: User, extra: Prisma.OrderUpdateManyMutationInput = {}) {
+    const as: Actor = user.role === "admin" ? "admin" : actor;
+    if (!canTransition(order.status, to, as, order.fulfillment)) throw bad("invalid_transition", { from: order.status, to });
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.order.updateMany({ where: { id: order.id, status: order.status }, data: { ...extra, status: to } });
+      if (!count) throw bad("order_changed_concurrently");
+      await tx.orderEvent.create({ data: { orderId: order.id, from: order.status, to, actor: as, actorUserId: user.id } });
+      if (to === "delivered") await this.writeLedger(tx, order);
+      return tx.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
+    });
+  }
+
+  private async writeLedger(tx: Prisma.TransactionClient, order: Order) {
+    const partner = await tx.partner.findFirstOrThrow({ where: { stores: { some: { id: order.storeId } } } });
+    const entries = settle({
+      payment: order.payment, fulfillment: order.fulfillment, deliveryMode: order.deliveryMode,
+      subtotal: order.subtotal, deliveryFee: order.deliveryFee, serviceFee: order.serviceFee,
+      discount: order.discount, tip: order.tip, commissionPercent: partner.commissionPercent,
+    });
+    const idOf = (p: "courier" | "store" | "platform") => (p === "courier" ? order.courierId : p === "store" ? order.storeId : null);
+    await tx.ledgerEntry.createMany({
+      data: entries.map((e) => ({
+        orderId: order.id, currency: order.currency, fromParty: e.from, fromId: idOf(e.from),
+        toParty: e.to, toId: idOf(e.to), amount: e.amount, reason: e.reason,
+      })),
+    });
+  }
+
+  // customer
+  async cancelByCustomer(user: User, id: string, reason: string) {
+    const o = await this.load(id);
+    if (o.customerId !== user.id && user.role !== "admin") throw notFound("order_not_found");
+    return this.move(o, "cancelled", "customer", user, { cancelReason: reason });
+  }
+
+  async rate(user: User, id: string, r: { food: number; courier?: number; tags: string[]; comment: string }) {
+    const o = await this.load(id);
+    if (o.customerId !== user.id) throw notFound("order_not_found");
+    if (o.status !== "delivered") throw bad("order_not_delivered");
+    if (await this.prisma.rating.findUnique({ where: { orderId: id } })) throw bad("already_rated");
+    return this.prisma.$transaction(async (tx) => {
+      const rating = await tx.rating.create({ data: { orderId: id, ...r } });
+      const s = await tx.store.findUniqueOrThrow({ where: { id: o.storeId } });
+      const n = s.ratingCount + 1;
+      await tx.store.update({ where: { id: s.id }, data: { ratingCount: n, rating: Math.round(((s.rating * s.ratingCount + r.food) / n) * 10) / 10 } });
+      return rating;
+    });
+  }
+
+  // store
+  async storeAction(user: User, id: string, action: "accept" | "reject" | "ready" | "handover", reason?: string) {
+    const o = await this.load(id);
+    await this.assertStaff(user, o.storeId);
+    const to: Record<typeof action, OrderStatus> = { accept: "cooking", reject: "rejected", ready: "ready", handover: "delivered" };
+    return this.move(o, to[action], "store", user, action === "reject" ? { cancelReason: reason ?? "" } : {});
+  }
+
+  async storeCancel(user: User, id: string, reason: string) {
+    const o = await this.load(id);
+    await this.assertStaff(user, o.storeId);
+    return this.move(o, "cancelled", "store", user, { cancelReason: reason });
+  }
+
+  /** Own-delivery stores assign one of their couriers. */
+  async assignOwnCourier(user: User, id: string, courierId: string) {
+    const o = await this.load(id);
+    await this.assertStaff(user, o.storeId);
+    if (o.fulfillment !== "delivery" || o.deliveryMode !== "own") throw bad("not_own_delivery_order");
+    const c = await this.prisma.courier.findUnique({ where: { userId: courierId } });
+    if (!c || c.storeId !== o.storeId || c.status !== "active") throw bad("courier_not_in_store");
+    await this.assertCashCapacity(c.userId, c.cashLimit, o);
+    const { count } = await this.prisma.order.updateMany({
+      where: { id: o.id, courierId: null, status: { in: ["cooking", "ready"] } },
+      data: { courierId },
+    });
+    if (!count) throw bad("order_not_assignable");
+    return this.load(o.id);
+  }
+
+  // courier
+  async courierCashOnHand(courierId: string): Promise<number> {
+    const [ledger, active] = await Promise.all([
+      this.prisma.ledgerEntry.aggregate({
+        where: { fromParty: "courier", fromId: courierId, reason: "cash_collected", handInId: null },
+        _sum: { amount: true },
+      }),
+      this.prisma.order.findMany({ where: { courierId, payment: "cash", status: { in: COURIER_ACTIVE } }, select: { total: true, tip: true } }),
+    ]);
+    return (ledger._sum.amount ?? 0) + active.reduce((a, o) => a + o.total - o.tip, 0);
+  }
+
+  private async assertCashCapacity(courierId: string, cashLimit: number, o: Order) {
+    if (o.payment !== "cash") return;
+    const onHand = await this.courierCashOnHand(courierId);
+    const cur = o.currency;
+    if (!courierCanTakeCashOrder({ amount: onHand, currency: cur }, { amount: o.total - o.tip, currency: cur }, { amount: cashLimit, currency: cur })) {
+      throw bad("courier_cash_limit_reached", { onHand, limit: cashLimit });
+    }
+  }
+
+  async courierAccept(user: User, id: string) {
+    const c = await this.prisma.courier.findUnique({ where: { userId: user.id } });
+    if (!c || c.status !== "active") throw forbidden("courier_not_active");
+    if (!c.online) throw bad("courier_offline");
+    const o = await this.load(id);
+    if (o.fulfillment !== "delivery") throw bad("not_delivery_order");
+    const eligible = o.deliveryMode === "own" ? c.storeId === o.storeId : c.kind === "platform";
+    if (!eligible) throw forbidden("order_not_offered");
+    const busy = await this.prisma.order.count({ where: { courierId: user.id, status: { in: COURIER_ACTIVE } } });
+    if (busy) throw bad("courier_has_active_order");
+    await this.assertCashCapacity(c.userId, c.cashLimit, o);
+    const { count } = await this.prisma.order.updateMany({
+      where: { id, courierId: null, status: { in: ["cooking", "ready"] } },
+      data: { courierId: user.id },
+    });
+    if (!count) throw bad("order_already_taken");
+    return this.load(id);
+  }
+
+  private async assigned(user: User, id: string) {
+    const o = await this.load(id);
+    if (o.courierId !== user.id && user.role !== "admin") throw notFound("order_not_found");
+    return o;
+  }
+
+  async courierArrived(user: User, id: string) {
+    const o = await this.assigned(user, id);
+    if (!["cooking", "ready"].includes(o.status)) throw bad("invalid_transition");
+    return this.prisma.order.update({ where: { id }, data: { courierArrivedAt: new Date() } });
+  }
+
+  async courierPickup(user: User, id: string) {
+    return this.move(await this.assigned(user, id), "picked_up", "courier", user);
+  }
+
+  async courierDeliver(user: User, id: string) {
+    return this.move(await this.assigned(user, id), "delivered", "courier", user);
+  }
+
+  async courierFail(user: User, id: string, reason: string) {
+    return this.move(await this.assigned(user, id), "failed_delivery", "courier", user, { cancelReason: reason });
+  }
+
+  /** Orders a courier may accept now: accepted by the store, unassigned, nearest first. */
+  async offers(user: User) {
+    const c = await this.prisma.courier.findUnique({ where: { userId: user.id } });
+    if (!c || c.status !== "active" || !c.online) return [];
+    const orders = await this.prisma.order.findMany({
+      where: {
+        fulfillment: "delivery",
+        courierId: null,
+        status: { in: ["cooking", "ready"] },
+        ...(c.kind === "store" ? { storeId: c.storeId ?? "-", deliveryMode: "own" } : { deliveryMode: "platform" }),
+      },
+      include: { store: true, items: true },
+      orderBy: { createdAt: "asc" },
+      take: 50,
+    });
+    const here = c.lat != null && c.lng != null ? { lat: c.lat, lng: c.lng } : null;
+    return orders
+      .map((o) => ({ ...o, distanceToStoreKm: here ? distanceKm(here, o.store) : null }))
+      .sort((a, b) => (a.distanceToStoreKm ?? 0) - (b.distanceToStoreKm ?? 0));
+  }
+}

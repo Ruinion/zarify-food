@@ -1,0 +1,21 @@
+import { Global, Module } from "@nestjs/common";
+import { AdminController } from "./admin/admin.controller";
+import { AuthModule } from "./auth/auth.module";
+import { CatalogController } from "./catalog/catalog.controller";
+import { PrismaService } from "./common/prisma.service";
+import { CourierController } from "./courier/courier.controller";
+import { CashService } from "./orders/cash.service";
+import { OrdersController } from "./orders/orders.controller";
+import { OrdersService } from "./orders/orders.service";
+import { StoreController } from "./store/store.controller";
+
+@Global()
+@Module({ providers: [PrismaService], exports: [PrismaService] })
+class PrismaModule {}
+
+@Module({
+  imports: [PrismaModule, AuthModule],
+  controllers: [CatalogController, OrdersController, StoreController, CourierController, AdminController],
+  providers: [OrdersService, CashService],
+})
+export class AppModule {}

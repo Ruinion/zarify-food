@@ -1,0 +1,120 @@
+import { Body, Controller, Delete, Get, Param, Post, Query } from "@nestjs/common";
+import type { User } from "@prisma/client";
+import { deliveryFee } from "@zarify/shared";
+import { z } from "zod";
+import { Auth, CurrentUser } from "../auth/auth.guard";
+import { distanceKm } from "../common/geo";
+import { notFound, parse } from "../common/http";
+import { PrismaService } from "../common/prisma.service";
+
+/** Delivery ETA window in minutes, as in the prototype: 15 + 6 min/km, 10-minute window. */
+export function etaMinutes(km: number): [number, number] {
+  const a = Math.round(15 + km * 6);
+  return [a, a + 10];
+}
+
+const listQuery = z.object({
+  city: z.string().default("samarkand"),
+  type: z.enum(["restaurant", "shop"]).optional(),
+  tag: z.string().optional(),
+  q: z.string().trim().optional(),
+  lat: z.coerce.number().optional(),
+  lng: z.coerce.number().optional(),
+  sort: z.enum(["rec", "rating", "time", "price"]).default("rec"),
+  freeDelivery: z.coerce.boolean().optional(),
+});
+
+const addressBody = z.object({
+  label: z.string().max(30).default(""),
+  street: z.string().trim().min(1).max(200),
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+  entrance: z.string().max(10).default(""),
+  floor: z.string().max(10).default(""),
+  flat: z.string().max(10).default(""),
+  intercom: z.string().max(20).default(""),
+  comment: z.string().max(300).default(""),
+});
+
+@Controller()
+export class CatalogController {
+  constructor(private readonly prisma: PrismaService) {}
+
+  @Get("cities")
+  cities() {
+    return this.prisma.city.findMany({ where: { active: true } });
+  }
+
+  @Get("stores")
+  async stores(@Query() query: unknown) {
+    const q = parse(listQuery, query);
+    const city = await this.prisma.city.findUnique({ where: { id: q.city } });
+    if (!city) throw notFound("city_not_found");
+    const from = q.lat != null && q.lng != null ? { lat: q.lat, lng: q.lng } : city;
+    const stores = await this.prisma.store.findMany({
+      where: {
+        cityId: city.id,
+        partner: q.type ? { type: q.type } : undefined,
+        items: q.tag ? { some: { tag: q.tag } } : undefined,
+        freeDelivery: q.freeDelivery || undefined,
+        OR: q.q ? [{ name: { contains: q.q, mode: "insensitive" } }, { items: { some: { name: { path: ["ru"], string_contains: q.q } } } }] : undefined,
+      },
+      include: { partner: { select: { type: true } } },
+    });
+    const out = stores.map((s) => {
+      const km = distanceKm(from, s);
+      return {
+        id: s.id, slug: s.slug, name: s.name, type: s.partner.type, cuisine: s.cuisine, address: s.address,
+        imageUrl: s.imageUrl, rating: s.rating, ratingCount: s.ratingCount, priceLevel: s.priceLevel,
+        minOrder: s.minOrder, freeDelivery: s.freeDelivery, promoText: s.promoText, halal: s.halal, isOpen: s.isOpen,
+        currency: city.currency, distanceKm: km, etaMinutes: etaMinutes(km), deliveryFeeFrom: deliveryFee(0, km, s.freeDelivery),
+      };
+    });
+    const sorters = {
+      rec: () => 0,
+      rating: (a: (typeof out)[0], b: (typeof out)[0]) => b.rating - a.rating,
+      time: (a: (typeof out)[0], b: (typeof out)[0]) => a.distanceKm - b.distanceKm,
+      price: (a: (typeof out)[0], b: (typeof out)[0]) => a.priceLevel - b.priceLevel,
+    };
+    return out.sort((a, b) => Number(b.isOpen) - Number(a.isOpen) || sorters[q.sort](a, b));
+  }
+
+  @Get("stores/:idOrSlug")
+  async store(@Param("idOrSlug") idOrSlug: string) {
+    const store = await this.prisma.store.findFirst({
+      where: { OR: [{ id: idOrSlug }, { slug: idOrSlug }] },
+      include: {
+        city: true,
+        partner: { select: { type: true } },
+        categories: { orderBy: { sort: "asc" }, include: { items: { orderBy: { sort: "asc" } } } },
+      },
+    });
+    if (!store) throw notFound("store_not_found");
+    return store;
+  }
+
+  @Get("promos")
+  promos() {
+    return this.prisma.promo.findMany({ where: { active: true } });
+  }
+
+  @Get("me/addresses")
+  @Auth()
+  addresses(@CurrentUser() user: User) {
+    return this.prisma.address.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" } });
+  }
+
+  @Post("me/addresses")
+  @Auth()
+  addAddress(@CurrentUser() user: User, @Body() body: unknown) {
+    return this.prisma.address.create({ data: { ...parse(addressBody, body), userId: user.id } });
+  }
+
+  @Delete("me/addresses/:id")
+  @Auth()
+  async deleteAddress(@CurrentUser() user: User, @Param("id") id: string) {
+    const { count } = await this.prisma.address.deleteMany({ where: { id, userId: user.id } });
+    if (!count) throw notFound();
+    return { ok: true };
+  }
+}

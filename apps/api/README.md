@@ -1,0 +1,56 @@
+# @zarify/api
+
+NestJS + Prisma + PostgreSQL backend for all Zarify Food apps. Business rules (order flow, pricing,
+cash settlement) live in `@zarify/shared` and are enforced here.
+
+## Run locally
+
+Needs PostgreSQL 16.
+
+```bash
+cp .env.example .env          # edit DATABASE_URL if needed
+pnpm -F @zarify/shared build
+pnpm -F @zarify/api db:deploy # apply migrations
+pnpm -F @zarify/api db:seed   # Samarkand demo catalog from the prototype + demo accounts
+pnpm -F @zarify/api dev       # http://localhost:3000/v1
+```
+
+Sign in: `POST /v1/auth/otp/request {phone}` then `POST /v1/auth/otp/verify {phone, code}`.
+In development the code is `OTP_DEV_CODE` (1234). Demo accounts from the seed:
+
+| Phone | Role |
+|---|---|
+| +998111111111 | admin |
+| +998222222222 | platform courier |
+| +998333333333 | staff of `platan` (platform delivery) and `kyzyl` (own couriers) |
+| +998444444444 | `kyzyl`'s own courier |
+| any other | customer |
+
+## Tests
+
+End-to-end tests run against a separate database (`TEST_DATABASE_URL`, default `zarify_test`), which
+they migrate and truncate. They refuse to run against a database whose name doesn't end in `_test`.
+
+```bash
+pnpm -F @zarify/api test
+```
+
+## Endpoints (v1)
+
+| Area | Endpoints |
+|---|---|
+| Auth | `POST auth/otp/request`, `POST auth/otp/verify`, `GET/PATCH me` |
+| Catalog | `GET cities`, `GET stores?city&type&tag&q&sort&lat&lng`, `GET stores/:idOrSlug`, `GET promos`, `GET/POST/DELETE me/addresses` |
+| Customer orders | `POST orders/quote`, `POST orders`, `GET orders`, `GET orders/:id`, `POST orders/:id/cancel`, `POST orders/:id/rating` |
+| Partner | `GET partner/stores`, `GET partner/stores/:id/orders?tab=new\|work\|ready\|done`, `POST partner/stores/:id/open`, `PATCH partner/stores/:id/items/:itemId` (stop-list), `POST partner/orders/:id/accept\|reject\|ready\|handover\|cancel\|assign`, `GET partner/stores/:id/couriers`, `POST partner/stores/:id/couriers/:courierId/hand-in`, `GET partner/stores/:id/balance` |
+| Courier | `GET courier/me`, `POST courier/online`, `POST courier/location`, `GET courier/offers`, `POST courier/orders/:id/accept\|arrived\|pickup\|deliver\|fail`, `GET courier/earnings` |
+| Admin | `GET admin/orders`, `POST admin/couriers`, `PATCH admin/users/:id`, `POST admin/stores/:id/staff`, `GET admin/couriers/:id/cash`, `POST admin/couriers/:id/hand-in` |
+
+Errors are `{ code, ... }` with a stable `code` (e.g. `store_closed`, `below_minimum_order`,
+`courier_cash_limit_reached`) that the apps translate into ru/fa/uz/en.
+
+## Not done yet
+
+Realtime (WebSocket order status and courier location), push notifications, automatic dispatch
+(offers are a pull list today), store hours enforcement, a real SMS provider, PostGIS and OSRM road
+distance (straight-line distance for now), admin zones/tariffs editing, chat.
