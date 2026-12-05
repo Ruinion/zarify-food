@@ -1,8 +1,8 @@
 # Zarify Food — Product & Engineering Plan
 
 Food and grocery delivery platform: restaurants **and** shops, delivered by **platform couriers** or the **store's own couriers**.
-Payments: **cash on delivery is primary**, **card is secondary** (provider not chosen yet — integration is behind an adapter).
-Languages: **Russian, Farsi (RTL), English**.
+Payments: **cash on delivery is primary**, **card is secondary** (deferred — integration is behind an adapter).
+Languages: **Russian, Farsi (RTL), Uzbek, English**. Currencies: **RUB, USD, UZS, AFN**. Maps: **OpenStreetMap**.
 Launch market (from prototype): **Samarkand, Uzbekistan** — phone `+998`, halal-only venues, Islamic-geometric visual style.
 
 > Status: draft v0.2 — aligned with the interactive prototype [`docs/prototype/ZarifyFood.html`](prototype/ZarifyFood.html) (open in a browser; demo logins: any number = customer, `22 222 22 22` = courier, `33 333 33 33` = partner).
@@ -23,11 +23,11 @@ Launch market (from prototype): **Samarkand, Uzbekistan** — phone `+998`, hala
 ## 2. Tech stack
 
 - **Monorepo**: pnpm workspaces + Turborepo, TypeScript everywhere.
-- **Mobile**: React Native with Expo (EAS Build/Update), Expo Router, TanStack Query, Zustand, `react-native-maps`, Expo Notifications, `expo-location` (background for couriers).
+- **Mobile**: React Native with Expo (EAS Build/Update), Expo Router, TanStack Query, Zustand, MapLibre React Native (OSM tiles), Expo Notifications, `expo-location` (background for couriers).
 - **Web**: Next.js (App Router), Tailwind, shadcn/ui-style components, TanStack Table.
 - **Backend**: NestJS (REST + WebSocket gateway), PostgreSQL + PostGIS, Prisma, Redis (cache, geo index of couriers, queues via BullMQ), S3-compatible storage for images.
 - **Realtime**: Socket.IO for order status and courier location; FCM/APNs push via Expo.
-- **i18n**: i18next with `ru`, `fa`, `en`; RTL via `I18nManager` (mobile) and `dir="rtl"` + logical CSS properties (web). Numbers/dates formatted with `Intl` (Persian digits optional per user setting).
+- **i18n**: i18next with `ru`, `fa`, `uz`, `en`; RTL via `I18nManager` (mobile) and `dir="rtl"` + logical CSS properties (web). Numbers/dates formatted with `Intl` (Persian digits optional per user setting).
 - **Infra**: Docker, CI on GitHub Actions, staging + production environments, Sentry, OpenTelemetry logs.
 
 ```
@@ -43,7 +43,7 @@ packages/
   api-client/      typed client generated from OpenAPI
   ui-mobile/       shared RN components + theme (RTL-aware)
   ui-web/          shared web components
-  i18n/            translations ru/fa/en
+  i18n/            translations ru/fa/uz/en
   config/          eslint, tsconfig, prettier
 ```
 
@@ -76,7 +76,7 @@ cooking/ready ──► cancelled (store/admin)      picked_up ──► failed_
 | Ledger | Courier owes cash to platform (or to store for own couriers) | Platform collects, pays out store |
 
 - `PaymentProvider` interface: `createPayment`, `capture`, `void`, `refund`, `handleWebhook`. Start with a `FakeProvider` for dev; plug in the real acquirer once chosen (candidates depend on country — decide in Phase 0).
-- **Cash risk controls**: courier cash limit (stops new cash orders when reached), cash hand-in flow at hub/admin, daily reconciliation, customer cash-order limit for new/no-show users, OTP-confirmed phone required for cash.
+- **Cash risk controls**: courier cash limit (stops new cash orders when reached), cash hand-in flow (platform couriers → hub/admin; own couriers → store, confirmed by store), daily reconciliation, customer cash-order limit for new/no-show users, OTP-confirmed phone required for cash.
 - Money stored as integer minor units + currency code; never floats.
 
 ### Pricing (prototype defaults, admin-configurable per zone)
@@ -123,19 +123,21 @@ cooking/ready ──► cancelled (store/admin)      picked_up ──► failed_
 | **0. Foundation** | Monorepo, CI, shared domain, design tokens from prototype, i18n+RTL, API skeleton, auth (OTP), DB schema | 2–3 wks |
 | **1. Order loop (cash)** | Catalog, cart, checkout with cash, partner accept/ready, courier dispatch & delivery, tracking, push, admin basics | 6–8 wks |
 | **2. Ops & money** | Partner web full, admin finance, cash ledger & limits, own-couriers mode, reports, ratings | 4–5 wks |
-| **3. Card payments** | Provider integration, holds/capture/refund, payouts | 2–3 wks (after provider chosen) |
+| **3. Card payments** (deferred) | Provider integration, holds/capture/refund, payouts | 2–3 wks once a provider is chosen |
 | **4. Launch** | Store submissions, load tests, security review, pilot city | 2–3 wks |
 | Later | Promos engine, batching, scheduled orders, loyalty, chat, analytics |
 
 ## 6. Decisions & open questions
 
-Decided (from prototype): Samarkand launch · single-venue cart · weight items (kg) for shops · 15% commission · pricing above · halal-only catalog.
+Decided:
+- From prototype: Samarkand launch · single-venue cart · weight items (kg) for shops · 15% commission · pricing above · halal-only catalog.
+- **Languages**: Russian (default/fallback), Farsi (RTL), Uzbek (Latin), English. Menu and catalog text is stored per locale.
+- **Currencies**: RUB, USD, UZS, AFN. Each city/zone has one currency; a store and its orders use the zone's currency; amounts are integer minor units, UZS and AFN display without fractions (`packages/shared/src/currency.ts`).
+- **Card payments**: deferred. Cash only at launch; the `PaymentProvider` interface stays so a provider can be added later without schema changes.
+- **Maps**: OpenStreetMap. Mobile: MapLibre React Native; web: Leaflet/MapLibre GL. For production, use a hosted OSM tile provider or self-hosted tiles, plus self-hosted geocoding (Nominatim/Photon) and routing (OSRM/Valhalla); the public `tile.openstreetmap.org` and Nominatim servers forbid heavy app traffic.
+- **Own-courier cash**: the cash counts on the courier's account; the courier hands it in to the store (store confirms in Partner app/web); then the platform and the store settle (store owes commission + service fee; store keeps the delivery fee). See `packages/shared/src/settlement.ts`.
 
 Open:
-1. **Languages**: prototype offers Russian / O'zbekcha / English, but the brief says Russian / Farsi / English — confirm the set (Uzbek too?).
-2. **Currency**: prototype shows USD; real launch in Uzbekistan would be UZS (no minor units in practice) — confirm.
-3. **Card provider**: for Uzbekistan the usual options are Payme, Click, Uzum Bank (Uzcard/Humo) + Visa/Mastercard via a local acquirer.
-4. **Maps**: prototype uses OpenStreetMap + Nominatim; production needs Google / Yandex / 2GIS (coverage & geocoding quality in Samarkand).
-5. SMS/OTP provider (e.g. Eskiz, Play Mobile).
-6. Own-courier stores: who keeps the cash collected by their couriers — store or platform?
-7. Scheduled orders: how far ahead (prototype: next 8 hours)?
+1. SMS/OTP provider per country.
+2. Scheduled orders: how far ahead (prototype: next 8 hours)?
+3. Which cities beyond Samarkand, and in which order (drives currency and language defaults per zone)?
