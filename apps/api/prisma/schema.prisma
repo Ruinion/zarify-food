@@ -85,7 +85,7 @@ enum ReplacePolicy {
 }
 
 model City {
-  id        String    @id
+  id        String         @id
   name      Json
   currency  Currency
   timezone  String
@@ -93,9 +93,10 @@ model City {
   tariff    Json? // Tariff (packages/shared/src/pricing.ts) in the city's currency; null = DEFAULT_TARIFF
   lat       Float
   lng       Float
-  active    Boolean   @default(true)
+  active    Boolean        @default(true)
   stores    Store[]
   orders    Order[]
+  zones     DeliveryZone[]
   couriers  Courier[]
 }
 
@@ -294,6 +295,8 @@ model Order {
   total            Int
   distanceKm       Float           @default(0)
   courierPay       Int             @default(0) // fixed at delivery from the city tariff; 0 for venue couriers
+  tariff           Json? // the delivery tariff the order was priced with (its zone's or its city's)
+  zoneId           String? // the delivery zone of the address, if the city has zones
   courierId        String?
   courier          Courier?        @relation(fields: [courierId], references: [userId])
   courierArrivedAt DateTime?
@@ -494,4 +497,22 @@ model CannedReply {
   title     String
   body      String
   createdAt DateTime @default(now())
+}
+
+/// An area of a city that gets deliveries. Once a city has an active zone, addresses outside all of them are refused.
+model DeliveryZone {
+  id        String   @id @default(cuid())
+  cityId    String
+  city      City     @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  name      Json // localized
+  /// Corners [{lat, lng}], in order.
+  polygon   Json
+  /// Own tariff (a full Tariff); null: the city's.
+  tariff    Json?
+  active    Boolean  @default(true)
+  /// Where zones overlap, the lowest sort wins.
+  sort      Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([cityId])
 }

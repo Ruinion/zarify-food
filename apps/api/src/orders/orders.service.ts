@@ -18,6 +18,7 @@ import {
 import { z } from "zod";
 import { distanceKm, etaMinutes, weekdayIn } from "../common/geo";
 import { bad, forbidden, notFound } from "../common/http";
+import { deliveryTariffAt } from "../common/zones";
 import { PrismaService } from "../common/prisma.service";
 import { PushService } from "../push/push.service";
 import { RealtimeService } from "../realtime/realtime.service";
@@ -114,6 +115,9 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       else throw bad("address_required");
     }
     const km = address ? distanceKm(store, address) : 0;
+    // The address's delivery zone sets the tariff; outside the city's zones there is no delivery.
+    const zone = address ? await deliveryTariffAt(this.prisma, store.city, address) : { tariff: cityTariff(store.city.tariff as Partial<Tariff> | null), zoneId: null };
+    if (!zone) throw bad("out_of_delivery_zone");
 
     let promo: Promo | null = null;
     if (input.promoCode) {
@@ -129,14 +133,14 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
 
     const price = priceOrder({
       subtotal, distanceKm: km, mode: input.fulfillment, storeFreeDelivery: store.freeDelivery,
-      minOrder: store.minOrder, tip: input.tip, promo: pricingPromo, tariff: cityTariff(store.city.tariff as Partial<Tariff> | null),
+      minOrder: store.minOrder, tip: input.tip, promo: pricingPromo, tariff: zone.tariff,
     });
     if (input.changeFrom != null && input.changeFrom < price.total) throw bad("change_from_less_than_total");
     if (input.scheduledFor) {
       const ms = input.scheduledFor.getTime() - Date.now();
       if (ms < 30 * 60_000 || ms > MAX_SCHEDULE_HOURS * 3600_000) throw bad("invalid_schedule_time");
     }
-    return { store, lines, address, distanceKm: km, price, promo };
+    return { store, lines, address, distanceKm: km, price, promo, tariff: zone.tariff, zoneId: zone.zoneId };
   }
 
   /**
@@ -180,7 +184,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
         replacePolicy: input.replacePolicy, comment: input.comment, changeFrom: input.changeFrom,
         promoCode: q.promo?.code, subtotal: q.price.subtotal, deliveryFee: q.price.deliveryFee,
         serviceFee: q.price.serviceFee, discount: q.price.discount, tip: q.price.tip, total: q.price.total,
-        distanceKm: q.distanceKm,
+        distanceKm: q.distanceKm, tariff: input.fulfillment === "delivery" ? (q.tariff as unknown as Prisma.InputJsonValue) : undefined, zoneId: q.zoneId,
         items: {
           create: q.lines.map((l) => ({
             menuItemId: l.item.id, name: l.item.name as Prisma.InputJsonValue, unit: l.item.unit,
@@ -242,11 +246,12 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     return o;
   }
 
-  /** Pay for the delivery, by the city's tariff, when a Zarify courier made it. */
+  /** Pay for the delivery, by the tariff the order was priced with (older orders: the city's), when a Zarify courier made it. */
   private async courierPayFor(order: Order) {
     if (order.fulfillment !== "delivery" || !order.courierId) return 0;
     const courier = await this.prisma.courier.findUnique({ where: { userId: order.courierId }, select: { kind: true } });
     if (courier?.kind !== "platform") return 0;
+    if (order.tariff) return courierPay(order.distanceKm, cityTariff(order.tariff as Partial<Tariff>));
     const city = await this.prisma.city.findUniqueOrThrow({ where: { id: order.cityId }, select: { tariff: true } });
     return courierPay(order.distanceKm, cityTariff(city.tariff as Partial<Tariff> | null));
   }

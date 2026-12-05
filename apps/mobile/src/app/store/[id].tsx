@@ -13,7 +13,10 @@ import { CartBar, HeartBtn, ItemSheet, qtyLabel, SwapSheet, useCartControls } fr
 
 export default function StoreScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const q = useQuery({ queryKey: ["store", id], queryFn: () => api<StoreDetail>(`/stores/${id}`) });
+  const at = useSettings((s) => s.address);
+  // With the delivery address, the venue comes with that address's zone tariff.
+  const atQ = at ? `?lat=${at.lat}&lng=${at.lng}` : "";
+  const q = useQuery({ queryKey: ["store", id, atQ], queryFn: () => api<StoreDetail>(`/stores/${id}${atQ}`) });
   const { t } = useT();
   if (q.isLoading) return <Loading />;
   if (!q.data) return <Empty emoji="🤷" title={t("common.error")} />;

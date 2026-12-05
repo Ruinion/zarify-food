@@ -6,6 +6,7 @@ const ru = {
     loading: "Загрузка…", error: "Что-то пошло не так", ratings: "оценок", all: "Все",
   },
   home: {
+    outOfZone: "Сюда пока не доставляем", outOfZoneText: "Адрес вне зоны доставки. Заказ можно забрать самому или выбрать другой адрес.", changeAddress: "Другой адрес",
     deliverTo: "Доставка по адресу", chooseAddress: "Укажите адрес доставки", searchPlaceholder: "Плов, самса, Korzinka…",
     restaurants: "Рестораны", shops: "Магазины", allRestaurants: "Все рестораны", shopsNearby: "Магазины рядом",
     fast: "Быстро доставим", nothing: "Ничего не найдено", nothingHint: "Попробуйте убрать фильтры",
@@ -99,6 +100,7 @@ const ru = {
     themes: { registan: "Регистан", emerald: "Изумруд", garnet: "Гранат" },
   },
   errors: {
+    out_of_delivery_zone: "Этот адрес вне зоны доставки — выберите самовывоз или другой адрес",
     generic: "Что-то пошло не так. Попробуйте ещё раз.", network: "Нет связи с сервером", otp_invalid: "Неверный код", otp_expired: "Код устарел, запросите новый",
     rate_limited: "Слишком много запросов. Попробуйте через несколько минут", otp_daily_limit: "Лимит кодов на сегодня исчерпан. Попробуйте завтра", already_has_role: "У вас уже есть другая роль в Zarify", no_pending_application: "Нет заявки на проверке", chat_closed: "Чат закрыт: заказ без курьера или уже завершён", chat_not_found: "Чат не найден", otp_too_soon: "Подождите минуту перед повторной отправкой", store_closed: "Заведение сейчас закрыто", item_unavailable: "Некоторых позиций нет в наличии",
     below_minimum_order: "Сумма меньше минимального заказа", promo_not_found: "Промокод не найден", promo_not_today: "Промокод сегодня не действует",

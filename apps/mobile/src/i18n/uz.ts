@@ -9,6 +9,7 @@ const uz: Dict = {
     loading: "Yuklanmoqda…", error: "Xatolik yuz berdi", ratings: "baho", all: "Hammasi",
   },
   home: {
+    outOfZone: "Bu yerga hozircha yetkazmaymiz", outOfZoneText: "Manzil yetkazish hududidan tashqarida. Buyurtmani o'zingiz olib ketishingiz yoki boshqa manzil tanlashingiz mumkin.", changeAddress: "Boshqa manzil",
     deliverTo: "Yetkazish manzili", chooseAddress: "Yetkazish manzilini tanlang", searchPlaceholder: "Palov, somsa, Korzinka…",
     restaurants: "Restoranlar", shops: "Do'konlar", allRestaurants: "Barcha restoranlar", shopsNearby: "Yaqin do'konlar",
     fast: "Tez yetkazamiz", nothing: "Hech narsa topilmadi", nothingHint: "Filtrlarni olib tashlab ko'ring",
@@ -102,6 +103,7 @@ const uz: Dict = {
     themes: { registan: "Registon", emerald: "Zumrad", garnet: "Anor" },
   },
   errors: {
+    out_of_delivery_zone: "Bu manzil yetkazish hududidan tashqarida — olib ketishni yoki boshqa manzilni tanlang",
     generic: "Xatolik yuz berdi. Qayta urinib ko'ring.", network: "Server bilan aloqa yo'q", otp_invalid: "Noto'g'ri kod", otp_expired: "Kod eskirgan, yangisini so'rang",
     rate_limited: "So'rovlar juda ko'p. Bir necha daqiqadan keyin urinib ko'ring", otp_daily_limit: "Bugungi kodlar limiti tugadi. Ertaga urinib ko'ring", already_has_role: "Sizda Zarify'da boshqa rol bor", no_pending_application: "Ko'rib chiqilayotgan ariza yo'q", chat_closed: "Chat yopiq: kuryer yo'q yoki buyurtma yakunlangan", chat_not_found: "Chat topilmadi", otp_too_soon: "Qayta yuborishdan oldin bir daqiqa kuting", store_closed: "Joy hozir yopiq", item_unavailable: "Ba'zi mahsulotlar mavjud emas",
     below_minimum_order: "Summa minimal buyurtmadan kam", promo_not_found: "Promokod topilmadi", promo_not_today: "Promokod bugun amal qilmaydi",

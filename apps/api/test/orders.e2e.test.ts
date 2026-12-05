@@ -885,3 +885,60 @@ describe("delivery tariffs", () => {
     }
   });
 });
+
+describe("delivery zones", () => {
+  it("delivers only inside a city's zones, at the zone's tariff", async () => {
+    const admin = await login(app, DEMO.admin);
+    const customer = await login(app, "+998905559001");
+    const store = await prisma.store.findFirstOrThrow({ where: { freeDelivery: false, isOpen: true, cityId: "samarkand", deliveryMode: "platform" }, include: { items: { where: { available: true, unit: "pcs" } } } });
+    const item = store.items[0]!;
+    const near = { ...ADDRESS };
+    const far = { ...ADDRESS, street: "Далеко", lat: ADDRESS.lat + 0.2, lng: ADDRESS.lng + 0.2 };
+    const square = (p: { lat: number; lng: number }, d: number) => [
+      { lat: p.lat - d, lng: p.lng - d }, { lat: p.lat - d, lng: p.lng + d }, { lat: p.lat + d, lng: p.lng + d }, { lat: p.lat + d, lng: p.lng - d },
+    ];
+    const zoneTariff = { baseDeliveryFee: 77_00, includedKm: 50, perKmFee: 0, freeDeliveryFrom: 0, serviceFee: 0, courierBasePay: 55_00, courierPerKm: 0 };
+    const order = (address: typeof near) => ({ storeId: store.id, items: [{ menuItemId: item.id, quantity: 20 }], fulfillment: "delivery", payment: "cash", address });
+
+    await customer.post("/v1/admin/cities/samarkand/zones", { name: { ru: "Центр" }, polygon: square(store, 0.05) }).expect(403);
+    expect((await admin.post("/v1/admin/cities/samarkand/zones", { name: { ru: "Центр" }, polygon: square(store, 0.05).slice(0, 2) }).expect(400)).body.code).toBe("validation_error");
+    await admin.post("/v1/admin/cities/nowhere/zones", { name: { ru: "Центр" }, polygon: square(store, 0.05) }).expect(404);
+    const zone = (await admin.post("/v1/admin/cities/samarkand/zones", { name: { ru: "Центр", en: "Centre" }, polygon: square(store, 0.05), tariff: zoneTariff }).expect(201)).body;
+    expect(zone).toMatchObject({ cityId: "samarkand", active: true, sort: 0 });
+
+    // Inside: the zone's tariff. Outside: no delivery, though pickup still works.
+    expect((await customer.post("/v1/orders/quote", order(near)).expect(200)).body.deliveryFee).toBe(77_00);
+    expect((await customer.post("/v1/orders/quote", order(far)).expect(400)).body.code).toBe("out_of_delivery_zone");
+    await customer.post("/v1/orders/quote", { ...order(far), fulfillment: "pickup", address: undefined }).expect(200);
+    const list = async (p: { lat: number; lng: number }) => (await customer.get(`/v1/stores?city=samarkand&lat=${p.lat}&lng=${p.lng}`).expect(200)).body.find((x: { id: string }) => x.id === store.id);
+    expect(await list(near)).toMatchObject({ delivers: true, deliveryFeeFrom: 77_00 });
+    expect((await list(far)).delivers).toBe(false);
+    expect((await customer.get(`/v1/stores/${store.slug}?lat=${far.lat}&lng=${far.lng}`).expect(200)).body.delivers).toBe(false);
+    expect((await customer.get(`/v1/stores/${store.slug}?lat=${near.lat}&lng=${near.lng}`).expect(200)).body.city.tariff.baseDeliveryFee).toBe(77_00);
+
+    // The order keeps the tariff it was priced with.
+    const o = (await customer.post("/v1/orders", order(near)).expect(201)).body;
+    expect(await prisma.order.findUniqueOrThrow({ where: { id: o.id }, select: { tariff: true, zoneId: true } })).toMatchObject({ zoneId: zone.id, tariff: { courierBasePay: 55_00 } });
+    await admin.post(`/v1/admin/orders/${o.id}/cancel`, { reason: "test" }).expect(200);
+
+    // A second zone further out, without its own tariff, takes the city's.
+    const outer = (await admin.post("/v1/admin/cities/samarkand/zones", { name: { ru: "Пригород" }, polygon: square(store, 0.5) }).expect(201)).body;
+    expect(outer.sort).toBe(1);
+    const cityFee = (await customer.post("/v1/orders/quote", order(far)).expect(200)).body.deliveryFee;
+    expect(cityFee).not.toBe(77_00);
+    // Where zones overlap, the lower sort wins.
+    await admin.patch(`/v1/admin/zones/${outer.id}`, { sort: 0 }).expect(200);
+    await admin.patch(`/v1/admin/zones/${zone.id}`, { sort: 1 }).expect(200);
+    expect((await customer.post("/v1/orders/quote", order(near)).expect(200)).body.deliveryFee).not.toBe(77_00);
+
+    // Switched-off zones don't count: a city with no active zone delivers anywhere.
+    await admin.patch(`/v1/admin/zones/${outer.id}`, { active: false }).expect(200);
+    await admin.patch(`/v1/admin/zones/${zone.id}`, { active: false, tariff: null }).expect(200);
+    await customer.post("/v1/orders/quote", order(far)).expect(200);
+    expect((await admin.get("/v1/admin/cities/samarkand/zones").expect(200)).body.map((z: { id: string; tariff: unknown }) => [z.id, z.tariff])).toEqual([[outer.id, null], [zone.id, null]]);
+    expect((await admin.get(`/v1/admin/audit?entityId=${zone.id}`).expect(200)).body.rows.length).toBeGreaterThan(0);
+    await admin.delete(`/v1/admin/zones/${zone.id}`).expect(200);
+    await admin.delete(`/v1/admin/zones/${zone.id}`).expect(404);
+    await admin.delete(`/v1/admin/zones/${outer.id}`).expect(200);
+  });
+});

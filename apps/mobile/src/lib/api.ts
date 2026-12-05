@@ -48,6 +48,8 @@ export interface StoreCard {
   distanceKm: number;
   etaMinutes: [number, number];
   deliveryFeeFrom: number;
+  /** False when the chosen address is outside every delivery zone of the city (pickup still works). */
+  delivers?: boolean;
 }
 
 export interface MenuItem {

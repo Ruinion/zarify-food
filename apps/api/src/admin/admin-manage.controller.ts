@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, UseInterceptors } from "@nestjs/common";
 import { Currency, Prisma } from "@prisma/client";
 import { ACTIVE_STATUSES, cityTariff, type Tariff } from "@zarify/shared";
 import { z } from "zod";
@@ -31,6 +31,15 @@ const tariff = z.object({
   serviceFee: money,
   courierBasePay: money,
   courierPerKm: money,
+});
+
+/** No defaults: a PATCH changes only what it sends. */
+const zoneBody = z.object({
+  name: localized,
+  polygon: z.array(z.object({ lat, lng })).min(3).max(300),
+  tariff: tariff.nullable(),
+  active: z.boolean(),
+  sort: z.number().int().min(0).max(1000),
 });
 
 const cityBody = z.object({
@@ -103,6 +112,43 @@ export class AdminManageController {
       if (city && city.currency !== b.currency && (await this.prisma.order.count({ where: { cityId: id } }))) throw bad("city_currency_locked");
     }
     return this.prisma.city.update({ where: { id }, data: { ...b, name: b.name ? clean(b.name) : undefined } });
+  }
+
+  // ---------- delivery zones ----------
+
+  @Get("cities/:id/zones")
+  async zones(@Param("id") cityId: string) {
+    if (!(await this.prisma.city.count({ where: { id: cityId } }))) throw notFound("city_not_found");
+    return this.prisma.deliveryZone.findMany({ where: { cityId }, orderBy: [{ sort: "asc" }, { createdAt: "asc" }] });
+  }
+
+  @Post("cities/:id/zones")
+  async addZone(@Param("id") cityId: string, @Body() body: unknown) {
+    const b = parse(zoneBody.extend({ tariff: zoneBody.shape.tariff.default(null), active: zoneBody.shape.active.default(true), sort: zoneBody.shape.sort.optional() }), body);
+    if (!(await this.prisma.city.count({ where: { id: cityId } }))) throw notFound("city_not_found");
+    const last = await this.prisma.deliveryZone.aggregate({ where: { cityId }, _max: { sort: true } });
+    return this.prisma.deliveryZone.create({
+      data: { ...b, cityId, name: clean(b.name), sort: b.sort ?? (last._max.sort ?? -1) + 1, tariff: b.tariff ?? Prisma.DbNull },
+    });
+  }
+
+  @Patch("zones/:id")
+  async updateZone(@Param("id") id: string, @Body() body: unknown) {
+    const b = parse(zoneBody.partial(), body);
+    if (!(await this.prisma.deliveryZone.count({ where: { id } }))) throw notFound("zone_not_found");
+    const { tariff: t, name, ...rest } = b;
+    return this.prisma.deliveryZone.update({
+      where: { id },
+      data: { ...rest, ...(name ? { name: clean(name) } : {}), ...(t === undefined ? {} : { tariff: t ?? Prisma.DbNull }) },
+    });
+  }
+
+  @Delete("zones/:id")
+  @HttpCode(200)
+  async removeZone(@Param("id") id: string) {
+    const { count } = await this.prisma.deliveryZone.deleteMany({ where: { id } });
+    if (!count) throw notFound("zone_not_found");
+    return { ok: true };
   }
 
   // ---------- partners ----------

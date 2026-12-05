@@ -39,6 +39,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Couriers: add, edit, approve, block, city (venue couriers take their venue's), cash limit in the city's currency, accept cash from Zarify couriers.
 - Venues: create (with a new or existing partner and an owner), venue card with photo, open/closed, delivery mode, minimum order, commission, staff, balance with Zarify, record payments, settlement history.
 - Cities: add, edit, switch off; delivery tariff and courier pay per city.
+- Delivery zones per city, drawn on the map: once a city has an active zone, only addresses inside a zone get deliveries (pickup still works; the app says so on the home screen); a zone can have its own tariff, else the city's; where zones overlap, the one higher in the list wins. Orders keep the tariff they were priced with, and the courier is paid by it.
 - Live map per city: online couriers (free, on an order, no fresh position), venues, delivery orders in progress with a line from the venue (red until a courier takes it); refreshes every 10 seconds.
 - Partners: list with their venues, search, add, rename, change type and commission.
 - Users: search by phone or name, filter by role, block.
@@ -65,7 +66,6 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 
 **Next**
 - Object storage (S3-compatible) for uploads once there is more than one API server.
-- Admin web, later: delivery zones (polygons) and per-zone tariffs.
 
 **Server**
 - Real SMS provider; shared rate limits (Redis) once there is more than one API server.

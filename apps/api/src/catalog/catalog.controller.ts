@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { distanceKm, etaMinutes } from "../common/geo";
 import { notFound, parse } from "../common/http";
+import { deliveryTariffAt } from "../common/zones";
 import { PrismaService } from "../common/prisma.service";
 
 
@@ -57,14 +58,16 @@ export class CatalogController {
       },
       include: { partner: { select: { type: true } } },
     });
-    const tariff = cityTariff(city.tariff as Partial<Tariff> | null);
+    // With the customer's point: their delivery zone's tariff, and whether anything delivers there at all.
+    const zone = q.lat != null && q.lng != null ? await deliveryTariffAt(this.prisma, city, { lat: q.lat, lng: q.lng }) : { tariff: cityTariff(city.tariff as Partial<Tariff> | null), zoneId: null };
+    const tariff = zone?.tariff ?? cityTariff(city.tariff as Partial<Tariff> | null);
     const out = stores.map((s) => {
       const km = distanceKm(from, s);
       return {
         id: s.id, slug: s.slug, name: s.name, type: s.partner.type, cuisine: s.cuisine, address: s.address,
         imageUrl: s.imageUrl, rating: s.rating, ratingCount: s.ratingCount, priceLevel: s.priceLevel,
         minOrder: s.minOrder, freeDelivery: s.freeDelivery, promoText: s.promoText, halal: s.halal, isOpen: s.isOpen && isOpenNow(normalizeHours(s.hours), city.timezone),
-        currency: city.currency, distanceKm: km, etaMinutes: etaMinutes(km), deliveryFeeFrom: deliveryFee(0, km, s.freeDelivery, tariff),
+        currency: city.currency, distanceKm: km, etaMinutes: etaMinutes(km), deliveryFeeFrom: deliveryFee(0, km, s.freeDelivery, tariff), delivers: !!zone,
       };
     });
     const sorters = {
@@ -76,8 +79,10 @@ export class CatalogController {
     return out.sort((a, b) => Number(b.isOpen) - Number(a.isOpen) || sorters[q.sort](a, b));
   }
 
+  /** A venue with its menu. With `lat`/`lng` (the delivery address), `city.tariff` is that address's zone tariff and `delivers` says whether the address gets deliveries. */
   @Get("stores/:idOrSlug")
-  async store(@Param("idOrSlug") idOrSlug: string) {
+  async store(@Param("idOrSlug") idOrSlug: string, @Query() query: unknown) {
+    const at = parse(z.object({ lat: z.coerce.number().min(-90).max(90).optional(), lng: z.coerce.number().min(-180).max(180).optional() }), query);
     const store = await this.prisma.store.findFirst({
       where: { OR: [{ id: idOrSlug }, { slug: idOrSlug }] },
       include: {
@@ -88,8 +93,9 @@ export class CatalogController {
     });
     if (!store) throw notFound("store_not_found");
     const hours = normalizeHours(store.hours);
-    const city = { ...store.city, tariff: cityTariff(store.city.tariff as Partial<Tariff> | null) };
-    return { ...store, city, hours, isOpen: store.isOpen && isOpenNow(hours, store.city.timezone) };
+    const zone = at.lat != null && at.lng != null ? await deliveryTariffAt(this.prisma, store.city, { lat: at.lat, lng: at.lng }) : undefined;
+    const city = { ...store.city, tariff: zone?.tariff ?? cityTariff(store.city.tariff as Partial<Tariff> | null) };
+    return { ...store, city, hours, isOpen: store.isOpen && isOpenNow(hours, store.city.timezone), delivers: zone !== null };
   }
 
   @Get("promos")

@@ -235,3 +235,9 @@ label.btn { display: inline-flex; align-items: center; white-space: nowrap; curs
 .map-side li button { display: flex; gap: 8px; width: 100%; text-align: start; background: none; border: 0; border-radius: 8px; padding: 6px 8px; cursor: pointer; font: inherit; color: inherit; }
 .map-side li button:hover { background: var(--bg); }
 .map-side h2 { font-size: 15px; margin: 0 0 8px; }
+.map-layout.wide-side { grid-template-columns: 1fr 400px; }
+@media (max-width: 1100px) { .map-layout.wide-side { grid-template-columns: 1fr; } }
+.zone-list { display: flex; flex-direction: column; gap: 6px; }
+.zone-list li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.zone-list li:last-child { border-bottom: 0; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; }

@@ -8,6 +8,7 @@ const en: Dict = {
     loading: "Loading…", error: "Something went wrong", ratings: "ratings", all: "All",
   },
   home: {
+    outOfZone: "We don't deliver here yet", outOfZoneText: "This address is outside the delivery area. You can pick up your order or choose another address.", changeAddress: "Another address",
     deliverTo: "Deliver to", chooseAddress: "Choose a delivery address", searchPlaceholder: "Plov, somsa, Korzinka…",
     restaurants: "Restaurants", shops: "Shops", allRestaurants: "All restaurants", shopsNearby: "Shops nearby",
     fast: "Fast delivery", nothing: "Nothing found", nothingHint: "Try removing filters",
@@ -101,6 +102,7 @@ const en: Dict = {
     themes: { registan: "Registan", emerald: "Emerald", garnet: "Garnet" },
   },
   errors: {
+    out_of_delivery_zone: "This address is outside the delivery area: choose pickup or another address",
     generic: "Something went wrong. Please try again.", network: "Can't reach the server", otp_invalid: "Wrong code", otp_expired: "The code has expired, request a new one",
     rate_limited: "Too many requests. Try again in a few minutes", otp_daily_limit: "Too many codes today. Try again tomorrow", already_has_role: "You already have another role in Zarify", no_pending_application: "No application is waiting for review", chat_closed: "The chat is closed: no courier yet or the order is finished", chat_not_found: "Chat not found", otp_too_soon: "Wait a minute before requesting again", store_closed: "The venue is closed now", item_unavailable: "Some items are out of stock",
     below_minimum_order: "Below the minimum order", promo_not_found: "Promo code not found", promo_not_today: "This promo code isn't valid today",

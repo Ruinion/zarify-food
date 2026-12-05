@@ -7,7 +7,7 @@ import { ACTIVE_STATUSES } from "@zarify/shared";
 import { api, type City, type Order, type StoreCard as StoreCardT } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useAuth, useSettings } from "../../lib/state";
-import { Card, Chip, Empty, Gradient, Li, Loading, Logo, PatternBg, Photo, Row, Sheet, T, useTheme } from "@zarify/app-kit";
+import { Btn, Card, Chip, Empty, Gradient, Li, Loading, Logo, PatternBg, Photo, Row, Sheet, T, useTheme } from "@zarify/app-kit";
 import { CartBar, StoreCard } from "../../ui/parts";
 
 const CATS: [string, string][] = [["plov", "🍚"], ["shashlik", "🍢"], ["somsa", "🥟"], ["soup", "🍲"], ["burger", "🍔"], ["pizza", "🍕"], ["bake", "🥐"], ["dessert", "🍰"], ["coffee", "☕"], ["iftar", "🌙"]];
@@ -84,6 +84,14 @@ export default function Home() {
               </View>
             </Card>
           </Pressable>
+        ) : null}
+
+        {address && stores.data?.length && stores.data.every((s) => s.delivers === false) ? (
+          <Card style={{ marginTop: 12, backgroundColor: th.newOrderBg }}>
+            <T bold style={{ color: th.newOrderText }}>📍 {t("home.outOfZone")}</T>
+            <T muted size={13} style={{ marginTop: 4 }}>{t("home.outOfZoneText")}</T>
+            <Btn kind="secondary" style={{ marginTop: 10, paddingVertical: 10 }} title={t("home.changeAddress")} onPress={() => router.push("/address")} />
+          </Card>
         ) : null}
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, padding: 16, paddingBottom: 8 }}>

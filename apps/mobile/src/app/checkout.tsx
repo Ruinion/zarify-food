@@ -45,7 +45,8 @@ export default function Checkout() {
   const [promoDraft, setPromoDraft] = useState("");
   const slots = useMemo(() => hourlySlots(), []);
 
-  const store = useQuery({ queryKey: ["store", cart.storeId], queryFn: () => api<StoreDetail>(`/stores/${cart.storeId}`), enabled: !!cart.storeId });
+  const atQ = address ? `?lat=${address.lat}&lng=${address.lng}` : "";
+  const store = useQuery({ queryKey: ["store", cart.storeId, atQ], queryFn: () => api<StoreDetail>(`/stores/${cart.storeId}${atQ}`), enabled: !!cart.storeId });
   const input: OrderInput | null =
     cart.storeId && (mode === "pickup" || address)
       ? {

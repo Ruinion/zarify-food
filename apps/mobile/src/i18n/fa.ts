@@ -9,6 +9,7 @@ const fa: Dict = {
     loading: "در حال بارگذاری…", error: "مشکلی پیش آمد", ratings: "امتیاز", all: "همه",
   },
   home: {
+    outOfZone: "فعلاً به اینجا ارسال نداریم", outOfZoneText: "این نشانی بیرون از محدودهٔ ارسال است. می‌توانید سفارش را خودتان بردارید یا نشانی دیگری انتخاب کنید.", changeAddress: "نشانی دیگر",
     deliverTo: "ارسال به", chooseAddress: "آدرس تحویل را انتخاب کنید", searchPlaceholder: "پلو، سمبوسه، Korzinka…",
     restaurants: "رستوران‌ها", shops: "فروشگاه‌ها", allRestaurants: "همه رستوران‌ها", shopsNearby: "فروشگاه‌های نزدیک",
     fast: "تحویل سریع", nothing: "چیزی پیدا نشد", nothingHint: "فیلترها را بردارید",
@@ -102,6 +103,7 @@ const fa: Dict = {
     themes: { registan: "ریگستان", emerald: "زمرد", garnet: "انار" },
   },
   errors: {
+    out_of_delivery_zone: "این نشانی بیرون از محدودهٔ ارسال است؛ تحویل حضوری یا نشانی دیگری را انتخاب کنید",
     generic: "مشکلی پیش آمد. دوباره تلاش کنید.", network: "اتصال به سرور برقرار نیست", otp_invalid: "کد نادرست است", otp_expired: "کد منقضی شده، کد جدید بگیرید",
     rate_limited: "درخواست‌ها زیاد است. چند دقیقه دیگر دوباره امتحان کنید", otp_daily_limit: "سقف کدهای امروز پر شده است. فردا دوباره امتحان کنید", already_has_role: "شما در زریفای نقش دیگری دارید", no_pending_application: "درخواستی در حال بررسی نیست", chat_closed: "گفتگو بسته است: پیکی تعیین نشده یا سفارش تمام شده است", chat_not_found: "گفتگو پیدا نشد", otp_too_soon: "یک دقیقه صبر کنید و دوباره درخواست دهید", store_closed: "این مکان اکنون بسته است", item_unavailable: "برخی اقلام ناموجودند",
     below_minimum_order: "مبلغ کمتر از حداقل سفارش است", promo_not_found: "کد تخفیف پیدا نشد", promo_not_today: "این کد امروز معتبر نیست",

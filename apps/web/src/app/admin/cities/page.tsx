@@ -1,10 +1,12 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { CURRENCIES, type CurrencyCode, type Tariff } from "@zarify/shared";
+import { CURRENCIES, type CurrencyCode } from "@zarify/shared";
+import { EMPTY_TARIFF, TariffFields, tariffFromDraft, type TariffDraft } from "@/components/tariff-fields";
 import { emptyDraft, fromDraft, LocalizedFields, toDraft } from "@/components/localized";
-import { Badge, Button, Dialog, Empty, ErrorBox, Field, Loading, MoneyInput, Switch } from "@/components/ui";
+import { Badge, Button, Dialog, Empty, ErrorBox, Field, Loading, Switch } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useCities } from "@/lib/queries";
@@ -89,9 +91,14 @@ export default function CitiesPage() {
                     <Switch label={`${loc(c.name)}: ${t("cities.active")}`} checked={c.active} disabled={toggle.isPending} onChange={() => toggle.mutate(c)} />
                   </td>
                   <td className="end">
-                    <Button variant="secondary" onClick={() => setEditing(c)}>
-                      {t("app.edit")}
-                    </Button>
+                    <span className="row gap-8" style={{ justifyContent: "flex-end" }}>
+                      <Link className="btn btn-secondary" href={`/admin/cities/${c.id}/zones`}>
+                        {t("zones.short")}
+                      </Link>
+                      <Button variant="secondary" onClick={() => setEditing(c)}>
+                        {t("app.edit")}
+                      </Button>
+                    </span>
                   </td>
                 </tr>
               ))}
@@ -118,15 +125,13 @@ function CityDialog({ city, onClose }: { city: City | null; onClose: () => void 
     lat: city ? String(city.lat) : "",
     lng: city ? String(city.lng) : "",
   });
-  type Draft = { [K in keyof Tariff]: number | "" };
-  const [tf, setTf] = useState<Draft>(
-    city?.tariff ?? { baseDeliveryFee: "", includedKm: 1.5, perKmFee: "", freeDeliveryFrom: 0, serviceFee: 0, courierBasePay: "", courierPerKm: 0 },
+  const [tf, setTf] = useState<TariffDraft>(
+    city?.tariff ?? EMPTY_TARIFF,
   );
-  const n = (v: number | "") => (v === "" ? 0 : v);
   const save = useMutation({
     mutationFn: () => {
       const body = { name: fromDraft(name), currency: f.currency, timezone: f.timezone.trim(), phoneCode: f.phoneCode.trim(), lat: Number(f.lat), lng: Number(f.lng),
-        tariff: { baseDeliveryFee: n(tf.baseDeliveryFee), includedKm: n(tf.includedKm), perKmFee: n(tf.perKmFee), freeDeliveryFrom: n(tf.freeDeliveryFrom), serviceFee: n(tf.serviceFee), courierBasePay: n(tf.courierBasePay), courierPerKm: n(tf.courierPerKm) } };
+        tariff: tariffFromDraft(tf) };
       return city ? api(`/admin/cities/${city.id}`, { method: "PATCH", body }) : api("/admin/cities", { body: { ...body, id: f.id.trim() } });
     },
     onSuccess: () => {
@@ -182,42 +187,7 @@ function CityDialog({ city, onClose }: { city: City | null; onClose: () => void 
           <p className="muted small" style={{ margin: "0 0 8px" }}>
             {t("cities.tariffHint")}
           </p>
-          <div className="form-row">
-            <Field label={t("cities.baseFee")}>
-              <MoneyInput required value={tf.baseDeliveryFee} onChange={(v) => setTf({ ...tf, baseDeliveryFee: v })} />
-            </Field>
-            <Field label={t("cities.includedKm")}>
-              <input
-                type="number"
-                dir="ltr"
-                min={0}
-                max={50}
-                step={0.1}
-                required
-                value={tf.includedKm}
-                onChange={(e) => setTf({ ...tf, includedKm: e.target.value === "" ? "" : Number(e.target.value) })}
-              />
-            </Field>
-          </div>
-          <div className="form-row">
-            <Field label={t("cities.perKm")}>
-              <MoneyInput required value={tf.perKmFee} onChange={(v) => setTf({ ...tf, perKmFee: v })} />
-            </Field>
-            <Field label={t("cities.serviceFee")} hint={t("cities.serviceFeeHint")}>
-              <MoneyInput value={tf.serviceFee} onChange={(v) => setTf({ ...tf, serviceFee: v })} />
-            </Field>
-          </div>
-          <Field label={t("cities.freeFrom")} hint={t("cities.freeFromHint")}>
-            <MoneyInput value={tf.freeDeliveryFrom} onChange={(v) => setTf({ ...tf, freeDeliveryFrom: v })} />
-          </Field>
-          <div className="form-row">
-            <Field label={t("cities.courierBasePay")} hint={t("cities.courierPayHint")}>
-              <MoneyInput required value={tf.courierBasePay} onChange={(v) => setTf({ ...tf, courierBasePay: v })} />
-            </Field>
-            <Field label={t("cities.courierPerKm")}>
-              <MoneyInput value={tf.courierPerKm} onChange={(v) => setTf({ ...tf, courierPerKm: v })} />
-            </Field>
-          </div>
+          <TariffFields value={tf} onChange={setTf} />
         </fieldset>
         {save.error && <p className="form-error">{error(save.error)}</p>}
         <div className="dialog-foot">

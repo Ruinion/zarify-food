@@ -18,9 +18,10 @@ export default function CartScreen() {
   const cart = useCart();
   const address = useSettings((s) => s.address);
   const signedIn = !!useAuth((s) => s.token);
+  const atQ = address ? `?lat=${address.lat}&lng=${address.lng}` : "";
   const store = useQuery({
-    queryKey: ["store", cart.storeId],
-    queryFn: () => api<StoreDetail>(`/stores/${cart.storeId}`),
+    queryKey: ["store", cart.storeId, atQ],
+    queryFn: () => api<StoreDetail>(`/stores/${cart.storeId}${atQ}`),
     enabled: !!cart.storeId,
   });
   const lines = Object.values(cart.items);
