@@ -1,4 +1,4 @@
-import type { CurrencyCode, LocalizedText, OrderStatus, Tariff } from "@zarify/shared";
+import type { CurrencyCode, LocalizedText, MapClientConfig, OrderStatus, Tariff } from "@zarify/shared";
 
 import { configureApi } from "@zarify/app-kit";
 
@@ -26,6 +26,8 @@ export interface City {
   lng: number;
   /** Delivery prices in the city's currency (defaults filled in by the API). */
   tariff: Tariff;
+  /** How its maps are drawn (provider, tiles, keys). */
+  map?: MapClientConfig;
 }
 
 export interface StoreCard {
@@ -115,6 +117,7 @@ export interface Quote {
 export interface Order {
   id: string;
   number: number;
+  cityId: string;
   status: OrderStatus;
   fulfillment: "delivery" | "pickup";
   currency: CurrencyCode;

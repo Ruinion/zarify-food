@@ -29,6 +29,7 @@ export interface DeliveryAddress {
 export interface CourierOrder {
   id: string;
   number: number;
+  cityId: string;
   status: OrderStatus;
   currency: CurrencyCode;
   payment: "cash" | "card";

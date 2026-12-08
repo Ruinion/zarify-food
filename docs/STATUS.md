@@ -11,7 +11,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 
 **API (NestJS + Prisma + PostgreSQL)**
 - Phone sign-in with SMS code (test code in development; no real SMS provider yet).
-- Maps: OpenStreetMap tiles; address lookup by point and by text through the API (Nominatim, cached, one request a second). Customers see their courier's position only while the order is under way and the position is under 10 minutes old; the rest of the courier's record stays private.
+- Maps: a provider per city, chosen in the admin: OpenStreetMap (raster tiles and Nominatim, which can be self-hosted) or Yandex (JS API v3 and the Yandex Geocoder). Both apps draw maps through one engine (`packages/maps`) and fall back to OSM tiles when Yandex has no key or fails to load. Address lookup by point and by text goes through the API, with the city's provider (Nominatim: cached a week, one request a second; Yandex: cached an hour). Customers see their courier's position only while the order is under way and the position is under 10 minutes old; the rest of the courier's record stays private.
 - Catalog: cities, venues with ETA and delivery fee, menus, promo codes, saved addresses; search in any of the 4 languages.
 - Orders: quote and create (cash; card returns "not available yet"), full status flow for delivery and pickup, cancel rules, rating.
 - Couriers: online/offline, location (in the background on phones with "always" access, until they go offline), offers, accept, arrived, picked up, delivered, failed; cash limit; cash summary; earnings.
@@ -73,7 +73,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Courier documents upload and checks in the admin web; paying couriers out (pay is recorded per delivery, payouts are not tracked yet); bonuses (peak hours, bad weather).
 
 **Mobile**
-- Maps: road routes (OSRM) instead of straight lines. Production needs a paid or own OSM tile server and Nominatim: the public ones allow light use only.
+- Maps: road routes (OSRM) instead of straight lines. Production needs a paid or own OSM tile server and Nominatim (the public ones allow light use only), and for Yandex a commercial licence: its free terms forbid real-time courier tracking and storing geocoder results. Check that the Yandex JS key's referrer restriction works in the phones' map web view. Yandex draws zone names only as shapes (no hover labels yet).
 - Testing on real iOS/Android devices and EAS builds (only the web build was tested here; background location, camera and push need a device). Push notifications need `eas init` (an EAS project id in `app.json`) and, for Android, Firebase credentials in EAS.
 
 **Content and launch**

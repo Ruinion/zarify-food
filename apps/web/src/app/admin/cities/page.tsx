@@ -1,9 +1,9 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { CURRENCIES, type CurrencyCode } from "@zarify/shared";
+import { CURRENCIES, type CurrencyCode, type MapProviderId } from "@zarify/shared";
 import { EMPTY_TARIFF, TariffFields, tariffFromDraft, type TariffDraft } from "@/components/tariff-fields";
 import { emptyDraft, fromDraft, LocalizedFields, toDraft } from "@/components/localized";
 import { Badge, Button, Dialog, Empty, ErrorBox, Field, Loading, Switch } from "@/components/ui";
@@ -62,6 +62,10 @@ export default function CitiesPage() {
                   </td>
                   <td>
                     <Badge tone="info">{c.currency}</Badge>
+                    <div className="muted small" title={t("cities.mapProvider")}>
+                      🗺️ {t(`cities.providers.${c.mapProvider}`)}
+                      {c.map.provider !== c.mapProvider && ` · ${t("cities.providerNoKeys")}`}
+                    </div>
                   </td>
                   <td>
                     <span className="ltr">{c.timezone}</span>
@@ -124,14 +128,16 @@ function CityDialog({ city, onClose }: { city: City | null; onClose: () => void 
     phoneCode: city?.phoneCode ?? "+998",
     lat: city ? String(city.lat) : "",
     lng: city ? String(city.lng) : "",
+    mapProvider: city?.mapProvider ?? ("osm" as MapProviderId),
   });
+  const providers = useQuery({ queryKey: ["admin", "map-providers"], queryFn: () => api<{ id: MapProviderId; maps: boolean; lookup: boolean }[]>("/admin/map-providers") });
   const [tf, setTf] = useState<TariffDraft>(
     city?.tariff ?? EMPTY_TARIFF,
   );
   const save = useMutation({
     mutationFn: () => {
       const body = { name: fromDraft(name), currency: f.currency, timezone: f.timezone.trim(), phoneCode: f.phoneCode.trim(), lat: Number(f.lat), lng: Number(f.lng),
-        tariff: tariffFromDraft(tf) };
+        mapProvider: f.mapProvider, tariff: tariffFromDraft(tf) };
       return city ? api(`/admin/cities/${city.id}`, { method: "PATCH", body }) : api("/admin/cities", { body: { ...body, id: f.id.trim() } });
     },
     onSuccess: () => {
@@ -171,6 +177,16 @@ function CityDialog({ city, onClose }: { city: City | null; onClose: () => void 
         </div>
         <Field label={t("cities.timezone")} hint={t("cities.timezoneHint")}>
           <input dir="ltr" required value={f.timezone} onChange={(e) => setF({ ...f, timezone: e.target.value })} />
+        </Field>
+        <Field label={t("cities.mapProvider")} hint={t("cities.mapProviderHint")}>
+          <select value={f.mapProvider} onChange={(e) => setF({ ...f, mapProvider: e.target.value as MapProviderId })}>
+            {(providers.data ?? [{ id: f.mapProvider, maps: true, lookup: true }]).map((p) => (
+              <option key={p.id} value={p.id}>
+                {t(`cities.providers.${p.id}`)}
+                {!p.maps ? ` · ${t("cities.providerNoKeys")}` : !p.lookup ? ` · ${t("cities.providerNoGeocoder")}` : ""}
+              </option>
+            ))}
+          </select>
         </Field>
         <div className="form-row">
           <Field label={t("cities.lat")}>

@@ -78,6 +78,7 @@ export default function Track() {
           <Card style={{ marginTop: 12, padding: 0, overflow: "hidden" }}>
             <Map
               height={220}
+              city={o.cityId}
               fit
               center={{ lat: o.address.lat, lng: o.address.lng }}
               markers={[

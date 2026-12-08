@@ -94,6 +94,7 @@ export default function CourierOrder() {
         <Card style={{ marginTop: 12, padding: 0, overflow: "hidden" }}>
           <Map
             height={200}
+            city={o.cityId}
             fit
             center={toCustomer && a ? { lat: a.lat, lng: a.lng } : { lat: o.store.lat, lng: o.store.lng }}
             markers={[

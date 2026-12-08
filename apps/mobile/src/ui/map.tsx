@@ -1,16 +1,27 @@
-import { OSM_TILES } from "@zarify/shared";
+import { useQuery } from "@tanstack/react-query";
+import { DEFAULT_MAP_CONFIG, OSM_TILES, type MapClientConfig } from "@zarify/shared";
 import { View, type ViewStyle } from "react-native";
-import OsmMap, { type OsmMapProps } from "./osm-map";
+import { api, type City } from "../lib/api";
+import { useT } from "../lib/i18n";
+import { useSettings } from "../lib/state";
+import MapDom, { type MapDomProps } from "./map-dom";
 
-export type { MapMarker, MapPoint } from "./osm-map";
+export type { MapMarker, MapPoint } from "./map-dom";
 
-const TILE_URL = process.env.EXPO_PUBLIC_TILE_URL || OSM_TILES.url;
+/** Used until the city's config arrives, or when the API sends none (older servers). */
+const FALLBACK: MapClientConfig = { ...DEFAULT_MAP_CONFIG, tiles: { ...OSM_TILES, url: process.env.EXPO_PUBLIC_TILE_URL || OSM_TILES.url } };
 
-/** A map box of a fixed height; see OsmMap. */
-export function Map({ height = 240, style, ...props }: Omit<OsmMapProps, "tileUrl" | "attribution" | "dom"> & { height?: number; style?: ViewStyle }) {
+/** A map box of a fixed height, drawn by the city's map provider (the chosen city unless `city` is given). */
+export function Map({ height = 240, style, city, ...props }: Omit<MapDomProps, "config" | "locale" | "dom"> & { height?: number; style?: ViewStyle; city?: string }) {
+  const chosen = useSettings((s) => s.city);
+  const { locale } = useT();
+  const cities = useQuery({ queryKey: ["cities"], queryFn: () => api<City[]>("/cities") });
+  const id = city ?? chosen;
+  const config = cities.data?.find((c) => c.id === id)?.map ?? FALLBACK;
   return (
     <View style={[{ height, overflow: "hidden" }, style]}>
-      <OsmMap {...props} tileUrl={TILE_URL} attribution={OSM_TILES.attribution} dom={{ style: { flex: 1 }, scrollEnabled: false }} />
+      {/* A new provider means a new map: key by it so the web view starts afresh. */}
+      <MapDom key={config.provider} {...props} config={config} locale={locale} dom={{ style: { flex: 1 }, scrollEnabled: false }} />
     </View>
   );
 }

@@ -1,0 +1,30 @@
+{
+  "name": "@zarify/maps",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Map engines behind one interface (Leaflet for OpenStreetMap tiles, Yandex Maps JS API v3), for the web admin and the app's map web view. Source-only; bundled by each app.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@zarify/shared": "workspace:*",
+    "leaflet": "1.9.4"
+  },
+  "devDependencies": {
+    "@types/leaflet": "^1.9.23",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.0",
+    "@types/react": "~19.3.0",
+    "react": "19.3.0"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./react": "./src/react.tsx"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  }
+}

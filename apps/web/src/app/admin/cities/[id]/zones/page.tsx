@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 import { emptyDraft, fromDraft, LocalizedFields, toDraft } from "@/components/localized";
-import { OsmMap, type Pt } from "@/components/osm-map";
+import { CityMap, type Pt } from "@/components/city-map";
 import { EMPTY_TARIFF, TariffFields, tariffFromDraft, type TariffDraft } from "@/components/tariff-fields";
 import { Badge, Button, Empty, ErrorBox, Loading, Switch } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -80,7 +80,7 @@ export default function ZonesPage() {
       </div>
       <p className="muted small">{list.some((z) => z.active) ? t("zones.hintActive") : t("zones.hintNone")}</p>
       <div className="map-layout wide-side">
-        <OsmMap center={city} zoom={12} polygons={polygons} markers={markers} edit={editing ? { points, onChange: setPoints } : undefined} height="72vh" />
+        <CityMap config={city.map} center={city} zoom={12} polygons={polygons} markers={markers} edit={editing ? { points, onChange: setPoints } : undefined} height="72vh" />
         <aside className="map-side">
           {editing ? (
             <ZoneForm key={editing === "new" ? "new" : editing.id} cityId={id} zone={editing === "new" ? null : editing} points={points} onClose={() => setEditing(null)} />

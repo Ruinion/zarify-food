@@ -22,3 +22,21 @@ export function inPolygon(p: LatLng, polygon: LatLng[]): boolean {
   }
   return inside;
 }
+
+/**
+ * Map providers. A city picks one for its maps and its address lookup together (Yandex's terms
+ * require its lookup results to be shown on a Yandex map).
+ */
+export const MAP_PROVIDERS = ["osm", "yandex"] as const;
+export type MapProviderId = (typeof MAP_PROVIDERS)[number];
+
+/** What an app needs to draw a city's maps. `tiles` is always there: the fallback when another provider can't load. */
+export interface MapClientConfig {
+  provider: MapProviderId;
+  tiles: { url: string; attribution: string; maxZoom: number };
+  /** Yandex Maps JS API v3 key (a browser key, restricted by HTTP referrer). */
+  yandex?: { apiKey: string };
+}
+
+/** Default config: the public OpenStreetMap tiles. */
+export const DEFAULT_MAP_CONFIG: MapClientConfig = { provider: "osm", tiles: { ...OSM_TILES } };

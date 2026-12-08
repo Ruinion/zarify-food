@@ -1,10 +1,10 @@
 "use client";
 
-import { pollMs, type OrderStatus } from "@zarify/shared";
+import { DEFAULT_MAP_CONFIG, pollMs, type OrderStatus } from "@zarify/shared";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { OsmMap, type MapMarker, type Pt } from "@/components/osm-map";
+import { CityMap, type MapMarker, type Pt } from "@/components/city-map";
 import { Empty, ErrorBox, Loading, StatusBadge } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -34,6 +34,7 @@ export default function MapPage() {
     refetchInterval: () => pollMs(10_000),
   });
   const d = q.data;
+  const config = cities.data?.find((c) => c.id === cityId)?.map ?? DEFAULT_MAP_CONFIG;
   const now = Date.now();
   const stale = (at: string | null) => !at || now - new Date(at).getTime() > STALE_MS;
 
@@ -83,7 +84,7 @@ export default function MapPage() {
         <Loading />
       ) : (
         <div className="map-layout">
-          <OsmMap key={d.city.id} center={d.city} zoom={13} markers={layers.markers} lines={layers.lines} focus={focus} height="72vh" />
+          <CityMap key={d.city.id} config={config} center={d.city} zoom={13} markers={layers.markers} lines={layers.lines} focus={focus} height="72vh" />
           <aside className="map-side">
             <section className="card pad">
               <h2>

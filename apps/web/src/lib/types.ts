@@ -1,4 +1,4 @@
-import type { CurrencyCode, LocalizedText, OrderStatus, Tariff, WeeklyHours } from "@zarify/shared";
+import type { CurrencyCode, LocalizedText, MapClientConfig, MapProviderId, OrderStatus, Tariff, WeeklyHours } from "@zarify/shared";
 
 export interface User {
   id: string;
@@ -245,6 +245,10 @@ export interface City {
   lng: number;
   active: boolean;
   tariff: Tariff | null;
+  /** Who draws the city's maps and looks up its addresses. */
+  mapProvider: MapProviderId;
+  /** What the map needs (falls back to OpenStreetMap when the provider has no keys). */
+  map: MapClientConfig;
   _count: { stores: number };
 }
 

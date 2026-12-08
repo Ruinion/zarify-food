@@ -7,6 +7,7 @@ import { ChatController } from "./chat/chat.controller";
 import { ChatService } from "./chat/chat.service";
 import { GeoController } from "./geo/geo.controller";
 import { GeocoderService } from "./geo/geocoder.service";
+import { MapProviders } from "./geo/providers";
 import { FilesController } from "./files/files.controller";
 import { FilesService } from "./files/files.service";
 import { CatalogController } from "./catalog/catalog.controller";
@@ -30,6 +31,6 @@ class PrismaModule {}
 @Module({
   imports: [PrismaModule, AuthModule],
   controllers: [CatalogController, OrdersController, StoreController, PartnerManageController, CourierController, AdminController, PushController, CourierApplyController, ChatController, FilesController, AdminManageController, GeoController],
-  providers: [OrdersService, CashService, RealtimeService, DispatchService, PushService, ChatService, FilesService, AuditInterceptor, GeocoderService],
+  providers: [OrdersService, CashService, RealtimeService, DispatchService, PushService, ChatService, FilesService, AuditInterceptor, GeocoderService, MapProviders],
 })
 export class AppModule {}

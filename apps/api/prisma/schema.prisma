@@ -85,19 +85,21 @@ enum ReplacePolicy {
 }
 
 model City {
-  id        String         @id
-  name      Json
-  currency  Currency
-  timezone  String
-  phoneCode String // e.g. "+998"
-  tariff    Json? // Tariff (packages/shared/src/pricing.ts) in the city's currency; null = DEFAULT_TARIFF
-  lat       Float
-  lng       Float
-  active    Boolean        @default(true)
-  stores    Store[]
-  orders    Order[]
-  zones     DeliveryZone[]
-  couriers  Courier[]
+  id          String         @id
+  name        Json
+  currency    Currency
+  timezone    String
+  phoneCode   String // e.g. "+998"
+  tariff      Json? // Tariff (packages/shared/src/pricing.ts) in the city's currency; null = DEFAULT_TARIFF
+  lat         Float
+  lng         Float
+  active      Boolean        @default(true)
+  stores      Store[]
+  orders      Order[]
+  zones       DeliveryZone[]
+  /// Who draws this city's maps and looks up its addresses.
+  mapProvider MapProvider    @default(osm)
+  couriers    Courier[]
 }
 
 model User {
@@ -515,4 +517,9 @@ model DeliveryZone {
   createdAt DateTime @default(now())
 
   @@index([cityId])
+}
+
+enum MapProvider {
+  osm // OpenStreetMap: raster tiles (OSM_TILE_URL) and Nominatim (NOMINATIM_URL), public or self-hosted
+  yandex // Yandex Maps JS API v3 and Yandex Geocoder (YANDEX_MAPS_JS_KEY, YANDEX_GEOCODER_KEY); needs Yandex's commercial licence for courier tracking
 }

@@ -6,6 +6,7 @@ import { Auth } from "../auth/auth.guard";
 import { bad, notFound, parse } from "../common/http";
 import { clean, localized } from "../common/localized";
 import { PrismaService } from "../common/prisma.service";
+import { MapProviders } from "../geo/providers";
 import { AuditInterceptor } from "./audit.interceptor";
 
 const phone = z.string().regex(/^\+[1-9]\d{7,14}$/, "phone_invalid");
@@ -52,6 +53,7 @@ const cityBody = z.object({
   lng,
   active: z.boolean(),
   tariff,
+  mapProvider: z.enum(["osm", "yandex"]),
 });
 
 const partnerBody = z.object({
@@ -85,7 +87,10 @@ const newStore = storeProfile.partial().required({ name: true, cuisine: true, ad
 @Auth("admin")
 @UseInterceptors(AuditInterceptor)
 export class AdminManageController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly maps: MapProviders,
+  ) {}
 
   // ---------- cities ----------
 
@@ -93,12 +98,18 @@ export class AdminManageController {
   async cities() {
     const cities = await this.prisma.city.findMany({ orderBy: { id: "asc" }, include: { _count: { select: { stores: true } } } });
     // Fields added to tariffs later get their defaults; a city without a tariff stays null.
-    return cities.map((c) => ({ ...c, tariff: c.tariff ? cityTariff(c.tariff as Partial<Tariff>) : null }));
+    return cities.map((c) => ({ ...c, tariff: c.tariff ? cityTariff(c.tariff as Partial<Tariff>) : null, map: this.maps.client(c.mapProvider) }));
+  }
+
+  /** Which map providers can be chosen for a city, and whether their keys are set (a city on an unset one falls back to osm). */
+  @Get("map-providers")
+  mapProviders() {
+    return (["osm", "yandex"] as const).map((id) => ({ id, ...this.maps.status(id) }));
   }
 
   @Post("cities")
   async addCity(@Body() body: unknown) {
-    const b = parse(cityBody.extend({ active: z.boolean().default(true) }), body);
+    const b = parse(cityBody.extend({ active: z.boolean().default(true), mapProvider: cityBody.shape.mapProvider.default("osm") }), body);
     if (await this.prisma.city.count({ where: { id: b.id } })) throw bad("city_exists");
     return this.prisma.city.create({ data: { ...b, name: clean(b.name) } });
   }

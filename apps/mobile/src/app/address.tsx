@@ -39,7 +39,7 @@ export default function AddressScreen() {
     const n = ++lookup.current;
     setLooking(true);
     try {
-      const r = await api<Place>(`/geo/reverse?lat=${p.lat}&lng=${p.lng}&lang=${locale}`);
+      const r = await api<Place>(`/geo/reverse?lat=${p.lat}&lng=${p.lng}&lang=${locale}${city ? `&city=${city}` : ""}`);
       if (n === lookup.current && r.street) setD((x) => ({ ...x, street: r.street }));
     } catch {
       // No geocoder: the user types the street.

@@ -7,6 +7,7 @@ import { distanceKm, etaMinutes } from "../common/geo";
 import { notFound, parse } from "../common/http";
 import { deliveryTariffAt } from "../common/zones";
 import { PrismaService } from "../common/prisma.service";
+import { MapProviders } from "../geo/providers";
 
 
 const listQuery = z.object({
@@ -34,12 +35,16 @@ const addressBody = z.object({
 
 @Controller()
 export class CatalogController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly maps: MapProviders,
+  ) {}
 
   @Get("cities")
   async cities() {
     const cities = await this.prisma.city.findMany({ where: { active: true } });
-    return cities.map((c) => ({ ...c, tariff: cityTariff(c.tariff as Partial<Tariff> | null) }));
+    // `map` says how the apps draw this city's maps (provider, tiles, keys).
+    return cities.map((c) => ({ ...c, tariff: cityTariff(c.tariff as Partial<Tariff> | null), map: this.maps.client(c.mapProvider) }));
   }
 
   @Get("stores")

@@ -219,7 +219,7 @@ label.btn { display: inline-flex; align-items: center; white-space: nowrap; curs
 .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 4px 12px; font-size: 13px; cursor: pointer; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip:hover { border-color: var(--primary); color: var(--primary); }
 .threads-col { min-width: 0; }
-.osm-map { width: 100%; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #e8e4dc; z-index: 0; }
+.osm-map { position: relative; width: 100%; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #e8e4dc; z-index: 0; }
 .osm-map.loading { height: 480px; }
 .osm-map.editing { cursor: crosshair; }
 .zf-marker { display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,.3); font-size: 18px; }
