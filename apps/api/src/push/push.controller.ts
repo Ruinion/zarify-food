@@ -6,7 +6,7 @@ import { parse } from "../common/http";
 import { PushService } from "./push.service";
 
 /** Expo push tokens look like ExponentPushToken[...] (or ExpoPushToken[...]). */
-const token = z.string().regex(/^Expo(nent)?PushToken\[[^\]]+\]$/, "not an Expo push token");
+const token = z.string().regex(/^Expo(nent)?PushToken\[[^\]]+\]$/, "push_token_invalid");
 
 @Controller("me/push-token")
 @Auth()

@@ -51,7 +51,7 @@ export default function OrderPage() {
                 <li key={i.id}>
                   <span className="grow">{loc(i.name)}</span>
                   <span className="muted num">
-                    {i.unit === "kg" ? `${num(i.quantity)} kg` : `× ${num(i.quantity)}`}
+                    {i.unit === "kg" ? `${num(i.quantity)} ${t("app.kg")}` : `× ${num(i.quantity)}`}
                   </span>
                   <span className="num">{money(i.lineTotal, o.currency)}</span>
                 </li>
@@ -140,7 +140,7 @@ export default function OrderPage() {
               <dt>{o.fulfillment === "delivery" ? t("orders.delivery") : t("orders.pickup")}</dt>
               <dd>
                 {o.fulfillment === "delivery" ? t(`orders.${o.deliveryMode}`) : "—"}
-                {o.distanceKm > 0 && <span className="muted num"> · {num(Math.round(o.distanceKm * 10) / 10)} km</span>}
+                {o.distanceKm > 0 && <span className="muted num"> · {num(Math.round(o.distanceKm * 10) / 10)} {t("app.km")}</span>}
               </dd>
               {a && (
                 <>

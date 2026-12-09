@@ -1,24 +1,24 @@
 # Status
 
-Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
+Updated 2026-12-09. See [PLAN.md](PLAN.md) for the full plan.
 
 ## Done
 
 **Foundation**
 - Monorepo (pnpm + Turborepo), CI on GitHub Actions (Postgres service, typecheck, tests).
-- `packages/shared`: order state machine, pricing and delivery fee, cash rules (change, courier cash limit), settlement ledger, currencies (RUB, USD, UZS, AFN), 4 languages, theme.
+- `packages/shared`: order state machine, pricing and delivery fee, cash rules (change, courier cash limit), settlement ledger, currencies (RUB, USD, UZS, AFN), 6 languages, dates with month names of their own for Uzbek and Tajik (browsers lack them), theme.
 - `packages/app-kit`: shared React Native components, theme, API client, storage.
 
 **API (NestJS + Prisma + PostgreSQL)**
 - Phone sign-in with SMS code (test code in development; no real SMS provider yet).
 - Maps: a provider per city, chosen in the admin: OpenStreetMap (raster tiles and Nominatim, which can be self-hosted) or Yandex (JS API v3 and the Yandex Geocoder). Both apps draw maps through one engine (`packages/maps`) and fall back to OSM tiles when Yandex has no key or fails to load. Address lookup by point and by text goes through the API, with the city's provider (Nominatim: cached a week, one request a second; Yandex: cached an hour). Customers see their courier's position only while the order is under way and the position is under 10 minutes old; the rest of the courier's record stays private.
-- Catalog: cities, venues with ETA and delivery fee, menus, promo codes, saved addresses; search in any of the 4 languages.
+- Catalog: cities, venues with ETA and delivery fee, menus, promo codes, saved addresses; search in any of the 6 languages.
 - Orders: quote and create (cash; card returns "not available yet"), full status flow for delivery and pickup, cancel rules, rating.
 - Couriers: online/offline, location (in the background on phones with "always" access, until they go offline), offers, accept, arrived, picked up, delivered, failed; cash limit; cash summary; earnings.
 - Venue staff: orders by tab, summary, open/closed, stop-list, accept/reject/ready/hand over/cancel, assign own courier, accept cash from own couriers, balance with Zarify.
 - Admin: overview, order search, order details, cancel, assign or remove a courier; couriers (add, approve, block, cash limit, cash hand-in); venues (create a venue with its partner and owner, edit the venue card with photo upload, open/closed, delivery mode, minimum order, commission, staff, settlement payments and history); cities (add, edit, switch off; currency locked once a city has orders) with a delivery tariff per city (base price, included km, price per further km, free-delivery threshold, service fee, courier pay per delivery and per km) used by checkout and shown in the app; a Zarify courier's pay is fixed on the order when it is delivered and shown in their earnings; users (search, filter by role, block); promo codes; an audit log of every admin change.
 - Settlement ledger written on delivery for all cash cases (platform courier, own courier, pickup).
-- Demo data from the prototype in Russian, English, Uzbek and Farsi; demo accounts.
+- Demo data from the prototype in all 6 languages; demo accounts.
 - Opening hours per weekday (with breaks and past-midnight intervals) enforced at checkout and in the venue list, in the venue's time zone.
 - Partner web API: menu editing, hours, staff with roles (owner, manager, cashier), sales report, settlement history.
 - Live updates over WebSocket (`/v1/live`): venues, customers, couriers and admins get a hint as soon as an order, cash or courier position changes, and screens refresh at once; polling stays as a slow fallback.
@@ -30,10 +30,10 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Chat: customer ↔ courier about an order (open while a courier is assigned, then read-only), and support chat for every user, answered from the admin web; live updates, pushes and unread counts.
 - Favourite venues per user.
 - Picture uploads for venues (JPEG, PNG, WebP up to 10 MB, type checked from the file itself; re-encoded on the server: turned upright, scaled to 1600 px at most, metadata such as GPS location removed), stored on the server's disk and served by the API.
-- 22 end-to-end API tests, 29 unit tests (27 shared, 2 API).
+- 26 end-to-end API tests, 30 unit tests (27 shared, 2 API, 1 maps).
 
 **Admin web (Next.js, `apps/web` → `/admin`)**
-- Phone sign-in for admins; Russian, Farsi (right-to-left), Uzbek, English.
+- Phone sign-in for admins; Russian, Farsi (right-to-left), Uzbek, Tajik, Turkish, English.
 - Overview: today by currency, orders in progress, couriers online and awaiting review, open venues, cash held by Zarify couriers.
 - Orders: filters by status and venue, search by number or customer, details with history and settlement, cancel with reason, assign/change/remove courier.
 - Couriers: add, edit, approve, block, city (venue couriers take their venue's), cash limit in the city's currency, accept cash from Zarify couriers.
@@ -50,7 +50,7 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 **Partner web (Next.js, `apps/web` → `/partner`)**
 - Same sign-in page; staff go to their venue, admins can open any venue.
 - Live order board (new, preparing, ready), pre-orders with accept/reject, assign own courier, ready, hand over, cancel; new-order sound and count in the tab title; history.
-- Menu: categories and items in 4 languages, price, weight, unit (piece or kg), photo (upload or link), emoji, order, stop-list.
+- Menu: categories and items in 6 languages, price, weight, unit (piece or kg), photo (upload or link), emoji, order, stop-list.
 - Opening hours per day, several intervals, Friday prayer break, 24/7.
 - Staff: add, change role, remove (owner only). Own couriers and their cash. Reports by day with commission and payout, best sellers, balance with Zarify and its entries.
 
@@ -60,7 +60,12 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Courier: online switch, offers (with a countdown and "skip" for offers made to them alone), active order (venue → customer on a map, call, route, cash and change, delivered or problem), cash to hand in, earnings, profile.
 - Partner: orders by tab with a chime, vibration and banner for new orders, accept/reject, assign own courier, ready, hand over, cancel; stop-list; own couriers and cash; today's figures and settlement; switch venue.
 - Chat with the courier or customer on an order; support screen with answers to common questions and a chat with support (all roles); photos from the camera or gallery in any chat (scaled to 1600 px and re-encoded as JPEG on the phone before upload), also from support on the web.
-- Russian, Farsi (right-to-left, no restart), Uzbek, English.
+- Russian, Farsi (right-to-left, no restart), Uzbek, Tajik, Turkish, English.
+
+**Languages**
+- Russian (the source text and the fallback), Farsi (right-to-left, Persian digits), Uzbek (Latin), Tajik (Cyrillic), Turkish and English, everywhere: the phone app for all roles, the admin and venue web, push notifications, API error messages, address lookups (Yandex answers Tajik readers in Russian: it has no Tajik), the demo catalog, the app's name (iOS and Android) and its iOS permission prompts.
+- Static checks (`packages/i18n-check`, 28 tests in `pnpm test`): every text in every language with the same placeholders; no letters of another script or of a neighbouring language (e.g. Uzbek o‘/g‘ in Turkish, Russian щ/ы in Tajik); no text left as a copy of the Russian or English; every API error code, push text and admin audit action translated; the demo catalog complete; no hardcoded text in the apps' source.
+- End-to-end translation coverage (`e2e/`, Playwright, also on CI): 54 screens (29 in the phone app for customers, couriers and venue staff, 25 in the web panel) × 6 languages = 324 checks, each opening the screen with real data and failing on any text out of its language or any request the API rejects; prints a coverage table.
 
 ## Left
 
@@ -77,10 +82,10 @@ Updated 2026-12-05. See [PLAN.md](PLAN.md) for the full plan.
 - Testing on real iOS/Android devices and EAS builds (only the web build was tested here; background location, camera and push need a device). Push notifications need `eas init` (an EAS project id in `app.json`) and, for Android, Firebase credentials in EAS.
 
 **Content and launch**
-- Native-speaker review of Uzbek and Farsi texts.
+- Native-speaker review of the Uzbek, Farsi, Tajik and Turkish texts and demo menus (written without one; the checks prove every text is there and in the right language, not that it reads well).
 - Real venues, menus and photos; production hosting, monitoring, backups; store listings.
 
 **Open questions**
 - SMS provider; card payment provider.
-- Which cities and currencies at launch.
+- Which cities and currencies at launch (Tajik somoni and Turkish lira are not in the currency list yet).
 - How far ahead customers can schedule orders.

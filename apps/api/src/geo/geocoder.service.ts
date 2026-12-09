@@ -1,5 +1,6 @@
 import { Injectable, ServiceUnavailableException } from "@nestjs/common";
 import type { MapProvider } from "@prisma/client";
+import type { Locale } from "@zarify/shared";
 import { MapProviders } from "./providers";
 
 export interface Place {
@@ -95,7 +96,7 @@ export class GeocoderService {
 
   private yandex(params: Record<string, string>, lang: string) {
     const y = this.providers.yandex;
-    return this.fetchJson<YandexResponse>(`${y.geocoderUrl}/?${new URLSearchParams({ apikey: y.geocoderKey, format: "json", lang: YANDEX_LANGS[lang] ?? "en_US", ...params })}`);
+    return this.fetchJson<YandexResponse>(`${y.geocoderUrl}/?${new URLSearchParams({ apikey: y.geocoderKey, format: "json", lang: YANDEX_LANGS[lang as Locale] ?? "en_US", ...params })}`);
   }
 
   private async yandexReverse(lat: number, lng: number, lang: string) {
@@ -115,7 +116,8 @@ export class GeocoderService {
 type NominatimPlace = { lat: string; lon: string; name?: string; display_name?: string; address?: Record<string, string | undefined> };
 
 /** Yandex has no Persian: Farsi users get Latin-script names. */
-const YANDEX_LANGS: Record<string, string> = { ru: "ru_RU", en: "en_US", uz: "uz_UZ", fa: "en_US" };
+/** Yandex answers in these languages only: Tajik readers get Russian, Farsi readers English. */
+const YANDEX_LANGS: Record<Locale, string> = { ru: "ru_RU", en: "en_US", uz: "uz_UZ", fa: "en_US", tg: "ru_RU", tr: "tr_TR" };
 
 type YandexObject = {
   name?: string;

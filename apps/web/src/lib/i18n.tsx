@@ -1,18 +1,20 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { DEFAULT_LOCALE, LOCALES, formatMoney, isRtl, localize, type CurrencyCode, type Locale, type LocalizedText } from "@zarify/shared";
+import { DEFAULT_LOCALE, LOCALES, formatDate, formatMoney, intlTag, isRtl, localize, type CurrencyCode, type Locale, type LocalizedText } from "@zarify/shared";
 import ru, { type Dict } from "@/i18n/ru";
 import en from "@/i18n/en";
 import uz from "@/i18n/uz";
 import fa from "@/i18n/fa";
+import tg from "@/i18n/tg";
+import tr from "@/i18n/tr";
 import { ApiError } from "./api";
 
-const DICTS: Record<Locale, Dict> = { ru, en, uz, fa };
+export const DICTS: Record<Locale, Dict> = { ru, fa, uz, tg, tr, en };
 const KEY = "zarify-web-locale";
 
-/** BCP 47 tag for Intl: Farsi gets Persian digits, Uzbek Latin script. */
-export const intlLocale = (l: Locale) => (l === "fa" ? "fa-IR" : l === "uz" ? "uz-Latn" : l);
+/** BCP 47 tag for Intl numbers (see `intlTag`). */
+export const intlLocale = intlTag;
 
 type Vars = Record<string, string | number>;
 
@@ -77,8 +79,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       num: (n) => nf.format(n),
       date: (iso, withDate) => {
         const d = new Date(iso);
-        const sameDay = d.toDateString() === today;
-        return d.toLocaleString(tag, sameDay && !withDate ? { hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+        return formatDate(d, locale, { date: withDate || d.toDateString() !== today });
       },
       loc: (text) => (text ? localize(text, locale) : ""),
       error: (e) => {

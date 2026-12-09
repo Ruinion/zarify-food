@@ -5,31 +5,41 @@ import { DEFAULT_LOCALE, isRtl, LOCALES, type Locale, localize, type LocalizedTe
 import en from "../i18n/en";
 import fa from "../i18n/fa";
 import ru from "../i18n/ru";
+import tg from "../i18n/tg";
+import tr from "../i18n/tr";
 import uz from "../i18n/uz";
 import courierEn from "../i18n/courier/en";
 import courierFa from "../i18n/courier/fa";
 import courierRu from "../i18n/courier/ru";
+import courierTg from "../i18n/courier/tg";
+import courierTr from "../i18n/courier/tr";
 import courierUz from "../i18n/courier/uz";
 import partnerEn from "../i18n/partner/en";
 import partnerFa from "../i18n/partner/fa";
 import partnerRu from "../i18n/partner/ru";
+import partnerTg from "../i18n/partner/tg";
+import partnerTr from "../i18n/partner/tr";
 import partnerUz from "../i18n/partner/uz";
+
+/** Every language's texts; each role's section is under its key (e.g. `courier.work.online`). */
+export const DICTS = {
+  ru: { ...ru, courier: courierRu, partner: partnerRu },
+  fa: { ...fa, courier: courierFa, partner: partnerFa },
+  uz: { ...uz, courier: courierUz, partner: partnerUz },
+  tg: { ...tg, courier: courierTg, partner: partnerTg },
+  tr: { ...tr, courier: courierTr, partner: partnerTr },
+  en: { ...en, courier: courierEn, partner: partnerEn },
+} satisfies Record<Locale, unknown>;
 
 export function deviceLocale(): Locale {
   const code = getLocales()[0]?.languageCode ?? "";
-  // Dari/Tajik speakers often have "prs"/"tg"; treat Persian-script variants as Farsi.
+  // Dari speakers often have "prs": Persian script, so Farsi.
   const mapped = code === "prs" ? "fa" : code;
   return (LOCALES as readonly string[]).includes(mapped) ? (mapped as Locale) : DEFAULT_LOCALE;
 }
 
 void i18next.use(initReactI18next).init({
-  // Each role's section has its own texts under its key (e.g. `courier.work.online`).
-  resources: {
-    ru: { translation: { ...ru, courier: courierRu, partner: partnerRu } },
-    en: { translation: { ...en, courier: courierEn, partner: partnerEn } },
-    uz: { translation: { ...uz, courier: courierUz, partner: partnerUz } },
-    fa: { translation: { ...fa, courier: courierFa, partner: partnerFa } },
-  },
+  resources: Object.fromEntries(LOCALES.map((l) => [l, { translation: DICTS[l] }])),
   lng: DEFAULT_LOCALE,
   fallbackLng: "ru",
   interpolation: { escapeValue: false },
@@ -48,7 +58,7 @@ export function useT() {
     rtl: isRtl(locale),
     /** Text alignment for the start of a line. Set explicitly: "auto" follows each text's own script on web and the system language on phones. */
     start: (isRtl(locale) ? "right" : "left") as "right" | "left",
-    /** Pick the current language from a `{ ru, fa?, uz?, en? }` value coming from the API. */
+    /** Pick the current language from a `{ ru, fa?, uz?, tg?, tr?, en? }` value coming from the API. */
     tr: (v: LocalizedText | string | null | undefined) => (v == null ? "" : typeof v === "string" ? v : localize(v, locale)),
   };
 }

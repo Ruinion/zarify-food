@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { Pressable, RefreshControl, ScrollView, View } from "react-native";
-import { ACTIVE_STATUSES, pollMs } from "@zarify/shared";
+import { ACTIVE_STATUSES, formatDate, pollMs } from "@zarify/shared";
 import { api, type Order } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useAuth } from "../../lib/state";
@@ -38,7 +38,7 @@ export default function Orders() {
                   </View>
                 </Row>
                 <T muted size={13} style={{ marginTop: 4 }}>
-                  №{o.number} · {new Date(o.createdAt).toLocaleString(locale === "uz" ? "uz-Latn" : locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · {money(o.total, o.currency)}
+                  №{o.number} · {formatDate(o.createdAt, locale)} · {money(o.total, o.currency)}
                 </T>
                 <T size={14} numberOfLines={2} style={{ marginTop: 6 }}>{o.items.map((i) => tr(i.name)).join(", ")}</T>
                 {done ? (

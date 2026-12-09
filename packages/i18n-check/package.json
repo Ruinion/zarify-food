@@ -1,0 +1,20 @@
+{
+  "name": "@zarify/i18n-check",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Translation coverage: rules every text must pass in every language, and the tests that hold the apps' dictionaries, push notifications, app metadata and sources to them. Source-only.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@zarify/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.0"
+  }
+}

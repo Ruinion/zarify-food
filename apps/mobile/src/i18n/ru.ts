@@ -1,9 +1,10 @@
 const ru = {
   tabs: { home: "Главная", search: "Поиск", cart: "Корзина", orders: "Заказы", profile: "Профиль" },
   common: {
+    zoomIn: "Приблизить", zoomOut: "Отдалить",
     back: "Назад", close: "Закрыть", retry: "Повторить", save: "Сохранить", cancel: "Отмена", min: "мин",
     free: "Бесплатно", halal: "Халяль", noAlcohol: "Без алкоголя", outOfStock: "Нет в наличии", add: "Добавить",
-    loading: "Загрузка…", error: "Что-то пошло не так", ratings: "оценок", all: "Все",
+    loading: "Загрузка…", error: "Что-то пошло не так", ratings: "оценок", all: "Все", kg: "кг", thousands: "{{n}} тыс.",
   },
   home: {
     outOfZone: "Сюда пока не доставляем", outOfZoneText: "Адрес вне зоны доставки. Заказ можно забрать самому или выбрать другой адрес.", changeAddress: "Другой адрес",
@@ -23,7 +24,7 @@ const ru = {
     swapTitle: "Начать новую корзину?", swapText: "Заказ можно оформить только из одного заведения. В корзине уже есть товары из «{{name}}».",
     swapConfirm: "Очистить и добавить", swapKeep: "Оставить как есть", perKg: "/кг", toCart: "В корзину · {{amount}}",
   },
-  search: { placeholder: "Блюда, рестораны, товары", popular: "Часто ищут", places: "Заведения", empty: "Ничего не нашли" },
+  search: { placeholder: "Блюда, рестораны, товары", popular: "Часто ищут", places: "Заведения", empty: "Ничего не нашли", dishes: "Плов|Самса|Шашлык|Лагман|Пицца" },
   cart: {
     title: "Корзина", empty: "Корзина пуста", emptyHint: "Добавьте блюда из ресторана или товары из магазина", choose: "Выбрать",
     clear: "Очистить", addMore: "+ Добавить ещё", items: "Товары", delivery: "Доставка", next: "Далее",
@@ -108,6 +109,7 @@ const ru = {
     card_payments_not_available: "Оплата картой скоро появится",
     courier_offline: "Сначала выйдите на линию", courier_not_active: "Аккаунт курьера не активирован", courier_has_active_order: "Сначала завершите текущий заказ", courier_cash_limit_reached: "Лимит наличных исчерпан: сдайте наличные", order_already_taken: "Заказ уже взял другой курьер", offer_expired: "Время на заказ вышло, он ушёл другому курьеру", order_not_offered: "Этот заказ вам недоступен",
     courier_not_in_store: "Этот курьер не работает в заведении", order_not_assignable: "Курьера уже нельзя назначить на этот заказ", not_own_delivery_order: "Этот заказ доставляет Zarify", amount_mismatch: "Сумма не совпадает с суммой к сдаче", no_open_cash: "Нет наличных к сдаче",
+    phone_invalid: "Неверный номер телефона", city_not_found: "Город не найден", store_not_found: "Заведение не найдено", order_not_found: "Заказ не найден", user_has_other_role: "У пользователя другая роль (курьер или админ)", unauthorized: "Войдите снова", invalid_token: "Войдите снова", role_not_allowed: "Нет доступа", user_blocked: "Пользователь заблокирован", not_found: "Не найдено", not_an_admin: "Вести поддержку может только администратор", file_not_found: "Файл не найден", validation_error: "Проверьте поля", already_exists: "Уже существует", invalid_reference: "Неверная ссылка на запись", not_a_courier: "Вы не курьер Zarify", file_required: "Выберите файл", file_too_large: "Файл больше 10 МБ", file_type_not_allowed: "Можно только JPEG, PNG или WebP", geocoder_unavailable: "Поиск адресов временно недоступен", mixed_currencies: "Наличные в разных валютах", cash_changed_concurrently: "Данные изменились, попробуйте ещё раз", item_not_in_store: "Этой позиции нет в меню заведения", invalid_quantity: "Неверное количество", address_not_found: "Адрес не найден, выберите другой", invalid_schedule_time: "На это время заказать нельзя, выберите другое", not_store_staff: "Вы не сотрудник этого заведения", order_changed_concurrently: "Заказ изменился, попробуйте ещё раз", order_not_delivered: "Заказ ещё не доставлен", already_rated: "Вы уже оценили этот заказ", not_delivery_order: "Это заказ на самовывоз", courier_not_eligible: "Этот курьер не может везти заказ этого заведения", push_token_invalid: "Не удалось включить уведомления", category_not_found: "Категория не найдена", category_not_empty: "Сначала удалите или перенесите блюда из категории", item_not_found: "Позиция не найдена", last_owner: "У заведения должен остаться владелец", range_invalid: "Период — не больше 92 дней",
   },
 };
 export default ru;

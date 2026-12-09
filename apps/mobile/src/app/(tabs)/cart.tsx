@@ -8,12 +8,13 @@ import { distanceKm } from "../../lib/geo";
 import { useT } from "../../lib/i18n";
 import { cartSubtotal, useAuth, useCart, useSettings } from "../../lib/state";
 import { Bar, Btn, Card, Chip, Empty, Hint, Loading, Photo, Row, Stepper, SumRow, T, useMoney, useTheme } from "@zarify/app-kit";
-import { qtyLabel } from "../../ui/parts";
+import { useQtyLabel } from "../../ui/parts";
 
 export default function CartScreen() {
   const th = useTheme();
   const money = useMoney();
-  const { t, tr, locale } = useT();
+  const { t, tr } = useT();
+  const qtyLabel = useQtyLabel();
   const insets = useSafeAreaInsets();
   const cart = useCart();
   const address = useSettings((s) => s.address);
@@ -62,7 +63,7 @@ export default function CartScreen() {
                 <T bold>{money(Math.round(l.price * l.quantity), cur)}</T>
               </View>
               <View style={{ width: 110 }}>
-                <Stepper light qty={l.quantity} label={qtyLabel(l.quantity, l.unit, locale)} onInc={() => cart.add(storeRef, l)} onDec={() => cart.dec(l.menuItemId)} />
+                <Stepper light qty={l.quantity} label={qtyLabel(l.quantity, l.unit)} onInc={() => cart.add(storeRef, l)} onDec={() => cart.dec(l.menuItemId)} />
               </View>
             </Row>
           ))}

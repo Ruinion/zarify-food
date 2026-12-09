@@ -3,6 +3,7 @@ import type { PrismaClient } from "@prisma/client";
 import request from "supertest";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { LOCALES } from "@zarify/shared";
 import { DEMO } from "../prisma/seed";
 import { DispatchService } from "../src/orders/dispatch.service";
 import { PushService } from "../src/push/push.service";
@@ -49,10 +50,10 @@ describe("catalog", () => {
     expect(page.body.categories.length).toBeGreaterThan(3);
   });
 
-  it("has demo texts in all four languages and searches in any of them", async () => {
+  it("has demo texts in every language and searches in any of them", async () => {
     const page = await request(app.getHttpServer()).get("/v1/stores/platan").expect(200);
     const item = page.body.categories[0].items[0];
-    for (const l of ["ru", "en", "uz", "fa"]) {
+    for (const l of LOCALES) {
       expect(item.name[l]).toBeTruthy();
       expect(page.body.address[l]).toBeTruthy();
       expect(page.body.categories[0].name[l]).toBeTruthy();

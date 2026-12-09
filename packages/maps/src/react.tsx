@@ -22,12 +22,14 @@ export type MapViewProps = {
   /** Called when the map stops moving, with its centre (map pickers). */
   onCenter?: (c: Pt) => void;
   zoomControl?: "bottomright" | "topleft";
+  /** Zoom buttons' tooltips in the UI language. */
+  labels?: { zoomIn: string; zoomOut: string };
   className?: string;
   style?: CSSProperties;
 };
 
 /** A map drawn by the city's provider, with the same props whichever it is. */
-export function MapView({ config, center, zoom = 13, locale, markers = [], lines = [], polygons = [], edit, focus, fit, onCenter, zoomControl, className, style }: MapViewProps) {
+export function MapView({ config, center, zoom = 13, locale, markers = [], lines = [], polygons = [], edit, focus, fit, onCenter, zoomControl, labels, className, style }: MapViewProps) {
   const box = useRef<HTMLDivElement>(null);
   const [engine, setEngine] = useState<MapEngine | null>(null);
   const reported = useRef<Pt>(center);
@@ -40,7 +42,7 @@ export function MapView({ config, center, zoom = 13, locale, markers = [], lines
   useEffect(() => {
     let alive = true;
     let made: MapEngine | null = null;
-    void createMap(box.current!, config, { center: reported.current, zoom, zoomControl, locale }).then((e) => {
+    void createMap(box.current!, config, { center: reported.current, zoom, zoomControl, locale, labels }).then((e) => {
       if (!alive) return e.destroy();
       made = e;
       e.onMoveEnd((c) => {
@@ -61,6 +63,10 @@ export function MapView({ config, center, zoom = 13, locale, markers = [], lines
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [configKey]);
+
+  useEffect(() => {
+    if (engine && labels) engine.setLabels(labels);
+  }, [engine, labels?.zoomIn, labels?.zoomOut]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Move when the centre changes from outside (search, "my location", another city), not when it echoes a drag.
   useEffect(() => {

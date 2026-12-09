@@ -1,0 +1,118 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { test as setup } from "@playwright/test";
+import { API } from "../support/env";
+import { FIXTURES, type Fixtures } from "../support/fixtures";
+
+/** Demo accounts of the seed (apps/api/prisma/seed.ts) and customers of this suite. */
+const PHONES = { admin: "+998111111111", courier: "+998222222222", partner: "+998333333333", customer: "+998901110001", other: "+998901110002", applicant: "+998901110003" };
+/**
+ * People's names, in Latin letters and not words of any dictionary, so they read the same in every language
+ * and the text checks can tell them from the app's own words.
+ */
+const NAMES = { customer: "Laylo", other: "Nodira", applicant: "Jasur" };
+const ADDRESS = { street: "Registan 1", lat: 39.6548, lng: 66.9757, entrance: "2", floor: "4", flat: "17" };
+
+async function call<T = any>(path: string, token?: string, body?: unknown, method = body === undefined ? "GET" : "POST"): Promise<T> {
+  const res = await fetch(API + path, {
+    method,
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(`${method} ${path}: ${res.status} ${JSON.stringify(json)}`);
+  return json as T;
+}
+
+/** Sessions of an earlier run, reused while they are valid: a new code can be asked for only once a minute. */
+const SESSIONS = join(dirname(FIXTURES), "sessions.json");
+const sessions: Record<string, string> = existsSync(SESSIONS) ? JSON.parse(readFileSync(SESSIONS, "utf8")) : {};
+
+async function login(phone: string): Promise<string> {
+  const saved = sessions[phone];
+  if (saved && (await call("/me", saved).then(() => true, () => false))) return saved;
+  for (;;) {
+    const sent = await fetch(`${API}/auth/otp/request`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone }) });
+    if (sent.status !== 429) break;
+    await new Promise((r) => setTimeout(r, 5000)); // a code was sent less than a minute ago
+  }
+  return (sessions[phone] = (await call<{ token: string }>("/auth/otp/verify", undefined, { phone, code: "1234" })).token);
+}
+
+type Item = { id: string; name: Record<string, string>; price: number; unit: "pcs" | "kg"; emoji: string; imageUrl: string; weightLabel: unknown; available: boolean };
+type Store = { id: string; name: string; lat: number; lng: number; categories: { items: Item[] }[] };
+
+setup("demo data for every screen", async () => {
+  setup.setTimeout(240_000);
+  const t = Object.fromEntries(await Promise.all(Object.entries(PHONES).map(async ([k, p]) => [k, await login(p)]))) as Record<keyof typeof PHONES, string>;
+  const platan = await call<Store>("/stores/platan");
+  const kyzyl = await call<Store>("/stores/kyzyl");
+  const items = (s: Store) => s.categories.flatMap((c) => c.items).filter((i) => i.available && i.unit === "pcs");
+
+  // Both venues of the partner open around the clock, so orders can be placed at any hour.
+  for (const s of [platan, kyzyl]) {
+    await call(`/partner/stores/${s.id}/hours`, t.partner, { hours: null }, "PUT");
+    await call(`/partner/stores/${s.id}/open`, t.partner, { isOpen: true });
+  }
+
+  for (const k of ["customer", "other", "applicant"] as const) await call("/me", t[k], { name: NAMES[k] }, "PATCH");
+  if (!(await call<unknown[]>("/me/addresses", t.customer)).length) await call("/me/addresses", t.customer, ADDRESS);
+  await call(`/me/favorites/${platan.id}`, t.customer, {}, "PUT");
+
+  const order = (token: string, store: Store, extra: object = {}) =>
+    call<{ id: string }>("/orders", token, { storeId: store.id, items: items(store).slice(0, 2).map((i) => ({ menuItemId: i.id, quantity: 3 })), address: ADDRESS, ...extra });
+  const deliverUpTo = async (id: string, last: "pickup" | "deliver") => {
+    await call(`/partner/orders/${id}/accept`, t.partner, {});
+    await call(`/courier/orders/${id}/accept`, t.courier, {});
+    await call(`/courier/orders/${id}/arrived`, t.courier, {});
+    await call(`/partner/orders/${id}/ready`, t.partner, {});
+    await call(`/courier/orders/${id}/pickup`, t.courier, {});
+    if (last === "deliver") await call(`/courier/orders/${id}/deliver`, t.courier, {});
+  };
+
+  // The platform courier is on the road next to Platan, free, with no cash from earlier runs.
+  await call("/courier/online", t.courier, { online: true });
+  await call("/courier/location", t.courier, { lat: platan.lat, lng: platan.lng });
+  const before = await call<{ userId: string; activeOrder: { id: string } | null }>("/courier/me", t.courier);
+  if (before.activeOrder)
+    for (const [who, step] of [[t.courier, "arrived"], [t.partner, "ready"], [t.courier, "pickup"], [t.courier, "deliver"]] as const)
+      await call(`/${who === t.partner ? "partner" : "courier"}/orders/${before.activeOrder.id}/${step}`, who, {}).catch(() => undefined);
+  const { cashToHandIn } = await call<{ cashToHandIn: number }>("/courier/me", t.courier);
+  if (cashToHandIn > 0) await call(`/admin/couriers/${before.userId}/hand-in`, t.admin, { amount: cashToHandIn });
+  await call(`/admin/couriers/${before.userId}`, t.admin, { cashLimit: 10_000_000 }, "PATCH");
+
+  // A delivered order (to rate) and one on its way, with a chat between the customer and the courier.
+  const delivered = await order(t.customer, platan);
+  await deliverUpTo(delivered.id, "deliver");
+  const active = await order(t.customer, platan, { tip: 100 });
+  await deliverUpTo(active.id, "pickup");
+  await call(`/orders/${active.id}/chat`, t.customer, { body: "👍" });
+  await call(`/orders/${active.id}/chat`, t.courier, { body: "🙂" });
+
+  // The venue board: a new order at Platan, one being cooked for pickup at Kyzyl.
+  await order(t.other, platan);
+  const pickup = await order(t.other, kyzyl, { fulfillment: "pickup", address: undefined });
+  await call(`/partner/orders/${pickup.id}/accept`, t.partner, {});
+
+  // A support conversation and a courier application waiting for review.
+  await call("/me/support", t.customer, { body: "🙏" });
+  const thread = (await call<{ id: string; user: { name: string } }[]>("/admin/support", t.admin)).find((x) => x.user.name === NAMES.customer)!;
+  await call(`/admin/support/${thread.id}`, t.admin, { body: "👌" });
+  if (!(await call<{ status?: string } | null>("/me/courier-application", t.applicant))?.status)
+    await call("/me/courier-application", t.applicant, { name: NAMES.applicant, vehicle: "bike" });
+
+  const people = (await call<{ rows: { name: string | null }[] }>("/admin/users", t.admin)).rows.map((u) => u.name ?? "").filter(Boolean);
+  const fixtures: Fixtures = {
+    tokens: { admin: t.admin, partner: t.partner, courier: t.courier, customer: t.customer },
+    platanId: platan.id,
+    activeOrderId: active.id,
+    deliveredOrderId: delivered.id,
+    supportThreadId: thread.id,
+    address: ADDRESS,
+    cart: { storeId: platan.id, storeName: platan.name, items: items(platan).slice(0, 2).map((i) => ({ menuItemId: i.id, quantity: 1, unit: i.unit, price: i.price, name: i.name, emoji: i.emoji, imageUrl: i.imageUrl, weightLabel: i.weightLabel })) },
+    people: [...new Set([...people, ...Object.values(NAMES)])],
+  };
+  mkdirSync(dirname(FIXTURES), { recursive: true });
+  writeFileSync(FIXTURES, JSON.stringify(fixtures, null, 2));
+  writeFileSync(SESSIONS, JSON.stringify(sessions, null, 2));
+});

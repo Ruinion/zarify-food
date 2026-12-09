@@ -1,0 +1,12 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Zarify Food",
+    "NSLocationWhenInUseUsageDescription": "Zarify Food, teslimat adresini doldurmak ve kuryelere yakındaki siparişleri göstermek için konumunuzu kullanır.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Kurye olarak çevrimiçiyken Zarify Food, müşterilerin geldiğinizi görebilmesi için konumunuzu paylaşır; uygulama arka plandayken de.",
+    "NSPhotoLibraryUsageDescription": "Zarify Food, galerinizdeki fotoğrafları sipariş ve destek sohbetlerinde göndermenizi sağlar.",
+    "NSCameraUsageDescription": "Zarify Food, fotoğraf çekip sipariş ve destek sohbetlerinde göndermenizi sağlar."
+  },
+  "android": {
+    "app_name": "Zarify Food"
+  }
+}

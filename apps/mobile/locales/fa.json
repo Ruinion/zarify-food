@@ -1,0 +1,12 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Zarify Food",
+    "NSLocationWhenInUseUsageDescription": "زریفای فود از موقعیت شما برای پر کردن نشانی تحویل و، برای پیک‌ها، نشان دادن سفارش‌های نزدیک استفاده می‌کند.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "وقتی به‌عنوان پیک آنلاین هستید، زریفای فود موقعیت شما را می‌فرستد تا مشتری‌ها ببینند در راه هستید، حتی وقتی برنامه در پس‌زمینه است.",
+    "NSPhotoLibraryUsageDescription": "زریفای فود به شما امکان می‌دهد عکس‌های گالری را در گفتگوهای سفارش و پشتیبانی بفرستید.",
+    "NSCameraUsageDescription": "زریفای فود به شما امکان می‌دهد عکس بگیرید و آن را در گفتگوهای سفارش و پشتیبانی بفرستید."
+  },
+  "android": {
+    "app_name": "Zarify Food"
+  }
+}

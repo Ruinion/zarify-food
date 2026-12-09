@@ -1,13 +1,19 @@
-import { COLORS, formatMoney, isRtl, type CurrencyCode, type Locale, RADIUS, THEMES, type ThemeName } from "@zarify/shared";
+import { COLORS, formatMoney, intlTag, isRtl, type CurrencyCode, type Locale, RADIUS, THEMES, type ThemeName } from "@zarify/shared";
 import { createContext, type ReactNode, useContext, useMemo } from "react";
 
-type KitValue = { theme: ThemeName; locale: Locale };
-const KitContext = createContext<KitValue>({ theme: "registan", locale: "ru" });
+/** Texts the shared components show, in the app's language (the kit has no dictionary of its own). */
+export type KitLabels = { close: string };
+type KitValue = { theme: ThemeName; locale: Locale; labels: KitLabels };
+const KitContext = createContext<KitValue>({ theme: "registan", locale: "ru", labels: { close: "×" } });
 
-/** Each app passes its current theme and language; the shared components read them from here. */
-export function KitProvider({ theme, locale, children }: KitValue & { children: ReactNode }) {
-  const value = useMemo(() => ({ theme, locale }), [theme, locale]);
+/** Each app passes its current theme, language and the kit's texts; the shared components read them from here. */
+export function KitProvider({ theme, locale, labels, children }: KitValue & { children: ReactNode }) {
+  const value = useMemo(() => ({ theme, locale, labels }), [theme, locale, labels]);
   return <KitContext.Provider value={value}>{children}</KitContext.Provider>;
+}
+
+export function useKitLabels() {
+  return useContext(KitContext).labels;
 }
 
 export function useTheme() {
@@ -27,7 +33,7 @@ export function useDir() {
 }
 
 /** Intl locale tag for dates and numbers (Uzbek in Latin script; Farsi gets Persian digits). */
-export const intlLocale = (l: Locale) => (l === "uz" ? "uz-Latn" : l);
+export const intlLocale = intlTag;
 
 /** Money in the current UI language. */
 export function useMoney() {

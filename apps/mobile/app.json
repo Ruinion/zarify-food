@@ -8,7 +8,10 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "app.zarify.food"
+      "bundleIdentifier": "app.zarify.food",
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -65,6 +68,14 @@
     "scheme": "zarifyfood",
     "experiments": {
       "typedRoutes": true
+    },
+    "locales": {
+      "ru": "./locales/ru.json",
+      "fa": "./locales/fa.json",
+      "uz": "./locales/uz.json",
+      "tg": "./locales/tg.json",
+      "tr": "./locales/tr.json",
+      "en": "./locales/en.json"
     }
   }
 }

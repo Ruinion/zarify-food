@@ -3,7 +3,7 @@
  * plus demo accounts matching the prototype's demo logins. Not for production.
  */
 import { PrismaClient, type Prisma } from "@prisma/client";
-import { DEFAULT_TARIFF, normalizeHours } from "@zarify/shared";
+import { DEFAULT_TARIFF, LOCALES, normalizeHours, type Locale } from "@zarify/shared";
 import data from "./seed-data.json";
 import i18n from "./seed-i18n.json";
 
@@ -20,9 +20,10 @@ export const DEMO = {
   ownCourierStore: "kyzyl",
 };
 
-type L = { en?: string; uz?: string; fa?: string };
+type Other = Exclude<Locale, "ru">;
+type L = Partial<Record<Other, string>>;
 type Text = { ru: string } & L;
-const OTHER = ["en", "uz", "fa"] as const;
+const OTHER = LOCALES.filter((l): l is Other => l !== "ru");
 
 /** Russian source text plus its translations from seed-i18n.json. */
 function text(ru: string, tr: L | undefined): Text {
@@ -54,6 +55,8 @@ export function portion(ru: string): Text | undefined {
     en: per ? `per ${en} ${unit.en}` : `${en} ${unit.en}`,
     uz: per ? `${n} ${unit.uz} uchun` : `${n} ${unit.uz}`,
     fa: faDigits(per ? `هر ${n} ${unit.fa}` : `${n} ${unit.fa}`),
+    tg: per ? `барои ${n} ${unit.tg}` : `${n} ${unit.tg}`,
+    tr: per ? `${n} ${unit.tr} başına` : `${n} ${unit.tr}`,
   };
 }
 
@@ -148,7 +151,9 @@ export async function seed(prisma: PrismaClient) {
   const store = (slug: string) => prisma.store.findUniqueOrThrow({ where: { slug } });
   await prisma.user.upsert({ where: { phone: DEMO.admin }, create: { phone: DEMO.admin, name: "Admin", role: "admin" }, update: {} });
   const courier = await prisma.user.upsert({ where: { phone: DEMO.courier }, create: { phone: DEMO.courier, name: "Azamat", role: "courier" }, update: {} });
-  await prisma.courier.upsert({ where: { userId: courier.id }, create: { userId: courier.id, status: "active", vehicle: "Moped", cityId: c.id }, update: {} });
+  await prisma.courier.upsert({ where: { userId: courier.id }, create: { userId: courier.id, status: "active", vehicle: "scooter", cityId: c.id }, update: {} });
+  // Earlier seeds stored the vehicle as text, which the apps cannot translate.
+  await prisma.courier.updateMany({ where: { userId: courier.id, vehicle: "Moped" }, data: { vehicle: "scooter" } });
   const own = await prisma.user.upsert({ where: { phone: DEMO.ownCourier }, create: { phone: DEMO.ownCourier, name: "Bobur", role: "courier" }, update: {} });
   const ownStore = await store(DEMO.ownCourierStore);
   await prisma.courier.upsert({ where: { userId: own.id }, create: { userId: own.id, kind: "store", storeId: ownStore.id, cityId: ownStore.cityId, status: "active" }, update: {} });

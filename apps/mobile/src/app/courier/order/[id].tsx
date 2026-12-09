@@ -1,5 +1,6 @@
+import { formatDate } from "@zarify/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { api, type ApiError, Btn, Card, Empty, Hint, intlLocale, Li, Loading, PatternBg, Row, Sheet, SumRow, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
+import { api, type ApiError, Btn, Card, Empty, Hint, Li, Loading, PatternBg, Row, Sheet, SumRow, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
@@ -60,7 +61,7 @@ export default function CourierOrder() {
 
   const toCustomer = o.status === "picked_up";
   const cash = o.payment === "cash";
-  const time = (iso: string) => new Date(iso).toLocaleTimeString(intlLocale(locale), { hour: "2-digit", minute: "2-digit" });
+  const time = (iso: string) => formatDate(iso, locale, { date: false });
   const a = o.address;
   const details = a
     ? [a.entrance && t("courier.order.entrance", { v: a.entrance }), a.floor && t("courier.order.floor", { v: a.floor }), a.flat && t("courier.order.flat", { v: a.flat }), a.intercom && t("courier.order.intercom", { v: a.intercom })]

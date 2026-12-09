@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { LOCALES, type Locale } from "@zarify/shared";
+import { isRtl, LOCALE_NAMES, LOCALES, type Locale } from "@zarify/shared";
 import { useI18n } from "@/lib/i18n";
 
 export type LocalizedDraft = Record<Locale, string>;
-export const emptyDraft = (): LocalizedDraft => ({ ru: "", en: "", uz: "", fa: "" });
+export const emptyDraft = (): LocalizedDraft => Object.fromEntries(LOCALES.map((l) => [l, ""])) as LocalizedDraft;
 export const toDraft = (t: Partial<Record<Locale, string>> | null | undefined): LocalizedDraft => ({ ...emptyDraft(), ...(t ?? {}) });
 /** Draft → API value: empty languages dropped; null when Russian (required) is empty too. */
 export const fromDraft = (d: LocalizedDraft) => {
@@ -31,7 +31,7 @@ export function LocalizedFields({ fields, values, onChange }: { fields: FieldDef
       <div className="lang-tabs" role="group">
         {LOCALES.map((l) => (
           <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>
-            {t(`partner.menu.langs.${l}`)}
+            {LOCALE_NAMES[l]}
             {filled(l) && <span className="dot" />}
           </button>
         ))}
@@ -39,7 +39,7 @@ export function LocalizedFields({ fields, values, onChange }: { fields: FieldDef
       {fields.map((f) => {
         const v = values[f.key] ?? emptyDraft();
         const props = {
-          dir: lang === "fa" ? "rtl" : "ltr",
+          dir: isRtl(lang) ? "rtl" : "ltr",
           value: v[lang],
           required: f.required && lang === "ru",
           placeholder: lang !== "ru" && v.ru ? v.ru : undefined,
@@ -50,7 +50,7 @@ export function LocalizedFields({ fields, values, onChange }: { fields: FieldDef
             <span className="field-label">
               {f.label}{" "}
               <span className="muted small" style={{ fontWeight: 400 }}>
-                ({t(`partner.menu.langs.${lang}`)}
+                ({LOCALE_NAMES[lang]}
                 {f.required && lang === "ru" ? `, ${t("partner.menu.required")}` : ""})
               </span>
             </span>

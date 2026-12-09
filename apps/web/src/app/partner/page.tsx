@@ -145,7 +145,7 @@ function OrderCard({ order: o }: { order: PartnerOrder }) {
         {o.items.map((i) => (
           <li key={i.id}>
             {loc(i.name)}{" "}
-            <span className="muted num">{i.unit === "kg" ? `${num(i.quantity)} kg` : `× ${num(i.quantity)}`}</span>
+            <span className="muted num">{i.unit === "kg" ? `${num(i.quantity)} ${t("app.kg")}` : `× ${num(i.quantity)}`}</span>
           </li>
         ))}
       </ul>

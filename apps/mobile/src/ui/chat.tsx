@@ -5,6 +5,7 @@ import * as ImagePicker from "expo-image-picker";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { formatDate } from "@zarify/shared";
 import { api } from "../lib/api";
 import { type ChatMessage, type ChatSide, useUnread } from "../lib/chat";
 import { errorText, useT } from "../lib/i18n";
@@ -49,7 +50,7 @@ export function ChatView({ messages, post, queryKey, closedText, empty }: {
     const id = setTimeout(() => list.current?.scrollToEnd({ animated: false }), 50);
     return () => clearTimeout(id);
   }, [messages.length]);
-  const time = (iso: string) => new Intl.DateTimeFormat(locale === "fa" ? "fa-IR" : locale === "uz" ? "uz-Latn" : locale, { hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+  const time = (iso: string) => formatDate(iso, locale, { date: false });
   // A photo goes with whatever is typed as its caption.
   const pick = async (from: "camera" | "gallery") => {
     setPicking(false);

@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ACTIVE_STATUSES, trackingSteps, pollMs } from "@zarify/shared";
+import { ACTIVE_STATUSES, formatDate, trackingSteps, pollMs } from "@zarify/shared";
 import { api, type ApiError, type Order } from "../../lib/api";
 import { etaWindow } from "../../lib/geo";
 import { errorText, useT } from "../../lib/i18n";
@@ -11,11 +11,13 @@ import { useUnread } from "../../lib/chat";
 import { repeatOrder, statusTitle } from "../../lib/orders";
 import { Btn, Card, Empty, Hint, Li, Loading, Opt, PatternBg, Row, Sheet, SumRow, T, useMoney, useTheme } from "@zarify/app-kit";
 import { Map } from "../../ui/map";
+import { useQtyLabel } from "../../ui/parts";
 
 export default function Track() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const th = useTheme();
   const money = useMoney();
+  const qtyLabel = useQtyLabel();
   const { t, tr, locale, rtl, start } = useT();
   const unread = useUnread().data?.orders ?? {};
   const insets = useSafeAreaInsets();
@@ -50,7 +52,7 @@ export default function Track() {
   const steps = trackingSteps(o.fulfillment);
   const idx = steps.indexOf(o.status);
   const at = (s: string) => o.events.find((e) => e.to === s)?.createdAt;
-  const time = (iso?: string) => (iso ? new Date(iso).toLocaleTimeString(locale === "uz" ? "uz-Latn" : locale, { hour: "2-digit", minute: "2-digit" }) : "");
+  const time = (iso?: string) => (iso ? formatDate(iso, locale, { date: false }) : "");
   const active = ACTIVE_STATUSES.includes(o.status);
   const [etaA] = etaWindow(o.distanceKm);
   const eta = o.scheduledFor ? time(o.scheduledFor) : time(new Date(new Date(o.createdAt).getTime() + (etaA + 8) * 60_000).toISOString());
@@ -125,7 +127,7 @@ export default function Track() {
         <Card>
           <T bold size={17} style={{ marginBottom: 6 }}>{o.store.name} · №{o.number}</T>
           {o.items.map((i) => (
-            <SumRow key={i.id} label={`${tr(i.name)} × ${i.unit === "kg" ? `${i.quantity} kg` : i.quantity}`} value={money(i.lineTotal, o.currency)} />
+            <SumRow key={i.id} label={`${tr(i.name)} × ${qtyLabel(i.quantity, i.unit)}`} value={money(i.lineTotal, o.currency)} />
           ))}
           {o.deliveryFee ? <SumRow label={t("cart.delivery")} value={money(o.deliveryFee, o.currency)} /> : null}
           {o.serviceFee ? <SumRow label={t("checkout.serviceFee")} value={money(o.serviceFee, o.currency)} /> : null}

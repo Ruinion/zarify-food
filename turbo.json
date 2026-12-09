@@ -3,6 +3,7 @@
   "tasks": {
     "build": { "dependsOn": ["^build"], "outputs": ["dist/**", ".next/**"] },
     "test": { "dependsOn": ["^build"] },
+    "@zarify/i18n-check#test": { "dependsOn": ["^build"], "cache": false },
     "typecheck": { "dependsOn": ["^build"] }
   }
 }

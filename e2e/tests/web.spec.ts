@@ -1,0 +1,58 @@
+import type { BrowserContext } from "@playwright/test";
+import type { Locale } from "@zarify/shared";
+import type { Fixtures } from "../support/fixtures";
+import { phoneFor, type Screen, screenTests } from "../support/screens";
+import { dictText } from "../support/texts";
+
+type Role = "guest" | "admin" | "partner";
+
+/** Every page of the web admin and venue panel (apps/web/src/app), with its forms. */
+const SCREENS: Screen<Role>[] = [
+  { name: "Sign in: phone", role: "guest", path: () => "/login", shows: "login.title" },
+  {
+    name: "Sign in: code",
+    role: "guest",
+    path: () => "/login",
+    shows: "login.code",
+    act: async (page, t, locale) => {
+      await page.locator('input[type="tel"]').fill(`+998${phoneFor("90123458", locale)}`);
+      await page.getByRole("button", { name: t("login.getCode") }).click();
+    },
+  },
+  { name: "Admin: summary", role: "admin", path: () => "/admin", shows: "nav.dashboard" },
+  { name: "Admin: live map", role: "admin", path: () => "/admin/map", shows: "map.title" },
+  { name: "Admin: orders", role: "admin", path: () => "/admin/orders", shows: "orders.title" },
+  { name: "Admin: order", role: "admin", path: (f) => `/admin/orders/${f.activeOrderId}`, shows: "orders.items" },
+  { name: "Admin: couriers", role: "admin", path: () => "/admin/couriers", shows: "couriers.title" },
+  { name: "Admin: venues", role: "admin", path: () => "/admin/stores", shows: "stores.title" },
+  { name: "Admin: new venue", role: "admin", path: () => "/admin/stores", shows: "stores.create", act: async (page, t) => page.getByRole("button", { name: t("stores.add") }).click() },
+  { name: "Admin: venue", role: "admin", path: (f) => `/admin/stores/${f.platanId}`, shows: "stores.profile" },
+  { name: "Admin: partners", role: "admin", path: () => "/admin/partners", shows: "partners.title" },
+  { name: "Admin: promo codes", role: "admin", path: () => "/admin/promos", shows: "promos.title" },
+  { name: "Admin: new promo code", role: "admin", path: () => "/admin/promos", shows: "promos.name", act: async (page, t) => page.getByRole("button", { name: t("promos.add") }).click() },
+  { name: "Admin: support", role: "admin", path: () => "/admin/support", shows: "support.title" },
+  { name: "Admin: support conversation", role: "admin", path: () => "/admin/support", shows: "support.send", act: async (page) => page.getByText("Laylo").first().click() },
+  { name: "Admin: users", role: "admin", path: () => "/admin/users", shows: "users.title" },
+  { name: "Admin: audit log", role: "admin", path: () => "/admin/audit", shows: "audit.title" },
+  { name: "Admin: cities", role: "admin", path: () => "/admin/cities", shows: "cities.title" },
+  { name: "Admin: delivery zones", role: "admin", path: () => "/admin/cities/samarkand/zones", shows: "zones.add" },
+  { name: "Venue: orders", role: "partner", path: () => "/partner", shows: "partner.nav.orders" },
+  { name: "Venue: menu", role: "partner", path: () => "/partner/menu", shows: "partner.menu.addCategory" },
+  { name: "Venue: opening hours", role: "partner", path: () => "/partner/hours", shows: "partner.hours.title" },
+  { name: "Venue: staff", role: "partner", path: () => "/partner/staff", shows: "partner.nav.staff" },
+  { name: "Venue: couriers", role: "partner", path: () => "/partner/couriers", shows: "partner.couriers.hint" },
+  { name: "Venue: reports", role: "partner", path: () => "/partner/reports", shows: "partner.reports.today" },
+];
+
+async function signIn(context: BrowserContext, role: Role, locale: Locale, f: Fixtures) {
+  const token = role === "guest" ? null : f.tokens[role];
+  await context.addInitScript(
+    ({ token, locale }) => {
+      localStorage.setItem("zarify-web-locale", locale);
+      if (token) localStorage.setItem("zarify-web-token", token);
+    },
+    { token, locale },
+  );
+}
+
+screenTests("web", SCREENS, signIn, (l) => ["errors.generic", "errors.network"].map((k) => dictText("web", l, k)));

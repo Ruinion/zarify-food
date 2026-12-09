@@ -119,7 +119,7 @@ function Shell({ children }: { children: ReactNode }) {
           <span className="ltr" style={{ opacity: 0.7 }}>
             {user?.name || user?.phone}
           </span>
-          {user?.role === "admin" && <Link href="/admin">Admin</Link>}
+          {user?.role === "admin" && <Link href="/admin">{t("app.adminPanel")}</Link>}
           <select aria-label={t("app.language")} value={locale} onChange={(e) => setLocale(e.target.value as Locale)}>
             {LOCALES.map((l) => (
               <option key={l} value={l}>

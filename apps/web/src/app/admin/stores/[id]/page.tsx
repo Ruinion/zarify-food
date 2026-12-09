@@ -335,7 +335,7 @@ function Balance({ store }: { store: AdminStore }) {
             <MoneyInput value={f.amount} onChange={(v) => setF({ ...f, amount: v })} />
           </Field>
           {currencies.length > 1 && (
-            <Field label="₽ $ so'm ؋">
+            <Field label={t("cities.currency")}>
               <select value={f.currency} onChange={(e) => setF({ ...f, currency: e.target.value as CurrencyCode })}>
                 {currencies.map((c) => (
                   <option key={c}>{c}</option>

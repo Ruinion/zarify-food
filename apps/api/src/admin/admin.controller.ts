@@ -7,12 +7,12 @@ import { bad, notFound, parse } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
 import { CashService } from "../orders/cash.service";
 import { OrdersService } from "../orders/orders.service";
+import { localized } from "../common/localized";
 import { PushService } from "../push/push.service";
 import { AuditInterceptor } from "./audit.interceptor";
 import { RealtimeService } from "../realtime/realtime.service";
 
 const phone = z.string().regex(/^\+\d{7,15}$/, "phone_invalid");
-const localized = z.object({ ru: z.string().min(1), en: z.string().optional(), uz: z.string().optional(), fa: z.string().optional() });
 const ORDER_STATUSES = ["awaiting_payment", "placed", "cooking", "ready", "picked_up", "delivered", "failed_delivery", "rejected", "cancelled"] as const;
 
 /** Admin web: the platform's operators. */

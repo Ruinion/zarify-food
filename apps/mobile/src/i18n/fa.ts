@@ -4,9 +4,10 @@ import type { Dict } from "./ru";
 const fa: Dict = {
   tabs: { home: "خانه", search: "جستجو", cart: "سبد خرید", orders: "سفارش‌ها", profile: "پروفایل" },
   common: {
+    zoomIn: "بزرگ‌نمایی", zoomOut: "کوچک‌نمایی",
     back: "بازگشت", close: "بستن", retry: "تلاش دوباره", save: "ذخیره", cancel: "لغو", min: "دقیقه",
     free: "رایگان", halal: "حلال", noAlcohol: "بدون الکل", outOfStock: "ناموجود", add: "افزودن",
-    loading: "در حال بارگذاری…", error: "مشکلی پیش آمد", ratings: "امتیاز", all: "همه",
+    loading: "در حال بارگذاری…", error: "مشکلی پیش آمد", ratings: "امتیاز", all: "همه", kg: "کیلو", thousands: "{{n}} هزار",
   },
   home: {
     outOfZone: "فعلاً به اینجا ارسال نداریم", outOfZoneText: "این نشانی بیرون از محدودهٔ ارسال است. می‌توانید سفارش را خودتان بردارید یا نشانی دیگری انتخاب کنید.", changeAddress: "نشانی دیگر",
@@ -26,7 +27,7 @@ const fa: Dict = {
     swapTitle: "سبد جدید شروع شود؟", swapText: "هر بار فقط از یک مکان می‌توان سفارش داد. سبد شما اقلامی از «{{name}}» دارد.",
     swapConfirm: "خالی کن و اضافه کن", swapKeep: "نگه دار", perKg: "/کیلو", toCart: "رفتن به سبد · {{amount}}",
   },
-  search: { placeholder: "غذا، رستوران، کالا", popular: "جستجوهای پرطرفدار", places: "مکان‌ها", empty: "چیزی پیدا نشد" },
+  search: { placeholder: "غذا، رستوران، کالا", popular: "جستجوهای پرطرفدار", places: "مکان‌ها", empty: "چیزی پیدا نشد", dishes: "پلو|سمبوسه|کباب|لغمان|پیتزا" },
   cart: {
     title: "سبد خرید", empty: "سبد خرید خالی است", emptyHint: "از رستوران غذا یا از فروشگاه کالا اضافه کنید", choose: "انتخاب",
     clear: "خالی کردن", addMore: "+ افزودن بیشتر", items: "اقلام", delivery: "ارسال", next: "ادامه",
@@ -111,6 +112,7 @@ const fa: Dict = {
     card_payments_not_available: "پرداخت با کارت به‌زودی",
     courier_offline: "ابتدا آنلاین شوید", courier_not_active: "حساب پیک فعال نیست", courier_has_active_order: "ابتدا سفارش فعلی را تمام کنید", courier_cash_limit_reached: "سقف پول نقد پر شده: پول را تحویل دهید", order_already_taken: "پیک دیگری این سفارش را گرفته است", offer_expired: "مهلت پیشنهاد تمام شد و به پیک دیگری رسید", order_not_offered: "این سفارش برای شما در دسترس نیست",
     courier_not_in_store: "این پیک برای رستوران کار نمی‌کند", order_not_assignable: "دیگر نمی‌توان برای این سفارش پیک تعیین کرد", not_own_delivery_order: "این سفارش را زریفای می‌رساند", amount_mismatch: "مبلغ با مبلغ قابل تحویل یکی نیست", no_open_cash: "پول نقدی برای تحویل نیست",
+    phone_invalid: "شماره تلفن نادرست است", city_not_found: "شهر پیدا نشد", store_not_found: "رستوران پیدا نشد", order_not_found: "سفارش پیدا نشد", user_has_other_role: "کاربر نقش دیگری دارد (پیک یا مدیر)", unauthorized: "دوباره وارد شوید", invalid_token: "دوباره وارد شوید", role_not_allowed: "دسترسی ندارید", user_blocked: "کاربر مسدود است", not_found: "پیدا نشد", not_an_admin: "فقط مدیر می‌تواند پشتیبانی را برعهده بگیرد", file_not_found: "فایل پیدا نشد", validation_error: "فیلدها را بررسی کنید", already_exists: "از قبل وجود دارد", invalid_reference: "ارجاع نامعتبر", not_a_courier: "شما پیک زریفای نیستید", file_required: "یک فایل انتخاب کنید", file_too_large: "فایل بزرگ‌تر از ۱۰ مگابایت است", file_type_not_allowed: "فقط JPEG، PNG یا WebP", geocoder_unavailable: "جستجوی نشانی موقتاً در دسترس نیست", mixed_currencies: "پول نقد با ارزهای مختلف", cash_changed_concurrently: "اطلاعات تغییر کرد، دوباره تلاش کنید", item_not_in_store: "این مورد در منوی این مکان نیست", invalid_quantity: "تعداد نامعتبر است", address_not_found: "نشانی پیدا نشد، نشانی دیگری انتخاب کنید", invalid_schedule_time: "برای این زمان نمی‌توان سفارش داد، زمان دیگری انتخاب کنید", not_store_staff: "شما کارمند این رستوران نیستید", order_changed_concurrently: "سفارش تغییر کرد، دوباره تلاش کنید", order_not_delivered: "سفارش هنوز تحویل نشده است", already_rated: "شما قبلاً به این سفارش امتیاز داده‌اید", not_delivery_order: "این سفارش تحویل حضوری است", courier_not_eligible: "این پیک نمی‌تواند سفارش این رستوران را برساند", push_token_invalid: "فعال‌کردن اعلان‌ها ممکن نشد", category_not_found: "دسته پیدا نشد", category_not_empty: "اول غذاهای این دسته را حذف یا جابه‌جا کنید", item_not_found: "قلم پیدا نشد", last_owner: "رستوران باید مالک داشته باشد", range_invalid: "بازه حداکثر ۹۲ روز",
   },
 };
 export default fa;

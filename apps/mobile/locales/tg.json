@@ -1,0 +1,12 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Zarify Food",
+    "NSLocationWhenInUseUsageDescription": "Zarify Food макони шуморо барои пур кардани суроғаи расонидан ва ба курерҳо барои нишон додани фармоишҳои наздик истифода мебарад.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Вақте ки шумо ҳамчун курер дар хат ҳастед, Zarify Food макони шуморо мефиристад, то мизоҷон бинанд, ки шумо дар роҳ ҳастед, ҳатто вақте ки барнома дар замина аст.",
+    "NSPhotoLibraryUsageDescription": "Zarify Food ба шумо имкон медиҳад, ки суратҳоро аз галерея ба чатҳои фармоиш ва дастгирӣ фиристед.",
+    "NSCameraUsageDescription": "Zarify Food ба шумо имкон медиҳад, ки сурат гиред ва онро ба чатҳои фармоиш ва дастгирӣ фиристед."
+  },
+  "android": {
+    "app_name": "Zarify Food"
+  }
+}

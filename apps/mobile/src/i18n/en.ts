@@ -3,9 +3,10 @@ import type { Dict } from "./ru";
 const en: Dict = {
   tabs: { home: "Home", search: "Search", cart: "Cart", orders: "Orders", profile: "Profile" },
   common: {
+    zoomIn: "Zoom in", zoomOut: "Zoom out",
     back: "Back", close: "Close", retry: "Retry", save: "Save", cancel: "Cancel", min: "min",
     free: "Free", halal: "Halal", noAlcohol: "No alcohol", outOfStock: "Out of stock", add: "Add",
-    loading: "Loading…", error: "Something went wrong", ratings: "ratings", all: "All",
+    loading: "Loading…", error: "Something went wrong", ratings: "ratings", all: "All", kg: "kg", thousands: "{{n}}K",
   },
   home: {
     outOfZone: "We don't deliver here yet", outOfZoneText: "This address is outside the delivery area. You can pick up your order or choose another address.", changeAddress: "Another address",
@@ -25,7 +26,7 @@ const en: Dict = {
     swapTitle: "Start a new cart?", swapText: "You can order from one place at a time. Your cart already has items from “{{name}}”.",
     swapConfirm: "Clear and add", swapKeep: "Keep cart", perKg: "/kg", toCart: "Go to cart · {{amount}}",
   },
-  search: { placeholder: "Dishes, restaurants, products", popular: "Popular searches", places: "Places", empty: "Nothing found" },
+  search: { placeholder: "Dishes, restaurants, products", popular: "Popular searches", places: "Places", empty: "Nothing found", dishes: "Plov|Somsa|Shashlik|Lagman|Pizza" },
   cart: {
     title: "Cart", empty: "Your cart is empty", emptyHint: "Add dishes from a restaurant or products from a shop", choose: "Browse",
     clear: "Clear", addMore: "+ Add more", items: "Items", delivery: "Delivery", next: "Next",
@@ -110,6 +111,7 @@ const en: Dict = {
     card_payments_not_available: "Card payments are coming soon",
     courier_offline: "Go online first", courier_not_active: "Courier account is not activated", courier_has_active_order: "Finish your current order first", courier_cash_limit_reached: "Cash limit reached: hand in your cash", order_already_taken: "Another courier already took this order", offer_expired: "The offer has expired and went to another courier", order_not_offered: "This order is not available to you",
     courier_not_in_store: "This courier doesn't work for the venue", order_not_assignable: "A courier can no longer be assigned to this order", not_own_delivery_order: "Zarify delivers this order", amount_mismatch: "The amount doesn't match the cash to hand in", no_open_cash: "No cash to hand in",
+    phone_invalid: "Invalid phone number", city_not_found: "City not found", store_not_found: "Venue not found", order_not_found: "Order not found", user_has_other_role: "User has another role (courier or admin)", unauthorized: "Please sign in again", invalid_token: "Please sign in again", role_not_allowed: "No access", user_blocked: "User is blocked", not_found: "Not found", not_an_admin: "Only an admin can handle support", file_not_found: "File not found", validation_error: "Check the fields", already_exists: "Already exists", invalid_reference: "Invalid reference", not_a_courier: "You're not a Zarify courier", file_required: "Choose a file", file_too_large: "The file is larger than 10 MB", file_type_not_allowed: "Only JPEG, PNG or WebP", geocoder_unavailable: "Address search is temporarily unavailable", mixed_currencies: "Cash in different currencies", cash_changed_concurrently: "The data has changed, try again", item_not_in_store: "This item isn't on the venue's menu", invalid_quantity: "Invalid quantity", address_not_found: "Address not found, choose another one", invalid_schedule_time: "You can't order for this time, choose another", not_store_staff: "You're not staff of this venue", order_changed_concurrently: "The order has changed, try again", order_not_delivered: "The order hasn't been delivered yet", already_rated: "You've already rated this order", not_delivery_order: "This is a pickup order", courier_not_eligible: "This courier can't deliver for this venue", push_token_invalid: "Couldn't turn on notifications", category_not_found: "Category not found", category_not_empty: "Delete or move the dishes in this category first", item_not_found: "Item not found", last_owner: "The venue must keep an owner", range_invalid: "Period: 92 days at most",
   },
 };
 export default en;

@@ -8,7 +8,7 @@ import { Auth, CurrentUser } from "./auth.guard";
 import { AuthService } from "./auth.service";
 
 /** E.164 phone: + and 8–15 digits. */
-const phone = z.string().regex(/^\+[1-9]\d{7,14}$/, "phone must be E.164, e.g. +998901234567");
+const phone = z.string().regex(/^\+[1-9]\d{7,14}$/, "phone_invalid");
 
 @Controller()
 export class AuthController {

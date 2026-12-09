@@ -64,10 +64,10 @@ export default function HoursPage() {
                   {!hours[d].length && <span className="muted interval">{t("partner.hours.closed")}</span>}
                   {hours[d].map(([a, b], i) => (
                     <span key={i} className="interval">
-                      <input type="time" dir="ltr" aria-label={`${t(`partner.hours.days.${d}`)} ${i + 1} from`} value={a} required onChange={(e) => setDay(d, hours[d].map((x, j) => (j === i ? [e.target.value, x[1]] : x)))} />
+                      <input type="time" dir="ltr" aria-label={t("partner.hours.opens", { day: t(`partner.hours.days.${d}`), n: i + 1 })} value={a} required onChange={(e) => setDay(d, hours[d].map((x, j) => (j === i ? [e.target.value, x[1]] : x)))} />
                       –
-                      <input type="time" dir="ltr" aria-label={`${t(`partner.hours.days.${d}`)} ${i + 1} to`} value={b} required onChange={(e) => setDay(d, hours[d].map((x, j) => (j === i ? [x[0], e.target.value] : x)))} />
-                      <button type="button" className="icon-btn" aria-label="×" onClick={() => setDay(d, hours[d].filter((_, j) => j !== i))}>
+                      <input type="time" dir="ltr" aria-label={t("partner.hours.closes", { day: t(`partner.hours.days.${d}`), n: i + 1 })} value={b} required onChange={(e) => setDay(d, hours[d].map((x, j) => (j === i ? [x[0], e.target.value] : x)))} />
+                      <button type="button" className="icon-btn" aria-label={t("partner.hours.removeInterval")} onClick={() => setDay(d, hours[d].filter((_, j) => j !== i))}>
                         ×
                       </button>
                     </span>

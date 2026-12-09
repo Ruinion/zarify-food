@@ -1,0 +1,84 @@
+import type { BrowserContext } from "@playwright/test";
+import type { Locale } from "@zarify/shared";
+import type { Fixtures } from "../support/fixtures";
+import { phoneFor, type Screen, screenTests } from "../support/screens";
+import { dictText } from "../support/texts";
+
+type Role = "guest" | "customer" | "courier" | "partner";
+
+/** Every screen of the phone app (apps/mobile/src/app), for the role that sees it. */
+const SCREENS: Screen<Role>[] = [
+  { name: "Sign in: phone", role: "guest", path: () => "/login", shows: "login.title" },
+  {
+    name: "Sign in: code",
+    role: "guest",
+    path: () => "/login",
+    shows: "login.codeTitle",
+    act: async (page, t, locale) => {
+      await page.getByTestId("phone").fill(phoneFor("90123456", locale));
+      await page.getByText(t("login.getCode"), { exact: true }).click();
+    },
+  },
+  {
+    name: "Sign in: wrong code",
+    role: "guest",
+    path: () => "/login",
+    shows: "errors.otp_invalid",
+    act: async (page, t, locale) => {
+      await page.getByTestId("phone").fill(phoneFor("90123457", locale));
+      await page.getByText(t("login.getCode"), { exact: true }).click();
+      await page.getByTestId("code").fill("0000");
+    },
+  },
+  { name: "Home", role: "customer", path: () => "/", shows: "home.deliverTo" },
+  { name: "Search", role: "customer", path: () => "/search", shows: "search.popular" },
+  { name: "Cart", role: "customer", path: () => "/cart", shows: "cart.next" },
+  { name: "Orders", role: "customer", path: () => "/orders", shows: "order.history" },
+  { name: "Profile", role: "customer", path: () => "/profile", shows: "profile.logout" },
+  { name: "Venue menu", role: "customer", path: (f) => `/store/${f.platanId}`, shows: "store.minOrder" },
+  { name: "Checkout", role: "customer", path: () => "/checkout", shows: "checkout.title" },
+  { name: "Delivery address", role: "customer", path: () => "/address", shows: "address.title" },
+  {
+    name: "Address search",
+    role: "customer",
+    path: () => "/address",
+    shows: "address.noResults",
+    act: async (page) => {
+      await page.getByTestId("address-search").fill("Registan");
+    },
+  },
+  { name: "Favourites", role: "customer", path: () => "/favorites", shows: "favorites.title" },
+  { name: "Order on its way", role: "customer", path: (f) => `/order/${f.activeOrderId}`, shows: "order.courier" },
+  { name: "Delivered order", role: "customer", path: (f) => `/order/${f.deliveredOrderId}`, shows: "order.repeat" },
+  { name: "Chat with the courier", role: "customer", path: (f) => `/chat/${f.activeOrderId}`, shows: "chat.withCourier" },
+  { name: "Support", role: "customer", path: () => "/support", shows: "support.title" },
+  { name: "Support chat", role: "customer", path: () => "/support/chat", shows: "chat.support" },
+  { name: "Become a courier", role: "customer", path: () => "/courier-apply", shows: "apply.title" },
+  { name: "Courier: work", role: "courier", path: () => "/courier", shows: "courier.work.activeOrder" },
+  { name: "Courier: cash", role: "courier", path: () => "/courier/cash", shows: "courier.cash.onHand" },
+  { name: "Courier: earnings", role: "courier", path: () => "/courier/earnings", shows: "courier.earnings.deliveries" },
+  { name: "Courier: profile", role: "courier", path: () => "/courier/profile", shows: "courier.profile.logout" },
+  { name: "Courier: order", role: "courier", path: (f) => `/courier/order/${f.activeOrderId}`, shows: "courier.order.stepCustomer" },
+  { name: "Courier: chat with the customer", role: "courier", path: (f) => `/chat/${f.activeOrderId}`, shows: "chat.withCustomer" },
+  { name: "Venue staff: orders", role: "partner", path: () => "/partner", shows: "partner.tabs.orders" },
+  { name: "Venue staff: stop-list", role: "partner", path: () => "/partner/menu", shows: "partner.menu.hint" },
+  { name: "Venue staff: couriers", role: "partner", path: () => "/partner/couriers", shows: "partner.couriers.hint" },
+  { name: "Venue staff: venue", role: "partner", path: () => "/partner/profile", shows: "partner.profile.today" },
+];
+
+/** The phone app keeps its session and settings in AsyncStorage, which is localStorage on the web. */
+async function signIn(context: BrowserContext, role: Role, locale: Locale, f: Fixtures) {
+  const token = role === "guest" ? null : f.tokens[role];
+  const address = role === "customer" ? f.address : null;
+  const cart = role === "customer" ? f.cart : null;
+  await context.addInitScript(
+    ({ token, locale, address, cart }) => {
+      if (token) localStorage.setItem("token", token);
+      localStorage.setItem("settings", JSON.stringify({ state: { locale, theme: "registan", city: "samarkand", address, customerMode: false, partnerStoreId: null }, version: 0 }));
+      if (cart) localStorage.setItem("cart", JSON.stringify({ state: cart, version: 0 }));
+    },
+    { token, locale, address, cart },
+  );
+}
+
+screenTests("phone", SCREENS, signIn, (l) => ["common.error", "errors.generic", "errors.network"].map((k) => dictText("phone", l, k)));

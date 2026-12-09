@@ -4,9 +4,10 @@ import type { Dict } from "./ru";
 const uz: Dict = {
   tabs: { home: "Bosh sahifa", search: "Qidiruv", cart: "Savat", orders: "Buyurtmalar", profile: "Profil" },
   common: {
+    zoomIn: "Yaqinlashtirish", zoomOut: "Uzoqlashtirish",
     back: "Orqaga", close: "Yopish", retry: "Qayta urinish", save: "Saqlash", cancel: "Bekor qilish", min: "daq",
     free: "Bepul", halal: "Halol", noAlcohol: "Alkogolsiz", outOfStock: "Mavjud emas", add: "Qo'shish",
-    loading: "Yuklanmoqda…", error: "Xatolik yuz berdi", ratings: "baho", all: "Hammasi",
+    loading: "Yuklanmoqda…", error: "Xatolik yuz berdi", ratings: "baho", all: "Hammasi", kg: "kg", thousands: "{{n}} ming",
   },
   home: {
     outOfZone: "Bu yerga hozircha yetkazmaymiz", outOfZoneText: "Manzil yetkazish hududidan tashqarida. Buyurtmani o'zingiz olib ketishingiz yoki boshqa manzil tanlashingiz mumkin.", changeAddress: "Boshqa manzil",
@@ -26,7 +27,7 @@ const uz: Dict = {
     swapTitle: "Yangi savat boshlansinmi?", swapText: "Bir vaqtda faqat bitta joydan buyurtma berish mumkin. Savatda «{{name}}» mahsulotlari bor.",
     swapConfirm: "Tozalash va qo'shish", swapKeep: "Qoldirish", perKg: "/kg", toCart: "Savatga · {{amount}}",
   },
-  search: { placeholder: "Taomlar, restoranlar, mahsulotlar", popular: "Ko'p qidiriladi", places: "Joylar", empty: "Hech narsa topilmadi" },
+  search: { placeholder: "Taomlar, restoranlar, mahsulotlar", popular: "Ko'p qidiriladi", places: "Joylar", empty: "Hech narsa topilmadi", dishes: "Osh|Somsa|Shashlik|Lag'mon|Pitsa" },
   cart: {
     title: "Savat", empty: "Savat bo'sh", emptyHint: "Restorandan taom yoki do'kondan mahsulot qo'shing", choose: "Tanlash",
     clear: "Tozalash", addMore: "+ Yana qo'shish", items: "Mahsulotlar", delivery: "Yetkazish", next: "Davom etish",
@@ -111,6 +112,7 @@ const uz: Dict = {
     card_payments_not_available: "Karta orqali to'lov tez orada",
     courier_offline: "Avval liniyaga chiqing", courier_not_active: "Kuryer hisobi faollashtirilmagan", courier_has_active_order: "Avval joriy buyurtmani yakunlang", courier_cash_limit_reached: "Naqd pul limiti tugadi: pulni topshiring", order_already_taken: "Buyurtmani boshqa kuryer oldi", offer_expired: "Taklif vaqti tugadi, buyurtma boshqa kuryerga berildi", order_not_offered: "Bu buyurtma siz uchun mavjud emas",
     courier_not_in_store: "Bu kuryer muassasada ishlamaydi", order_not_assignable: "Bu buyurtmaga endi kuryer tayinlab bo‘lmaydi", not_own_delivery_order: "Bu buyurtmani Zarify yetkazadi", amount_mismatch: "Summa topshiriladigan summaga mos emas", no_open_cash: "Topshiriladigan naqd pul yo‘q",
+    phone_invalid: "Telefon raqami noto'g'ri", city_not_found: "Shahar topilmadi", store_not_found: "Muassasa topilmadi", order_not_found: "Buyurtma topilmadi", user_has_other_role: "Foydalanuvchining boshqa roli bor (kuryer yoki admin)", unauthorized: "Qayta kiring", invalid_token: "Qayta kiring", role_not_allowed: "Ruxsat yo'q", user_blocked: "Foydalanuvchi bloklangan", not_found: "Topilmadi", not_an_admin: "Qo'llab-quvvatlashni faqat administrator yurita oladi", file_not_found: "Fayl topilmadi", validation_error: "Maydonlarni tekshiring", already_exists: "Allaqachon mavjud", invalid_reference: "Noto'g'ri havola", not_a_courier: "Siz Zarify kuryeri emassiz", file_required: "Faylni tanlang", file_too_large: "Fayl 10 MB dan katta", file_type_not_allowed: "Faqat JPEG, PNG yoki WebP", geocoder_unavailable: "Manzil qidiruvi vaqtincha ishlamayapti", mixed_currencies: "Naqd pul turli valyutalarda", cash_changed_concurrently: "Ma'lumotlar o'zgardi, qaytadan urinib ko'ring", item_not_in_store: "Bu mahsulot muassasa menyusida yo'q", invalid_quantity: "Miqdor noto'g'ri", address_not_found: "Manzil topilmadi, boshqasini tanlang", invalid_schedule_time: "Bu vaqtga buyurtma berib bo'lmaydi, boshqa vaqtni tanlang", not_store_staff: "Siz bu muassasa xodimi emassiz", order_changed_concurrently: "Buyurtma o'zgardi, qaytadan urinib ko'ring", order_not_delivered: "Buyurtma hali yetkazilmagan", already_rated: "Siz bu buyurtmani allaqachon baholagansiz", not_delivery_order: "Bu olib ketish buyurtmasi", courier_not_eligible: "Bu kuryer ushbu muassasa buyurtmasini olib bora olmaydi", push_token_invalid: "Bildirishnomalarni yoqib bo'lmadi", category_not_found: "Kategoriya topilmadi", category_not_empty: "Avval kategoriyadagi taomlarni o'chiring yoki ko'chiring", item_not_found: "Pozitsiya topilmadi", last_owner: "Muassasada egasi qolishi kerak", range_invalid: "Davr — 92 kundan oshmasin",
   },
 };
 export default uz;

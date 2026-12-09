@@ -15,7 +15,7 @@ pnpm -F @zarify/api db:seed   # Samarkand demo catalog from the prototype + demo
 pnpm -F @zarify/api dev       # http://localhost:3000/v1
 ```
 
-The demo catalog is in Russian, English, Uzbek and Farsi: `prisma/seed-data.json` holds the Russian source and `prisma/seed-i18n.json` the translations (Uzbek and Farsi are drafts for native speakers to review). Running the seed again refreshes the texts of stores that are already in the database.
+The demo catalog is in all six languages (Russian, Farsi, Uzbek, Tajik, Turkish, English): `prisma/seed-data.json` holds the Russian source and `prisma/seed-i18n.json` the translations (all but English are drafts for native speakers to review). Venue names stay as they are, in Latin letters. Running the seed again refreshes the texts of stores that are already in the database.
 
 Sign in: `POST /v1/auth/otp/request {phone}` then `POST /v1/auth/otp/verify {phone, code}`.
 In development the code is `OTP_DEV_CODE` (1234). Demo accounts from the seed:
@@ -41,7 +41,7 @@ pnpm -F @zarify/api test
 
 | Area | Endpoints |
 |---|---|
-| Auth | `POST auth/otp/request`, `POST auth/otp/verify`, `GET/PATCH me` (name, locale), `POST/DELETE me/push-token {token, platform}`, `GET/POST/DELETE me/courier-application` (customers apply as Zarify couriers: `{name, vehicle: foot\|bike\|scooter\|car}`; admins approve with `PATCH admin/couriers/:userId {status: "active"}`) |
+| Auth | `POST auth/otp/request`, `POST auth/otp/verify`, `GET/PATCH me` (name, `locale`: `ru`/`fa`/`uz`/`tg`/`tr`/`en`), `POST/DELETE me/push-token {token, platform}`, `GET/POST/DELETE me/courier-application` (customers apply as Zarify couriers: `{name, vehicle: foot\|bike\|scooter\|car}`; admins approve with `PATCH admin/couriers/:userId {status: "active"}`) |
 | Catalog | `GET cities`, `GET stores?city&type&tag&q&sort&lat&lng`, `GET stores/:idOrSlug`, `GET promos`, `GET/POST/DELETE me/addresses`, `GET me/favorites`, `PUT/DELETE me/favorites/:storeId` |
 | Maps | `GET geo/reverse?lat&lng&lang` (the address at a point: `{street, label, lat, lng}`), `GET geo/search?q&city&lang` (addresses near the city), open to everyone, 30 a minute per IP. The city's map provider answers (`reverse` without `city` uses the nearest active city): **osm** asks a Nominatim server (`NOMINATIM_URL`, default the public one; `GEOCODER_URL` is still read) at most once a second (`NOMINATIM_MIN_GAP_MS`), cached for a week; **yandex** asks the Yandex Geocoder (`YANDEX_GEOCODER_KEY`; Persian is answered in English), cached for an hour. `GET cities` gives each city's `mapProvider` and `map {provider, tiles {url, attribution, maxZoom}, yandex? {apiKey}}`: what the apps draw with (`yandex` only when `YANDEX_MAPS_JS_KEY` is set; tiles from `OSM_TILE_URL` are always there as the fallback). Map code for both apps is in `packages/maps` |
 | Customer orders | `POST orders/quote`, `POST orders`, `GET orders`, `GET orders/:id`, `POST orders/:id/cancel`, `POST orders/:id/rating` |
@@ -53,7 +53,8 @@ pnpm -F @zarify/api test
 | Admin | `GET admin/map?city` (live map: online couriers with position and current order number, venues, delivery orders in progress), `GET admin/summary`, `GET admin/orders?status\|active&storeId&q&page`, `GET admin/orders/:id`, `POST admin/orders/:id/cancel`, `POST admin/orders/:id/assign` (courier or `null`), `GET/POST admin/couriers`, `PATCH admin/couriers/:userId` (incl. `cityId`: where a Zarify courier works; venue couriers take their venue's city), `GET admin/couriers/:id/cash`, `POST admin/couriers/:id/hand-in`, `GET admin/stores`, `PATCH admin/stores/:id`, `GET/POST admin/stores/:id/staff`, `DELETE admin/stores/:id/staff/:userId`, `POST admin/stores/:id/settlements` (`to_store`/`from_store`), `GET admin/stores/:id/ledger`, `GET/POST admin/promos`, `PATCH admin/promos/:code`, `PATCH admin/users/:id` (role, blocked; not on yourself), `GET admin/users?q&role&blocked&page`, `GET/POST admin/cities`, `PATCH admin/cities/:id` (incl. `mapProvider` `osm`/`yandex`; `GET admin/map-providers` says which have their keys set; `tariff {baseDeliveryFee, includedKm, perKmFee, freeDeliveryFrom, serviceFee}` in the city's currency, minor units; `courierBasePay, courierPerKm` = a Zarify courier's pay, fixed on the order at delivery; `freeDeliveryFrom: 0` = never free by order size), `GET/POST admin/partners`, `PATCH admin/partners/:id`, `POST admin/stores` (new venue, closed; existing `partnerId` or new `partner`, optional `owner {phone, name}`), `PATCH admin/stores/:id/profile` (name, texts, location, photo, price level, discount, halal), `GET admin/audit?entityId&page` |
 
 Errors are `{ code, ... }` with a stable `code` (e.g. `store_closed`, `below_minimum_order`,
-`courier_cash_limit_reached`) that the apps translate into ru/fa/uz/en.
+`courier_cash_limit_reached`) that the apps translate into ru/fa/uz/tg/tr/en; validation errors carry a code too
+(e.g. `phone_invalid`). `packages/i18n-check` fails the tests when a code in the API has no text in an app.
 
 ## Live updates
 
@@ -80,7 +81,8 @@ of hops) so the real client IP is used; `RATE_LIMITS=off` turns them off (tests)
 ## Push notifications
 
 The app registers its Expo push token with `POST me/push-token`; the API sends notifications through
-Expo's push service (`EXPO_ACCESS_TOKEN` if the Expo account requires one) in the user's `locale`, with
+Expo's push service (`EXPO_ACCESS_TOKEN` if the Expo account requires one) in the user's `locale` (texts in
+`src/push/messages.ts`), with
 `data.path` set to the app screen to open. Tokens of uninstalled apps are dropped. `PUSH=off` sends
 nothing; tests use `PUSH=log`.
 

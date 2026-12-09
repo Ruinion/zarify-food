@@ -1,5 +1,6 @@
+import { formatDate } from "@zarify/shared";
 import { useQuery } from "@tanstack/react-query";
-import { api, Card, Empty, Hint, intlLocale, Loading, PatternBg, Row, SumRow, T, useMoney, useNum } from "@zarify/app-kit";
+import { api, Card, Empty, Hint, Loading, PatternBg, Row, SumRow, T, useMoney, useNum } from "@zarify/app-kit";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { CashSummary } from "../../../lib/courier";
@@ -14,7 +15,7 @@ export default function Cash() {
   const c = q.data;
   if (q.isLoading) return <Loading />;
   if (!c) return <Empty emoji="🤷" title={t("common.error")} />;
-  const date = (iso: string) => new Date(iso).toLocaleString(intlLocale(locale), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const date = (iso: string) => formatDate(iso, locale);
 
   return (
     <ScrollView refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} />} contentContainerStyle={{ paddingBottom: 30 }}>

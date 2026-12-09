@@ -47,14 +47,20 @@ export interface MapEngine {
   onMoveEnd(cb: (center: Pt) => void): void;
   /** Call after the container changes size. */
   resize(): void;
+  /** Zoom buttons' tooltips, when the UI language changes. */
+  setLabels(labels: ZoomLabels): void;
   destroy(): void;
 }
+
+export type ZoomLabels = { zoomIn: string; zoomOut: string };
 
 export interface EngineOptions {
   center: Pt;
   zoom: number;
   /** Zoom buttons' corner. */
   zoomControl?: "bottomright" | "topleft";
+  /** Zoom buttons' tooltips in the UI language (Leaflet's own are English). */
+  labels?: ZoomLabels;
 }
 
 export const round6 = (x: number) => Math.round(x * 1e6) / 1e6;

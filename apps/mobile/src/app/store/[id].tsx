@@ -9,7 +9,7 @@ import { useT } from "../../lib/i18n";
 import { Empty, Hint, IconBtn, Loading, Photo, Row, Stepper, T, useMoney, useTheme } from "@zarify/app-kit";
 import { distanceKm, etaWindow } from "../../lib/geo";
 import { useSettings } from "../../lib/state";
-import { CartBar, HeartBtn, ItemSheet, qtyLabel, SwapSheet, useCartControls } from "../../ui/parts";
+import { CartBar, HeartBtn, ItemSheet, SwapSheet, useCartControls, useQtyLabel } from "../../ui/parts";
 
 export default function StoreScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -26,7 +26,8 @@ export default function StoreScreen() {
 function Menu({ store }: { store: StoreDetail }) {
   const th = useTheme();
   const money = useMoney();
-  const { t, tr, rtl, locale } = useT();
+  const { t, tr, rtl } = useT();
+  const qtyLabel = useQtyLabel();
   const insets = useSafeAreaInsets();
   const ctl = useCartControls({ id: store.id, name: store.name });
   const [open, setOpen] = useState<MenuItem | null>(null);
@@ -108,7 +109,7 @@ function Menu({ store }: { store: StoreDetail }) {
                       <T size={14} numberOfLines={2} style={{ marginVertical: 2, minHeight: 36 }}>{tr(it.name)}</T>
                       <T muted size={12} style={{ marginBottom: 8 }}>{tr(it.weightLabel)}{it.available ? "" : ` · ${t("common.outOfStock")}`}</T>
                       {it.available ? (
-                        <Stepper qty={qty} label={qty ? qtyLabel(qty, it.unit, locale) : t("common.add")} onInc={() => ctl.add(it)} onDec={() => ctl.dec(it.id)} />
+                        <Stepper qty={qty} label={qty ? qtyLabel(qty, it.unit) : t("common.add")} onInc={() => ctl.add(it)} onDec={() => ctl.dec(it.id)} />
                       ) : null}
                     </View>
                   </Pressable>

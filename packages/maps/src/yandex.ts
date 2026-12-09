@@ -111,6 +111,7 @@ export function createYandexEngine(el: HTMLElement, ym: Ymaps3, opts: EngineOpti
 
   return {
     provider: "yandex",
+    setLabels: () => undefined, // Yandex labels its controls in the language the script was loaded with
     setView: (c, z) => {
       zoom = z ?? zoom;
       map.update({ location: { center: ll(c), zoom, duration: 300 } });

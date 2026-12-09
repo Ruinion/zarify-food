@@ -1,10 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { useT } from "../lib/i18n";
+import { i18next, useT } from "../lib/i18n";
 import { KitProvider, Loading, useTheme } from "@zarify/app-kit";
 import { useLiveUpdates } from "../lib/live";
 import "../lib/background-location"; // registers the courier location task at startup
@@ -62,8 +62,9 @@ function Root() {
 export default function Layout() {
   const theme = useSettings((st) => st.theme);
   const locale = useSettings((st) => st.locale);
+  const labels = useMemo(() => ({ close: i18next.t("common.close", { lng: locale }) }), [locale]);
   return (
-    <KitProvider theme={theme} locale={locale}>
+    <KitProvider theme={theme} locale={locale} labels={labels}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <Root />

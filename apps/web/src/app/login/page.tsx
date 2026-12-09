@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { LOCALES, LOCALE_NAMES, type Locale } from "@zarify/shared";
 import { Button, Field } from "@/components/ui";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import type { User } from "@/lib/types";
@@ -42,7 +42,9 @@ export default function LoginPage() {
         signIn(r.token, r.user);
       }
     } catch (e) {
-      setErr(error(e));
+      // A code was already sent within the last minute: go on and let the user type it.
+      if (step === "phone" && e instanceof ApiError && e.code === "otp_too_soon") setStep("code");
+      else setErr(error(e));
     } finally {
       setBusy(false);
     }

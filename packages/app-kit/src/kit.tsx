@@ -4,7 +4,7 @@ import { type ReactNode, useId } from "react";
 import { ActivityIndicator, Modal, Pressable, type StyleProp, StyleSheet, Text, type TextStyle, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, G, LinearGradient, Path, Pattern, Rect, Stop, Circle } from "react-native-svg";
-import { useDir, useTheme } from "./context";
+import { useDir, useKitLabels, useTheme } from "./context";
 
 /** Text that follows the UI direction (right-aligned in Farsi). */
 export function T({ style, children, numberOfLines, bold, muted, size }: {
@@ -261,10 +261,11 @@ export function Sheet({ visible, onClose, children }: { visible: boolean; onClos
   const th = useTheme();
   const insets = useSafeAreaInsets();
   const { rtl } = useDir();
+  const labels = useKitLabels();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={{ flex: 1, justifyContent: "flex-end", direction: rtl ? "rtl" : "ltr" }}>
-        <Pressable accessibilityLabel="close" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,.4)" }]} />
+        <Pressable accessibilityLabel={labels.close} onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,.4)" }]} />
         <View style={{ backgroundColor: th.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: "92%", paddingBottom: insets.bottom + 8, width: "100%", maxWidth: 480, alignSelf: "center" }}>
           <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: "#d0d3d0", alignSelf: "center", marginVertical: 8 }} />
           {children}

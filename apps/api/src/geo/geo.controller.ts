@@ -1,12 +1,13 @@
 import { Controller, Get, Query } from "@nestjs/common";
 import type { MapProvider } from "@prisma/client";
+import { LOCALES } from "@zarify/shared";
 import { z } from "zod";
 import { distanceKm } from "../common/geo";
 import { parse } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
 import { GeocoderService } from "./geocoder.service";
 
-const lang = z.enum(["ru", "en", "uz", "fa"]).default("ru");
+const lang = z.enum(LOCALES).default("ru");
 
 /** Address lookup for the map pickers, by the city's map provider. Open to everyone: customers pick an address before signing in. */
 @Controller("geo")

@@ -13,6 +13,8 @@ export type MapDomProps = {
   /** The city's map config: which provider draws it (OpenStreetMap tiles or Yandex). */
   config: MapClientConfig;
   locale?: string;
+  /** Zoom buttons' tooltips in the UI language. */
+  labels?: { zoomIn: string; zoomOut: string };
   center: MapPoint;
   zoom?: number;
   markers?: MapMarker[];
@@ -28,12 +30,12 @@ export type MapDomProps = {
 };
 
 /** The map itself. On phones it runs in a web view; on the web, in the page itself. */
-export default function MapDom({ config, locale, center, zoom = 16, markers, line, fit, picker, onCenter }: MapDomProps) {
+export default function MapDom({ config, locale, labels, center, zoom = 16, markers, line, fit, picker, onCenter }: MapDomProps) {
   const lines = useMemo(() => (line && line.length > 1 ? [{ id: "route", points: line }] : []), [line]);
   return (
     <div dir="ltr" style={{ position: "relative", width: "100%", height: "100%" }}>
       <style>{CSS}</style>
-      <MapView config={config} locale={locale} center={center} zoom={zoom} markers={markers} lines={lines} fit={fit} onCenter={onCenter} style={{ position: "absolute", inset: 0 }} />
+      <MapView config={config} locale={locale} labels={labels} center={center} zoom={zoom} markers={markers} lines={lines} fit={fit} onCenter={onCenter} style={{ position: "absolute", inset: 0 }} />
       {picker ? (
         <div aria-hidden style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -100%)", fontSize: 38, lineHeight: 1, zIndex: 500, pointerEvents: "none", filter: "drop-shadow(0 2px 2px rgba(0,0,0,.35))" }}>
           📍

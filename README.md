@@ -8,10 +8,15 @@ Food & grocery delivery platform: one mobile app (iOS/Android) with a section pe
 - `packages/shared`: order rules, pricing, settlement, currencies, i18n helpers
 - `packages/maps`: map engines behind one interface (Leaflet for OpenStreetMap tiles, Yandex Maps JS API v3), used by the admin web and the app
 - `packages/app-kit`: shared React Native components, theme and API client
+- `packages/i18n-check`: static translation checks (run with `pnpm test`)
+- `e2e`: every screen in every language in a real browser (see its README)
 
 See [docs/PLAN.md](docs/PLAN.md).
+
+The apps speak Russian, Farsi, Uzbek, Tajik, Turkish and English.
 
 ```bash
 pnpm install
 pnpm test
+pnpm --filter @zarify/e2e test:e2e
 ```

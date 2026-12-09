@@ -84,10 +84,15 @@ describe("geo", () => {
     // Yandex has no Persian; coordinates go longitude first.
     expect(calls[1]!.searchParams.get("lang")).toBe("en_US");
     expect(calls[1]!.searchParams.get("geocode")).toBe("69.27,41.3");
+    // Yandex has no Tajik either: Tajik readers get Russian. Turkish is its own.
+    await request(server).get("/v1/geo/reverse?lat=41.3&lng=69.27&lang=tg").expect(200);
+    expect(calls[2]!.searchParams.get("lang")).toBe("ru_RU");
+    await request(server).get("/v1/geo/reverse?lat=41.3&lng=69.27&lang=tr").expect(200);
+    expect(calls[3]!.searchParams.get("lang")).toBe("tr_TR");
     // Back to OpenStreetMap: Nominatim again.
     await admin.patch("/v1/admin/cities/tashkent", { mapProvider: "osm" }).expect(200);
     await request(server).get("/v1/geo/reverse?lat=41.29&lng=69.27&city=tashkent").expect(200);
-    expect(calls[2]!.pathname).toBe("/reverse");
+    expect(calls[4]!.pathname).toBe("/reverse");
     await admin.patch("/v1/admin/cities/tashkent", { active: false }).expect(200);
   });
 

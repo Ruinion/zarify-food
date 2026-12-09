@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Badge, Button, Dialog, Empty, ErrorBox, Field, Loading, MoneyInput, Switch } from "@/components/ui";
+import { emptyDraft, fromDraft, LocalizedFields } from "@/components/localized";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
@@ -80,21 +81,18 @@ function PromoDialog({ onClose }: { onClose: () => void }) {
   const toast = useToast();
   const [f, setF] = useState({
     code: "",
-    ru: "",
-    en: "",
-    uz: "",
-    fa: "",
     kind: "percent" as Promo["kind"],
     percent: 10 as number | "",
     maxDiscount: 0 as number | "",
     weekday: "" as number | "",
   });
+  const [title, setTitle] = useState(emptyDraft());
   const create = useMutation({
     mutationFn: () =>
       api("/admin/promos", {
         body: {
           code: f.code.trim(),
-          title: Object.fromEntries(Object.entries({ ru: f.ru, en: f.en, uz: f.uz, fa: f.fa }).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.trim()])),
+          title: fromDraft(title),
           kind: f.kind,
           percent: f.kind === "percent" ? f.percent || 0 : 0,
           maxDiscount: f.kind === "percent" ? f.maxDiscount || 0 : 0,
@@ -119,20 +117,7 @@ function PromoDialog({ onClose }: { onClose: () => void }) {
         <Field label={t("promos.code")} hint={t("promos.codeHint")}>
           <input dir="ltr" required pattern="[A-Za-z0-9]{3,20}" value={f.code} onChange={(e) => setF({ ...f, code: e.target.value.toUpperCase() })} />
         </Field>
-        <Field label={t("promos.name")}>
-          <input required value={f.ru} onChange={(e) => setF({ ...f, ru: e.target.value })} />
-        </Field>
-        <div className="form-row">
-          <Field label={t("promos.nameEn")}>
-            <input dir="ltr" value={f.en} onChange={(e) => setF({ ...f, en: e.target.value })} />
-          </Field>
-          <Field label={t("promos.nameUz")}>
-            <input dir="ltr" value={f.uz} onChange={(e) => setF({ ...f, uz: e.target.value })} />
-          </Field>
-        </div>
-        <Field label={t("promos.nameFa")}>
-          <input dir="rtl" value={f.fa} onChange={(e) => setF({ ...f, fa: e.target.value })} />
-        </Field>
+        <LocalizedFields values={{ title }} onChange={(_, v) => setTitle(v)} fields={[{ key: "title", label: t("promos.name"), required: true }]} />
         <div className="form-row">
           <Field label={t("promos.kind")}>
             <select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value as Promo["kind"] })}>

@@ -1,7 +1,7 @@
 import L from "leaflet";
 import type { MapClientConfig } from "@zarify/shared";
 import { injectStyle } from "./style";
-import { round6, samePoint, type EngineOptions, type MapEngine, type MapLayers, type Pt } from "./types";
+import { round6, samePoint, type EngineOptions, type MapEngine, type MapLayers, type Pt, type ZoomLabels } from "./types";
 
 /** Text for a tooltip, never HTML. */
 const text = (s: string) => {
@@ -16,7 +16,14 @@ export function createLeafletEngine(el: HTMLElement, cfg: MapClientConfig, opts:
   const m = L.map(el, { zoomControl: false, attributionControl: false }).setView([opts.center.lat, opts.center.lng], opts.zoom);
   L.tileLayer(cfg.tiles.url, { maxZoom: cfg.tiles.maxZoom }).addTo(m);
   L.control.attribution({ prefix: '<a href="https://leafletjs.com">Leaflet</a>' }).addAttribution(cfg.tiles.attribution).addTo(m);
-  L.control.zoom({ position: opts.zoomControl ?? "bottomright" }).addTo(m);
+  const zoomButtons = L.control.zoom({ position: opts.zoomControl ?? "bottomright" }).addTo(m) as unknown as { _zoomInButton: HTMLElement; _zoomOutButton: HTMLElement };
+  const setLabels = (labels: ZoomLabels) => {
+    for (const [button, text] of [[zoomButtons._zoomInButton, labels.zoomIn], [zoomButtons._zoomOutButton, labels.zoomOut]] as const) {
+      button.title = text;
+      button.setAttribute("aria-label", text);
+    }
+  };
+  if (opts.labels) setLabels(opts.labels);
   const layer = L.layerGroup().addTo(m);
   const editLayer = L.layerGroup().addTo(m);
   let edit: { points: Pt[]; onChange?: (p: Pt[]) => void } | null = null;
@@ -50,6 +57,7 @@ export function createLeafletEngine(el: HTMLElement, cfg: MapClientConfig, opts:
 
   return {
     provider: "osm",
+    setLabels,
     setView: (c, zoom) => m.setView([c.lat, c.lng], zoom ?? m.getZoom()),
     fit: (points, maxZoom = 17) => {
       if (points.length === 1) m.setView([points[0]!.lat, points[0]!.lng], maxZoom);
@@ -88,6 +96,10 @@ export function createLeafletEngine(el: HTMLElement, cfg: MapClientConfig, opts:
       moveCb = cb;
     },
     resize: () => m.invalidateSize(),
-    destroy: () => m.remove(),
+    destroy: () => {
+      // Leaflet ends a zoom animation 250 ms later by reading the panes that remove() deletes; end it now.
+      (m as unknown as { _animatingZoom: boolean })._animatingZoom = false;
+      m.remove();
+    },
   };
 }

@@ -5,6 +5,7 @@ import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
 import { useEffect } from "react";
 import { Platform } from "react-native";
+import { i18next } from "./i18n";
 import { setPushToken, useAuth, useSettings } from "./state";
 
 // Notifications that arrive while the app is open still show a banner and play a sound.
@@ -17,6 +18,17 @@ function projectId(): string | undefined {
   return (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId ?? Constants.easConfig?.projectId;
 }
 
+/** Android's notification channel, named in the app's language (renaming an existing channel is allowed). */
+async function ordersChannel() {
+  if (Platform.OS !== "android") return;
+  await Notifications.setNotificationChannelAsync("orders", {
+    name: i18next.t("tabs.orders", { lng: useSettings.getState().locale }),
+    importance: Notifications.AndroidImportance.MAX,
+    sound: "default",
+    vibrationPattern: [0, 250, 250, 250],
+  });
+}
+
 async function register(): Promise<string | null> {
   if (!Device.isDevice) return null;
   const id = projectId();
@@ -24,14 +36,7 @@ async function register(): Promise<string | null> {
     console.warn("Push notifications are off: no EAS projectId in app.json");
     return null;
   }
-  if (Platform.OS === "android") {
-    await Notifications.setNotificationChannelAsync("orders", {
-      name: "Orders",
-      importance: Notifications.AndroidImportance.MAX,
-      sound: "default",
-      vibrationPattern: [0, 250, 250, 250],
-    });
-  }
+  await ordersChannel();
   let { status } = await Notifications.getPermissionsAsync();
   if (status !== "granted") status = (await Notifications.requestPermissionsAsync()).status;
   if (status !== "granted") return null;
@@ -62,6 +67,10 @@ export function usePushNotifications() {
       cancelled = true;
     };
   }, [userId]);
+
+  useEffect(() => {
+    void ordersChannel().catch(() => undefined);
+  }, [locale]);
 
   useEffect(() => {
     if (!user || user.locale === locale) return;

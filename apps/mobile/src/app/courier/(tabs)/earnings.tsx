@@ -1,5 +1,6 @@
+import { formatDate } from "@zarify/shared";
 import { useQuery } from "@tanstack/react-query";
-import { api, Card, Empty, intlLocale, Loading, PatternBg, Row, T, useMoney, useNum } from "@zarify/app-kit";
+import { api, Card, Empty, Loading, PatternBg, Row, T, useMoney, useNum } from "@zarify/app-kit";
 import { FlatList, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { type Earning, useCourierMe } from "../../../lib/courier";
@@ -26,7 +27,7 @@ export default function Earnings() {
     { label: t("courier.earnings.week"), ...sum(Date.now() - 7 * DAY) },
     { label: t("courier.earnings.all"), ...sum(0) },
   ];
-  const date = (iso: string) => new Date(iso).toLocaleString(intlLocale(locale), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const date = (iso: string) => formatDate(iso, locale);
 
   return (
     <FlatList

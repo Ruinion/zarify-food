@@ -2,21 +2,24 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { CurrencyCode } from "@zarify/shared";
+import { intlTag, type CurrencyCode } from "@zarify/shared";
 import type { MenuItem, StoreCard as StoreCardT } from "../lib/api";
 import { useFavorites, useToggleFavorite } from "../lib/favorites";
 import { useT } from "../lib/i18n";
 import { cartCount, cartSubtotal, useCart } from "../lib/state";
-import { Btn, Photo, Row, Sheet, Stepper, T, useMoney, useTheme } from "@zarify/app-kit";
+import { Btn, Photo, Row, Sheet, Stepper, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 
-export function qtyLabel(q: number, unit: "pcs" | "kg", locale: string) {
-  return unit === "kg" ? `${q.toLocaleString(locale === "uz" ? "uz-Latn" : locale)} kg` : q.toLocaleString(locale === "uz" ? "uz-Latn" : locale);
+/** A quantity in the UI language: "1,5 кг" or "2". */
+export function useQtyLabel() {
+  const { t, locale } = useT();
+  return (q: number, unit: "pcs" | "kg") => (unit === "kg" ? `${q.toLocaleString(intlTag(locale))} ${t("common.kg")}` : q.toLocaleString(intlTag(locale)));
 }
 
 export function StoreCard({ s }: { s: StoreCardT }) {
   const th = useTheme();
   const money = useMoney();
   const { t, tr } = useT();
+  const num = useNum();
   return (
     <Pressable onPress={() => router.push(`/store/${s.slug}`)} style={{ marginHorizontal: 16, marginBottom: 18, backgroundColor: th.card, borderRadius: th.radius.card, overflow: "hidden", opacity: s.isOpen ? 1 : 0.6 }}>
       <View>
@@ -36,7 +39,7 @@ export function StoreCard({ s }: { s: StoreCardT }) {
       <View style={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 13 }}>
         <Row style={{ justifyContent: "space-between" }}>
           <T bold size={17} numberOfLines={1} style={{ flex: 1 }}>{s.name}</T>
-          <T bold size={14}><Text style={{ color: th.accent }}>★ </Text>{s.rating} <Text style={{ color: th.muted, fontWeight: "500" }}>({s.ratingCount > 999 ? `${(s.ratingCount / 1000).toFixed(1)}K` : s.ratingCount})</Text></T>
+          <T bold size={14}><Text style={{ color: th.accent }}>★ </Text>{s.rating} <Text style={{ color: th.muted, fontWeight: "500" }}>({s.ratingCount > 999 ? t("common.thousands", { n: num(s.ratingCount / 1000, 1) }) : num(s.ratingCount)})</Text></T>
         </Row>
         <T muted size={13} style={{ marginTop: 3 }} numberOfLines={1}>
           {tr(s.cuisine)} · {"$".repeat(s.priceLevel)} · {s.freeDelivery ? `${t("cart.delivery")} ${t("common.free").toLowerCase()}` : `${t("cart.delivery")} ${money(s.deliveryFeeFrom, s.currency)}+`}
@@ -138,7 +141,8 @@ export function SwapSheet({ ctl }: { ctl: ReturnType<typeof useCartControls> }) 
 export function ItemSheet({ item, currency, ctl, onClose }: { item: MenuItem | null; currency: CurrencyCode; ctl: ReturnType<typeof useCartControls>; onClose: () => void }) {
   const th = useTheme();
   const money = useMoney();
-  const { t, tr, locale } = useT();
+  const { t, tr } = useT();
+  const qtyLabel = useQtyLabel();
   const items = useCart((s) => s.items);
   if (!item) return null;
   const q = ctl.qty(item.id);
@@ -161,7 +165,7 @@ export function ItemSheet({ item, currency, ctl, onClose }: { item: MenuItem | n
             </T>
             <View style={{ width: 150 }}>
               {item.available ? (
-                <Stepper qty={q} label={q ? qtyLabel(q, item.unit, locale) : t("common.add")} onInc={() => ctl.add(item)} onDec={() => ctl.dec(item.id)} />
+                <Stepper qty={q} label={q ? qtyLabel(q, item.unit) : t("common.add")} onInc={() => ctl.add(item)} onDec={() => ctl.dec(item.id)} />
               ) : (
                 <T muted bold>{t("common.outOfStock")}</T>
               )}

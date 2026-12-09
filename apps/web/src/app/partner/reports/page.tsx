@@ -2,10 +2,10 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import type { CurrencyCode } from "@zarify/shared";
+import { formatDate, type CurrencyCode } from "@zarify/shared";
 import { Card, Empty, ErrorBox, Loading } from "@/components/ui";
 import { api } from "@/lib/api";
-import { intlLocale, useI18n } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n";
 import { useCurrentStore, usePartnerSummary } from "@/lib/partner";
 import type { LedgerRow, SalesReport } from "@/lib/types";
 
@@ -14,7 +14,6 @@ const minus = (date: string, days: number) => new Date(Date.parse(date) - days *
 
 export default function ReportsPage() {
   const { t, money, num, loc, locale } = useI18n();
-  const intl = intlLocale(locale);
   const { store, profile, canManage } = useCurrentStore();
   const today = ymd(new Date(), profile?.timezone ?? "UTC");
   const [range, setRange] = useState<{ from: string; to: string } | null>(null);
@@ -33,7 +32,7 @@ export default function ReportsPage() {
   if (!canManage) return <p className="muted">{t("partner.readOnly")}</p>;
   const d = report.data;
   const max = d ? Math.max(1, ...d.days.map((x) => x.revenue)) : 1;
-  const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(intl, { day: "numeric", month: "short", timeZone: "UTC" });
+  const day = (iso: string) => formatDate(`${iso}T12:00:00Z`, locale, { time: false, utc: true });
 
   return (
     <div className="stack">
@@ -122,7 +121,7 @@ export default function ReportsPage() {
                     {d.topItems.map((i, n) => (
                       <tr key={n}>
                         <td>{loc(i.name)}</td>
-                        <td className="end num">{i.unit === "kg" ? `${num(i.quantity)} kg` : num(i.quantity)}</td>
+                        <td className="end num">{i.unit === "kg" ? `${num(i.quantity)} ${t("app.kg")}` : num(i.quantity)}</td>
                         <td className="end num">{money(i.revenue, d.currency)}</td>
                       </tr>
                     ))}

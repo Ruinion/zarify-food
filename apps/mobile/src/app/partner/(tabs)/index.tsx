@@ -1,6 +1,6 @@
-import { pollMs } from "@zarify/shared";
+import { formatDate, pollMs } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, type ApiError, Btn, Card, Empty, Hint, intlLocale, Li, Loading, PatternBg, Row, Sheet, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
+import { api, type ApiError, Btn, Card, Empty, Hint, Li, Loading, PatternBg, Row, Sheet, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -114,7 +114,7 @@ function OrderCard({ o, store }: { o: PartnerOrder; store: PartnerStore }) {
     enabled: sheet === "assign",
   });
 
-  const time = (iso: string) => new Date(iso).toLocaleTimeString(intlLocale(locale), { hour: "2-digit", minute: "2-digit" });
+  const time = (iso: string) => formatDate(iso, locale, { date: false });
   const ago = Math.max(0, Math.round((Date.now() - new Date(o.createdAt).getTime()) / 60_000));
   const own = o.fulfillment === "delivery" && o.deliveryMode === "own";
   const pickup = o.fulfillment === "pickup";
@@ -144,7 +144,7 @@ function OrderCard({ o, store }: { o: PartnerOrder; store: PartnerStore }) {
         {o.items.map((i) => (
           <Row key={i.id} style={{ justifyContent: "space-between" }}>
             <T style={{ flex: 1 }}>{tr(i.name)}</T>
-            <T bold>{i.unit === "kg" ? `${num(i.quantity, 1)} kg` : `× ${num(i.quantity)}`}</T>
+            <T bold>{i.unit === "kg" ? `${num(i.quantity, 1)} ${t("common.kg")}` : `× ${num(i.quantity)}`}</T>
           </Row>
         ))}
       </View>
