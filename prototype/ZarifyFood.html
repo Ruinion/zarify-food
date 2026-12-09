@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ZarifyFood">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#147A99">
+<title>ZarifyFood</title>
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" href="data:image/png;base64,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">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<style>
+:root{--p:#147A99;--p2:#0D3F66;--acc:#D4A017;--tint:#E5F3F7;--bg:#F4F5F2;--card:#fff;--tx:#1B1F1D;--mut:#7A827E;--ln:#E7E9E6;--red:#E5484D;--r:18px;
+ --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.13' stroke-width='1.2'%3E%3Cpath d='M28 6l6.4 15.6L50 28l-15.6 6.4L28 50l-6.4-15.6L6 28l15.6-6.4z'/%3E%3Crect x='16' y='16' width='24' height='24' transform='rotate(45 28 28)'/%3E%3Crect x='16' y='16' width='24' height='24'/%3E%3Ccircle cx='28' cy='28' r='4'/%3E%3C/g%3E%3C/svg%3E");}
+[data-theme=registan]{--p:#147A99;--p2:#0D3F66;--acc:#D4A017;--tint:#E5F3F7}
+[data-theme=garnet]{--p:#A3304A;--p2:#6B1C30;--acc:#C9A227;--tint:#F8EAED}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;background:#d9dcd8;overscroll-behavior:none}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:var(--tx);-webkit-font-smoothing:antialiased;font-size:15px;-webkit-user-select:none;user-select:none}
+input,textarea,button{font-family:inherit;font-size:16px;color:inherit}
+input,textarea{-webkit-user-select:text;user-select:text}
+button{border:0;background:none;cursor:pointer}
+#app{position:fixed;inset:0;max-width:480px;margin:0 auto;background:var(--bg);overflow:hidden;box-shadow:0 0 40px rgba(0,0,0,.15)}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);animation:in .22s ease}
+.scr.root{animation:none}
+@keyframes in{from{transform:translateX(30px);opacity:.4}to{transform:none;opacity:1}}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.safe-top{padding-top:env(safe-area-inset-top)}
+.pb{height:calc(90px + env(safe-area-inset-bottom))}
+/* top bars */
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--ln);min-height:56px}
+.bar h1{font-size:17px;font-weight:700;flex:1;text-align:center;margin-right:36px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--bg);flex:none}
+.hero-h{background:var(--p);background-image:var(--pat),linear-gradient(160deg,var(--p),var(--p2));color:#fff;padding:12px 16px 16px;padding-top:calc(12px + env(safe-area-inset-top));border-radius:0 0 26px 26px;position:relative}
+.hero-h .row1{display:flex;align-items:center;gap:10px}
+.addr{flex:1;min-width:0}
+.addr small{opacity:.75;font-size:12px;display:block}
+.addr b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.3px;display:flex;align-items:center;gap:6px}
+.logo i{font-style:normal;color:var(--acc)}
+.star8{width:22px;height:22px;display:inline-block;background:var(--acc);clip-path:polygon(50% 0,61% 25%,85% 15%,75% 39%,100% 50%,75% 61%,85% 85%,61% 75%,50% 100%,39% 75%,15% 85%,25% 61%,0 50%,25% 39%,15% 15%,39% 25%)}
+.hb{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:18px;color:#fff}
+.search{margin-top:12px;background:#fff;border-radius:14px;display:flex;align-items:center;gap:8px;padding:11px 14px;color:var(--mut)}
+.seg{display:flex;background:rgba(255,255,255,.16);border-radius:14px;padding:4px;margin-top:12px}
+.seg button{flex:1;padding:9px;border-radius:11px;color:#fff;font-weight:600;font-size:15px}
+.seg button.on{background:#fff;color:var(--p2)}
+/* sections */
+.sec{padding:16px 16px 4px}
+.sec h2{font-size:21px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;justify-content:space-between}
+.sec h2 small{font-size:14px;color:var(--p);font-weight:600}
+.hs{display:flex;gap:10px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.hs::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 13px;border-radius:12px;background:var(--card);font-weight:600;font-size:14px;border:1px solid var(--ln);white-space:nowrap}
+.chip.on{background:var(--p);color:#fff;border-color:var(--p)}
+.cat{flex:none;width:74px;text-align:center;font-size:12px;font-weight:600}
+.cat .ci{width:64px;height:64px;margin:0 auto 6px;border-radius:20px;background:var(--card);display:grid;place-items:center;font-size:30px;border:2px solid transparent}
+.cat.on .ci{border-color:var(--p);background:var(--tint)}
+.banner{flex:none;width:280px;height:128px;border-radius:20px;padding:16px;color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.banner b{font-size:19px;line-height:1.15;max-width:70%}
+.banner span{font-size:13px;opacity:.9}
+.banner .em{position:absolute;right:10px;bottom:4px;font-size:64px}
+.ph{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--tint),#fff)}
+.ph::before{content:attr(data-e);position:absolute;inset:0;display:grid;place-items:center;font-size:44px}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* venue card */
+.vc{margin:0 16px 18px;background:var(--card);border-radius:var(--r);overflow:hidden}
+.vc .ph{height:150px}
+.vc .bd{padding:10px 14px 13px}
+.vc .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vc .t b{font-size:17px}
+.rt{font-weight:700;font-size:14px;white-space:nowrap}
+.rt::before{content:"★ ";color:var(--acc)}
+.meta{color:var(--mut);font-size:13px;margin-top:3px;display:flex;gap:6px;flex-wrap:wrap}
+.tagl{position:absolute;left:10px;top:10px;display:flex;gap:6px;z-index:1}
+.tg{background:#fff;color:var(--tx);font-size:12px;font-weight:700;padding:4px 8px;border-radius:9px}
+.tg.p{background:var(--acc);color:#fff}
+.tg.h{background:var(--p);color:#fff}
+.timepill{position:absolute;right:10px;bottom:10px;z-index:1;background:#fff;border-radius:10px;padding:4px 9px;font-size:13px;font-weight:700}
+.fav{position:absolute;right:10px;top:10px;z-index:1;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:17px}
+.mini{flex:none;width:150px;background:var(--card);border-radius:16px;overflow:hidden}
+.mini .ph{height:96px}
+.mini div.bd{padding:8px 10px;font-size:13px}
+.mini b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* venue page */
+.vhero{height:230px;position:relative}
+.vhero .ph{position:absolute;inset:0}
+.vhero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.35))}
+.vtop{position:absolute;left:0;right:0;top:0;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;justify-content:space-between;z-index:2}
+.vtop .ib{background:rgba(255,255,255,.95)}
+.vinfo{background:var(--card);border-radius:24px 24px 0 0;margin-top:-22px;position:relative;z-index:3;padding:18px 16px 6px}
+.vinfo h1{font-size:25px;letter-spacing:-.4px}
+.stats{display:flex;gap:8px;margin-top:12px;overflow-x:auto}
+.stat{flex:none;background:var(--bg);border-radius:14px;padding:8px 12px;font-size:13px}
+.stat b{display:block;font-size:15px}
+.mtabs{position:sticky;top:0;z-index:5;background:var(--card);display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--ln);scrollbar-width:none}
+.mtabs::-webkit-scrollbar{display:none}
+.mtabs button{flex:none;padding:7px 13px;border-radius:11px;font-weight:600;font-size:14px;color:var(--mut)}
+.mtabs button.on{background:var(--tx);color:#fff}
+.mcat{padding:18px 16px 6px;font-size:20px;font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.it{background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.it .ph{aspect-ratio:1/0.85}
+.it .bd{padding:8px 10px 10px;flex:1;display:flex;flex-direction:column}
+.it .pr{font-weight:800;font-size:16px}
+.it .pr s{color:var(--mut);font-weight:500;font-size:13px;margin-left:4px}
+.it .nm{font-size:14px;line-height:1.25;margin:2px 0;flex:1}
+.it .w{font-size:12px;color:var(--mut);margin-bottom:8px}
+.it.off{opacity:.45}
+.add{background:var(--bg);border-radius:12px;padding:9px;font-weight:700;font-size:15px;text-align:center;width:100%}
+.stp{display:flex;align-items:center;justify-content:space-between;background:var(--p);color:#fff;border-radius:12px;font-weight:700}
+.stp button{color:#fff;font-size:20px;width:38px;height:36px}
+.stp.lt{background:var(--bg);color:var(--tx)}.stp.lt button{color:var(--tx)}
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;border-radius:16px;background:var(--p);color:#fff;font-weight:700;font-size:17px}
+.btn.sec2{background:var(--bg);color:var(--tx)}
+.btn.out{background:#fff;color:var(--p);border:1.5px solid var(--p)}
+.btn.red{background:#fdecec;color:var(--red)}
+.btn:disabled{opacity:.45}
+.btn span.r{margin-left:auto}
+.foot{padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--ln)}
+.cartbar{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20}
+.cartbar .btn{box-shadow:0 8px 24px rgba(0,0,0,.2);justify-content:space-between;padding:14px 18px}
+.cartbar.up{bottom:calc(76px + env(safe-area-inset-bottom))}
+/* tabbar */
+.tabbar{display:flex;background:rgba(255,255,255,.97);border-top:1px solid var(--ln);padding:6px 4px;padding-bottom:calc(6px + env(safe-area-inset-bottom));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut);position:relative}
+.tabbar button i{font-style:normal;font-size:22px;filter:grayscale(1);opacity:.7}
+.tabbar button.on{color:var(--p)}.tabbar button.on i{filter:none;opacity:1}
+.badge{position:absolute;top:-2px;left:52%;background:var(--red);color:#fff;font-size:10px;border-radius:9px;padding:1px 5px;min-width:16px}
+/* lists / cards */
+.card{background:var(--card);border-radius:var(--r);margin:12px 16px;padding:14px}
+.card h3{font-size:17px;margin-bottom:10px}
+.li{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--ln)}
+.li:last-child{border-bottom:0}
+.li .ic{width:38px;height:38px;border-radius:12px;background:var(--tint);display:grid;place-items:center;font-size:18px;flex:none}
+.li .tx{flex:1;min-width:0}
+.li .tx small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.li .ch{color:var(--mut);font-size:20px}
+.ci2{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln);align-items:center}
+.ci2 .ph{width:64px;height:64px;border-radius:14px;flex:none}
+.ci2 .ph::before{font-size:28px}
+.ci2 .tx{flex:1;min-width:0;font-size:14px}
+.ci2 .tx b{display:block;font-size:15px;margin-top:2px}
+.ci2 .stp{width:104px}
+.sumr{display:flex;justify-content:space-between;padding:5px 0;font-size:15px}
+.sumr.t{font-weight:800;font-size:18px;padding-top:10px;border-top:1px solid var(--ln);margin-top:6px}
+.sumr .g{color:var(--p);font-weight:600}
+.opt{display:flex;gap:8px;flex-wrap:wrap}
+.opt button{padding:10px 14px;border-radius:12px;background:var(--bg);font-weight:600;font-size:14px;border:1.5px solid transparent}
+.opt button.on{border-color:var(--p);background:var(--tint);color:var(--p2)}
+.fld{background:var(--bg);border-radius:14px;padding:8px 14px;margin-bottom:10px}
+.fld label{font-size:12px;color:var(--mut);display:block}
+.fld input,.fld textarea{border:0;background:none;width:100%;outline:none;padding:2px 0;resize:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tog{width:51px;height:31px;border-radius:16px;background:#d5d8d5;position:relative;flex:none;transition:.2s}
+.tog::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:.2s}
+.tog.on{background:var(--p)}.tog.on::after{left:22px}
+.empty{text-align:center;padding:60px 30px;color:var(--mut)}
+.empty .e{font-size:64px;margin-bottom:12px}
+.empty b{display:block;color:var(--tx);font-size:19px;margin-bottom:6px}
+/* sheet */
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:50;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;z-index:51;max-height:92%;overflow-y:auto;animation:up .25s ease;padding-bottom:env(safe-area-inset-bottom)}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:40px;height:5px;border-radius:3px;background:#d0d3d0;margin:8px auto}
+.sheet .pad{padding:8px 18px 18px}
+.sheet h2{font-size:22px;margin-bottom:6px}
+.toast{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(27,31,29,.92);color:#fff;padding:11px 16px;border-radius:14px;font-size:14px;font-weight:600;z-index:99;animation:fade .2s;max-width:90%;text-align:center}
+/* tracking */
+.trk{background:var(--p);background-image:var(--pat),linear-gradient(160deg,var(--p),var(--p2));color:#fff;padding:16px;padding-top:calc(10px + env(safe-area-inset-top));border-radius:0 0 26px 26px}
+.trk .big{font-size:26px;font-weight:800;margin:14px 0 4px;letter-spacing:-.4px}
+.trk .eta{opacity:.85}
+.steps{display:flex;gap:5px;margin-top:16px}
+.steps i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.3)}
+.steps i.on{background:var(--acc)}
+.tl{position:relative;padding-left:26px}
+.tl div{position:relative;padding:0 0 16px;color:var(--mut);font-size:15px}
+.tl div::before{content:"";position:absolute;left:-21px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--ln)}
+.tl div::after{content:"";position:absolute;left:-16px;top:18px;width:2px;bottom:0;background:var(--ln)}
+.tl div:last-child::after{display:none}
+.tl div.on{color:var(--tx);font-weight:600}.tl div.on::before{background:var(--p)}
+.tl div.cur::before{box-shadow:0 0 0 5px var(--tint)}
+.tl small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.cour{display:flex;align-items:center;gap:12px}
+.ava{width:48px;height:48px;border-radius:50%;background:var(--tint);display:grid;place-items:center;font-size:24px;flex:none}
+.rb{width:44px;height:44px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:19px}
+/* chat */
+.msgs{padding:14px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:78%;padding:10px 13px;border-radius:18px;font-size:15px;line-height:1.3;background:var(--card)}
+.msg.me{align-self:flex-end;background:var(--p);color:#fff;border-bottom-right-radius:6px}
+.msg.them{border-bottom-left-radius:6px}
+.msg small{display:block;font-size:11px;opacity:.6;margin-top:3px}
+.cin{display:flex;gap:8px;padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--ln)}
+.cin input{flex:1;background:var(--bg);border:0;border-radius:20px;padding:10px 14px;outline:none}
+.cin button{width:42px;height:42px;border-radius:50%;background:var(--p);color:#fff;font-size:18px}
+/* map */
+.mapw{position:relative;flex:1;min-height:260px;background:#e8ebe6}
+#map{position:absolute;inset:0}
+.pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);z-index:500;font-size:40px;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+.mapfb{position:absolute;inset:0;background:var(--tint);background-image:linear-gradient(var(--ln) 1px,transparent 1px),linear-gradient(90deg,var(--ln) 1px,transparent 1px);background-size:40px 40px;display:grid;place-items:center;color:var(--mut)}
+/* login */
+.login{flex:1;display:flex;flex-direction:column;padding:20px 22px}
+.bigin{font-size:28px;font-weight:700;border:0;outline:none;background:none;width:100%;letter-spacing:1px;padding:8px 0;border-bottom:2px solid var(--p)}
+.code{display:flex;gap:12px;justify-content:center;margin:24px 0}
+.code div{width:56px;height:64px;border-radius:16px;background:var(--card);display:grid;place-items:center;font-size:28px;font-weight:700;border:2px solid var(--ln)}
+.code div.f{border-color:var(--p)}
+.hint{background:var(--tint);color:var(--p2);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.45}
+/* theme cards */
+.thc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.thc button{border-radius:16px;overflow:hidden;border:2px solid var(--ln);background:#fff;text-align:left}
+.thc button.on{border-color:var(--tx)}
+.thc .sw{height:64px;background-image:var(--pat)}
+.thc span{display:block;padding:7px 9px;font-size:13px;font-weight:700}
+/* role screens */
+.rolehdr{background:var(--p2);background-image:var(--pat);color:#fff;padding:14px 16px 18px;padding-top:calc(14px + env(safe-area-inset-top))}
+.rolehdr .k{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.6px}
+.rolehdr h1{font-size:24px;margin-top:2px}
+.bigtog{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.12);border-radius:16px;padding:12px 14px;margin-top:14px;font-weight:700}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 16px}
+.kpi div{background:var(--card);border-radius:16px;padding:12px 14px}
+.kpi small{color:var(--mut);font-size:12px}
+.kpi b{display:block;font-size:22px;margin-top:2px}
+.ord{background:var(--card);border-radius:var(--r);margin:10px 16px;padding:14px}
+.ord .h{display:flex;justify-content:space-between;align-items:center}
+.st{font-size:12px;font-weight:700;padding:4px 9px;border-radius:9px;background:var(--tint);color:var(--p2);white-space:nowrap}
+.st.new{background:#FFF4D6;color:#8A6400}.st.done{background:#eef0ee;color:var(--mut)}.st.x{background:#fdecec;color:var(--red)}
+.offer{border:2px solid var(--acc);position:relative;overflow:hidden}
+.offer .tm{position:absolute;left:0;top:0;height:4px;background:var(--acc);transition:width 1s linear}
+.bars{display:flex;align-items:flex-end;gap:6px;height:110px;padding-top:10px}
+.bars div{flex:1;background:var(--p);border-radius:6px 6px 0 0;position:relative;opacity:.85}
+.bars div span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--mut)}
+.stars{display:flex;gap:8px;justify-content:center;font-size:38px;margin:10px 0}
+.stars button{filter:grayscale(1);opacity:.35;font-size:38px}
+.stars button.on{filter:none;opacity:1}
+.mut{color:var(--mut)}
+.halal{display:inline-flex;align-items:center;gap:4px;background:var(--tint);color:var(--p2);font-weight:700;font-size:12px;padding:3px 8px;border-radius:8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ===== DATA =====
+const IMG = id => id.startsWith('http') ? id : `https://images.unsplash.com/photo-${id}?w=600&q=70&auto=format&fit=crop`;
+
+// Dish library: [id, name, desc, weight, price, emoji, img, tag]
+const DISH_RAW = [
+ ['plov','Самаркандский плов','Девзира, баранина, жёлтая морковь, нут, перепелиное яйцо','450 г',6.5,'🍚','1585032226651-759b368d7246','plov'],
+ ['toyoshi','Свадебный плов «Тўй оши»','Праздничный плов с казы и изюмом','450 г',7.5,'🍚','1645177628172-a94c1f96e6db','plov'],
+ ['sh_lamb','Шашлык из баранины','Мякоть ягнёнка на углях, лук, зелень','200 г',4.5,'🍢','1555939594-58d7cb561ad1','shashlik'],
+ ['sh_beef','Шашлык из говядины','Маринад с зирой, подаётся с лепёшкой','200 г',4.0,'🍢','1603360946369-dc9bb6258143','shashlik'],
+ ['lyulya','Люля-кебаб','Рубленая баранина, курдючный жир, специи','180 г',3.5,'🥙','1529692236671-f1f6cf9683ba','shashlik'],
+ ['tandir','Тандыр-гўшт','Баранина, томлённая 6 часов в тандыре','350 г',9.0,'🍖','1544025162-d76694265947','shashlik'],
+ ['somsa','Самса тандырная','Слоёное тесто, рубленая баранина, лук','1 шт',1.2,'🥟','1601050690597-df0568f70950','somsa'],
+ ['somsa_k','Самса с тыквой','Сезонная, с тыквой и специями','1 шт',1.0,'🥟','1608039829572-78524f79c4c7','somsa'],
+ ['manti','Манты','Баранина и лук, подаются со сметаной','5 шт',5.0,'🥟','1534422298391-e4f8c172dddb','somsa'],
+ ['lagman','Лагман','Тянутая лапша, говядина, овощи','400 г',4.5,'🍜','1617093727343-374698b1b08d','soup'],
+ ['shurpa','Шурпа из баранины','Наваристый бульон, овощи, нут','400 г',4.5,'🍲','1547592180-85f173990554','soup'],
+ ['mastava','Мастава','Рисовый суп с говядиной и катыком','400 г',3.8,'🍲','1604152135912-04a022e23696','soup'],
+ ['non','Самаркандская лепёшка','Знаменитый самаркандский нон из тандыра','1 шт',0.8,'🫓','1509440159596-0249088772ff','bake'],
+ ['achik','Аччик-чучук','Томаты, лук, острый перец, райхон','250 г',2.0,'🥗','1592417817098-8fd3d9eb14a5','salad'],
+ ['eggplant','Хрустящие баклажаны','Баклажаны в кляре, сладкий чили-соус','250 г',4.5,'🍆','1512621776951-a57141f2eefd','salad'],
+ ['caesar','Цезарь с курицей','Романо, курица гриль, пармезан, соус','250 г',5.5,'🥗','1546793665-c74683f339c1','salad'],
+ ['greek','Греческий салат','Овощи, брынза, оливки','250 г',4.5,'🥗','1540420773420-3366772f4999','salad'],
+ ['chakchak','Чак-чак','Медовое лакомство с орехами','150 г',2.5,'🍯','1551024601-bec78aea704b','dessert'],
+ ['napoleon','Торт «Наполеон»','Домашний, нежный заварной крем','150 г',3.0,'🍰','1578985545062-69928b1d9587','dessert'],
+ ['navat','Нават и сухофрукты','Ассорти к чаю: нават, курага, изюм, орехи','200 г',3.5,'🍬','1596591868231-05e808fd131d','dessert'],
+ ['gtea','Зелёный чай, чайник','Классический кок-чой','800 мл',1.0,'🍵','1556679343-c7306c1976bc','drink'],
+ ['btea','Чёрный чай с лимоном','Чайник с лимоном и мёдом','800 мл',1.2,'🫖','1544787219-7f47ccb76574','drink'],
+ ['compote','Компот домашний','Из сухофруктов, без сахара','1 л',2.0,'🧃','1600271886742-f049cd451bba','drink'],
+ ['ayran','Айран','Холодный, с зеленью','400 мл',1.0,'🥛','1563636619-e9143da7973b','drink'],
+ ['lemonade','Лимонад «Тархун»','Домашний, газированный','500 мл',2.0,'🥤','1621263764928-df1444c5e859','drink'],
+ ['latte','Латте','Двойной эспрессо и молоко','350 мл',2.5,'☕','1495474472287-4d71bcdd2085','coffee'],
+ ['cappu','Капучино','Классический','250 мл',2.2,'☕','1509042239860-f550ce710b93','coffee'],
+ ['pizza_m','Пицца «Маргарита»','Томатный соус, моцарелла, базилик','30 см',7.0,'🍕','1513104890138-7c749659a591','pizza'],
+ ['pizza_b','Пицца с говядиной','Халяль-пепперони из говядины','30 см',8.5,'🍕','1565299624946-b28f40a0ae38','pizza'],
+ ['burger','Бургер классический','Говяжья котлета, сыр, соус','280 г',5.0,'🍔','1568901346375-23c9450c58cd','burger'],
+ ['dburger','Чизбургер двойной','Две котлеты, двойной чеддер','350 г',6.5,'🍔','1550547660-d9450f859349','burger'],
+ ['lavash','Лаваш с говядиной','Говядина, овощи, фирменный соус','350 г',3.5,'🌯','1626700051175-6818013e1d4f','burger'],
+ ['fries','Картофель фри','Хрустящий, с соусом','150 г',1.8,'🍟','1573080496219-bb080dd4f877','burger'],
+ ['pasta','Паста с курицей','Сливочный соус, грибы, пармезан','300 г',6.0,'🍝','1563379926898-05f4575a45d8','euro'],
+ ['khach','Хачапури по-аджарски','Сыр сулугуни, яйцо, масло','350 г',6.0,'🥖','1619740455993-9e612b1af08a','bake'],
+ ['khinkali','Хинкали','Говядина и баранина, 5 шт','5 шт',5.0,'🥟','1496116218417-1a781b1c416c','euro'],
+ ['steak','Стейк рибай','Мраморная говядина, соус демиглас','300 г',14.0,'🥩','1600891964092-4316c288032e','euro'],
+ ['chicken','Цыплёнок на гриле','Половинка, маринад с паприкой','450 г',7.0,'🍗','1598515214211-89d3c73ae83b','euro'],
+ ['croissant','Круассан','Сливочный, свежая выпечка','80 г',1.5,'🥐','1555507036-ab1f4038808a','bake'],
+ ['pancakes','Блинчики с мёдом','Тонкие блины, местный мёд, каймак','200 г',3.0,'🥞','1567620905732-2d1ec7ab7445','dessert'],
+ ['iftar','Ифтар-сет на двоих','Финики, шурпа, шашлык, лепёшка, чай','2 персоны',15.0,'🌙','1504674900247-0877df9cc836','iftar'],
+ ['dates','Финики Аджва','Для разговения','200 г',4.0,'🌴','1593904308074-da4de4ef1b0a','iftar'],
+];
+const DISH = {};
+DISH_RAW.forEach(([id,name,desc,w,price,e,img,tag])=>DISH[id]={id,name,desc,w,price,e,img,tag,cat:catOf(tag)});
+function catOf(t){return {plov:'Горячие блюда',shashlik:'Шашлык и гриль',somsa:'Самса и манты',soup:'Супы',bake:'Выпечка',salad:'Салаты',dessert:'Десерты',drink:'Напитки',coffee:'Кофе',pizza:'Пицца',burger:'Бургеры и лаваш',euro:'Горячие блюда',iftar:'Ифтар'}[t]}
+
+// Real Samarkand venues (names & addresses from public listings); ratings/prices are demo
+const UZ = ['plov','toyoshi','sh_lamb','sh_beef','lyulya','tandir','somsa','manti','lagman','shurpa','mastava','non','achik','chakchak','navat','gtea','btea','compote','ayran'];
+const REST = [
+ {id:'platan',name:'Platan',cuis:'Узбекская · Европейская',addr:'ул. Пушкина, 2',r:4.8,n:1888,km:1.2,min:8,lvl:3,img:'1517248135467-4c7edcad34c4',promo:'−15% на всё',disc:15,menu:['iftar','plov','sh_lamb','tandir','eggplant','caesar','greek','shurpa','steak','chicken','napoleon','chakchak','gtea','compote','lemonade','latte']},
+ {id:'karimbek',name:'Karimbek',cuis:'Узбекская кухня',addr:'ул. Гагарина, 194',r:4.7,n:1236,km:2.4,min:6,lvl:2,img:'1414235077428-338989a2e8c0',promo:'Ифтар-сеты',menu:['iftar','dates',...UZ,'lemonade']},
+ {id:'samarkand',name:'Samarkand Restaurant',cuis:'Узбекская · Банкетная',addr:'ул. Махмуда Кошгари, 54',r:4.5,n:1543,km:2.9,min:8,lvl:3,img:'1559339352-11d035aa65de',menu:['plov','toyoshi','tandir','sh_lamb','lyulya','manti','shurpa','achik','greek','napoleon','gtea','compote']},
+ {id:'oldcity',name:'Old City',cuis:'Узбекская · Рядом с Регистаном',addr:'ул. Абдурахмана Джами',r:4.6,n:525,km:0.8,min:7,lvl:3,img:'1552566626-52f8b828add9',promo:'Бесплатная доставка',free:true,menu:['plov','sh_lamb','sh_beef','lagman','manti','shurpa','eggplant','achik','chakchak','pancakes','gtea','btea','compote']},
+ {id:'bibikhanum',name:'Чайхана Биби-Ханым',cuis:'Чайхана · Плов',addr:'ул. Ташкентская, у мечети Биби-Ханым',r:4.6,n:842,km:0.6,min:4,lvl:1,img:'1466978913421-dad2ebd01d17',menu:['plov','somsa','somsa_k','manti','lagman','shurpa','non','achik','navat','gtea','btea','ayran']},
+ {id:'magistr',name:'Cafe Magistr',cuis:'Кофе · Пицца · Бургеры',addr:'Центр города',r:4.5,n:301,km:1.6,min:5,lvl:2,img:'1555396273-367ea4eb4db5',promo:'Кофе −20% до 11:00',menu:['latte','cappu','croissant','pancakes','pizza_m','pizza_b','burger','fries','caesar','napoleon','lemonade']},
+ {id:'sogdiana',name:'Sogdiana',cuis:'Европейская · Грузинская',addr:'ул. Алишера Навои, 62',r:4.6,n:410,km:1.4,min:7,lvl:2,img:'1424847651672-bf20a4b0982b',menu:['khach','khinkali','pizza_m','pizza_b','pasta','caesar','greek','chicken','napoleon','latte','lemonade']},
+ {id:'boulevard',name:'Boulevard Restaurant & Bakery',cuis:'Пекарня · Европейская',addr:'Университетский бульвар, 1',r:4.7,n:690,km:1.9,min:5,lvl:2,img:'1509440159596-0249088772ff',promo:'Новинка',menu:['croissant','pancakes','napoleon','khach','pasta','caesar','steak','chicken','latte','cappu','lemonade']},
+ {id:'dastarkhan',name:'Art Cafe Dastarkhan',cuis:'Восточная кухня',addr:'пр. Навои, 25',r:4.4,n:356,km:2.1,min:6,lvl:2,img:'1544148103-0773bf10d330',menu:['iftar','plov','lyulya','sh_lamb','manti','lagman','eggplant','achik','chakchak','gtea','compote']},
+ {id:'kyzyl',name:'Кызыл Чайхана',cuis:'Самса · Шашлык · Лагман',addr:'Сиабский базар',r:4.5,n:977,km:1.1,min:3,lvl:1,img:'1504674900247-0877df9cc836',promo:'Самса из тандыра',menu:['somsa','somsa_k','sh_lamb','sh_beef','lyulya','lagman','shurpa','non','gtea','ayran']},
+ {id:'labigor',name:"Cafe Labi G'or",cuis:'Узбекская · Терраса',addr:'ул. Регистан',r:4.3,n:412,km:0.9,min:5,lvl:2,img:'1600565193348-f74bd3c7ccdf',menu:['plov','sh_lamb','lagman','manti','mastava','achik','greek','pizza_m','gtea','lemonade']},
+ {id:'kupola',name:'Голубые купола',cuis:'Гриль · Стейки',addr:'Европейская часть города',r:4.5,n:620,km:2.6,min:10,lvl:3,img:'1550966871-3ed3cdb5ed0c',menu:['steak','chicken','sh_lamb','tandir','lyulya','caesar','greek','eggplant','napoleon','compote','lemonade']},
+ {id:'evos',name:'EVOS',cuis:'Фастфуд · Лаваш',addr:'ул. Гагарина',r:4.4,n:2310,km:1.7,min:3,lvl:1,img:'1561758033-d89a9ad46330',promo:'Комбо −10%',disc:10,menu:['lavash','burger','dburger','fries','pizza_b','lemonade']},
+ {id:'norgis',name:'Art Cafe Norgis',cuis:'Узбекская · Кофе',addr:'между Регистаном и Биби-Ханым',r:4.4,n:288,km:0.7,min:4,lvl:2,img:'1445116572660-236099ec97a0',menu:['plov','somsa','lagman','shurpa','achik','pancakes','latte','cappu','gtea','chakchak']},
+ {id:'shakhnoza',name:'Дом Шахнозы',cuis:'Домашняя кухня',addr:'ул. Амира Темура, 145',r:4.8,n:198,km:3.2,min:6,lvl:2,img:'1590846406792-0adc7f938f1d',promo:'Как у бабушки',menu:['plov','toyoshi','manti','mastava','shurpa','somsa_k','non','achik','navat','chakchak','gtea','compote']},
+];
+REST.forEach(v=>{v.type='rest';v.halal=true;});
+
+// 20 real products (brands sold in Uzbekistan); prices are demo USD
+const PROD_RAW = [
+ ['p_non','Самаркандская лепёшка','1 шт','шт',0.6,'Хлеб и выпечка','🫓','1509440159596-0249088772ff'],
+ ['p_ban','Бананы','за 1 кг','кг',1.6,'Фрукты и овощи','🍌','1571771894821-ce9b6c11b08e'],
+ ['p_app','Яблоки самаркандские','за 1 кг','кг',1.2,'Фрукты и овощи','🍎','1560806887-1e4cd0b6cbd6'],
+ ['p_tom','Помидоры','за 1 кг','кг',1.1,'Фрукты и овощи','🍅','1546094096-0df4bcaaa337'],
+ ['p_cuc','Огурцы','за 1 кг','кг',0.9,'Фрукты и овощи','🥒','1449300079323-02e209d9d3a6'],
+ ['p_egg','Яйца куриные С1','10 шт','шт',1.5,'Молочное и яйца','🥚','1582722872445-44dc5f7e3c8f'],
+ ['p_milk','Молоко Nestlé 3,2%','1 л','шт',1.1,'Молочное и яйца','🥛','1563636619-e9143da7973b'],
+ ['p_butter','Масло сливочное President 82%','200 г','шт',2.9,'Молочное и яйца','🧈','1589985270826-4b7bb135bc9d'],
+ ['p_rice','Рис Девзира для плова','за 1 кг','кг',2.4,'Бакалея','🌾','1586201375761-83865001e31c'],
+ ['p_oil','Масло подсолнечное рафинированное','1 л','шт',1.8,'Бакалея','🫗','1474979266404-7eaacbcd87c5'],
+ ['p_spag','Спагетти Barilla №5','450 г','шт',1.7,'Бакалея','🍝','1551462147-ff29053bfc14'],
+ ['p_coke','Coca-Cola','1,5 л','шт',1.0,'Напитки','🥤','1554866585-cd94860890b7'],
+ ['p_water','Вода Hydrolife без газа','1,5 л','шт',0.4,'Напитки','💧','1548839140-29a749e1cf4d'],
+ ['p_juice','Сок Rich апельсиновый','1 л','шт',1.9,'Напитки','🧃','1600271886742-f049cd451bba'],
+ ['p_tea','Чай Ahmad Tea зелёный','100 пак.','шт',3.2,'Чай и кофе','🍵','1564890369478-c89ca6d9cde9'],
+ ['p_coffee','Кофе Nescafé Gold','190 г','шт',7.5,'Чай и кофе','☕','1559056199-641a0ac8b55e'],
+ ['p_nutella','Nutella','350 г','шт',4.6,'Сладости и снеки','🍫','1541795795328-f073b763494e'],
+ ['p_alpen','Шоколад Alpen Gold молочный','85 г','шт',0.9,'Сладости и снеки','🍫','1511381939415-e44015466834'],
+ ['p_snick','Snickers','50 г','шт',0.6,'Сладости и снеки','🍫','1621939514649-280e2ee25f60'],
+ ['p_lays',"Чипсы Lay's сметана и зелень",'140 г','шт',1.4,'Сладости и снеки','🥔','1566478989037-eec170784d0b'],
+];
+const STORES = [
+ {id:'korzinka',name:'Korzinka',cuis:'Супермаркет',addr:'ул. Мир Саид Барака, 2',r:4.8,n:2116,km:1.5,min:5,lvl:2,img:'1542838132-92c53300491e',promo:'Доставка за 30 мин',mult:1.0},
+ {id:'makro',name:'Makro',cuis:'Супермаркет · 24/7',addr:'ул. Гагарина, 86',r:4.6,n:1420,km:2.2,min:5,lvl:2,img:'1534723452862-4c874018d66d',promo:'Свежие фрукты −10%',disc:10,mult:0.97},
+ {id:'havas',name:'Havas',cuis:'Дискаунтер',addr:'ул. Рудаки',r:4.5,n:980,km:2.8,min:7,lvl:1,img:'1604719312566-8912e9227c6a',promo:'Низкие цены',mult:0.9},
+];
+STORES.forEach(v=>{v.type='store';v.halal=true;v.menu=PROD_RAW.map(p=>p[0]);});
+PROD_RAW.forEach(([id,name,w,unit,price,cat,e,img])=>DISH[id]={id,name,desc:'',w,unit,price,cat,e,img,tag:'grocery',prod:true});
+const VENUES = [...REST,...STORES];
+const V = id => VENUES.find(v=>v.id===id);
+function priceOf(v,dishId){const d=DISH[dishId];const m=v.mult||1;return Math.round(d.price*m*100)/100;}
+function etaOf(v){const a=Math.round(15+v.km*6);return `${a}–${a+10}`;}
+function feeOf(v,sub){if(v.free||sub>=20)return 0;return Math.round((0.49+Math.max(0,v.km-1.5)*0.3)*100)/100;}
+
+const CATS = [['plov','Плов','🍚'],['shashlik','Шашлык','🍢'],['somsa','Самса','🥟'],['soup','Супы','🍲'],['burger','Бургеры','🍔'],['pizza','Пицца','🍕'],['bake','Выпечка','🥐'],['dessert','Десерты','🍰'],['coffee','Кофе','☕'],['iftar','Ифтар','🌙']];
+const PROMOS = {ZARIFY10:{t:'−10% на заказ',pct:10,max:5},DOSTAVKA:{t:'Бесплатная доставка',free:true},JUMA15:{t:'−15% по пятницам',pct:15,max:6}};
+const COURIERS = ['Азиз','Шерзод','Бекзод','Жасур','Улугбек'];
+const PRESET_ADDR = [
+ {street:'Регистан, ул. Регистан, 1',lat:39.6548,lng:66.9757},
+ {street:'ул. Пушкина, 5',lat:39.6522,lng:66.9605},
+ {street:'Университетский бульвар, 15',lat:39.6510,lng:66.9590},
+ {street:'ул. Гагарина, 72',lat:39.6620,lng:66.9420},
+];
+
+// ===== STATE =====
+const KEY='zarifyfood_v1';
+const DEF=()=>({theme:'registan',user:null,tab:'rest',addr:{street:'Регистан, ул. Регистан, 1',lat:39.6548,lng:66.9757,entrance:'',floor:'',flat:'',intercom:'',comment:''},addresses:[],cart:{v:null,items:{}},favs:{v:[],d:[]},orders:[],promo:null,courier:{online:false,earn:[],declined:{}},shop:{v:'platan',open:true,stop:[]},auto:true,chats:{},filters:{},cat:null,sort:'rec'});
+let S;try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=DEF()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let stack=[{s:'home'}],sheet=null,tmp={};
+const $=s=>document.querySelector(s);
+const money=n=>'$'+(Math.round(n*100)/100).toFixed(2);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ph=(img,e,cls='')=>`<div class="ph ${cls}" data-e="${e}">${img?`<img src="${IMG(img)}" loading="lazy" onerror="this.remove()">`:''}</div>`;
+const now=()=>Date.now();
+const tstr=t=>new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+const dstr=t=>new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+', '+tstr(t);
+function setTheme(t){S.theme=t;document.documentElement.dataset.theme=t;const c={emerald:'#0F8A5F',registan:'#147A99',garnet:'#A3304A'}[t];document.querySelector('meta[name=theme-color]').content=c;save();}
+setTheme('registan');
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;$('#app').appendChild(t);setTimeout(()=>t.remove(),2200);}
+const role=()=>S.user?.role||'guest';
+
+// ===== NAV =====
+function go(s,p={}){stack.push({s,...p});sheet=null;render(true);}
+function back(){if(stack.length>1)stack.pop();sheet=null;render(true);}
+function root(s){stack=[{s}];sheet=null;render(true);}
+const cur=()=>stack[stack.length-1];
+function openSheet(fn,p={}){sheet={fn,p};render();}
+function closeSheet(){sheet=null;render();}
+
+function render(reset){
+ const app=$('#app');const sc=app.querySelector('.scr .scroll');const top=sc&&!reset?sc.scrollTop:0;
+ const c=cur();const f=SCREENS[c.s]||SCREENS.home;
+ const isRoot=stack.length===1;
+ let html=`<div class="scr ${isRoot&&!reset?'root':''}${isRoot?' root':''}">${f(c)}${isRoot?tabbar():''}</div>`;
+ if(sheet)html+=`<div class="ov" onclick="closeSheet()"></div><div class="sheet"><div class="grab"></div>${SHEETS[sheet.fn](sheet.p)}</div>`;
+ app.innerHTML=html;
+ const ns=app.querySelector('.scr .scroll');if(ns&&top)ns.scrollTop=top;
+ (AFTER[c.s]||(()=>{}))(c);
+}
+
+function tabbar(){
+ const r=role();const c=cur().s;
+ let tabs;
+ if(r==='courier')tabs=[['courier','Заказы','🛵'],['cearn','Доход','💰'],['cprof','Профиль','👤']];
+ else if(r==='shop')tabs=[['shop','Заказы','📋'],['smenu','Меню','🍽️'],['sstat','Статистика','📊'],['sprof','Профиль','🏪']];
+ else{const n=cartCount();const act=S.orders.filter(o=>!['delivered','cancelled'].includes(o.status)).length;
+  tabs=[['home','Главная','🏠'],['search','Поиск','🔍'],['cart','Корзина','🛒',n],['orders','Заказы','🧾',act],['profile','Профиль','👤']];}
+ return `<nav class="tabbar">${tabs.map(([s,l,i,b])=>`<button class="${c===s?'on':''}" onclick="root('${s}')"><i>${i}</i>${l}${b?`<span class="badge">${b}</span>`:''}</button>`).join('')}</nav>`;
+}
+
+// ===== CART =====
+const cartCount=()=>Object.values(S.cart.items).reduce((a,b)=>a+(b>0?(Number.isInteger(b)?b:1):0),0);
+function qtyOf(id){return S.cart.items[id]||0}
+function step(id){return DISH[id].unit==='кг'?0.5:1}
+function addItem(vid,id,ev){ev&&ev.stopPropagation();
+ if(S.cart.v&&S.cart.v!==vid&&cartCount()){openSheet('swap',{vid,id});return;}
+ if(isStop(vid,id))return toast('Нет в наличии');
+ S.cart.v=vid;S.cart.items[id]=Math.round((qtyOf(id)+step(id))*10)/10;save();render();}
+function decItem(id,ev){ev&&ev.stopPropagation();const q=Math.round((qtyOf(id)-step(id))*10)/10;if(q<=0)delete S.cart.items[id];else S.cart.items[id]=q;if(!cartCount())S.cart={v:null,items:{}};save();render();}
+function cartSum(){const v=V(S.cart.v);if(!v)return 0;return Object.entries(S.cart.items).reduce((a,[id,q])=>a+priceOf(v,id)*q,0);}
+const isStop=(vid,id)=>S.shop.v===vid&&S.shop.stop.includes(id);
+const qtxt=(id,q)=>DISH[id].unit==='кг'?`${String(q).replace('.',',')} кг`:q;
+function stepper(vid,id,lt){const q=qtyOf(id);if(!q||S.cart.v!==vid)return `<button class="add" onclick="addItem('${vid}','${id}',event)">+ Добавить</button>`;
+ return `<div class="stp ${lt?'lt':''}"><button onclick="decItem('${id}',event)">−</button><span>${qtxt(id,q)}</span><button onclick="addItem('${vid}','${id}',event)">+</button></div>`;}
+function cartBar(up){const n=cartCount();if(!n)return '';const v=V(S.cart.v);
+ return `<div class="cartbar ${up?'up':''}"><button class="btn" onclick="go('cart')"><span>🛒 ${n}</span><span>${v.name.length>16?'Корзина':v.name}</span><b>${money(cartSum())}</b></button></div>`;}
+
+// ===== FAV =====
+function favV(id,ev){ev&&ev.stopPropagation();const a=S.favs.v;const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);save();render();toast(i<0?'Добавлено в избранное':'Удалено из избранного');}
+function favD(key,ev){ev&&ev.stopPropagation();const a=S.favs.d;const i=a.indexOf(key);i<0?a.push(key):a.splice(i,1);save();render();}
+
+// ===== VENUE CARD =====
+function vcard(v){const f=S.favs.v.includes(v.id);
+ return `<div class="vc" onclick="go('venue',{id:'${v.id}'})">${ph(v.img,v.type==='store'?'🛒':'🍽️')}`.replace('</div>',`<div class="tagl">${v.promo?`<span class="tg p">${esc(v.promo)}</span>`:''}<span class="tg h">☪ Халяль</span></div><button class="fav" onclick="favV('${v.id}',event)">${f?'❤️':'🤍'}</button><span class="timepill">${etaOf(v)} мин</span></div>`)+
+ `<div class="bd"><div class="t"><b>${esc(v.name)}</b><span class="rt">${v.r} <span class="mut" style="font-weight:500">(${v.n>999?(v.n/1000).toFixed(1)+'K':v.n})</span></span></div><div class="meta"><span>${esc(v.cuis)}</span>·<span>${'$'.repeat(v.lvl)}</span>·<span>${v.free?'Доставка 0 $':'Доставка от '+money(feeOf(v,0))}</span></div></div></div>`;}
+
+function filtered(list){let L=[...list];const F=S.filters;
+ if(S.cat)L=L.filter(v=>v.menu.some(id=>DISH[id].tag===S.cat));
+ if(F.fast)L=L.filter(v=>v.km<=1.5);if(F.free)L=L.filter(v=>v.free);if(F.disc)L=L.filter(v=>v.disc||v.promo);if(F.top)L=L.filter(v=>v.r>=4.6);if(F.cheap)L=L.filter(v=>v.lvl===1);
+ if(S.sort==='rating')L.sort((a,b)=>b.r-a.r);if(S.sort==='time')L.sort((a,b)=>a.km-b.km);if(S.sort==='price')L.sort((a,b)=>a.lvl-b.lvl);
+ return L;}
+
+// ===== SCREENS =====
+const SCREENS={},AFTER={},SHEETS={};
+
+SCREENS.home=()=>{
+ if(role()==='courier')return SCREENS.courier();if(role()==='shop')return SCREENS.shop();
+ const isR=S.tab==='rest';const F=S.filters;
+ const fchips=[['top','★ 4.6+'],['fast','⚡ Быстро'],['free','Бесплатная доставка'],['disc','% Акции'],['cheap','$ Недорого']];
+ const list=filtered(isR?REST:STORES);
+ const active=S.orders.find(o=>!['delivered','cancelled'].includes(o.status));
+ return `<div class="scroll">
+ <div class="hero-h">
+  <div class="row1"><div class="logo"><span class="star8"></span>Zarify<i>Food</i></div><div style="flex:1"></div><button class="hb" onclick="${S.user?"root('profile')":"go('login')"}">${S.user?'👤':'🔑'}</button></div>
+  <div class="row1" style="margin-top:12px" onclick="go('address')"><span style="font-size:20px">📍</span><div class="addr"><small>Доставка по адресу · Самарканд</small><b>${esc(S.addr.street)} ⌄</b></div></div>
+  <div class="search" onclick="root('search')">🔍 <span>Плов, самса, Korzinka…</span></div>
+  <div class="seg"><button class="${isR?'on':''}" onclick="S.tab='rest';S.cat=null;save();render()">🍽️ Рестораны</button><button class="${!isR?'on':''}" onclick="S.tab='store';S.cat=null;save();render()">🛒 Магазины</button></div>
+ </div>
+ ${active?`<div class="card" style="display:flex;gap:12px;align-items:center;border:2px solid var(--p)" onclick="go('track',{id:'${active.id}'})"><div class="ava">${active.mode==='pickup'?'🏃':'🛵'}</div><div style="flex:1"><b>${stLabel(active).t}</b><div class="mut" style="font-size:13px">${esc(V(active.v).name)} · заказ №${active.id}</div></div><span class="mut">›</span></div>`:''}
+ <div class="hs" style="padding-top:14px">
+  ${isR?`<div class="banner" style="background:linear-gradient(135deg,#2B2350,#5B3F8C)" onclick="S.cat='iftar';save();render()"><b>Ифтар-сеты к закату</b><span>Закажите заранее — привезём ко времени</span><div class="em">🌙</div></div>`:`<div class="banner" style="background:linear-gradient(135deg,#1F7A3A,#53A35B)" onclick="go('venue',{id:'korzinka'})"><b>Korzinka за 30 минут</b><span>Свежие продукты домой</span><div class="em">🥬</div></div>`}
+  <div class="banner" style="background:linear-gradient(135deg,var(--p),var(--p2))" onclick="openSheet('promo')"><b>−10% на первый заказ</b><span>Промокод ZARIFY10</span><div class="em">🎁</div></div>
+  <div class="banner" style="background:linear-gradient(135deg,#B8860B,#DDB43B)" onclick="openSheet('promo')"><b>Джума: −15% по пятницам</b><span>Промокод JUMA15</span><div class="em">🕌</div></div>
+ </div>
+ ${isR?`<div class="hs">${CATS.map(([id,l,e])=>`<button class="cat ${S.cat===id?'on':''}" onclick="S.cat=S.cat==='${id}'?null:'${id}';save();render()"><div class="ci">${e}</div>${l}</button>`).join('')}</div>`:
+ `<div class="sec"><h2>Популярные товары <small onclick="go('venue',{id:'korzinka'})">Все</small></h2></div><div class="hs">${PROD_RAW.slice(0,10).map(p=>{const d=DISH[p[0]];return `<div class="mini" onclick="openSheet('item',{v:'korzinka',id:'${d.id}'})">${ph(d.img,d.e)}<div class="bd"><b>${esc(d.name)}</b>${money(d.price)} · ${d.w}</div></div>`}).join('')}</div>`}
+ <div class="hs" style="padding-top:2px"><button class="chip" onclick="openSheet('filters')">⚙︎ Сортировка</button>${fchips.map(([k,l])=>`<button class="chip ${F[k]?'on':''}" onclick="S.filters.${k}=!S.filters.${k};save();render()">${l}</button>`).join('')}</div>
+ ${isR&&!S.cat&&!Object.values(F).some(Boolean)?`<div class="sec"><h2>Быстро доставим</h2></div><div class="hs">${REST.filter(v=>v.km<=1.2).map(v=>`<div class="mini" onclick="go('venue',{id:'${v.id}'})">${ph(v.img,'🍽️')}<div class="bd"><b>${esc(v.name)}</b>⏱ ${etaOf(v)} мин · ★ ${v.r}</div></div>`).join('')}</div>`:''}
+ <div class="sec"><h2>${isR?(S.cat?CATS.find(c=>c[0]===S.cat)[1]:'Все рестораны'):'Магазины рядом'} <small class="mut" style="color:var(--mut)">${list.length}</small></h2></div>
+ <div style="padding-top:8px">${list.map(vcard).join('')||`<div class="empty"><div class="e">🔎</div><b>Ничего не найдено</b>Попробуйте убрать фильтры</div>`}</div>
+ <div class="pb"></div></div>${cartBar(true)}`;};
+
+SCREENS.venue=({id})=>{const v=V(id);
+ const cats=[];v.menu.forEach(d=>{const c=DISH[d].cat;if(!cats.includes(c))cats.push(c)});
+ const f=S.favs.v.includes(v.id);
+ return `<div class="scroll" id="vs"><div class="vhero">${ph(v.img,v.type==='store'?'🛒':'🍽️')}<div class="vtop"><button class="ib" onclick="back()">‹</button><div style="display:flex;gap:8px"><button class="ib" onclick="openSheet('vinfo',{id:'${v.id}'})">ⓘ</button><button class="ib" onclick="favV('${v.id}')">${f?'❤️':'🤍'}</button></div></div></div>
+ <div class="vinfo"><h1>${esc(v.name)}</h1><div class="meta" style="font-size:14px">${esc(v.cuis)} · ${esc(v.addr)}</div>
+ <div class="stats"><div class="stat"><b>★ ${v.r}</b>${v.n} оценок</div><div class="stat"><b>${etaOf(v)} мин</b>доставка</div><div class="stat"><b>${v.free?'0 $':money(feeOf(v,0))}</b>доставка</div><div class="stat"><b>${money(v.min)}</b>мин. заказ</div><div class="stat"><b>☪</b>Халяль</div></div>
+ ${v.promo?`<div class="hint" style="margin-top:12px">🎁 <b>${esc(v.promo)}</b>${v.disc?' — скидка уже в ценах':''} · Бесплатная доставка от $20</div>`:''}</div>
+ <div class="mtabs" id="mtabs">${cats.map((c,i)=>`<button class="${i?'':'on'}" data-c="${i}" onclick="jumpCat(${i})">${c}</button>`).join('')}</div>
+ ${cats.map((c,i)=>`<div class="mcat" id="mc${i}">${c}</div><div class="grid">${v.menu.filter(d=>DISH[d].cat===c).map(d=>itemCard(v,d)).join('')}</div>`).join('')}
+ <div class="pb"></div></div>${S.cart.v===v.id?cartBar():''}`;};
+function itemCard(v,id){const d=DISH[id];const p=priceOf(v,id);const off=isStop(v.id,id);const old=v.disc?Math.round(p/(1-v.disc/100)*100)/100:0;
+ return `<div class="it ${off?'off':''}" onclick="openSheet('item',{v:'${v.id}',id:'${id}'})">${ph(d.img,d.e)}<div class="bd"><div class="pr">${money(p)}${old?`<s>${money(old)}</s>`:''}</div><div class="nm">${esc(d.name)}</div><div class="w">${d.w}${off?' · нет в наличии':''}</div>${off?'<button class="add" disabled>Нет в наличии</button>':stepper(v.id,id)}</div></div>`;}
+function jumpCat(i){const sc=$('#vs');const el=$('#mc'+i);sc.scrollTo({top:el.offsetTop-56,behavior:'smooth'});}
+AFTER.venue=()=>{const sc=$('#vs');if(!sc)return;sc.onscroll=()=>{const tabs=document.querySelectorAll('#mtabs button');let a=0;document.querySelectorAll('.mcat').forEach((el,i)=>{if(el.offsetTop-70<=sc.scrollTop)a=i});tabs.forEach((b,i)=>b.classList.toggle('on',i===a));const t=tabs[a];if(t&&sc._a!==a){sc._a=a;t.scrollIntoView({inline:'center',block:'nearest'})}}};
+
+SHEETS.item=({v:vid,id})=>{const v=V(vid),d=DISH[id];const fk=vid+':'+id;const fav=S.favs.d.includes(fk);const off=isStop(vid,id);
+ return `<div style="position:relative">${ph(d.img,d.e,'').replace('class="ph "','class="ph" style="height:260px;margin:0 12px;border-radius:20px"')}<button class="fav" style="right:22px" onclick="favD('${fk}',event)">${fav?'❤️':'🤍'}</button></div>
+ <div class="pad"><h2 style="margin-top:8px">${esc(d.name)}</h2><div class="mut">${d.w} · ${esc(v.name)}</div>${d.desc?`<p style="margin-top:10px;line-height:1.4">${esc(d.desc)}</p>`:''}
+ <div style="display:flex;gap:8px;margin-top:12px"><span class="halal">☪ Халяль</span>${d.prod?'':'<span class="halal" style="background:var(--bg);color:var(--mut)">Без алкоголя</span>'}</div>
+ <div style="display:flex;gap:10px;align-items:center;margin-top:18px"><b style="font-size:24px;flex:1">${money(priceOf(v,id))}${d.unit==='кг'?' <small class="mut" style="font-size:14px">/кг</small>':''}</b><div style="width:150px">${off?'<button class="add" disabled>Нет в наличии</button>':stepper(vid,id)}</div></div>
+ ${qtyOf(id)&&S.cart.v===vid?`<button class="btn" style="margin-top:14px" onclick="closeSheet();go('cart')">В корзину · ${money(cartSum())}</button>`:''}</div>`;};
+SHEETS.swap=({vid,id})=>`<div class="pad"><h2>Начать новую корзину?</h2><p class="mut" style="margin:6px 0 18px;line-height:1.4">Заказ можно оформить только из одного заведения. В корзине уже есть товары из «${esc(V(S.cart.v).name)}».</p><button class="btn" onclick="S.cart={v:null,items:{}};sheet=null;addItem('${vid}','${id}')">Очистить и добавить</button><button class="btn sec2" style="margin-top:8px" onclick="closeSheet()">Оставить как есть</button></div>`;
+SHEETS.vinfo=({id})=>{const v=V(id);return `<div class="pad"><h2>${esc(v.name)}</h2><div class="li"><div class="ic">📍</div><div class="tx">${esc(v.addr)}<small>Самарканд</small></div></div><div class="li"><div class="ic">🕘</div><div class="tx">Ежедневно 08:00–23:00<small>Перерыв на джума-намаз пт 12:30–13:30</small></div></div><div class="li"><div class="ic">☪</div><div class="tx">Халяль-сертификат<small>Без алкоголя и свинины в меню доставки</small></div></div><div class="li"><div class="ic">🚚</div><div class="tx">Доставка ${v.free?'бесплатно':'от '+money(feeOf(v,0))}<small>Бесплатно при заказе от $20 · мин. заказ ${money(v.min)}</small></div></div><div class="hint" style="margin-top:10px">Названия и адреса заведений реальные; меню, цены и рейтинги — демо-данные прототипа.</div></div>`};
+SHEETS.filters=()=>`<div class="pad"><h2>Сортировка</h2>${[['rec','Рекомендуем'],['rating','По рейтингу'],['time','По времени доставки'],['price','Сначала недорогие']].map(([k,l])=>`<div class="li" onclick="S.sort='${k}';save();closeSheet()"><div class="tx">${l}</div>${S.sort===k?'<b style="color:var(--p)">✓</b>':''}</div>`).join('')}<button class="btn sec2" style="margin-top:12px" onclick="S.filters={};S.cat=null;S.sort='rec';save();closeSheet()">Сбросить всё</button></div>`;
+SHEETS.theme=()=>`<div class="pad"><h2>Оформление</h2><p class="mut" style="margin-bottom:14px">3 варианта цветового стиля с исламским геометрическим орнаментом</p>${themeCards()}</div>`;
+function themeCards(){return `<div class="thc">${[['emerald','Изумруд','#0F8A5F','#0B5E43'],['registan','Регистан','#147A99','#0D3F66'],['garnet','Гранат','#A3304A','#6B1C30']].map(([k,n,a,b])=>`<button class="${S.theme===k?'on':''}" onclick="setTheme('${k}');render()"><div class="sw" style="background-color:${a};background-image:var(--pat),linear-gradient(160deg,${a},${b})"></div><span>${n}</span></button>`).join('')}</div>`}
+SHEETS.promo=()=>`<div class="pad"><h2>Промокоды</h2>${Object.entries(PROMOS).map(([k,p])=>`<div class="li"><div class="ic">🎁</div><div class="tx"><b>${k}</b><small>${p.t}</small></div><button class="chip ${S.promo===k?'on':''}" onclick="S.promo='${k}';save();toast('Промокод применён');closeSheet()">${S.promo===k?'Применён':'Применить'}</button></div>`).join('')}</div>`;
+
+// ----- search
+SCREENS.search=()=>`<div class="bar"><div class="search" style="margin:0;flex:1;background:var(--bg)">🔍<input id="sq" style="border:0;background:none;outline:none;flex:1" placeholder="Блюда, рестораны, товары" value="${esc(tmp.q||'')}" oninput="tmp.q=this.value;$('#sres').innerHTML=searchRes()"></div></div><div class="scroll" id="sres">${searchRes()}</div>`;
+function setQ(q){tmp.q=q;$('#sq').value=q;$('#sres').innerHTML=searchRes();}
+function searchRes(){const q=(tmp.q||'').toLowerCase().trim();
+ let vs=[],ds=[];if(q){vs=VENUES.filter(v=>(v.name+v.cuis).toLowerCase().includes(q));VENUES.forEach(v=>v.menu.forEach(id=>{if(DISH[id].name.toLowerCase().includes(q)&&ds.length<30)ds.push([v,id])}))}
+ return `${!q?`<div class="sec"><h2>Часто ищут</h2></div><div class="hs" style="flex-wrap:wrap">${['Плов','Самса','Шашлык','Лагман','Пицца','Бургер','Korzinka','Молоко','Лепёшка','Ифтар'].map(s=>`<button class="chip" onclick="setQ('${s}')">${s}</button>`).join('')}</div>`:''}
+ ${vs.length?`<div class="sec"><h2>Заведения</h2></div><div style="padding-top:8px">${vs.map(vcard).join('')}</div>`:''}
+ ${ds.length?`<div class="sec"><h2>Блюда и товары</h2></div><div class="card" style="padding:4px 14px">${ds.map(([v,id])=>{const d=DISH[id];return `<div class="ci2" onclick="openSheet('item',{v:'${v.id}',id:'${id}'})">${ph(d.img,d.e)}<div class="tx">${esc(d.name)}<small class="mut" style="display:block">${esc(v.name)} · ${d.w}</small><b>${money(priceOf(v,id))}</b></div></div>`}).join('')}</div>`:''}
+ ${q&&!vs.length&&!ds.length?`<div class="empty"><div class="e">🤷</div><b>Ничего не нашли</b>Попробуйте «плов» или «самса»</div>`:''}<div class="pb"></div>`;}
+
+// ----- cart
+SCREENS.cart=()=>{const v=V(S.cart.v);const isRoot=stack.length===1;
+ const hdr=`<div class="bar">${isRoot?'':'<button class="ib" onclick="back()">‹</button>'}<h1 ${isRoot?'style="margin:0"':''}>Корзина</h1>${cartCount()&&!isRoot?'':''}</div>`;
+ if(!v||!cartCount())return hdr+`<div class="scroll"><div class="empty"><div class="e">🛒</div><b>Корзина пуста</b>Добавьте блюда из ресторана или товары из магазина<br><br><button class="btn" onclick="root('home')">Выбрать</button></div></div>`;
+ const sub=cartSum();const fee=feeOf(v,sub);const lack=v.min-sub;
+ return hdr+`<div class="scroll"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">${esc(v.name)}</h3><button class="mut" onclick="S.cart={v:null,items:{}};save();render()">Очистить</button></div>
+ ${Object.entries(S.cart.items).map(([id,q])=>{const d=DISH[id];return `<div class="ci2">${ph(d.img,d.e)}<div class="tx">${esc(d.name)}<small class="mut" style="display:block">${d.w}</small><b>${money(priceOf(v,id)*q)}</b></div><div style="width:104px">${stepper(v.id,id,true)}</div></div>`}).join('')}
+ <button class="chip" style="margin-top:12px" onclick="go('venue',{id:'${v.id}'})">+ Добавить ещё</button></div>
+ ${fee>0?`<div class="hint" style="margin:0 16px">Добавьте ещё на ${money(20-sub)} — доставка будет бесплатной</div>`:''}
+ <div class="card"><div class="sumr"><span>Товары</span><span>${money(sub)}</span></div><div class="sumr"><span>Доставка</span><span class="${fee?'':'g'}">${fee?money(fee):'Бесплатно'}</span></div></div><div class="pb"></div></div>
+ <div class="foot" ${isRoot?'style="border:0;padding-bottom:12px"':''}>${lack>0?`<div class="mut" style="text-align:center;font-size:13px;margin-bottom:8px">Минимальная сумма заказа ${money(v.min)} — не хватает ${money(lack)}</div>`:''}<button class="btn" ${lack>0?'disabled':''} onclick="${S.user?"go('checkout')":"go('login',{next:'checkout'})"}"><span>Далее</span><span class="r">${money(sub+fee)}</span></button></div>`;};
+
+// ----- checkout
+SCREENS.checkout=()=>{const v=V(S.cart.v);if(!v)return SCREENS.cart();
+ const C=tmp.co||(tmp.co={mode:'delivery',when:'asap',tip:0,door:false,replace:'call',comment:''});
+ const sub=cartSum();const pr=PROMOS[S.promo];
+ let fee=C.mode==='pickup'?0:feeOf(v,sub);if(pr?.free)fee=0;
+ const disc=pr?.pct?Math.min(sub*pr.pct/100,pr.max):0;const serv=C.mode==='pickup'?0:0.29;
+ const total=sub+fee+serv+C.tip-disc;tmp.total={sub,fee,disc,serv,total};
+ const slots=[];const b=new Date();b.setMinutes(0);for(let i=1;i<=8;i++){const t=new Date(b.getTime()+i*3600e3);slots.push(tstr(t)+'–'+tstr(t.getTime()+3600e3))}
+ return `<div class="bar"><button class="ib" onclick="back()">‹</button><h1>Оформление заказа</h1></div><div class="scroll">
+ <div class="card"><div class="opt" style="display:grid;grid-template-columns:1fr 1fr"><button class="${C.mode==='delivery'?'on':''}" onclick="tmp.co.mode='delivery';render()">🛵 Доставка</button><button class="${C.mode==='pickup'?'on':''}" onclick="tmp.co.mode='pickup';render()">🏃 Самовывоз</button></div>
+ ${C.mode==='delivery'?`<div class="li" onclick="go('address')" style="margin-top:6px"><div class="ic">📍</div><div class="tx"><b>${esc(S.addr.street)}</b><small>${[S.addr.entrance&&'под. '+S.addr.entrance,S.addr.floor&&'эт. '+S.addr.floor,S.addr.flat&&'кв. '+S.addr.flat].filter(Boolean).join(', ')||'Укажите подъезд, этаж, квартиру'}</small></div><span class="ch">›</span></div>
+ <div class="li" onclick="tmp.co.door=!tmp.co.door;render()"><div class="ic">🚪</div><div class="tx">Оставить у двери<small>Курьер позвонит и оставит заказ</small></div><div class="tog ${C.door?'on':''}"></div></div>`:
+ `<div class="li"><div class="ic">🏪</div><div class="tx"><b>${esc(v.name)}</b><small>${esc(v.addr)} · будет готово через ~${Math.round(10+v.km*3)} мин</small></div></div>`}</div>
+ <div class="card"><h3>Когда</h3><div class="opt"><button class="${C.when==='asap'?'on':''}" onclick="tmp.co.when='asap';render()">Как можно скорее · ${C.mode==='pickup'?'15–25':etaOf(v)} мин</button>${slots.map(s=>`<button class="${C.when===s?'on':''}" onclick="tmp.co.when='${s}';render()">${s}</button>`).join('')}</div></div>
+ ${v.type==='store'?`<div class="card"><h3>Если товара нет</h3><div class="opt">${[['call','📞 Позвонить мне'],['replace','🔄 Заменить похожим'],['remove','✖ Убрать из заказа']].map(([k,l])=>`<button class="${C.replace===k?'on':''}" onclick="tmp.co.replace='${k}';render()">${l}</button>`).join('')}</div></div>`:''}
+ <div class="card"><h3>Оплата</h3><div class="li"><div class="ic">💵</div><div class="tx"><b>Наличными курьеру</b><small>${C.mode==='pickup'?'Оплата при получении':'Подготовьте сумму без сдачи, если возможно'}</small></div><b style="color:var(--p)">✓</b></div>
+ <div class="li" onclick="openSheet('promoIn')"><div class="ic">🎁</div><div class="tx">${S.promo?`<b>${S.promo}</b><small>${PROMOS[S.promo].t}</small>`:'Промокод'}</div><span class="ch">›</span></div></div>
+ ${C.mode==='delivery'?`<div class="card"><h3>Чаевые курьеру</h3><div class="row4 opt">${[0,0.5,1,2].map(t=>`<button class="${C.tip===t?'on':''}" onclick="tmp.co.tip=${t};render()">${t?money(t):'Нет'}</button>`).join('')}</div><p class="mut" style="font-size:12px;margin-top:8px">100% чаевых получает курьер</p></div>`:''}
+ <div class="card"><div class="fld" style="margin:0"><label>Комментарий к заказу</label><textarea rows="2" placeholder="Например: без лука, позвонить за 5 минут" oninput="tmp.co.comment=this.value">${esc(C.comment)}</textarea></div></div>
+ <div class="card"><div class="sumr"><span>Товары</span><span>${money(sub)}</span></div>${C.mode==='delivery'?`<div class="sumr"><span>Доставка</span><span class="${fee?'':'g'}">${fee?money(fee):'Бесплатно'}</span></div><div class="sumr"><span>Сервисный сбор</span><span>${money(serv)}</span></div>`:''}${disc?`<div class="sumr"><span>Скидка ${S.promo}</span><span class="g">−${money(disc)}</span></div>`:''}${C.tip?`<div class="sumr"><span>Чаевые</span><span>${money(C.tip)}</span></div>`:''}<div class="sumr t"><span>Итого</span><span>${money(total)}</span></div></div>
+ <div class="pb" style="height:20px"></div></div><div class="foot"><button class="btn" onclick="placeOrder()"><span>Заказать</span><span class="r">${money(total)} · наличными</span></button></div>`;};
+SHEETS.promoIn=()=>`<div class="pad"><h2>Промокод</h2><div class="fld" style="margin-top:12px"><label>Введите промокод</label><input id="pin" value="${S.promo||''}" style="text-transform:uppercase" placeholder="ZARIFY10"></div><button class="btn" onclick="const c=$('#pin').value.trim().toUpperCase();if(PROMOS[c]){S.promo=c;save();toast('Промокод применён');closeSheet()}else if(!c){S.promo=null;save();closeSheet()}else toast('Промокод не найден')">Применить</button><div class="opt" style="margin-top:14px">${Object.keys(PROMOS).map(k=>`<button onclick="$('#pin').value='${k}'">${k}</button>`).join('')}</div></div>`;
+
+function placeOrder(){const v=V(S.cart.v);const C=tmp.co;const T=tmp.total;
+ const id=String(1000+Math.floor(Math.random()*9000));
+ const o={id,v:v.id,items:Object.entries(S.cart.items).map(([d,q])=>({id:d,q,p:priceOf(v,d)})),...T,tip:C.tip,mode:C.mode,when:C.when,door:C.door,replace:C.replace,comment:C.comment,addr:{...S.addr},status:'placed',hist:{placed:now()},t:now(),courier:null,promo:S.promo,customer:S.user?.name||'Клиент',phone:S.user?.phone||''};
+ S.orders.unshift(o);S.cart={v:null,items:{}};S.promo=null;tmp.co=null;save();stack=[{s:'orders'},{s:'track',id}];render(true);toast('Заказ №'+id+' оформлен');}
+
+// ----- status
+const FLOW=['placed','cooking','ready','picked','delivered'];
+function stLabel(o){const st=V(o.v).type==='store';const p=o.mode==='pickup';
+ return {placed:{t:'Ждём подтверждения',s:'Отправили заказ в '+(st?'магазин':'ресторан')},
+ cooking:{t:st?'Собираем заказ':'Готовим ваш заказ',s:st?'Сборщик собирает продукты':'Повар уже у плиты'},
+ ready:{t:p?'Заказ готов — можно забирать':'Заказ готов',s:p?V(o.v).addr:'Курьер скоро заберёт'},
+ picked:{t:'Курьер в пути',s:(o.courier?.name||'Курьер')+' везёт заказ'},
+ delivered:{t:p?'Заказ выдан':'Заказ доставлен',s:'Приятного аппетита!'},
+ cancelled:{t:'Заказ отменён',s:''}}[o.status];}
+function setStatus(o,s){o.status=s;o.hist[s]=now();save();}
+const getO=id=>S.orders.find(o=>o.id===id);
+
+SCREENS.track=({id})=>{const o=getO(id);if(!o)return SCREENS.orders();const v=V(o.v);const L=stLabel(o);
+ const flow=o.mode==='pickup'?['placed','cooking','ready','delivered']:FLOW;const idx=flow.indexOf(o.status);
+ const names={placed:'Заказ отправлен',cooking:v.type==='store'?'Собирается':'Готовится',ready:o.mode==='pickup'?'Готов к выдаче':'Ожидает курьера',picked:'Курьер в пути',delivered:o.mode==='pickup'?'Выдан':'Доставлен'};
+ const eta=o.status==='delivered'?'':o.status==='cancelled'?'':`Ожидаемое время: ${o.when==='asap'?tstr(o.t+(15+v.km*6+8)*60e3):o.when}`;
+ return `<div class="scroll"><div class="trk"><div style="display:flex;justify-content:space-between"><button class="hb" onclick="back()">‹</button><button class="hb" onclick="root('home')">✕</button></div>
+ <div class="big">${L.t}</div><div class="eta">${eta||L.s}</div>${o.status!=='cancelled'?`<div class="steps">${flow.map((s,i)=>`<i class="${i<=idx?'on':''}"></i>`).join('')}</div>`:''}</div>
+ ${o.courier&&o.mode==='delivery'&&!['delivered','cancelled'].includes(o.status)?`<div class="card cour"><div class="ava">🛵</div><div style="flex:1"><b>${esc(o.courier.name)}</b><div class="mut" style="font-size:13px">Курьер ZarifyFood · ★ 4.9 · мопед</div></div><button class="rb" onclick="openSheet('call',{n:'${esc(o.courier.name)}'})">📞</button><button class="rb" onclick="go('chat',{id:'${o.id}'})">💬</button></div>`:''}
+ <div class="card"><div class="tl">${flow.map((s,i)=>`<div class="${i<=idx?'on':''} ${i===idx?'cur':''}">${names[s]}${o.hist[s]?`<small>${tstr(o.hist[s])}</small>`:''}</div>`).join('')}</div></div>
+ <div class="card"><h3>${esc(v.name)} · №${o.id}</h3>${o.items.map(i=>`<div class="sumr"><span>${esc(DISH[i.id].name)} × ${qtxt(i.id,i.q)}</span><span>${money(i.p*i.q)}</span></div>`).join('')}
+ <div class="sumr t"><span>Итого, наличными</span><span>${money(o.total)}</span></div>
+ ${o.mode==='delivery'?`<div class="li" style="margin-top:6px"><div class="ic">📍</div><div class="tx">${esc(o.addr.street)}<small>${o.door?'Оставить у двери · ':''}${esc(o.comment||'')}</small></div></div>`:''}</div>
+ ${o.status==='delivered'&&!o.rated?`<div style="padding:0 16px"><button class="btn" onclick="openSheet('rate',{id:'${o.id}'})">⭐ Оценить заказ</button></div>`:''}
+ ${o.rated?`<div class="card" style="text-align:center">Ваша оценка: ${'⭐'.repeat(o.rated)}</div>`:''}
+ <div style="padding:12px 16px;display:grid;gap:8px">${o.status==='placed'?`<button class="btn red" onclick="openSheet('cancel',{id:'${o.id}'})">Отменить заказ</button>`:''}${['delivered','cancelled'].includes(o.status)?`<button class="btn out" onclick="repeat('${o.id}')">🔁 Повторить заказ</button>`:''}<button class="btn sec2" onclick="go('support')">Поддержка</button></div>
+ ${o.status==='cooking'?'<p class="mut" style="text-align:center;font-size:13px;padding:0 30px 20px">Отменить заказ можно только до начала приготовления</p>':''}<div class="pb"></div></div>`;};
+AFTER.track=({id})=>{const o=getO(id);if(o&&o.status==='delivered'&&!o.rated&&!o.askedRate){o.askedRate=1;save();setTimeout(()=>{if(cur().s==='track')openSheet('rate',{id})},700)}};
+SHEETS.cancel=({id})=>`<div class="pad"><h2>Отменить заказ?</h2><p class="mut" style="margin:6px 0 16px">Ресторан ещё не начал готовить — отмена бесплатная.</p>${['Передумал','Долго ждать','Ошибся в заказе','Другое'].map(r=>`<div class="li" onclick="const o=getO('${id}');setStatus(o,'cancelled');o.reason='${r}';save();closeSheet();toast('Заказ отменён')"><div class="tx">${r}</div><span class="ch">›</span></div>`).join('')}</div>`;
+SHEETS.call=({n})=>`<div class="pad" style="text-align:center"><div class="ava" style="margin:10px auto;width:72px;height:72px;font-size:36px">🛵</div><h2>${n}</h2><p class="mut">Звонок через защищённый номер ZarifyFood</p><button class="btn" style="margin-top:16px" onclick="closeSheet();toast('Демо: звонок курьеру')">📞 Позвонить</button></div>`;
+SHEETS.rate=({id})=>{const o=getO(id);const R=tmp.rate||(tmp.rate={f:0,c:0,tags:[]});
+ const stars=(k)=>`<div class="stars">${[1,2,3,4,5].map(i=>`<button class="${R[k]>=i?'on':''}" onclick="tmp.rate.${k}=${i};render()">⭐</button>`).join('')}</div>`;
+ return `<div class="pad" style="text-align:center"><h2>Как вам заказ?</h2><p class="mut">${esc(V(o.v).name)}</p>${stars('f')}
+ ${o.mode==='delivery'?`<h3 style="margin-top:8px">Курьер ${esc(o.courier?.name||'')}</h3>${stars('c')}`:''}
+ <div class="opt" style="justify-content:center;margin:8px 0 14px">${['Вкусно','Горячее','Быстро','Вежливый курьер','Аккуратная упаковка'].map(t=>`<button class="${R.tags.includes(t)?'on':''}" onclick="const a=tmp.rate.tags;a.includes('${t}')?a.splice(a.indexOf('${t}'),1):a.push('${t}');render()">${t}</button>`).join('')}</div>
+ <div class="fld" style="text-align:left"><label>Комментарий</label><textarea rows="2" id="rc"></textarea></div>
+ <button class="btn" ${R.f?'':'disabled'} onclick="const o=getO('${id}');o.rated=tmp.rate.f;o.crated=tmp.rate.c;tmp.rate=null;save();closeSheet();toast('Спасибо за оценку!')">Отправить</button></div>`;};
+function repeat(id){const o=getO(id);S.cart={v:o.v,items:{}};o.items.forEach(i=>S.cart.items[i.id]=i.q);save();root('cart');}
+
+// ----- orders
+SCREENS.orders=()=>{const L=S.orders;const isRoot=stack.length===1;
+ return `<div class="bar">${isRoot?'':'<button class="ib" onclick="back()">‹</button>'}<h1 ${isRoot?'style="margin:0"':''}>Мои заказы</h1></div><div class="scroll">${!L.length?`<div class="empty"><div class="e">🧾</div><b>Заказов пока нет</b>Самое время попробовать самаркандский плов<br><br><button class="btn" onclick="root('home')">К ресторанам</button></div>`:
+ L.map(o=>{const v=V(o.v);const done=['delivered','cancelled'].includes(o.status);return `<div class="ord" onclick="go('track',{id:'${o.id}'})"><div class="h"><b>${esc(v.name)}</b><span class="st ${o.status==='cancelled'?'x':done?'done':''}">${stLabel(o).t}</span></div><div class="mut" style="font-size:13px;margin-top:4px">№${o.id} · ${dstr(o.t)} · ${money(o.total)}</div><div style="font-size:14px;margin-top:6px">${o.items.map(i=>esc(DISH[i.id].name)).join(', ')}</div>${done?`<button class="chip" style="margin-top:10px" onclick="event.stopPropagation();repeat('${o.id}')">🔁 Повторить</button>`:''}</div>`}).join('')}<div class="pb"></div></div>`;};
+
+// ----- chat
+const CANNED=['Здравствуйте! Уже еду 🛵','Буду через 5–7 минут','Хорошо, понял вас','Я у подъезда, выходите пожалуйста'];
+SCREENS.chat=({id,sup})=>{const key=sup?'support':id;const M=S.chats[key]||(S.chats[key]=sup?[{me:0,t:now(),x:'Ассаляму алейкум! Это поддержка ZarifyFood. Чем можем помочь?'}]:[{me:0,t:now(),x:'Ассаляму алейкум! Я ваш курьер, заказ у меня 👍'}]);
+ const o=id&&getO(id);const title=sup?'Поддержка':(o?.courier?.name||'Курьер');
+ const quick=sup?['Где мой заказ?','Хочу изменить адрес','Вопрос по оплате']:['Позвоните у двери','Оставьте у двери','Сколько ещё ждать?'];
+ return `<div class="bar"><button class="ib" onclick="back()">‹</button><h1>${esc(title)}</h1></div><div class="scroll" id="cs"><div class="msgs">${M.map(m=>`<div class="msg ${m.me?'me':'them'}">${esc(m.x)}<small>${tstr(m.t)}</small></div>`).join('')}</div></div>
+ <div class="hs" style="background:var(--card);padding:8px 12px">${quick.map(q=>`<button class="chip" onclick="sendMsg('${key}','${q}')">${q}</button>`).join('')}</div>
+ <div class="cin"><input id="ci" placeholder="Сообщение" onkeydown="if(event.key==='Enter')sendMsg('${key}',this.value)"><button onclick="sendMsg('${key}',$('#ci').value)">➤</button></div>`;};
+AFTER.chat=()=>{const c=$('#cs');if(c)c.scrollTop=1e6};
+function sendMsg(key,x){x=(x||'').trim();if(!x)return;const M=S.chats[key];M.push({me:1,t:now(),x});save();render();
+ setTimeout(()=>{const r=key==='support'?(x.includes('заказ')?'Ваш заказ в работе, статус обновляется в реальном времени 🙏':'Спасибо! Оператор ответит в течение 2 минут.'):CANNED[Math.floor(Math.random()*CANNED.length)];M.push({me:0,t:now(),x:r});save();if(cur().s==='chat')render()},1400);}
+
+// ----- address
+SCREENS.address=()=>{const A=tmp.ad||(tmp.ad={...S.addr});
+ return `<div class="bar"><button class="ib" onclick="tmp.ad=null;back()">‹</button><h1>Адрес доставки</h1></div>
+ <div class="mapw"><div id="map"></div><div class="pin">📍</div></div>
+ <div style="background:var(--card);padding:14px 16px;border-radius:22px 22px 0 0;margin-top:-18px;position:relative;z-index:600;max-height:58%;overflow-y:auto">
+ <div class="hs" style="padding:0 0 10px">${[...S.addresses,...PRESET_ADDR].slice(0,6).map((a,i)=>`<button class="chip" onclick="pickAddr(${a.lat},${a.lng},'${esc(a.street).replace(/'/g,'')}')">${a.label?a.label+' · ':''}${esc(a.street.split(',')[0])}</button>`).join('')}</div>
+ <div class="fld"><label>Улица и дом</label><input id="a_street" value="${esc(A.street)}" oninput="tmp.ad.street=this.value;tmp.ad.manual=1"></div>
+ <div class="row4">${[['entrance','Подъезд'],['floor','Этаж'],['flat','Кв.'],['intercom','Домофон']].map(([k,l])=>`<div class="fld"><label>${l}</label><input inputmode="numeric" value="${esc(A[k])}" oninput="tmp.ad.${k}=this.value"></div>`).join('')}</div>
+ <div class="fld"><label>Комментарий курьеру</label><input value="${esc(A.comment)}" oninput="tmp.ad.comment=this.value" placeholder="Ориентир: напротив мечети"></div>
+ <div class="row2" style="margin-bottom:10px"><button class="btn sec2" style="padding:12px;font-size:15px" onclick="saveAddr('Дом')">🏠 Сохранить как «Дом»</button><button class="btn sec2" style="padding:12px;font-size:15px" onclick="saveAddr('Работа')">💼 «Работа»</button></div>
+ <button class="btn" onclick="S.addr={...tmp.ad};delete S.addr.manual;tmp.ad=null;save();back()">Доставить сюда</button><div style="height:env(safe-area-inset-bottom)"></div></div>`;};
+let MAP=null,geoT=null;
+AFTER.address=()=>{const A=tmp.ad;const el=$('#map');
+ if(!window.L){el.innerHTML='<div class="mapfb">Карта загружается…</div>';setTimeout(()=>{if(cur().s==='address'&&window.L)render()},1200);return;}
+ MAP=L.map(el,{zoomControl:false,attributionControl:true}).setView([A.lat,A.lng],16);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(MAP);
+ MAP.on('moveend',()=>{const c=MAP.getCenter();tmp.ad.lat=c.lat;tmp.ad.lng=c.lng;clearTimeout(geoT);if(tmp.ad.manual)return;geoT=setTimeout(()=>revGeo(c.lat,c.lng),500)});};
+function pickAddr(lat,lng,street){tmp.ad.lat=lat;tmp.ad.lng=lng;tmp.ad.street=street;tmp.ad.manual=1;$('#a_street').value=street;MAP&&MAP.setView([lat,lng],17);}
+function revGeo(lat,lng){fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=ru&zoom=18`).then(r=>r.json()).then(j=>{const a=j.address||{};const s=[a.road||a.pedestrian||a.neighbourhood,a.house_number].filter(Boolean).join(', ');if(s&&tmp.ad&&!tmp.ad.manual){tmp.ad.street=s;const i=$('#a_street');if(i)i.value=s}}).catch(()=>{});}
+function saveAddr(label){const a={...tmp.ad,label};delete a.manual;S.addresses=S.addresses.filter(x=>x.label!==label);S.addresses.unshift(a);S.addr={...a};save();toast('Адрес «'+label+'» сохранён');tmp.ad=null;back();}
+
+// ----- login
+SCREENS.login=({next})=>{const st=tmp.lg||(tmp.lg={step:'phone',phone:'',code:'',name:''});
+ const hdr=`<div class="bar"><button class="ib" onclick="${st.step==='phone'?'tmp.lg=null;back()':"tmp.lg.step='phone';tmp.lg.code='';render()"}">‹</button><h1></h1></div>`;
+ if(st.step==='phone')return hdr+`<div class="login"><div class="logo" style="color:var(--p2);font-size:26px"><span class="star8"></span>Zarify<i>Food</i></div><h2 style="font-size:26px;margin:24px 0 6px">Вход по номеру телефона</h2><p class="mut">Отправим SMS с кодом подтверждения</p>
+ <div style="display:flex;gap:8px;align-items:center;margin-top:26px"><span style="font-size:28px;font-weight:700">+998</span><input class="bigin" id="ph" inputmode="numeric" maxlength="12" placeholder="90 123 45 67" value="${esc(st.phone)}" oninput="tmp.lg.phone=this.value.replace(/\\D/g,'').slice(0,9);this.value=fmtPh(tmp.lg.phone);$('#lgb').disabled=tmp.lg.phone.length<9"></div>
+ <div style="flex:1"></div><div class="hint">🧪 <b>Демо-входы:</b><br>• любой номер — <b>клиент</b><br>• 22 222 22 22 — <b>курьер</b><br>• 33 333 33 33 — <b>магазин / ресторан</b><br>Код из SMS — любые 4 цифры</div>
+ <div style="display:flex;gap:6px;margin:10px 0"><button class="chip" onclick="tmp.lg.phone='901234567';render()">Клиент</button><button class="chip" onclick="tmp.lg.phone='222222222';render()">Курьер</button><button class="chip" onclick="tmp.lg.phone='333333333';render()">Партнёр</button></div>
+ <button class="btn" id="lgb" ${st.phone.length<9?'disabled':''} onclick="tmp.lg.step='code';render()">Получить код</button><p class="mut" style="font-size:12px;text-align:center;margin-top:10px">Нажимая кнопку, вы принимаете условия сервиса</p><div style="height:env(safe-area-inset-bottom)"></div></div>`;
+ if(st.step==='code')return hdr+`<div class="login"><h2 style="font-size:26px;margin:10px 0 6px">Введите код</h2><p class="mut">Отправили SMS на +998 ${fmtPh(st.phone)}</p>
+ <div class="code" onclick="$('#cd').focus()">${[0,1,2,3].map(i=>`<div class="${st.code.length===i?'f':''}">${st.code[i]||''}</div>`).join('')}</div>
+ <input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="4" style="position:absolute;opacity:0;pointer-events:none" value="${st.code}" oninput="tmp.lg.code=this.value.replace(/\\D/g,'').slice(0,4);if(tmp.lg.code.length===4)doLogin('${next||''}');else render()">
+ <p class="mut" style="text-align:center">Отправить код повторно через 0:59</p><div style="flex:1"></div><div class="row4" style="grid-template-columns:repeat(3,1fr)">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button class="btn sec2" style="font-size:22px;padding:12px" onclick="kp('${k}','${next||''}')">${k}</button>`).join('')}</div><div style="height:env(safe-area-inset-bottom)"></div></div>`;
+ return hdr+`<div class="login"><h2 style="font-size:26px;margin:10px 0 6px">Как к вам обращаться?</h2><p class="mut">Имя увидит курьер</p><input class="bigin" style="margin-top:24px" id="nm" placeholder="Имя" value="${esc(st.name)}" oninput="tmp.lg.name=this.value"><div style="flex:1"></div><button class="btn" onclick="S.user.name=tmp.lg.name.trim()||'Гость';save();finishLogin('${next||''}')">Продолжить</button><div style="height:env(safe-area-inset-bottom)"></div></div>`;};
+AFTER.login=()=>{const i=$('#ph')||$('#nm');if(i&&!i.value)setTimeout(()=>i.focus(),300)};
+function fmtPh(d){return [d.slice(0,2),d.slice(2,5),d.slice(5,7),d.slice(7,9)].filter(Boolean).join(' ')}
+function kp(k,next){const st=tmp.lg;if(k==='⌫')st.code=st.code.slice(0,-1);else if(st.code.length<4)st.code+=k;if(st.code.length===4)doLogin(next);else render();}
+function doLogin(next){const p=tmp.lg.phone;const r=/^2+$/.test(p)?'courier':/^3+$/.test(p)?'shop':'user';
+ S.user={phone:'+998 '+fmtPh(p),role:r,name:r==='courier'?'Азамат':r==='shop'?'Менеджер':''};save();
+ if(r==='user'){tmp.lg.step='name';render();}else{tmp.lg=null;root(r==='courier'?'courier':'shop');toast(r==='courier'?'Вы вошли как курьер':'Вы вошли как партнёр');}}
+function finishLogin(next){tmp.lg=null;toast('Добро пожаловать!');if(next){stack.pop();go(next)}else root('home');}
+function logout(){S.user=null;save();root('home');toast('Вы вышли из аккаунта');}
+
+// ----- profile
+SCREENS.profile=()=>{const u=S.user;
+ return `<div class="scroll"><div class="hero-h" style="padding-bottom:22px"><div class="row1"><div class="ava" style="background:rgba(255,255,255,.18)">${u?'👤':'🔑'}</div><div class="addr"><b style="font-size:20px">${u?esc(u.name||'Клиент'):'Гость'}</b><small style="font-size:14px">${u?u.phone:'Войдите, чтобы оформлять заказы'}</small></div></div>${u?'':`<button class="btn" style="background:#fff;color:var(--p2);margin-top:14px" onclick="go('login')">Войти по номеру телефона</button>`}</div>
+ <div class="card">${[['🧾','Мои заказы',"go('orders')",S.orders.length+' заказов'],['❤️','Избранное',"go('favs')",(S.favs.v.length+S.favs.d.length)+' позиций'],['📍','Мои адреса',"go('addrs')",S.addresses.length?S.addresses.map(a=>a.label).join(', '):'Добавьте «Дом» и «Работу»'],['💵','Способ оплаты',"toast('Сейчас доступна оплата наличными')",'Наличными курьеру'],['🎁','Промокоды',"openSheet('promo')",'3 активных']].map(([i,t,a,s])=>`<div class="li" onclick="${a}"><div class="ic">${i}</div><div class="tx">${t}<small>${s}</small></div><span class="ch">›</span></div>`).join('')}</div>
+ 
+ <div class="card">${[['🌐','Язык',"openSheet('lang')",'Русский'],['💬','Поддержка',"go('support')",'Чат 24/7'],['⚙️','Настройки демо',"openSheet('demo')",S.auto?'Авто-статусы включены':'Ручной режим'],['ℹ️','О приложении',"openSheet('about')",'ZarifyFood · прототип v1.0']].map(([i,t,a,s])=>`<div class="li" onclick="${a}"><div class="ic">${i}</div><div class="tx">${t}<small>${s}</small></div><span class="ch">›</span></div>`).join('')}</div>
+ ${u?`<div style="padding:0 16px"><button class="btn red" onclick="logout()">Выйти</button></div>`:''}<div class="pb"></div></div>`;};
+SHEETS.lang=()=>`<div class="pad"><h2>Язык</h2>${[['Русский',1],["O'zbekcha",0],['English',0]].map(([l,on])=>`<div class="li" onclick="${on?'closeSheet()':"toast('Будет доступно в следующей версии')"}"><div class="tx">${l}${on?'':'<small>Скоро</small>'}</div>${on?'<b style="color:var(--p)">✓</b>':''}</div>`).join('')}</div>`;
+SHEETS.about=()=>`<div class="pad"><div class="logo" style="color:var(--p2);font-size:26px;margin:6px 0 10px"><span class="star8"></span>Zarify<i>Food</i></div><p style="line-height:1.5">Доставка еды из ресторанов и продуктов из магазинов Самарканда. Все заведения — халяль.</p><p class="mut" style="margin-top:10px;font-size:13px;line-height:1.5">Интерактивный прототип для инвесторов. Названия заведений и брендов реальные; меню, цены (USD), рейтинги и фото — демонстрационные.</p></div>`;
+SHEETS.demo=()=>`<div class="pad"><h2>Настройки демо</h2><div class="li" onclick="S.auto=!S.auto;save();render()"><div class="tx">Авто-статусы заказа<small>Ресторан и курьер «работают сами». Выключите, чтобы вести заказ вручную через роли курьера и партнёра</small></div><div class="tog ${S.auto?'on':''}"></div></div><div class="li" onclick="if(confirm('Сбросить все демо-данные?')){localStorage.removeItem(KEY);location.reload()}"><div class="ic">♻️</div><div class="tx" style="color:var(--red)">Сбросить демо-данные</div></div><div class="hint" style="margin-top:10px">Сценарий: оформите заказ клиентом → выйдите → войдите курьером (22 222 22 22) или партнёром (33 333 33 33) — заказ будет у них.</div></div>`;
+SCREENS.favs=()=>`<div class="bar"><button class="ib" onclick="back()">‹</button><h1>Избранное</h1></div><div class="scroll">${!S.favs.v.length&&!S.favs.d.length?`<div class="empty"><div class="e">🤍</div><b>Здесь пока пусто</b>Нажмите ♥ на ресторане или блюде</div>`:''}
+ ${S.favs.v.length?`<div class="sec"><h2>Заведения</h2></div><div style="padding-top:8px">${S.favs.v.map(V).filter(Boolean).map(vcard).join('')}</div>`:''}
+ ${S.favs.d.length?`<div class="sec"><h2>Блюда и товары</h2></div><div class="card" style="padding:4px 14px">${S.favs.d.map(k=>{const [vid,id]=k.split(':');const v=V(vid),d=DISH[id];return `<div class="ci2" onclick="openSheet('item',{v:'${vid}',id:'${id}'})">${ph(d.img,d.e)}<div class="tx">${esc(d.name)}<small class="mut" style="display:block">${esc(v.name)}</small><b>${money(priceOf(v,id))}</b></div></div>`}).join('')}</div>`:''}<div class="pb"></div></div>`;
+SCREENS.addrs=()=>`<div class="bar"><button class="ib" onclick="back()">‹</button><h1>Мои адреса</h1></div><div class="scroll"><div class="card">${S.addresses.map((a,i)=>`<div class="li" onclick="S.addr={...S.addresses[${i}]};save();toast('Адрес выбран')"><div class="ic">${a.label==='Дом'?'🏠':'💼'}</div><div class="tx">${a.label}<small>${esc(a.street)}</small></div><button class="mut" onclick="event.stopPropagation();S.addresses.splice(${i},1);save();render()">✕</button></div>`).join('')||'<p class="mut">Нет сохранённых адресов</p>'}</div><div style="padding:0 16px"><button class="btn" onclick="go('address')">+ Добавить адрес</button></div></div>`;
+SCREENS.support=()=>`<div class="bar"><button class="ib" onclick="back()">‹</button><h1>Поддержка</h1></div><div class="scroll"><div class="card"><h3>Частые вопросы</h3>${[['Как оплатить заказ?','Сейчас доступна оплата наличными курьеру или при самовывозе.'],['Все ли заведения халяль?','Да, в ZarifyFood только заведения с халяль-сертификатом и без алкоголя в меню.'],['Можно ли отменить заказ?','Бесплатно — пока ресторан не начал готовить.'],['Сколько стоит доставка?','Зависит от расстояния, от $0.49. От $20 — бесплатно.'],['Работаете во время намаза?','Да. В пятницу 12:30–13:30 некоторые заведения делают перерыв на джума-намаз.']].map(([q,a])=>`<details class="li" style="display:block"><summary style="font-weight:600;list-style:none">${q}</summary><p class="mut" style="margin-top:6px">${a}</p></details>`).join('')}</div><div style="padding:0 16px"><button class="btn" onclick="go('chat',{sup:1})">💬 Написать в чат</button></div></div>`;
+
+// ===== COURIER =====
+function offers(){return S.orders.filter(o=>o.mode==='delivery'&&['placed','cooking','ready'].includes(o.status)&&!o.courier&&!(S.courier.declined[o.id]>now()));}
+const myActive=()=>S.orders.find(o=>o.courier?.me&&!['delivered','cancelled'].includes(o.status));
+SCREENS.courier=()=>{const C=S.courier;const act=myActive();const off=C.online&&!act?offers():[];
+ const today=C.earn.filter(e=>new Date(e.t).toDateString()===new Date().toDateString());
+ return `<div class="scroll"><div class="rolehdr"><div class="k">Курьер ZarifyFood</div><h1>${esc(S.user.name)} 🛵</h1>
+ <div class="bigtog" onclick="S.courier.online=!S.courier.online;save();render()"><span>${C.online?'🟢 На линии — принимаю заказы':'⚪ Не на линии'}</span><div class="tog ${C.online?'on':''}"></div></div></div>
+ <div class="kpi"><div><small>Сегодня</small><b>${money(today.reduce((a,e)=>a+e.sum,0))}</b></div><div><small>Заказов</small><b>${today.length}</b></div></div>
+ ${act?courierActive(act):''}
+ ${!act&&C.online?(off.length?`<div class="sec"><h2>Новые заказы</h2></div>${off.map(o=>{const v=V(o.v);const ttl=Math.max(0,30-Math.floor((now()-(o.offerT||(o.offerT=now())))/1000));return `<div class="ord offer"><div class="tm" style="width:${ttl/30*100}%"></div><div class="h"><b>${esc(v.name)}</b><b style="color:var(--p);font-size:20px">${money(1.5+(o.tip||0))}</b></div>
+ <div class="li"><div class="ic">🏪</div><div class="tx">${esc(v.addr)}<small>${v.km} км от вас</small></div></div><div class="li"><div class="ic">📍</div><div class="tx">${esc(o.addr.street)}<small>~${(v.km+1.3).toFixed(1)} км маршрут · ${o.items.length} поз. · наличные ${money(o.total)}</small></div></div>
+ <div class="row2" style="margin-top:8px"><button class="btn sec2" onclick="S.courier.declined['${o.id}']=now()+60000;save();render()">Пропустить</button><button class="btn" onclick="acceptOrder('${o.id}')">Принять · ${ttl}с</button></div></div>`}).join('')}`:
+ `<div class="empty"><div class="e">📡</div><b>Ищем заказы рядом</b>Новые заказы появятся здесь автоматически<br><br><button class="btn out" onclick="demoOrder()">🧪 Создать демо-заказ</button></div>`):''}
+ ${!C.online&&!act?`<div class="empty"><div class="e">😴</div><b>Вы не на линии</b>Включите переключатель, чтобы получать заказы</div>`:''}
+ <div class="pb"></div></div>`;};
+function courierActive(o){const v=V(o.v);const s=o.status;const atR=o.arrived;
+ let stepT,btn;
+ if(s==='placed'||s==='cooking'||(s==='ready'&&!atR)){stepT=atR?'Ожидайте выдачи заказа':'Едьте в заведение';btn=atR?`<button class="btn" disabled>Заказ готовится…</button>`:`<button class="btn" onclick="getO('${o.id}').arrived=1;save();render()">Я на месте</button>`;}
+ if(s==='ready'&&atR){stepT='Заказ готов к выдаче';btn=`<button class="btn" onclick="setStatus(getO('${o.id}'),'picked');render()">Забрал заказ</button>`;}
+ if(s==='picked'){stepT='Везите клиенту';btn=`<button class="btn" onclick="deliverMine('${o.id}')">Доставил · получил ${money(o.total)}</button>`;}
+ const target=s==='picked'?{t:o.addr.street,s:[o.addr.entrance&&'под. '+o.addr.entrance,o.addr.floor&&'эт. '+o.addr.floor,o.addr.flat&&'кв. '+o.addr.flat].filter(Boolean).join(', ')||'Клиент: '+o.customer,lat:o.addr.lat,lng:o.addr.lng}:{t:v.name,s:v.addr};
+ return `<div class="sec"><h2>Текущий заказ №${o.id}</h2></div><div class="ord" style="border:2px solid var(--p)"><div class="h"><b style="font-size:18px">${stepT}</b><span class="st">${stLabel(o).t}</span></div>
+ <div class="li"><div class="ic">${s==='picked'?'📍':'🏪'}</div><div class="tx"><b>${esc(target.t)}</b><small>${esc(target.s)}</small></div><a class="rb" href="https://www.openstreetmap.org/?mlat=${target.lat||39.6548}&mlon=${target.lng||66.9757}#map=17/${target.lat||39.6548}/${target.lng||66.9757}" target="_blank">🧭</a></div>
+ <div class="li"><div class="ic">📦</div><div class="tx">${o.items.map(i=>esc(DISH[i.id].name)+' × '+qtxt(i.id,i.q)).join(', ')}<small>Получить наличными: <b>${money(o.total)}</b>${o.door?' · оставить у двери':''}</small></div></div>
+ ${o.comment?`<div class="hint" style="margin:6px 0">💬 ${esc(o.comment)}</div>`:''}
+ <div class="row2" style="margin:8px 0"><button class="btn sec2" onclick="toast('Демо: звонок клиенту')">📞 Клиенту</button><button class="btn sec2" onclick="toast('Демо: звонок в заведение')">🏪 Заведению</button></div>${btn}</div>`;}
+function acceptOrder(id){const o=getO(id);o.courier={name:S.user.name,me:1};save();render();toast('Заказ принят — едьте в заведение');}
+function deliverMine(id){const o=getO(id);setStatus(o,'delivered');S.courier.earn.unshift({t:now(),id,sum:1.5+(o.tip||0),v:o.v});save();render();toast('Заказ доставлен! +'+money(1.5+(o.tip||0)));}
+function demoOrder(){const v=REST[Math.floor(Math.random()*REST.length)];const ids=v.menu.slice(0,3);
+ const items=ids.map(d=>({id:d,q:1,p:priceOf(v,d)}));const sub=items.reduce((a,i)=>a+i.p,0);const fee=feeOf(v,sub);
+ const p=PRESET_ADDR[Math.floor(Math.random()*PRESET_ADDR.length)];
+ S.orders.unshift({id:String(1000+Math.floor(Math.random()*9000)),v:v.id,items,sub,fee,disc:0,serv:0.29,tip:[0,0.5,1][Math.floor(Math.random()*3)],total:sub+fee+0.29,mode:'delivery',when:'asap',addr:{street:p.street,lat:p.lat,lng:p.lng,entrance:'2',floor:'4',flat:'17'},status:'placed',hist:{placed:now()},t:now(),courier:null,customer:['Дилноза','Фаррух','Мадина','Шахзод'][Math.floor(Math.random()*4)],comment:'',demo:1});
+ save();render();toast('Создан демо-заказ');}
+SCREENS.cearn=()=>{const E=S.courier.earn;const days=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];const base=[18,24,15,27,21,30,0];const di=(new Date().getDay()+6)%7;
+ const todaySum=E.filter(e=>new Date(e.t).toDateString()===new Date().toDateString()).reduce((a,e)=>a+e.sum,0);base[di]=todaySum;
+ const mx=Math.max(...base,1);
+ return `<div class="bar"><h1 style="margin:0">Доход</h1></div><div class="scroll"><div class="kpi"><div><small>За неделю</small><b>${money(base.reduce((a,b)=>a+b,0))}</b></div><div><small>Сегодня</small><b>${money(todaySum)}</b></div><div><small>За заказ</small><b>$1.50</b></div><div><small>Рейтинг</small><b>★ 4.9</b></div></div>
+ <div class="card"><h3>По дням</h3><div class="bars">${base.map((b,i)=>`<div style="height:${Math.max(4,b/mx*100)}%;${i===di?'background:var(--acc)':''}"><span>${days[i]}</span></div>`).join('')}</div><div style="height:22px"></div></div>
+ <div class="card"><h3>История</h3>${E.length?E.map(e=>`<div class="li"><div class="ic">🛵</div><div class="tx">Заказ №${e.id} · ${esc(V(e.v).name)}<small>${dstr(e.t)}</small></div><b>+${money(e.sum)}</b></div>`).join(''):'<p class="mut">Доставок пока нет</p>'}</div>
+ <div class="hint" style="margin:0 16px">Выплата: $1.50 за каждый заказ + 100% чаевых. Наличные от клиентов сдаются в конце смены.</div><div class="pb"></div></div>`;};
+SCREENS.cprof=()=>`<div class="scroll"><div class="rolehdr"><div class="k">Профиль курьера</div><h1>${esc(S.user.name)}</h1><div style="opacity:.8;margin-top:4px">${S.user.phone} · штатный курьер</div></div>
+ <div class="card">${[['🛵','Транспорт','Мопед · 01 A 123 BC'],['🪪','Статус','Активен · проверен'],['🕘','Смена','09:00–21:00'],['📊','Принято заказов','96%']].map(([i,t,s])=>`<div class="li"><div class="ic">${i}</div><div class="tx">${t}<small>${s}</small></div></div>`).join('')}</div>
+ <div class="card"><div class="li" onclick="go('chat',{sup:1})"><div class="ic">💬</div><div class="tx">Поддержка курьеров</div><span class="ch">›</span></div><div class="li" onclick="openSheet('demo')"><div class="ic">⚙️</div><div class="tx">Настройки демо</div><span class="ch">›</span></div></div>
+ <div style="padding:0 16px"><button class="btn red" onclick="logout()">Выйти</button></div><div class="pb"></div></div>`;
+
+// ===== SHOP PARTNER =====
+const shopV=()=>V(S.shop.v);
+SCREENS.shop=()=>{const v=shopV();const t=tmp.stab||'new';const mine=S.orders.filter(o=>o.v===v.id);
+ const groups={new:mine.filter(o=>o.status==='placed'),work:mine.filter(o=>o.status==='cooking'),ready:mine.filter(o=>o.status==='ready'),done:mine.filter(o=>['picked','delivered','cancelled'].includes(o.status))};
+ const L=groups[t];
+ return `<div class="scroll"><div class="rolehdr"><div class="k">Кабинет партнёра</div><h1>${esc(v.name)}</h1>
+ <div class="bigtog" onclick="S.shop.open=!S.shop.open;save();render()"><span>${S.shop.open?'🟢 Открыто — принимаем заказы':'🔴 Закрыто'}</span><div class="tog ${S.shop.open?'on':''}"></div></div></div>
+ <div class="hs" style="padding-top:12px">${[['new','Новые'],['work',v.type==='store'?'Собираются':'Готовятся'],['ready','Готовы'],['done','История']].map(([k,l])=>`<button class="chip ${t===k?'on':''}" onclick="tmp.stab='${k}';render()">${l} ${groups[k].length?`· ${groups[k].length}`:''}</button>`).join('')}</div>
+ ${L.length?L.map(o=>shopOrder(o,v)).join(''):`<div class="empty"><div class="e">${t==='new'?'🔔':'📭'}</div><b>${t==='new'?'Новых заказов нет':'Пусто'}</b>${t==='new'?'Мы сообщим о новом заказе звуком<br><br><button class="btn out" onclick="demoShopOrder()">🧪 Создать демо-заказ</button>':''}</div>`}
+ <div class="pb"></div></div>`;};
+function shopOrder(o,v){const age=Math.floor((now()-o.t)/60000);
+ const act={placed:`<div class="row2" style="margin-top:10px"><button class="btn red" onclick="setStatus(getO('${o.id}'),'cancelled');render();toast('Заказ отклонён')">Отклонить</button><button class="btn" onclick="setStatus(getO('${o.id}'),'cooking');render();toast('Заказ принят')">Принять</button></div>`,
+ cooking:`<button class="btn" style="margin-top:10px" onclick="setStatus(getO('${o.id}'),'ready');render();toast('Курьер уведомлён')">✅ ${v.type==='store'?'Собран':'Готов'} — позвать курьера</button>`,
+ ready:`<div class="hint" style="margin-top:10px">${o.mode==='pickup'?'Клиент заберёт сам':o.courier?'Курьер '+esc(o.courier.name)+' в пути к вам':'Ищем курьера…'}</div>${o.mode==='pickup'?`<button class="btn" style="margin-top:8px" onclick="setStatus(getO('${o.id}'),'delivered');render()">Выдан клиенту</button>`:''}`}[o.status]||'';
+ return `<div class="ord ${o.status==='placed'?'offer':''}"><div class="h"><b>№${o.id} · ${o.mode==='pickup'?'🏃 Самовывоз':'🛵 Доставка'}</b><span class="st ${o.status==='placed'?'new':['delivered','picked'].includes(o.status)?'done':o.status==='cancelled'?'x':''}">${o.status==='placed'?age+' мин назад':stLabel(o).t}</span></div>
+ <div style="margin-top:8px">${o.items.map(i=>`<div class="sumr"><span>${esc(DISH[i.id].name)}</span><b>× ${qtxt(i.id,i.q)}</b></div>`).join('')}</div>
+ ${o.replace&&v.type==='store'?`<div class="mut" style="font-size:13px">Если нет товара: ${{call:'позвонить',replace:'заменить',remove:'убрать'}[o.replace]}</div>`:''}
+ ${o.comment?`<div class="hint" style="margin-top:6px">💬 ${esc(o.comment)}</div>`:''}<div class="sumr t" style="font-size:16px"><span>${esc(o.customer)} · ${o.when==='asap'?'Как можно скорее':o.when}</span><span>${money(o.sub)}</span></div>${act}</div>`;}
+function demoShopOrder(){const v=shopV();const ids=v.menu.slice(1,4);const items=ids.map(d=>({id:d,q:1+Math.floor(Math.random()*2),p:priceOf(v,d)}));const sub=items.reduce((a,i)=>a+i.p*i.q,0);
+ S.orders.unshift({id:String(1000+Math.floor(Math.random()*9000)),v:v.id,items,sub,fee:0,disc:0,serv:0.29,tip:0,total:sub+0.29,mode:'delivery',when:'asap',addr:{...PRESET_ADDR[1]},status:'placed',hist:{placed:now()},t:now(),courier:null,customer:'Мадина',comment:'Без лука, пожалуйста',replace:'call',demo:1});tmp.stab='new';save();render();toast('🔔 Новый заказ!');}
+SCREENS.smenu=()=>{const v=shopV();const cats=[];v.menu.forEach(d=>{const c=DISH[d].cat;if(!cats.includes(c))cats.push(c)});
+ return `<div class="bar"><h1 style="margin:0">Меню и стоп-лист</h1></div><div class="scroll"><div class="hint" style="margin:12px 16px 0">Выключите позицию — у клиентов она сразу станет «Нет в наличии»</div>${cats.map(c=>`<div class="card"><h3>${c}</h3>${v.menu.filter(d=>DISH[d].cat===c).map(id=>{const d=DISH[id];const on=!S.shop.stop.includes(id);return `<div class="ci2" onclick="toggleStop('${id}')">${ph(d.img,d.e)}<div class="tx">${esc(d.name)}<small class="mut" style="display:block">${d.w}</small><b>${money(priceOf(v,id))}</b></div><div class="tog ${on?'on':''}"></div></div>`}).join('')}</div>`).join('')}<div class="pb"></div></div>`;};
+function toggleStop(id){const a=S.shop.stop;const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);save();render();}
+SCREENS.sstat=()=>{const v=shopV();const mine=S.orders.filter(o=>o.v===v.id&&o.status!=='cancelled');const rev=mine.reduce((a,o)=>a+o.sub,0);
+ const hrs=[3,5,9,14,11,6,8,13,17,12];const mx=Math.max(...hrs);
+ return `<div class="bar"><h1 style="margin:0">Статистика</h1></div><div class="scroll"><div class="kpi"><div><small>Выручка сегодня</small><b>${money(412.5+rev)}</b></div><div><small>Заказов</small><b>${38+mine.length}</b></div><div><small>Средний чек</small><b>${money((412.5+rev)/(38+mine.length))}</b></div><div><small>Рейтинг</small><b>★ ${v.r}</b></div></div>
+ <div class="card"><h3>Заказы по часам</h3><div class="bars">${hrs.map((h,i)=>`<div style="height:${h/mx*100}%"><span>${10+i}</span></div>`).join('')}</div><div style="height:22px"></div></div>
+ <div class="card"><h3>Топ позиций</h3>${v.menu.slice(0,5).map((id,i)=>`<div class="li"><div class="ic">${DISH[id].e}</div><div class="tx">${esc(DISH[id].name)}<small>${24-i*4} продаж</small></div><b>${money(priceOf(v,id)*(24-i*4))}</b></div>`).join('')}</div>
+ <div class="card"><h3>Комиссия ZarifyFood</h3><div class="sumr"><span>Комиссия с заказа</span><b>15%</b></div><div class="sumr"><span>К выплате за неделю</span><b>${money((412.5+rev)*5.2*0.85)}</b></div></div><div class="pb"></div></div>`;};
+SCREENS.sprof=()=>`<div class="scroll"><div class="rolehdr"><div class="k">Профиль партнёра</div><h1>${esc(shopV().name)}</h1><div style="opacity:.8;margin-top:4px">${S.user.phone}</div></div>
+ <div class="card"><h3>Заведение (демо)</h3><div class="fld"><label>Выберите ресторан или магазин</label><select style="width:100%;border:0;background:none;font-size:16px;padding:4px 0" onchange="S.shop.v=this.value;S.shop.stop=[];save();render()">${VENUES.map(v=>`<option value="${v.id}" ${S.shop.v===v.id?'selected':''}>${esc(v.name)}</option>`).join('')}</select></div>
+ ${[['📍','Адрес',shopV().addr],['🕘','Часы работы','08:00–23:00 · пт перерыв 12:30–13:30'],['☪','Халяль-сертификат','Действителен до 12.2027'],['💳','Выплаты','Еженедельно на р/с']].map(([i,t,s])=>`<div class="li"><div class="ic">${i}</div><div class="tx">${t}<small>${esc(s)}</small></div></div>`).join('')}</div>
+ <div class="card"><div class="li" onclick="go('chat',{sup:1})"><div class="ic">💬</div><div class="tx">Поддержка партнёров</div><span class="ch">›</span></div><div class="li" onclick="openSheet('demo')"><div class="ic">⚙️</div><div class="tx">Настройки демо</div><span class="ch">›</span></div></div>
+ <div style="padding:0 16px"><button class="btn red" onclick="logout()">Выйти</button></div><div class="pb"></div></div>`;
+
+// ===== SIMULATION =====
+function tick(){if(!S.auto)return;let ch=false;const t=now();
+ const shopManual=o=>role()==='shop'&&o.v===S.shop.v;
+ const courierWait=o=>role()==='courier'&&S.courier.online&&!o.courier;
+ S.orders.forEach(o=>{const last=o.hist[o.status]||o.t;const dt=(t-last)/1000;
+  if(o.status==='placed'&&!shopManual(o)&&dt>6){setStatus(o,'cooking');ch=true;}
+  else if(o.status==='cooking'){if(o.mode==='delivery'&&!o.courier&&!courierWait(o)&&dt>4){o.courier={name:COURIERS[Math.floor(Math.random()*COURIERS.length)]};ch=true;}
+   if(!shopManual(o)&&dt>12){setStatus(o,'ready');ch=true;}}
+  else if(o.status==='ready'&&o.mode==='delivery'&&o.courier&&!o.courier.me&&dt>5){setStatus(o,'picked');ch=true;}
+  else if(o.status==='ready'&&o.mode==='pickup'&&!shopManual(o)&&dt>20){setStatus(o,'delivered');ch=true;}
+  else if(o.status==='picked'&&!o.courier?.me&&dt>15){setStatus(o,'delivered');ch=true;}
+ });
+ if(ch){save();const s=cur().s;if(['track','orders','home','courier','shop','profile'].includes(s)&&!sheet)render();if(s==='courier'||s==='shop'){} }}
+setInterval(tick,1000);
+setInterval(()=>{if(!sheet&&(cur().s==='courier'||(cur().s==='home'&&role()==='courier'))&&S.courier.online&&!myActive()&&offers().length){offers().forEach(o=>{if(o.offerT&&now()-o.offerT>30000){S.courier.declined[o.id]=now()+60000;o.offerT=null}});render();}},1000);
+// role root
+if(role()==='courier')stack=[{s:'courier'}];else if(role()==='shop')stack=[{s:'shop'}];
+render(true);
+
+</script>
+</body>
+</html>
