@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,27 +15,31 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <style>
-:root{--p:#147A99;--p2:#0D3F66;--acc:#D4A017;--tint:#E5F3F7;--bg:#F4F5F2;--card:#fff;--tx:#1B1F1D;--mut:#7A827E;--ln:#E7E9E6;--red:#E5484D;--r:18px;
+:root{--p:#147A99;--p2:#0D3F66;--acc:#D4A017;--tint:#E5F3F7;--bg:#F4F5F2;--card:#fff;--tx:#1B1F1D;--mut:#5F6763;--ln:#E7E9E6;--red:#D93036;--redt:#FDECEC;--ok:#1B7F4E;--okt:#E5F4EC;--warn:#8A6400;--warnt:#FFF4D6;--r:18px;
  --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.13' stroke-width='1.2'%3E%3Cpath d='M28 6l6.4 15.6L50 28l-15.6 6.4L28 50l-6.4-15.6L6 28l15.6-6.4z'/%3E%3Crect x='16' y='16' width='24' height='24' transform='rotate(45 28 28)'/%3E%3Crect x='16' y='16' width='24' height='24'/%3E%3Ccircle cx='28' cy='28' r='4'/%3E%3C/g%3E%3C/svg%3E");}
-[data-theme=registan]{--p:#147A99;--p2:#0D3F66;--acc:#D4A017;--tint:#E5F3F7}
-[data-theme=garnet]{--p:#A3304A;--p2:#6B1C30;--acc:#C9A227;--tint:#F8EAED}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 html,body{height:100%;background:#d9dcd8;overscroll-behavior:none}
-body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:var(--tx);-webkit-font-smoothing:antialiased;font-size:15px;-webkit-user-select:none;user-select:none}
-input,textarea,button{font-family:inherit;font-size:16px;color:inherit}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:var(--tx);-webkit-font-smoothing:antialiased;font-size:15px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+input,textarea,button,select{font-family:inherit;font-size:16px;color:inherit}
 input,textarea{-webkit-user-select:text;user-select:text}
 button{border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:10px}
+.svi{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.svi.fill{fill:currentColor;stroke:none}
 #app{position:fixed;inset:0;max-width:480px;margin:0 auto;background:var(--bg);overflow:hidden;box-shadow:0 0 40px rgba(0,0,0,.15)}
 .scr{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);animation:in .22s ease}
+.scr.bk{animation-name:inb}
 .scr.root{animation:none}
 @keyframes in{from{transform:translateX(30px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes inb{from{transform:translateX(-30px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .safe-top{padding-top:env(safe-area-inset-top)}
 .pb{height:calc(90px + env(safe-area-inset-bottom))}
 /* top bars */
 .bar{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--ln);min-height:56px}
-.bar h1{font-size:17px;font-weight:700;flex:1;text-align:center;margin-right:36px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ib{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--bg);flex:none}
+.bar h1{font-size:17px;font-weight:700;flex:1;text-align:center;margin-right:50px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:var(--bg);color:var(--tx);flex:none}
 .hero-h{background:var(--p);background-image:var(--pat),linear-gradient(160deg,var(--p),var(--p2));color:#fff;padding:12px 16px 16px;padding-top:calc(12px + env(safe-area-inset-top));border-radius:0 0 26px 26px;position:relative}
 .hero-h .row1{display:flex;align-items:center;gap:10px}
 .addr{flex:1;min-width:0}
@@ -44,7 +48,7 @@ button{border:0;background:none;cursor:pointer}
 .logo{font-weight:800;font-size:20px;letter-spacing:-.3px;display:flex;align-items:center;gap:6px}
 .logo i{font-style:normal;color:var(--acc)}
 .star8{width:22px;height:22px;display:inline-block;background:var(--acc);clip-path:polygon(50% 0,61% 25%,85% 15%,75% 39%,100% 50%,75% 61%,85% 85%,61% 75%,50% 100%,39% 75%,15% 85%,25% 61%,0 50%,25% 39%,15% 15%,39% 25%)}
-.hb{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:18px;color:#fff}
+.hb{width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:18px;color:#fff}
 .search{margin-top:12px;background:#fff;border-radius:14px;display:flex;align-items:center;gap:8px;padding:11px 14px;color:var(--mut)}
 .seg{display:flex;background:rgba(255,255,255,.16);border-radius:14px;padding:4px;margin-top:12px}
 .seg button{flex:1;padding:9px;border-radius:11px;color:#fff;font-weight:600;font-size:15px}
@@ -55,7 +59,7 @@ button{border:0;background:none;cursor:pointer}
 .sec h2 small{font-size:14px;color:var(--p);font-weight:600}
 .hs{display:flex;gap:10px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
 .hs::-webkit-scrollbar{display:none}
-.chip{flex:none;padding:8px 13px;border-radius:12px;background:var(--card);font-weight:600;font-size:14px;border:1px solid var(--ln);white-space:nowrap}
+.chip{flex:none;padding:9px 14px;min-height:38px;border-radius:12px;background:var(--card);font-weight:600;font-size:14px;border:1px solid var(--ln);white-space:nowrap}
 .chip.on{background:var(--p);color:#fff;border-color:var(--p)}
 .cat{flex:none;width:74px;text-align:center;font-size:12px;font-weight:600}
 .cat .ci{width:64px;height:64px;margin:0 auto 6px;border-radius:20px;background:var(--card);display:grid;place-items:center;font-size:30px;border:2px solid transparent}
@@ -81,7 +85,8 @@ button{border:0;background:none;cursor:pointer}
 .tg.p{background:var(--acc);color:#fff}
 .tg.h{background:var(--p);color:#fff}
 .timepill{position:absolute;right:10px;bottom:10px;z-index:1;background:#fff;border-radius:10px;padding:4px 9px;font-size:13px;font-weight:700}
-.fav{position:absolute;right:10px;top:10px;z-index:1;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:17px}
+.fav{position:absolute;right:10px;top:10px;z-index:1;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:17px;color:var(--tx)}
+.fav.on,.ib.on{color:var(--red)}
 .mini{flex:none;width:150px;background:var(--card);border-radius:16px;overflow:hidden}
 .mini .ph{height:96px}
 .mini div.bd{padding:8px 10px;font-size:13px}
@@ -111,9 +116,9 @@ button{border:0;background:none;cursor:pointer}
 .it .nm{font-size:14px;line-height:1.25;margin:2px 0;flex:1}
 .it .w{font-size:12px;color:var(--mut);margin-bottom:8px}
 .it.off{opacity:.45}
-.add{background:var(--bg);border-radius:12px;padding:9px;font-weight:700;font-size:15px;text-align:center;width:100%}
+.add{background:var(--bg);border-radius:12px;padding:9px;min-height:40px;font-weight:700;font-size:15px;text-align:center;width:100%}
 .stp{display:flex;align-items:center;justify-content:space-between;background:var(--p);color:#fff;border-radius:12px;font-weight:700}
-.stp button{color:#fff;font-size:20px;width:38px;height:36px}
+.stp button{color:#fff;font-size:20px;width:40px;height:40px}
 .stp.lt{background:var(--bg);color:var(--tx)}.stp.lt button{color:var(--tx)}
 /* buttons */
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;border-radius:16px;background:var(--p);color:#fff;font-weight:700;font-size:17px}
@@ -128,10 +133,10 @@ button{border:0;background:none;cursor:pointer}
 .cartbar.up{bottom:calc(76px + env(safe-area-inset-bottom))}
 /* tabbar */
 .tabbar{display:flex;background:rgba(255,255,255,.97);border-top:1px solid var(--ln);padding:6px 4px;padding-bottom:calc(6px + env(safe-area-inset-bottom));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut);position:relative}
-.tabbar button i{font-style:normal;font-size:22px;filter:grayscale(1);opacity:.7}
-.tabbar button.on{color:var(--p)}.tabbar button.on i{filter:none;opacity:1}
-.badge{position:absolute;top:-2px;left:52%;background:var(--red);color:#fff;font-size:10px;border-radius:9px;padding:1px 5px;min-width:16px}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--mut);position:relative;min-height:48px;justify-content:center}
+.tabbar .tbi{width:54px;height:30px;border-radius:15px;display:grid;place-items:center;transition:background .2s}
+.tabbar button.on{color:var(--p2)}.tabbar button.on .tbi{background:var(--tint);color:var(--p)}
+.badge{position:absolute;top:0;left:56%;background:var(--red);color:#fff;font-size:10px;font-weight:700;border-radius:9px;padding:1px 5px;min-width:17px;border:2px solid #fff}
 /* lists / cards */
 .card{background:var(--card);border-radius:var(--r);margin:12px 16px;padding:14px}
 .card h3{font-size:17px;margin-bottom:10px}
@@ -212,12 +217,6 @@ button{border:0;background:none;cursor:pointer}
 .code div{width:56px;height:64px;border-radius:16px;background:var(--card);display:grid;place-items:center;font-size:28px;font-weight:700;border:2px solid var(--ln)}
 .code div.f{border-color:var(--p)}
 .hint{background:var(--tint);color:var(--p2);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.45}
-/* theme cards */
-.thc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.thc button{border-radius:16px;overflow:hidden;border:2px solid var(--ln);background:#fff;text-align:left}
-.thc button.on{border-color:var(--tx)}
-.thc .sw{height:64px;background-image:var(--pat)}
-.thc span{display:block;padding:7px 9px;font-size:13px;font-weight:700}
 /* role screens */
 .rolehdr{background:var(--p2);background-image:var(--pat);color:#fff;padding:14px 16px 18px;padding-top:calc(14px + env(safe-area-inset-top))}
 .rolehdr .k{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.6px}
@@ -241,13 +240,97 @@ button{border:0;background:none;cursor:pointer}
 .stars button.on{filter:none;opacity:1}
 .mut{color:var(--mut)}
 .halal{display:inline-flex;align-items:center;gap:4px;background:var(--tint);color:var(--p2);font-weight:700;font-size:12px;padding:3px 8px;border-radius:8px}
+.tg.n{background:var(--p2);color:#fff}
+/* verification: partner + moderator */
+.vst{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:4px 9px;border-radius:9px;white-space:nowrap}
+.vst::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.vst.draft{background:#EEF0EE;color:var(--mut)}.vst.pending,.vst.new{background:var(--warnt);color:var(--warn)}
+.vst.changes,.vst.bad,.vst.rejected{background:var(--redt);color:var(--red)}.vst.approved,.vst.ok{background:var(--okt);color:var(--ok)}
+.rolehdr .vst{margin-top:10px}
+.stcard{background:var(--card);border-radius:var(--r);margin:12px 16px;padding:16px;border:2px solid var(--ln)}
+.stcard.pending{border-color:#EAD38A}.stcard.changes,.stcard.rejected{border-color:#F3B4B6}.stcard.approved{border-color:#A8D8BE}
+.stcard h3{font-size:19px;margin-bottom:4px}
+.stcard p{color:var(--mut);line-height:1.45;font-size:14px}
+.prog{height:8px;border-radius:4px;background:var(--bg);overflow:hidden;margin-top:12px}
+.prog i{display:block;height:100%;background:var(--p);border-radius:4px}
+.vis{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:600}
+.vis.off{background:var(--bg);color:var(--tx)}.vis.on{background:var(--okt);color:var(--ok)}
+.li .cnt{font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap}
+.li .cnt.ok{color:var(--ok)}.li .cnt.bad{color:var(--red)}
+.upg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.up{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.up .th{aspect-ratio:4/3;position:relative;background:var(--bg);display:grid;place-items:center;color:var(--mut)}
+.up .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.up .th.empty{border:2px dashed #C9CFCB;border-radius:16px 16px 0 0;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.up .th .vst{position:absolute;left:8px;top:8px;z-index:1}
+.up .bd{padding:9px 11px 11px;display:flex;flex-direction:column;gap:3px;flex:1}
+.up .bd b{font-size:14px}.up .bd small{color:var(--mut);font-size:12px;line-height:1.35}
+.upbtn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:12px;background:var(--tint);color:var(--p2);font-weight:700;font-size:14px;cursor:pointer;margin-top:6px}
+.upbtn input{display:none}
+.why{background:var(--redt);color:#9B1C21;border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.35;margin-top:6px}
+.doc{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--ln)}
+.doc:last-child{border-bottom:0}
+.doc .dth{width:56px;height:72px;border-radius:10px;background:var(--bg);flex:none;overflow:hidden;display:grid;place-items:center;color:var(--mut);border:1px solid var(--ln);position:relative}
+.doc .dth img{width:100%;height:100%;object-fit:cover}
+.doc .dth b{position:absolute;bottom:4px;font-size:10px;color:var(--red)}
+.doc .tx{flex:1;min-width:0}
+.doc .tx>b{font-size:15px;display:block}
+.doc .tx>small{display:block;color:var(--mut);font-size:13px;margin-top:2px;line-height:1.35}
+.doc .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.doc .upbtn{margin:0;padding:0 12px;min-height:36px;font-size:13px}
+.exp{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--mut)}
+.exp input{background:var(--bg);border:0;border-radius:10px;padding:7px 10px;font-size:15px;min-height:36px}
+.req{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.err{color:var(--red);font-size:12px;margin-top:2px}
+.fld.bad{box-shadow:inset 0 0 0 2px var(--red)}
+.fld select{border:0;background:none;width:100%;outline:none;padding:4px 0}
+.rvb{display:flex;gap:6px}
+.rvb button{min-height:36px;padding:0 12px;border-radius:11px;font-weight:700;font-size:13px;background:var(--bg);display:flex;align-items:center;gap:4px}
+.rvb button.y.on{background:var(--ok);color:#fff}.rvb button.n.on{background:var(--red);color:#fff}
+.rvb button.y{color:var(--ok)}.rvb button.n{color:var(--red)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pgrid .up .th{cursor:zoom-in}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px}
+.kv span:first-child{color:var(--mut)}.kv span:last-child{text-align:right;font-weight:600}
+.prevbar{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;background:var(--p2);color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.prevbar button{margin-left:auto;background:#fff;color:var(--p2);border-radius:11px;padding:8px 12px;font-weight:700;font-size:14px}
+.qa{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);margin-top:4px}
+.late{color:var(--red);font-weight:700}
+.bigimg{width:100%;border-radius:16px;background:var(--bg);display:block;max-height:62vh;object-fit:contain}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
 // ===== DATA =====
-const IMG = id => id.startsWith('http') ? id : `https://images.unsplash.com/photo-${id}?w=600&q=70&auto=format&fit=crop`;
+const IMG = id => /^(https?:|data:)/.test(id) ? id : `https://images.unsplash.com/photo-${id}?w=600&q=70&auto=format&fit=crop`;
+
+// ===== ICONS (UI chrome; food & categories keep emoji) =====
+const IC={
+ back:'<path d="M15 18l-6-6 6-6"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',chev:'<path d="M9 6l6 6-6 6"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ heart:'<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/>',
+ home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+ cart:'<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>',
+ receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+ bike:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h7l3-7h3M9 10h4"/>',
+ wallet:'<path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4z"/><path d="M4 7l11-3v3"/><circle cx="16" cy="13.5" r="1"/>',
+ list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+ menu:'<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M7 3v4M17 3c-1.7 0-3 2-3 5s1.3 4 3 4v9"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+ store:'<path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+ file:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',
+ camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ upload:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+ check:'<path d="M5 12l5 5 9-10"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ eyeoff:'<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.9M6.6 6.6C3.8 8.3 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>'
+};
+const ico=(n,s=22,fill)=>`<svg class="svi${fill?' fill':''}" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${IC[n]}</svg>`;
 
 // Dish library: [id, name, desc, weight, price, emoji, img, tag]
 const DISH_RAW = [
@@ -350,7 +433,13 @@ const STORES = [
 STORES.forEach(v=>{v.type='store';v.halal=true;v.menu=PROD_RAW.map(p=>p[0]);});
 PROD_RAW.forEach(([id,name,w,unit,price,cat,e,img])=>DISH[id]={id,name,desc:'',w,unit,price,cat,e,img,tag:'grocery',prod:true});
 const VENUES = [...REST,...STORES];
-const V = id => VENUES.find(v=>v.id===id);
+// Partner-added venues reach customers only after a moderator approves them
+const V = id => VENUES.find(v=>v.id===id)||appVenue(id);
+const liveApps=type=>(S.apps||[]).filter(a=>a.status==='approved'&&(!type||a.type===type)).map(a=>appVenue(a.id));
+const RESTS=()=>[...REST,...liveApps('rest')];
+const STORESL=()=>[...STORES,...liveApps('store')];
+const ALLV=()=>[...VENUES,...liveApps()];
+const isLive=id=>!!VENUES.find(v=>v.id===id)||(S.apps||[]).some(a=>a.id===id&&a.status==='approved');
 function priceOf(v,dishId){const d=DISH[dishId];const m=v.mult||1;return Math.round(d.price*m*100)/100;}
 function etaOf(v){const a=Math.round(15+v.km*6);return `${a}–${a+10}`;}
 function feeOf(v,sub){if(v.free||sub>=20)return 0;return Math.round((0.49+Math.max(0,v.km-1.5)*0.3)*100)/100;}
@@ -367,9 +456,9 @@ const PRESET_ADDR = [
 
 // ===== STATE =====
 const KEY='zarifyfood_v1';
-const DEF=()=>({theme:'registan',user:null,tab:'rest',addr:{street:'Регистан, ул. Регистан, 1',lat:39.6548,lng:66.9757,entrance:'',floor:'',flat:'',intercom:'',comment:''},addresses:[],cart:{v:null,items:{}},favs:{v:[],d:[]},orders:[],promo:null,courier:{online:false,earn:[],declined:{}},shop:{v:'platan',open:true,stop:[]},auto:true,chats:{},filters:{},cat:null,sort:'rec'});
+const DEF=()=>({apps:[],user:null,tab:'rest',addr:{street:'Регистан, ул. Регистан, 1',lat:39.6548,lng:66.9757,entrance:'',floor:'',flat:'',intercom:'',comment:''},addresses:[],cart:{v:null,items:{}},favs:{v:[],d:[]},orders:[],promo:null,courier:{online:false,earn:[],declined:{}},shop:{v:'platan',open:true,stop:[]},auto:true,chats:{},filters:{},cat:null,sort:'rec'});
 let S;try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=DEF()}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Память браузера заполнена — фото не сохранились. Удалите лишние фото или сбросьте демо-данные')}};
 let stack=[{s:'home'}],sheet=null,tmp={};
 const $=s=>document.querySelector(s);
 const money=n=>'$'+(Math.round(n*100)/100).toFixed(2);
@@ -378,25 +467,25 @@ const ph=(img,e,cls='')=>`<div class="ph ${cls}" data-e="${e}">${img?`<img src="
 const now=()=>Date.now();
 const tstr=t=>new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
 const dstr=t=>new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+', '+tstr(t);
-function setTheme(t){S.theme=t;document.documentElement.dataset.theme=t;const c={emerald:'#0F8A5F',registan:'#147A99',garnet:'#A3304A'}[t];document.querySelector('meta[name=theme-color]').content=c;save();}
-setTheme('registan');
-function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;$('#app').appendChild(t);setTimeout(()=>t.remove(),2200);}
+function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;$('#app').appendChild(t);setTimeout(()=>t.remove(),2600);}
 const role=()=>S.user?.role||'guest';
 
 // ===== NAV =====
 function go(s,p={}){stack.push({s,...p});sheet=null;render(true);}
-function back(){if(stack.length>1)stack.pop();sheet=null;render(true);}
+function back(){if(stack.length>1)stack.pop();sheet=null;render(true,'back');}
 function root(s){stack=[{s}];sheet=null;render(true);}
 const cur=()=>stack[stack.length-1];
 function openSheet(fn,p={}){sheet={fn,p};render();}
 function closeSheet(){sheet=null;render();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet)closeSheet();});
 
-function render(reset){
+function render(reset,dir){
+ syncAppDishes();
  const app=$('#app');const sc=app.querySelector('.scr .scroll');const top=sc&&!reset?sc.scrollTop:0;
  const c=cur();const f=SCREENS[c.s]||SCREENS.home;
  const isRoot=stack.length===1;
- let html=`<div class="scr ${isRoot&&!reset?'root':''}${isRoot?' root':''}">${f(c)}${isRoot?tabbar():''}</div>`;
- if(sheet)html+=`<div class="ov" onclick="closeSheet()"></div><div class="sheet"><div class="grab"></div>${SHEETS[sheet.fn](sheet.p)}</div>`;
+ let html=`<div class="scr${isRoot?' root':''}${dir==='back'?' bk':''}">${f(c)}${isRoot?tabbar():''}</div>`;
+ if(sheet)html+=`<div class="ov" onclick="closeSheet()"></div><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${SHEETS[sheet.fn](sheet.p)}</div>`;
  app.innerHTML=html;
  const ns=app.querySelector('.scr .scroll');if(ns&&top)ns.scrollTop=top;
  (AFTER[c.s]||(()=>{}))(c);
@@ -405,11 +494,13 @@ function render(reset){
 function tabbar(){
  const r=role();const c=cur().s;
  let tabs;
- if(r==='courier')tabs=[['courier','Заказы','🛵'],['cearn','Доход','💰'],['cprof','Профиль','👤']];
- else if(r==='shop')tabs=[['shop','Заказы','📋'],['smenu','Меню','🍽️'],['sstat','Статистика','📊'],['sprof','Профиль','🏪']];
+ if(r==='courier')tabs=[['courier','Заказы','bike'],['cearn','Доход','wallet'],['cprof','Профиль','user']];
+ else if(r==='admin'){const q=(S.apps||[]).filter(a=>a.status==='pending').length;tabs=[['adm','Проверка','shield',q],['avenues','Заведения','store'],['aprof','Профиль','user']];}
+ else if(r==='shop'&&!partnerLive())tabs=[['papp','Заявка','shield'],['pmenu','Меню','menu'],['pprof','Профиль','store']];
+ else if(r==='shop')tabs=[['shop','Заказы','list'],['smenu','Меню','menu'],['sstat','Статистика','chart'],['sprof','Профиль','store']];
  else{const n=cartCount();const act=S.orders.filter(o=>!['delivered','cancelled'].includes(o.status)).length;
-  tabs=[['home','Главная','🏠'],['search','Поиск','🔍'],['cart','Корзина','🛒',n],['orders','Заказы','🧾',act],['profile','Профиль','👤']];}
- return `<nav class="tabbar">${tabs.map(([s,l,i,b])=>`<button class="${c===s?'on':''}" onclick="root('${s}')"><i>${i}</i>${l}${b?`<span class="badge">${b}</span>`:''}</button>`).join('')}</nav>`;
+  tabs=[['home','Главная','home'],['search','Поиск','search'],['cart','Корзина','cart',n],['orders','Заказы','receipt',act],['profile','Профиль','user']];}
+ return `<nav class="tabbar">${tabs.map(([s,l,i,b])=>`<button class="${c===s?'on':''}" ${c===s?'aria-current="page"':''} onclick="root('${s}')"><span class="tbi">${ico(i,22)}</span>${l}${b?`<span class="badge">${b}</span>`:''}</button>`).join('')}</nav>`;
 }
 
 // ===== CART =====
@@ -417,6 +508,7 @@ const cartCount=()=>Object.values(S.cart.items).reduce((a,b)=>a+(b>0?(Number.isI
 function qtyOf(id){return S.cart.items[id]||0}
 function step(id){return DISH[id].unit==='кг'?0.5:1}
 function addItem(vid,id,ev){ev&&ev.stopPropagation();
+ if(!isLive(vid))return toast('Предпросмотр: заказ станет доступен после проверки');
  if(S.cart.v&&S.cart.v!==vid&&cartCount()){openSheet('swap',{vid,id});return;}
  if(isStop(vid,id))return toast('Нет в наличии');
  S.cart.v=vid;S.cart.items[id]=Math.round((qtyOf(id)+step(id))*10)/10;save();render();}
@@ -435,8 +527,8 @@ function favD(key,ev){ev&&ev.stopPropagation();const a=S.favs.d;const i=a.indexO
 
 // ===== VENUE CARD =====
 function vcard(v){const f=S.favs.v.includes(v.id);
- return `<div class="vc" onclick="go('venue',{id:'${v.id}'})">${ph(v.img,v.type==='store'?'🛒':'🍽️')}`.replace('</div>',`<div class="tagl">${v.promo?`<span class="tg p">${esc(v.promo)}</span>`:''}<span class="tg h">☪ Халяль</span></div><button class="fav" onclick="favV('${v.id}',event)">${f?'❤️':'🤍'}</button><span class="timepill">${etaOf(v)} мин</span></div>`)+
- `<div class="bd"><div class="t"><b>${esc(v.name)}</b><span class="rt">${v.r} <span class="mut" style="font-weight:500">(${v.n>999?(v.n/1000).toFixed(1)+'K':v.n})</span></span></div><div class="meta"><span>${esc(v.cuis)}</span>·<span>${'$'.repeat(v.lvl)}</span>·<span>${v.free?'Доставка 0 $':'Доставка от '+money(feeOf(v,0))}</span></div></div></div>`;}
+ return `<div class="vc" onclick="go('venue',{id:'${v.id}'})">${ph(v.img,v.type==='store'?'🛒':'🍽️')}`.replace('</div>',`<div class="tagl">${v.isNew?'<span class="tg n">Новое</span>':''}${v.promo?`<span class="tg p">${esc(v.promo)}</span>`:''}<span class="tg h">☪ Халяль</span></div><button class="fav ${f?'on':''}" aria-label="${f?'Убрать из избранного':'В избранное'}" aria-pressed="${f}" onclick="favV('${v.id}',event)">${ico('heart',20,f)}</button><span class="timepill">${etaOf(v)} мин</span></div>`)+
+ `<div class="bd"><div class="t"><b>${esc(v.name)}</b>${v.n?`<span class="rt">${v.r} <span class="mut" style="font-weight:500">(${v.n>999?(v.n/1000).toFixed(1)+'K':v.n})</span></span>`:'<span class="mut" style="font-size:13px;font-weight:600">Нет оценок</span>'}</div><div class="meta"><span>${esc(v.cuis)}</span>·<span>${'$'.repeat(v.lvl)}</span>·<span>${v.free?'Доставка 0 $':'Доставка от '+money(feeOf(v,0))}</span></div></div></div>`;}
 
 function filtered(list){let L=[...list];const F=S.filters;
  if(S.cat)L=L.filter(v=>v.menu.some(id=>DISH[id].tag===S.cat));
@@ -448,19 +540,19 @@ function filtered(list){let L=[...list];const F=S.filters;
 const SCREENS={},AFTER={},SHEETS={};
 
 SCREENS.home=()=>{
- if(role()==='courier')return SCREENS.courier();if(role()==='shop')return SCREENS.shop();
+ if(role()==='courier')return SCREENS.courier();if(role()==='shop')return partnerLive()?SCREENS.shop():SCREENS.papp();if(role()==='admin')return SCREENS.adm();
  const isR=S.tab==='rest';const F=S.filters;
  const fchips=[['top','★ 4.6+'],['fast','⚡ Быстро'],['free','Бесплатная доставка'],['disc','% Акции'],['cheap','$ Недорого']];
- const list=filtered(isR?REST:STORES);
+ const list=filtered(isR?RESTS():STORESL());
  const active=S.orders.find(o=>!['delivered','cancelled'].includes(o.status));
  return `<div class="scroll">
  <div class="hero-h">
-  <div class="row1"><div class="logo"><span class="star8"></span>Zarify<i>Food</i></div><div style="flex:1"></div><button class="hb" onclick="${S.user?"root('profile')":"go('login')"}">${S.user?'👤':'🔑'}</button></div>
-  <div class="row1" style="margin-top:12px" onclick="go('address')"><span style="font-size:20px">📍</span><div class="addr"><small>Доставка по адресу · Самарканд</small><b>${esc(S.addr.street)} ⌄</b></div></div>
-  <div class="search" onclick="root('search')">🔍 <span>Плов, самса, Korzinka…</span></div>
+  <div class="row1"><div class="logo"><span class="star8"></span>Zarify<i>Food</i></div><div style="flex:1"></div><button class="hb" aria-label="${S.user?'Профиль':'Войти'}" onclick="${S.user?"root('profile')":"go('login')"}">${ico('user')}</button></div>
+  <button class="row1" style="margin-top:12px;width:100%;text-align:left;color:#fff" onclick="go('address')"><span style="font-size:20px">📍</span><div class="addr"><small>Доставка по адресу · Самарканд</small><b>${esc(S.addr.street)} ⌄</b></div></button>
+  <button class="search" style="width:100%;text-align:left" onclick="root('search')">${ico('search',20)}<span>Плов, самса, Korzinka…</span></button>
   <div class="seg"><button class="${isR?'on':''}" onclick="S.tab='rest';S.cat=null;save();render()">🍽️ Рестораны</button><button class="${!isR?'on':''}" onclick="S.tab='store';S.cat=null;save();render()">🛒 Магазины</button></div>
  </div>
- ${active?`<div class="card" style="display:flex;gap:12px;align-items:center;border:2px solid var(--p)" onclick="go('track',{id:'${active.id}'})"><div class="ava">${active.mode==='pickup'?'🏃':'🛵'}</div><div style="flex:1"><b>${stLabel(active).t}</b><div class="mut" style="font-size:13px">${esc(V(active.v).name)} · заказ №${active.id}</div></div><span class="mut">›</span></div>`:''}
+ ${active?`<div class="card" style="display:flex;gap:12px;align-items:center;border:2px solid var(--p)" onclick="go('track',{id:'${active.id}'})"><div class="ava">${active.mode==='pickup'?'🏃':'🛵'}</div><div style="flex:1"><b>${stLabel(active).t}</b><div class="mut" style="font-size:13px">${esc(V(active.v).name)} · заказ №${active.id}</div></div><span class="mut">${ico('chev',20)}</span></div>`:''}
  <div class="hs" style="padding-top:14px">
   ${isR?`<div class="banner" style="background:linear-gradient(135deg,#2B2350,#5B3F8C)" onclick="S.cat='iftar';save();render()"><b>Ифтар-сеты к закату</b><span>Закажите заранее — привезём ко времени</span><div class="em">🌙</div></div>`:`<div class="banner" style="background:linear-gradient(135deg,#1F7A3A,#53A35B)" onclick="go('venue',{id:'korzinka'})"><b>Korzinka за 30 минут</b><span>Свежие продукты домой</span><div class="em">🥬</div></div>`}
   <div class="banner" style="background:linear-gradient(135deg,var(--p),var(--p2))" onclick="openSheet('promo')"><b>−10% на первый заказ</b><span>Промокод ZARIFY10</span><div class="em">🎁</div></div>
@@ -469,7 +561,7 @@ SCREENS.home=()=>{
  ${isR?`<div class="hs">${CATS.map(([id,l,e])=>`<button class="cat ${S.cat===id?'on':''}" onclick="S.cat=S.cat==='${id}'?null:'${id}';save();render()"><div class="ci">${e}</div>${l}</button>`).join('')}</div>`:
  `<div class="sec"><h2>Популярные товары <small onclick="go('venue',{id:'korzinka'})">Все</small></h2></div><div class="hs">${PROD_RAW.slice(0,10).map(p=>{const d=DISH[p[0]];return `<div class="mini" onclick="openSheet('item',{v:'korzinka',id:'${d.id}'})">${ph(d.img,d.e)}<div class="bd"><b>${esc(d.name)}</b>${money(d.price)} · ${d.w}</div></div>`}).join('')}</div>`}
  <div class="hs" style="padding-top:2px"><button class="chip" onclick="openSheet('filters')">⚙︎ Сортировка</button>${fchips.map(([k,l])=>`<button class="chip ${F[k]?'on':''}" onclick="S.filters.${k}=!S.filters.${k};save();render()">${l}</button>`).join('')}</div>
- ${isR&&!S.cat&&!Object.values(F).some(Boolean)?`<div class="sec"><h2>Быстро доставим</h2></div><div class="hs">${REST.filter(v=>v.km<=1.2).map(v=>`<div class="mini" onclick="go('venue',{id:'${v.id}'})">${ph(v.img,'🍽️')}<div class="bd"><b>${esc(v.name)}</b>⏱ ${etaOf(v)} мин · ★ ${v.r}</div></div>`).join('')}</div>`:''}
+ ${isR&&!S.cat&&!Object.values(F).some(Boolean)?`<div class="sec"><h2>Быстро доставим</h2></div><div class="hs">${RESTS().filter(v=>v.km<=1.2).map(v=>`<div class="mini" onclick="go('venue',{id:'${v.id}'})">${ph(v.img,'🍽️')}<div class="bd"><b>${esc(v.name)}</b>⏱ ${etaOf(v)} мин · ${v.n?'★ '+v.r:'Новое'}</div></div>`).join('')}</div>`:''}
  <div class="sec"><h2>${isR?(S.cat?CATS.find(c=>c[0]===S.cat)[1]:'Все рестораны'):'Магазины рядом'} <small class="mut" style="color:var(--mut)">${list.length}</small></h2></div>
  <div style="padding-top:8px">${list.map(vcard).join('')||`<div class="empty"><div class="e">🔎</div><b>Ничего не найдено</b>Попробуйте убрать фильтры</div>`}</div>
  <div class="pb"></div></div>${cartBar(true)}`;};
@@ -477,9 +569,9 @@ SCREENS.home=()=>{
 SCREENS.venue=({id})=>{const v=V(id);
  const cats=[];v.menu.forEach(d=>{const c=DISH[d].cat;if(!cats.includes(c))cats.push(c)});
  const f=S.favs.v.includes(v.id);
- return `<div class="scroll" id="vs"><div class="vhero">${ph(v.img,v.type==='store'?'🛒':'🍽️')}<div class="vtop"><button class="ib" onclick="back()">‹</button><div style="display:flex;gap:8px"><button class="ib" onclick="openSheet('vinfo',{id:'${v.id}'})">ⓘ</button><button class="ib" onclick="favV('${v.id}')">${f?'❤️':'🤍'}</button></div></div></div>
+ return `<div class="scroll" id="vs"><div class="vhero">${ph(v.img,v.type==='store'?'🛒':'🍽️')}<div class="vtop"><button class="ib" onclick="back()" aria-label="Назад"><svg class="svi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><div style="display:flex;gap:8px"><button class="ib" onclick="openSheet('vinfo',{id:'${v.id}'})" aria-label="О заведении"><svg class="svi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button><button class="ib ${f?'on':''}" aria-label="${f?'Убрать из избранного':'В избранное'}" aria-pressed="${f}" onclick="favV('${v.id}')">${ico('heart',22,f)}</button></div></div></div>
  <div class="vinfo"><h1>${esc(v.name)}</h1><div class="meta" style="font-size:14px">${esc(v.cuis)} · ${esc(v.addr)}</div>
- <div class="stats"><div class="stat"><b>★ ${v.r}</b>${v.n} оценок</div><div class="stat"><b>${etaOf(v)} мин</b>доставка</div><div class="stat"><b>${v.free?'0 $':money(feeOf(v,0))}</b>доставка</div><div class="stat"><b>${money(v.min)}</b>мин. заказ</div><div class="stat"><b>☪</b>Халяль</div></div>
+ <div class="stats"><div class="stat">${v.n?`<b>★ ${v.r}</b>${v.n} оценок`:'<b>Новое</b>на ZarifyFood'}</div><div class="stat"><b>${etaOf(v)} мин</b>доставка</div><div class="stat"><b>${v.free?'0 $':money(feeOf(v,0))}</b>доставка</div><div class="stat"><b>${money(v.min)}</b>мин. заказ</div><div class="stat"><b>☪</b>Халяль</div></div>
  ${v.promo?`<div class="hint" style="margin-top:12px">🎁 <b>${esc(v.promo)}</b>${v.disc?' — скидка уже в ценах':''} · Бесплатная доставка от $20</div>`:''}</div>
  <div class="mtabs" id="mtabs">${cats.map((c,i)=>`<button class="${i?'':'on'}" data-c="${i}" onclick="jumpCat(${i})">${c}</button>`).join('')}</div>
  ${cats.map((c,i)=>`<div class="mcat" id="mc${i}">${c}</div><div class="grid">${v.menu.filter(d=>DISH[d].cat===c).map(d=>itemCard(v,d)).join('')}</div>`).join('')}
@@ -490,23 +582,21 @@ function jumpCat(i){const sc=$('#vs');const el=$('#mc'+i);sc.scrollTo({top:el.of
 AFTER.venue=()=>{const sc=$('#vs');if(!sc)return;sc.onscroll=()=>{const tabs=document.querySelectorAll('#mtabs button');let a=0;document.querySelectorAll('.mcat').forEach((el,i)=>{if(el.offsetTop-70<=sc.scrollTop)a=i});tabs.forEach((b,i)=>b.classList.toggle('on',i===a));const t=tabs[a];if(t&&sc._a!==a){sc._a=a;t.scrollIntoView({inline:'center',block:'nearest'})}}};
 
 SHEETS.item=({v:vid,id})=>{const v=V(vid),d=DISH[id];const fk=vid+':'+id;const fav=S.favs.d.includes(fk);const off=isStop(vid,id);
- return `<div style="position:relative">${ph(d.img,d.e,'').replace('class="ph "','class="ph" style="height:260px;margin:0 12px;border-radius:20px"')}<button class="fav" style="right:22px" onclick="favD('${fk}',event)">${fav?'❤️':'🤍'}</button></div>
+ return `<div style="position:relative">${ph(d.img,d.e,'').replace('class="ph "','class="ph" style="height:260px;margin:0 12px;border-radius:20px"')}<button class="fav ${fav?'on':''}" style="right:22px" aria-label="${fav?'Убрать из избранного':'В избранное'}" aria-pressed="${fav}" onclick="favD('${fk}',event)">${ico('heart',20,fav)}</button></div>
  <div class="pad"><h2 style="margin-top:8px">${esc(d.name)}</h2><div class="mut">${d.w} · ${esc(v.name)}</div>${d.desc?`<p style="margin-top:10px;line-height:1.4">${esc(d.desc)}</p>`:''}
  <div style="display:flex;gap:8px;margin-top:12px"><span class="halal">☪ Халяль</span>${d.prod?'':'<span class="halal" style="background:var(--bg);color:var(--mut)">Без алкоголя</span>'}</div>
  <div style="display:flex;gap:10px;align-items:center;margin-top:18px"><b style="font-size:24px;flex:1">${money(priceOf(v,id))}${d.unit==='кг'?' <small class="mut" style="font-size:14px">/кг</small>':''}</b><div style="width:150px">${off?'<button class="add" disabled>Нет в наличии</button>':stepper(vid,id)}</div></div>
  ${qtyOf(id)&&S.cart.v===vid?`<button class="btn" style="margin-top:14px" onclick="closeSheet();go('cart')">В корзину · ${money(cartSum())}</button>`:''}</div>`;};
 SHEETS.swap=({vid,id})=>`<div class="pad"><h2>Начать новую корзину?</h2><p class="mut" style="margin:6px 0 18px;line-height:1.4">Заказ можно оформить только из одного заведения. В корзине уже есть товары из «${esc(V(S.cart.v).name)}».</p><button class="btn" onclick="S.cart={v:null,items:{}};sheet=null;addItem('${vid}','${id}')">Очистить и добавить</button><button class="btn sec2" style="margin-top:8px" onclick="closeSheet()">Оставить как есть</button></div>`;
-SHEETS.vinfo=({id})=>{const v=V(id);return `<div class="pad"><h2>${esc(v.name)}</h2><div class="li"><div class="ic">📍</div><div class="tx">${esc(v.addr)}<small>Самарканд</small></div></div><div class="li"><div class="ic">🕘</div><div class="tx">Ежедневно 08:00–23:00<small>Перерыв на джума-намаз пт 12:30–13:30</small></div></div><div class="li"><div class="ic">☪</div><div class="tx">Халяль-сертификат<small>Без алкоголя и свинины в меню доставки</small></div></div><div class="li"><div class="ic">🚚</div><div class="tx">Доставка ${v.free?'бесплатно':'от '+money(feeOf(v,0))}<small>Бесплатно при заказе от $20 · мин. заказ ${money(v.min)}</small></div></div><div class="hint" style="margin-top:10px">Названия и адреса заведений реальные; меню, цены и рейтинги — демо-данные прототипа.</div></div>`};
+SHEETS.vinfo=({id})=>{const v=V(id);return `<div class="pad"><h2>${esc(v.name)}</h2><div class="li"><div class="ic">📍</div><div class="tx">${esc(v.addr)}<small>Самарканд</small></div></div><div class="li"><div class="ic">🕘</div><div class="tx">${esc(v.hours||'Ежедневно 08:00–23:00')}<small>Перерыв на джума-намаз пт 12:30–13:30</small></div></div><div class="li"><div class="ic">☪</div><div class="tx">Халяль-сертификат<small>Без алкоголя и свинины в меню доставки</small></div></div><div class="li"><div class="ic">🚚</div><div class="tx">Доставка ${v.free?'бесплатно':'от '+money(feeOf(v,0))}<small>Бесплатно при заказе от $20 · мин. заказ ${money(v.min)}</small></div></div><div class="hint" style="margin-top:10px">Названия и адреса заведений реальные; меню, цены и рейтинги — демо-данные прототипа.</div></div>`};
 SHEETS.filters=()=>`<div class="pad"><h2>Сортировка</h2>${[['rec','Рекомендуем'],['rating','По рейтингу'],['time','По времени доставки'],['price','Сначала недорогие']].map(([k,l])=>`<div class="li" onclick="S.sort='${k}';save();closeSheet()"><div class="tx">${l}</div>${S.sort===k?'<b style="color:var(--p)">✓</b>':''}</div>`).join('')}<button class="btn sec2" style="margin-top:12px" onclick="S.filters={};S.cat=null;S.sort='rec';save();closeSheet()">Сбросить всё</button></div>`;
-SHEETS.theme=()=>`<div class="pad"><h2>Оформление</h2><p class="mut" style="margin-bottom:14px">3 варианта цветового стиля с исламским геометрическим орнаментом</p>${themeCards()}</div>`;
-function themeCards(){return `<div class="thc">${[['emerald','Изумруд','#0F8A5F','#0B5E43'],['registan','Регистан','#147A99','#0D3F66'],['garnet','Гранат','#A3304A','#6B1C30']].map(([k,n,a,b])=>`<button class="${S.theme===k?'on':''}" onclick="setTheme('${k}');render()"><div class="sw" style="background-color:${a};background-image:var(--pat),linear-gradient(160deg,${a},${b})"></div><span>${n}</span></button>`).join('')}</div>`}
 SHEETS.promo=()=>`<div class="pad"><h2>Промокоды</h2>${Object.entries(PROMOS).map(([k,p])=>`<div class="li"><div class="ic">🎁</div><div class="tx"><b>${k}</b><small>${p.t}</small></div><button class="chip ${S.promo===k?'on':''}" onclick="S.promo='${k}';save();toast('Промокод применён');closeSheet()">${S.promo===k?'Применён':'Применить'}</button></div>`).join('')}</div>`;
 
 // ----- search
 SCREENS.search=()=>`<div class="bar"><div class="search" style="margin:0;flex:1;background:var(--bg)">🔍<input id="sq" style="border:0;background:none;outline:none;flex:1" placeholder="Блюда, рестораны, товары" value="${esc(tmp.q||'')}" oninput="tmp.q=this.value;$('#sres').innerHTML=searchRes()"></div></div><div class="scroll" id="sres">${searchRes()}</div>`;
 function setQ(q){tmp.q=q;$('#sq').value=q;$('#sres').innerHTML=searchRes();}
 function searchRes(){const q=(tmp.q||'').toLowerCase().trim();
- let vs=[],ds=[];if(q){vs=VENUES.filter(v=>(v.name+v.cuis).toLowerCase().includes(q));VENUES.forEach(v=>v.menu.forEach(id=>{if(DISH[id].name.toLowerCase().includes(q)&&ds.length<30)ds.push([v,id])}))}
+ let vs=[],ds=[];if(q){vs=ALLV().filter(v=>(v.name+v.cuis).toLowerCase().includes(q));ALLV().forEach(v=>v.menu.forEach(id=>{if(DISH[id].name.toLowerCase().includes(q)&&ds.length<30)ds.push([v,id])}))}
  return `${!q?`<div class="sec"><h2>Часто ищут</h2></div><div class="hs" style="flex-wrap:wrap">${['Плов','Самса','Шашлык','Лагман','Пицца','Бургер','Korzinka','Молоко','Лепёшка','Ифтар'].map(s=>`<button class="chip" onclick="setQ('${s}')">${s}</button>`).join('')}</div>`:''}
  ${vs.length?`<div class="sec"><h2>Заведения</h2></div><div style="padding-top:8px">${vs.map(vcard).join('')}</div>`:''}
  ${ds.length?`<div class="sec"><h2>Блюда и товары</h2></div><div class="card" style="padding:4px 14px">${ds.map(([v,id])=>{const d=DISH[id];return `<div class="ci2" onclick="openSheet('item',{v:'${v.id}',id:'${id}'})">${ph(d.img,d.e)}<div class="tx">${esc(d.name)}<small class="mut" style="display:block">${esc(v.name)} · ${d.w}</small><b>${money(priceOf(v,id))}</b></div></div>`}).join('')}</div>`:''}
@@ -514,7 +604,7 @@ function searchRes(){const q=(tmp.q||'').toLowerCase().trim();
 
 // ----- cart
 SCREENS.cart=()=>{const v=V(S.cart.v);const isRoot=stack.length===1;
- const hdr=`<div class="bar">${isRoot?'':'<button class="ib" onclick="back()">‹</button>'}<h1 ${isRoot?'style="margin:0"':''}>Корзина</h1>${cartCount()&&!isRoot?'':''}</div>`;
+ const hdr=`<div class="bar">${isRoot?'':'<button class="ib" onclick="back()" aria-label="Назад"><svg class="svi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>'}<h1 ${isRoot?'style="margin:0"':''}>Корзина</h1>${cartCount()&&!isRoot?'':''}</div>`;
  if(!v||!cartCount())return hdr+`<div class="scroll"><div class="empty"><div class="e">🛒</div><b>Корзина пуста</b>Добавьте блюда из ресторана или товары из магазина<br><br><button class="btn" onclick="root('home')">Выбрать</button></div></div>`;
  const sub=cartSum();const fee=feeOf(v,sub);const lack=v.min-sub;
  return hdr+`<div class="scroll"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">${esc(v.name)}</h3><button class="mut" onclick="S.cart={v:null,items:{}};save();render()">Очистить</button></div>
@@ -532,15 +622,15 @@ SCREENS.checkout=()=>{const v=V(S.cart.v);if(!v)return SCREENS.cart();
  const disc=pr?.pct?Math.min(sub*pr.pct/100,pr.max):0;const serv=C.mode==='pickup'?0:0.29;
  const total=sub+fee+serv+C.tip-disc;tmp.total={sub,fee,disc,serv,total};
  const slots=[];const b=new Date();b.setMinutes(0);for(let i=1;i<=8;i++){const t=new Date(b.getTime()+i*3600e3);slots.push(tstr(t)+'–'+tstr(t.getTime()+3600e3))}
- return `<div class="bar"><button class="ib" onclick="back()">‹</button><h1>Оформление заказа</h1></div><div class="scroll">
+ return `<div class="bar"><button class="ib" onclick="back()" aria-label="Назад"><svg class="svi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h1>Оформление заказа</h1></div><div class="scroll">
  <div class="card"><div class="opt" style="display:grid;grid-template-columns:1fr 1fr"><button class="${C.mode==='delivery'?'on':''}" onclick="tmp.co.mode='delivery';render()">🛵 Доставка</button><button class="${C.mode==='pickup'?'on':''}" onclick="tmp.co.mode='pickup';render()">🏃 Самовывоз</button></div>
- ${C.mode==='delivery'?`<div class="li" onclick="go('address')" style="margin-top:6px"><div class="ic">📍</div><div class="tx"><b>${esc(S.addr.street)}</b><small>${[S.addr.entrance&&'под. '+S.addr.entrance,S.addr.floor&&'эт. '+S.addr.floor,S.addr.flat&&'кв. '+S.addr.flat].filter(Boolean).join(', ')||'Укажите подъезд, этаж, квартиру'}</small></div><span class="ch">›</span></div>
+ ${C.mode==='delivery'?`<div class="li" onclick="go('address')" style="margin-top:6px"><div class="ic">📍</div><div class="tx"><b>${esc(S.addr.street)}</b><small>${[S.addr.entrance&&'под. '+S.addr.entrance,S.addr.floor&&'эт. '+S.addr.floor,S.addr.flat&&'кв. '+S.addr.flat].filter(Boolean).join(', ')||'Укажите подъезд, этаж, квартиру'}</small></div><span class="ch"><svg class="svi" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></div>
  <div class="li" onclick="tmp.co.door=!tmp.co.door;render()"><div class="ic">🚪</div><div class="tx">Оставить у двери<small>Курьер позвонит и оставит заказ</small></div><div class="tog ${C.door?'on':''}"></div></div>`:
  `<div class="li"><div class="ic">🏪</div><div class="tx"><b>${esc(v.name)}</b><small>${esc(v.addr)} · будет готово через ~${Math.round(10+v.km*3)} мин</small></div></div>`}</div>
  <div class="card"><h3>Когда</h3><div class="opt"><button class="${C.when==='asap'?'on':''}" onclick="tmp.co.when='asap';render()">Как можно скорее · ${C.mode==='pickup'?'15–25':etaOf(v)} мин</button>${slots.map(s=>`<button class="${C.when===s?'on':''}" onclick="tmp.co.when='${s}';render()">${s}</button>`).join('')}</div></div>
  ${v.type==='store'?`<div class="card"><h3>Если товара нет</h3><div class="opt">${[['call','📞 Позвонить мне'],['replace','🔄 Заменить похожим'],['remove','✖ Убрать из заказа']].map(([k,l])=>`<button class="${C.replace===k?'on':''}" onclick="tmp.co.replace='${k}';render()">${l}</button>`).join('')}</div></div>`:''}
  <div class="card"><h3>Оплата</h3><div class="li"><div class="ic">💵</div><div class="tx"><b>Наличными курьеру</b><small>${C.mode==='pickup'?'Оплата при получении':'Подготовьте сумму без сдачи, если возможно'}</small></div><b style="color:var(--p)">✓</b></div>
- <div class="li" onclick="openSheet('promoIn')"><div class="ic">🎁</div><div class="tx">${S.promo?`<b>${S.promo}</b><small>${PROMOS[S.promo].t}</small>`:'Промокод'}</div><span class="ch">›</span></div></div>
+ <div class="li" onclick="openSheet('promoIn')"><div class="ic">🎁</div><div class="tx">${S.promo?`<b>${S.promo}</b><small>${PROMOS[S.promo].t}</small>`:'Промокод'}</div><span class="ch"><svg class="svi" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></div></div>
  ${C.mode==='delivery'?`<div class="card"><h3>Чаевые курьеру</h3><div class="row4 opt">${[0,0.5,1,2].map(t=>`<button class="${C.tip===t?'on':''}" onclick="tmp.co.tip=${t};render()">${t?money(t):'Нет'}</button>`).join('')}</div><p class="mut" style="font-size:12px;margin-top:8px">100% чаевых получает курьер</p></div>`:''}
  <div class="card"><div class="fld" style="margin:0"><label>Комментарий к заказу</label><textarea rows="2" placeholder="Например: без лука, позвонить за 5 минут" oninput="tmp.co.comment=this.value">${esc(C.comment)}</textarea></div></div>
  <div class="card"><div class="sumr"><span>Товары</span><span>${money(sub)}</span></div>${C.mode==='delivery'?`<div class="sumr"><span>Доставка</span><span class="${fee?'':'g'}">${fee?money(fee):'Бесплатно'}</span></div><div class="sumr"><span>Сервисный сбор</span><span>${money(serv)}</span></div>`:''}${disc?`<div class="sumr"><span>Скидка ${S.promo}</span><span class="g">−${money(disc)}</span></div>`:''}${C.tip?`<div class="sumr"><span>Чаевые</span><span>${money(C.tip)}</span></div>`:''}<div class="sumr t"><span>Итого</span><span>${money(total)}</span></div></div>
@@ -568,7 +658,7 @@ SCREENS.track=({id})=>{const o=getO(id);if(!o)return SCREENS.orders();const v=V(
  const flow=o.mode==='pickup'?['placed','cooking','ready','delivered']:FLOW;const idx=flow.indexOf(o.status);
  const names={placed:'Заказ отправлен',cooking:v.type==='store'?'Собирается':'Готовится',ready:o.mode==='pickup'?'Готов к выдаче':'Ожидает курьера',picked:'Курьер в пути',delivered:o.mode==='pickup'?'Выдан':'Доставлен'};
  const eta=o.status==='delivered'?'':o.status==='cancelled'?'':`Ожидаемое время: ${o.when==='asap'?tstr(o.t+(15+v.km*6+8)*60e3):o.when}`;
- return `<div class="scroll"><div class="trk"><div style="display:flex;justify-content:space-between"><button class="hb" onclick="back()">‹</button><button class="hb" onclick="root('home')">✕</button></div>
+ return `<div class="scroll"><div class="trk"><div style="display:flex;justify-content:space-between"><button class="hb" onclick="back()" aria-label="Назад"><svg class="svi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><button class="hb" onclick="root('home')" aria-label="На главную"><svg class="svi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <div class="big">${L.t}</div><div class="eta">${eta||L.s}</div>${o.status!=='cancelled'?`<div class="steps">${flow.map((s,i)=>`<i class="${i<=idx?'on':''}"></i>`).join('')}</div>`:''}</div>
  ${o.courier&&o.mode==='delivery'&&!['delivered','cancelled'].includes(o.status)?`<div class="card cour"><div class="ava">🛵</div><div style="flex:1"><b>${esc(o.courier.name)}</b><div class="mut" style="font-size:13px">Курьер ZarifyFood · ★ 4.9 · мопед</div></div><button class="rb" onclick="openSheet('call',{n:'${esc(o.courier.name)}'})">📞</button><button class="rb" onclick="go('chat',{id:'${o.id}'})">💬</button></div>`:''}
  <div class="card"><div class="tl">${flow.map((s,i)=>`<div class="${i<=idx?'on':''} ${i===idx?'cur':''}">${names[s]}${o.hist[s]?`<small>${tstr(o.hist[s])}</small>`:''}</div>`).join('')}</div></div>
@@ -580,7 +670,7 @@ SCREENS.track=({id})=>{const o=getO(id);if(!o)return SCREENS.orders();const v=V(
  <div style="padding:12px 16px;display:grid;gap:8px">${o.status==='placed'?`<button class="btn red" onclick="openSheet('cancel',{id:'${o.id}'})">Отменить заказ</button>`:''}${['delivered','cancelled'].includes(o.status)?`<button class="btn out" onclick="repeat('${o.id}')">🔁 Повторить заказ</button>`:''}<button class="btn sec2" onclick="go('support')">Поддержка</button></div>
  ${o.status==='cooking'?'<p class="mut" style="text-align:center;font-size:13px;padding:0 30px 20px">Отменить заказ можно только до начала приготовления</p>':''}<div class="pb"></div></div>`;};
 AFTER.track=({id})=>{const o=getO(id);if(o&&o.status==='delivered'&&!o.rated&&!o.askedRate){o.askedRate=1;save();setTimeout(()=>{if(cur().s==='track')openSheet('rate',{id})},700)}};
-SHEETS.cancel=({id})=>`<div class="pad"><h2>Отменить заказ?</h2><p class="mut" style="margin:6px 0 16px">Ресторан ещё не начал готовить — отмена бесплатная.</p>${['Передумал','Долго ждать','Ошибся в заказе','Другое'].map(r=>`<div class="li" onclick="const o=getO('${id}');setStatus(o,'cancelled');o.reason='${r}';save();closeSheet();toast('Заказ отменён')"><div class="tx">${r}</div><span class="ch">›</span></div>`).join('')}</div>`;
+SHEETS.cancel=({id})=>`<div class="pad"><h2>Отменить заказ?</h2><p class="mut" style="margin:6px 0 16px">Ресторан ещё не начал готовить — отмена бесплатная.</p>${['Передумал','Долго ждать','Ошибся в заказе','Другое'].map(r=>`<div class="li" onclick="const o=getO('${id}');setStatus(o,'cancelled');o.reason='${r}';save();closeSheet();toast('Заказ отменён')"><div class="tx">${r}</div><span class="ch"><svg class="svi" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></div>`).join('')}</div>`;
 SHEETS.call=({n})=>`<div class="pad" style="text-align:center"><div class="ava" style="margin:10px auto;width:72px;height:72px;font-size:36px">🛵</div><h2>${n}</h2><p class="mut">Звонок через защищённый номер ZarifyFood</p><button class="btn" style="margin-top:16px" onclick="closeSheet();toast('Демо: звонок курьеру')">📞 Позвонить</button></div>`;
 SHEETS.rate=({id})=>{const o=getO(id);const R=tmp.rate||(tmp.rate={f:0,c:0,tags:[]});
  const stars=(k)=>`<div class="stars">${[1,2,3,4,5].map(i=>`<button class="${R[k]>=i?'on':''}" onclick="tmp.rate.${k}=${i};render()">⭐</button>`).join('')}</div>`;
@@ -593,7 +683,7 @@ function repeat(id){const o=getO(id);S.cart={v:o.v,items:{}};o.items.forEach(i=>
 
 // ----- orders
 SCREENS.orders=()=>{const L=S.orders;const isRoot=stack.length===1;
- return `<div class="bar">${isRoot?'':'<button class="ib" onclick="back()">‹</button>'}<h1 ${isRoot?'style="margin:0"':''}>Мои заказы</h1></div><div class="scroll">${!L.length?`<div class="empty"><div class="e">🧾</div><b>Заказов пока нет</b>Самое время попробовать самаркандский плов<br><br><button class="btn" onclick="root('home')">К ресторанам</button></div>`:
+ return `<div class="bar">${isRoot?'':'<button class="ib" onclick="back()" aria-label="Назад"><svg class="svi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>'}<h1 ${isRoot?'style="margin:0"':''}>Мои заказы</h1></div><div class="scroll">${!L.length?`<div class="empty"><div class="e">🧾</div><b>Заказов пока нет</b>Самое время попробовать самаркандский плов<br><br><button class="btn" onclick="root('home')">К ресторанам</button></div>`:
  L.map(o=>{const v=V(o.v);const done=['delivered','cancelled'].includes(o.status);return `<div class="ord" onclick="go('track',{id:'${o.id}'})"><div class="h"><b>${esc(v.name)}</b><span class="st ${o.status==='cancelled'?'x':done?'done':''}">${stLabel(o).t}</span></div><div class="mut" style="font-size:13px;margin-top:4px">№${o.id} · ${dstr(o.t)} · ${money(o.total)}</div><div style="font-size:14px;margin-top:6px">${o.items.map(i=>esc(DISH[i.id].name)).join(', ')}</div>${done?`<button class="chip" style="margin-top:10px" onclick="event.stopPropagation();repeat('${o.id}')">🔁 Повторить</button>`:''}</div>`}).join('')}<div class="pb"></div></div>`;};
 
 // ----- chat
@@ -601,7 +691,7 @@ const CANNED=['Здравствуйте! Уже еду 🛵','Буду чере�
 SCREENS.chat=({id,sup})=>{const key=sup?'support':id;const M=S.chats[key]||(S.chats[key]=sup?[{me:0,t:now(),x:'Ассаляму алейкум! Это поддержка ZarifyFood. Чем можем помочь?'}]:[{me:0,t:now(),x:'Ассаляму алейкум! Я ваш курьер, заказ у меня 👍'}]);
  const o=id&&getO(id);const title=sup?'Поддержка':(o?.courier?.name||'Курьер');
  const quick=sup?['Где мой заказ?','Хочу изменить адрес','Вопрос по оплате']:['Позвоните у двери','Оставьте у двери','Сколько ещё ждать?'];
- return `<div class="bar"><button class="ib" onclick="back()">‹</button><h1>${esc(title)}</h1></div><div class="scroll" id="cs"><div class="msgs">${M.map(m=>`<div class="msg ${m.me?'me':'them'}">${esc(m.x)}<small>${tstr(m.t)}</small></div>`).join('')}</div></div>
+ return `<div class="bar"><button class="ib" onclick="back()" aria-label="Назад"><svg class="svi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h1>${esc(title)}</h1></div><div class="scroll" id="cs"><div class="msgs">${M.map(m=>`<div class="msg ${m.me?'me':'them'}">${esc(m.x)}<small>${tstr(m.t)}</small></div>`).join('')}</div></div>
  <div class="hs" style="background:var(--card);padding:8px 12px">${quick.map(q=>`<button class="chip" onclick="sendMsg('${key}','${q}')">${q}</button>`).join('')}</div>
  <div class="cin"><input id="ci" placeholder="Сообщение" onkeydown="if(event.key==='Enter')sendMsg('${key}',this.value)"><button onclick="sendMsg('${key}',$('#ci').value)">➤</button></div>`;};
 AFTER.chat=()=>{const c=$('#cs');if(c)c.scrollTop=1e6};
@@ -610,7 +700,7 @@ function sendMsg(key,x){x=(x||'').trim();if(!x)return;const M=S.chats[key];M.pus
 
 // ----- address
 SCREENS.address=()=>{const A=tmp.ad||(tmp.ad={...S.addr});
- return `<div class="bar"><button class="ib" onclick="tmp.ad=null;back()">‹</button><h1>Адрес доставки</h1></div>
+ return `<div class="bar"><button class="ib" onclick="tmp.ad=null;back()" aria-label="Назад"><svg class="svi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h1>Адрес доставки</h1></div>
  <div class="mapw"><div id="map"></div><div class="pin">📍</div></div>
  <div style="background:var(--card);padding:14px 16px;border-radius:22px 22px 0 0;margin-top:-18px;position:relative;z-index:600;max-height:58%;overflow-y:auto">
  <div class="hs" style="padding:0 0 10px">${[...S.addresses,...PRESET_ADDR].slice(0,6).map((a,i)=>`<button class="chip" onclick="pickAddr(${a.lat},${a.lng},'${esc(a.street).replace(/'/g,'')}')">${a.label?a.label+' · ':''}${esc(a.street.split(',')[0])}</button>`).join('')}</div>
@@ -631,11 +721,11 @@ function saveAddr(label){const a={...tmp.ad,label};delete a.manual;S.addresses=S
 
 // ----- login
 SCREENS.login=({next})=>{const st=tmp.lg||(tmp.lg={step:'phone',phone:'',code:'',name:''});
- const hdr=`<div class="bar"><button class="ib" onclick="${st.step==='phone'?'tmp.lg=null;back()':"tmp.lg.step='phone';tmp.lg.code='';render()"}">‹</button><h1></h1></div>`;
+ const hdr=`<div class="bar"><button class="ib" onclick="${st.step==='phone'?'tmp.lg=null;back()':"tmp.lg.step='phone';tmp.lg.code='';render()"}" aria-label="Назад"><svg class="svi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h1></h1></div>`;
  if(st.step==='phone')return hdr+`<div class="login"><div class="logo" style="color:var(--p2);font-size:26px"><span class="star8"></span>Zarify<i>Food</i></div><h2 style="font-size:26px;margin:24px 0 6px">Вход по номеру телефона</h2><p class="mut">Отправим SMS с кодом подтверждения</p>
  <div style="display:flex;gap:8px;align-items:center;margin-top:26px"><span style="font-size:28px;font-weight:700">+998</span><input class="bigin" id="ph" inputmode="numeric" maxlength="12" placeholder="90 123 45 67" value="${esc(st.phone)}" oninput="tmp.lg.phone=this.value.replace(/\\D/g,'').slice(0,9);this.value=fmtPh(tmp.lg.phone);$('#lgb').disabled=tmp.lg.phone.length<9"></div>
- <div style="flex:1"></div><div class="hint">🧪 <b>Демо-входы:</b><br>• любой номер — <b>клиент</b><br>• 22 222 22 22 — <b>курьер</b><br>• 33 333 33 33 — <b>магазин / ресторан</b><br>Код из SMS — любые 4 цифры</div>
- <div style="display:flex;gap:6px;margin:10px 0"><button class="chip" onclick="tmp.lg.phone='901234567';render()">Клиент</button><button class="chip" onclick="tmp.lg.phone='222222222';render()">Курьер</button><button class="chip" onclick="tmp.lg.phone='333333333';render()">Партнёр</button></div>
+ <div style="flex:1"></div><div class="hint">🧪 <b>Демо-входы:</b><br>• любой номер — <b>клиент</b><br>• 22 222 22 22 — <b>курьер</b><br>• 33 333 33 33 — <b>партнёр</b> (заведение проверено)<br>• 55 555 55 55 — <b>новый партнёр</b> (подключение и документы)<br>• 44 444 44 44 — <b>модератор</b> (проверка документов)<br>Код из SMS — любые 4 цифры</div>
+ <div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap">${[['901234567','Клиент'],['222222222','Курьер'],['333333333','Партнёр'],['555555555','Новый партнёр'],['444444444','Модератор']].map(([n,l])=>`<button class="chip ${st.phone===n?'on':''}" onclick="tmp.lg.phone='${n}';render()">${l}</button>`).join('')}</div>
  <button class="btn" id="lgb" ${st.phone.length<9?'disabled':''} onclick="tmp.lg.step='code';render()">Получить код</button><p class="mut" style="font-size:12px;text-align:center;margin-top:10px">Нажимая кнопку, вы принимаете условия сервиса</p><div style="height:env(safe-area-inset-bottom)"></div></div>`;
  if(st.step==='code')return hdr+`<div class="login"><h2 style="font-size:26px;margin:10px 0 6px">Введите код</h2><p class="mut">Отправили SMS на +998 ${fmtPh(st.phone)}</p>
  <div class="code" onclick="$('#cd').focus()">${[0,1,2,3].map(i=>`<div class="${st.code.length===i?'f':''}">${st.code[i]||''}</div>`).join('')}</div>
@@ -645,27 +735,34 @@ SCREENS.login=({next})=>{const st=tmp.lg||(tmp.lg={step:'phone',phone:'',code:''
 AFTER.login=()=>{const i=$('#ph')||$('#nm');if(i&&!i.value)setTimeout(()=>i.focus(),300)};
 function fmtPh(d){return [d.slice(0,2),d.slice(2,5),d.slice(5,7),d.slice(7,9)].filter(Boolean).join(' ')}
 function kp(k,next){const st=tmp.lg;if(k==='⌫')st.code=st.code.slice(0,-1);else if(st.code.length<4)st.code+=k;if(st.code.length===4)doLogin(next);else render();}
-function doLogin(next){const p=tmp.lg.phone;const r=/^2+$/.test(p)?'courier':/^3+$/.test(p)?'shop':'user';
- S.user={phone:'+998 '+fmtPh(p),role:r,name:r==='courier'?'Азамат':r==='shop'?'Менеджер':''};save();
- if(r==='user'){tmp.lg.step='name';render();}else{tmp.lg=null;root(r==='courier'?'courier':'shop');toast(r==='courier'?'Вы вошли как курьер':'Вы вошли как партнёр');}}
+function doLogin(next){const p=tmp.lg.phone;const r=/^2+$/.test(p)?'courier':/^[35]+$/.test(p)?'shop':/^4+$/.test(p)?'admin':'user';
+ S.user={phone:'+998 '+fmtPh(p),role:r,name:r==='courier'?'Азамат':r==='shop'?'Менеджер':r==='admin'?'Нигора':''};
+ if(/^5+$/.test(p)&&!myApp())S.apps.unshift(newApp(S.user.phone));
+ if(r==='shop'){const a=myApp();if(a&&a.status==='approved')S.shop.v=a.id;else if(!a&&!VENUES.find(v=>v.id===S.shop.v))S.shop.v='platan';}
+ save();
+ if(r==='user'){tmp.lg.step='name';render();return;}
+ tmp.lg=null;
+ if(r==='courier'){root('courier');toast('Вы вошли как курьер');}
+ else if(r==='admin'){root('adm');toast('Вы вошли как модератор');}
+ else{root(partnerLive()?'shop':'papp');toast(partnerLive()?'Вы вошли как партнёр':{draft:'Заполните заявку — после проверки заведение появится у клиентов',pending:'Заявка на проверке',changes:'Модератор вернул заявку — нужны исправления',rejected:'Заявка отклонена'}[myApp().status]);}}
 function finishLogin(next){tmp.lg=null;toast('Добро пожаловать!');if(next){stack.pop();go(next)}else root('home');}
 function logout(){S.user=null;save();root('home');toast('Вы вышли из аккаунта');}
 
 // ----- profile
 SCREENS.profile=()=>{const u=S.user;
  return `<div class="scroll"><div class="hero-h" style="padding-bottom:22px"><div class="row1"><div class="ava" style="background:rgba(255,255,255,.18)">${u?'👤':'🔑'}</div><div class="addr"><b style="font-size:20px">${u?esc(u.name||'Клиент'):'Гость'}</b><small style="font-size:14px">${u?u.phone:'Войдите, чтобы оформлять заказы'}</small></div></div>${u?'':`<button class="btn" style="background:#fff;color:var(--p2);margin-top:14px" onclick="go('login')">Войти по номеру телефона</button>`}</div>
- <div class="card">${[['🧾','Мои заказы',"go('orders')",S.orders.length+' заказов'],['❤️','Избранное',"go('favs')",(S.favs.v.length+S.favs.d.length)+' позиций'],['📍','Мои адреса',"go('addrs')",S.addresses.length?S.addresses.map(a=>a.label).join(', '):'Добавьте «Дом» и «Работу»'],['💵','Способ оплаты',"toast('Сейчас доступна оплата наличными')",'Наличными курьеру'],['🎁','Промокоды',"openSheet('promo')",'3 активных']].map(([i,t,a,s])=>`<div class="li" onclick="${a}"><div class="ic">${i}</div><div class="tx">${t}<small>${s}</small></div><span class="ch">›</span></div>`).join('')}</div>
+ <div class="card">${[['🧾','Мои заказы',"go('orders')",S.orders.length+' заказов'],['❤️','Избранное',"go('favs')",(S.favs.v.length+S.favs.d.length)+' позиций'],['📍','Мои адреса',"go('addrs')",S.addresses.length?S.addresses.map(a=>a.label).join(', '):'Добавьте «Дом» и «Работу»'],['🤝','Стать партнёром',"openSheet('partnerInfo')",'Подключите ресторан или магазин'],['💵','Способ оплаты',"toast('Сейчас доступна оплата наличными')",'Наличными курьеру'],['🎁','Промокоды',"openSheet('promo')",'3 активных']].map(([i,t,a,s])=>`<div class="li" onclick="${a}"><div class="ic">${i}</div><div class="tx">${t}<small>${s}</small></div><span class="ch"><svg class="svi" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></div>`).join('')}</div>
  
- <div class="card">${[['🌐','Язык',"openSheet('lang')",'Русский'],['💬','Поддержка',"go('support')",'Чат 24/7'],['⚙️','Настройки демо',"openSheet('demo')",S.auto?'Авто-статусы включены':'Ручной режим'],['ℹ️','О приложении',"openSheet('about')",'ZarifyFood · прототип v1.0']].map(([i,t,a,s])=>`<div class="li" onclick="${a}"><div class="ic">${i}</div><div class="tx">${t}<small>${s}</small></div><span class="ch">›</span></div>`).join('')}</div>
+ <div class="card">${[['🌐','Язык',"openSheet('lang')",'Русский'],['💬','Поддержка',"go('support')",'Чат 24/7'],['⚙️','Настройки демо',"openSheet('demo')",S.auto?'Авто-статусы включены':'Ручной режим'],['ℹ️','О приложении',"openSheet('about')",'ZarifyFood · прототип v1.0']].map(([i,t,a,s])=>`<div class="li" onclick="${a}"><div class="ic">${i}</div><div class="tx">${t}<small>${s}</small></div><span class="ch"><svg class="svi" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></div>`).join('')}</div>
  ${u?`<div style="padding:0 16px"><button class="btn red" onclick="logout()">Выйти</button></div>`:''}<div class="pb"></div></div>`;};
 SHEETS.lang=()=>`<div class="pad"><h2>Язык</h2>${[['Русский',1],["O'zbekcha",0],['English',0]].map(([l,on])=>`<div class="li" onclick="${on?'closeSheet()':"toast('Будет доступно в следующей версии')"}"><div class="tx">${l}${on?'':'<small>Скоро</small>'}</div>${on?'<b style="color:var(--p)">✓</b>':''}</div>`).join('')}</div>`;
 SHEETS.about=()=>`<div class="pad"><div class="logo" style="color:var(--p2);font-size:26px;margin:6px 0 10px"><span class="star8"></span>Zarify<i>Food</i></div><p style="line-height:1.5">Доставка еды из ресторанов и продуктов из магазинов Самарканда. Все заведения — халяль.</p><p class="mut" style="margin-top:10px;font-size:13px;line-height:1.5">Интерактивный прототип для инвесторов. Названия заведений и брендов реальные; меню, цены (USD), рейтинги и фото — демонстрационные.</p></div>`;
 SHEETS.demo=()=>`<div class="pad"><h2>Настройки демо</h2><div class="li" onclick="S.auto=!S.auto;save();render()"><div class="tx">Авто-статусы заказа<small>Ресторан и курьер «работают сами». Выключите, чтобы вести заказ вручную через роли курьера и партнёра</small></div><div class="tog ${S.auto?'on':''}"></div></div><div class="li" onclick="if(confirm('Сбросить все демо-данные?')){localStorage.removeItem(KEY);location.reload()}"><div class="ic">♻️</div><div class="tx" style="color:var(--red)">Сбросить демо-данные</div></div><div class="hint" style="margin-top:10px">Сценарий: оформите заказ клиентом → выйдите → войдите курьером (22 222 22 22) или партнёром (33 333 33 33) — заказ будет у них.</div></div>`;
-SCREENS.favs=()=>`<div class="bar"><button class="ib" onclick="back()">‹</button><h1>Избранное</h1></div><div class="scroll">${!S.favs.v.length&&!S.favs.d.length?`<div class="empty"><div class="e">🤍</div><b>Здесь пока пусто</b>Нажмите ♥ на ресторане или блюде</div>`:''}
- ${S.favs.v.length?`<div class="sec"><h2>Заведения</h2></div><div style="padding-top:8px">${S.favs.v.map(V).filter(Boolean).map(vcard).join('')}</div>`:''}
+SCREENS.favs=()=>`<div class="bar"><button class="ib" onclick="back()" aria-label="Назад"><svg class="svi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h1>Избранное</h1></div><div class="scroll">${!S.favs.v.length&&!S.favs.d.length?`<div class="empty"><div class="e">🤍</div><b>Здесь пока пусто</b>Нажмите ♥ на ресторане или блюде</div>`:''}
+ ${S.favs.v.length?`<div class="sec"><h2>Заведения</h2></div><div style="padding-top:8px">${S.favs.v.map(V).filter(v=>v&&isLive(v.id)).map(vcard).join('')}</div>`:''}
  ${S.favs.d.length?`<div class="sec"><h2>Блюда и товары</h2></div><div class="card" style="padding:4px 14px">${S.favs.d.map(k=>{const [vid,id]=k.split(':');const v=V(vid),d=DISH[id];return `<div class="ci2" onclick="openSheet('item',{v:'${vid}',id:'${id}'})">${ph(d.img,d.e)}<div class="tx">${esc(d.name)}<small class="mut" style="display:block">${esc(v.name)}</small><b>${money(priceOf(v,id))}</b></div></div>`}).join('')}</div>`:''}<div class="pb"></div></div>`;
-SCREENS.addrs=()=>`<div class="bar"><button class="ib" onclick="back()">‹</button><h1>Мои адреса</h1></div><div class="scroll"><div class="card">${S.addresses.map((a,i)=>`<div class="li" onclick="S.addr={...S.addresses[${i}]};save();toast('Адрес выбран')"><div class="ic">${a.label==='Дом'?'🏠':'💼'}</div><div class="tx">${a.label}<small>${esc(a.street)}</small></div><button class="mut" onclick="event.stopPropagation();S.addresses.splice(${i},1);save();render()">✕</button></div>`).join('')||'<p class="mut">Нет сохранённых адресов</p>'}</div><div style="padding:0 16px"><button class="btn" onclick="go('address')">+ Добавить адрес</button></div></div>`;
-SCREENS.support=()=>`<div class="bar"><button class="ib" onclick="back()">‹</button><h1>Поддержка</h1></div><div class="scroll"><div class="card"><h3>Частые вопросы</h3>${[['Как оплатить заказ?','Сейчас доступна оплата наличными курьеру или при самовывозе.'],['Все ли заведения халяль?','Да, в ZarifyFood только заведения с халяль-сертификатом и без алкоголя в меню.'],['Можно ли отменить заказ?','Бесплатно — пока ресторан не начал готовить.'],['Сколько стоит доставка?','Зависит от расстояния, от $0.49. От $20 — бесплатно.'],['Работаете во время намаза?','Да. В пятницу 12:30–13:30 некоторые заведения делают перерыв на джума-намаз.']].map(([q,a])=>`<details class="li" style="display:block"><summary style="font-weight:600;list-style:none">${q}</summary><p class="mut" style="margin-top:6px">${a}</p></details>`).join('')}</div><div style="padding:0 16px"><button class="btn" onclick="go('chat',{sup:1})">💬 Написать в чат</button></div></div>`;
+SCREENS.addrs=()=>`<div class="bar"><button class="ib" onclick="back()" aria-label="Назад"><svg class="svi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h1>Мои адреса</h1></div><div class="scroll"><div class="card">${S.addresses.map((a,i)=>`<div class="li" onclick="S.addr={...S.addresses[${i}]};save();toast('Адрес выбран')"><div class="ic">${a.label==='Дом'?'🏠':'💼'}</div><div class="tx">${a.label}<small>${esc(a.street)}</small></div><button class="mut" onclick="event.stopPropagation();S.addresses.splice(${i},1);save();render()">✕</button></div>`).join('')||'<p class="mut">Нет сохранённых адресов</p>'}</div><div style="padding:0 16px"><button class="btn" onclick="go('address')">+ Добавить адрес</button></div></div>`;
+SCREENS.support=()=>`<div class="bar"><button class="ib" onclick="back()" aria-label="Назад"><svg class="svi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h1>Поддержка</h1></div><div class="scroll"><div class="card"><h3>Частые вопросы</h3>${[['Как оплатить заказ?','Сейчас доступна оплата наличными курьеру или при самовывозе.'],['Все ли заведения халяль?','Да, в ZarifyFood только заведения с халяль-сертификатом и без алкоголя в меню.'],['Можно ли отменить заказ?','Бесплатно — пока ресторан не начал готовить.'],['Сколько стоит доставка?','Зависит от расстояния, от $0.49. От $20 — бесплатно.'],['Работаете во время намаза?','Да. В пятницу 12:30–13:30 некоторые заведения делают перерыв на джума-намаз.']].map(([q,a])=>`<details class="li" style="display:block"><summary style="font-weight:600;list-style:none">${q}</summary><p class="mut" style="margin-top:6px">${a}</p></details>`).join('')}</div><div style="padding:0 16px"><button class="btn" onclick="go('chat',{sup:1})">💬 Написать в чат</button></div></div>`;
 
 // ===== COURIER =====
 function offers(){return S.orders.filter(o=>o.mode==='delivery'&&['placed','cooking','ready'].includes(o.status)&&!o.courier&&!(S.courier.declined[o.id]>now()));}
@@ -709,7 +806,7 @@ SCREENS.cearn=()=>{const E=S.courier.earn;const days=['Пн','Вт','Ср','Чт
  <div class="hint" style="margin:0 16px">Выплата: $1.50 за каждый заказ + 100% чаевых. Наличные от клиентов сдаются в конце смены.</div><div class="pb"></div></div>`;};
 SCREENS.cprof=()=>`<div class="scroll"><div class="rolehdr"><div class="k">Профиль курьера</div><h1>${esc(S.user.name)}</h1><div style="opacity:.8;margin-top:4px">${S.user.phone} · штатный курьер</div></div>
  <div class="card">${[['🛵','Транспорт','Мопед · 01 A 123 BC'],['🪪','Статус','Активен · проверен'],['🕘','Смена','09:00–21:00'],['📊','Принято заказов','96%']].map(([i,t,s])=>`<div class="li"><div class="ic">${i}</div><div class="tx">${t}<small>${s}</small></div></div>`).join('')}</div>
- <div class="card"><div class="li" onclick="go('chat',{sup:1})"><div class="ic">💬</div><div class="tx">Поддержка курьеров</div><span class="ch">›</span></div><div class="li" onclick="openSheet('demo')"><div class="ic">⚙️</div><div class="tx">Настройки демо</div><span class="ch">›</span></div></div>
+ <div class="card"><div class="li" onclick="go('chat',{sup:1})"><div class="ic">💬</div><div class="tx">Поддержка курьеров</div><span class="ch"><svg class="svi" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="li" onclick="openSheet('demo')"><div class="ic">⚙️</div><div class="tx">Настройки демо</div><span class="ch"><svg class="svi" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></div></div>
  <div style="padding:0 16px"><button class="btn red" onclick="logout()">Выйти</button></div><div class="pb"></div></div>`;
 
 // ===== SHOP PARTNER =====
@@ -733,20 +830,290 @@ function shopOrder(o,v){const age=Math.floor((now()-o.t)/60000);
 function demoShopOrder(){const v=shopV();const ids=v.menu.slice(1,4);const items=ids.map(d=>({id:d,q:1+Math.floor(Math.random()*2),p:priceOf(v,d)}));const sub=items.reduce((a,i)=>a+i.p*i.q,0);
  S.orders.unshift({id:String(1000+Math.floor(Math.random()*9000)),v:v.id,items,sub,fee:0,disc:0,serv:0.29,tip:0,total:sub+0.29,mode:'delivery',when:'asap',addr:{...PRESET_ADDR[1]},status:'placed',hist:{placed:now()},t:now(),courier:null,customer:'Мадина',comment:'Без лука, пожалуйста',replace:'call',demo:1});tmp.stab='new';save();render();toast('🔔 Новый заказ!');}
 SCREENS.smenu=()=>{const v=shopV();const cats=[];v.menu.forEach(d=>{const c=DISH[d].cat;if(!cats.includes(c))cats.push(c)});
- return `<div class="bar"><h1 style="margin:0">Меню и стоп-лист</h1></div><div class="scroll"><div class="hint" style="margin:12px 16px 0">Выключите позицию — у клиентов она сразу станет «Нет в наличии»</div>${cats.map(c=>`<div class="card"><h3>${c}</h3>${v.menu.filter(d=>DISH[d].cat===c).map(id=>{const d=DISH[id];const on=!S.shop.stop.includes(id);return `<div class="ci2" onclick="toggleStop('${id}')">${ph(d.img,d.e)}<div class="tx">${esc(d.name)}<small class="mut" style="display:block">${d.w}</small><b>${money(priceOf(v,id))}</b></div><div class="tog ${on?'on':''}"></div></div>`}).join('')}</div>`).join('')}<div class="pb"></div></div>`;};
+ return `<div class="bar"><h1 style="margin:0">Меню и стоп-лист</h1></div><div class="scroll"><div class="hint" style="margin:12px 16px 0">Выключите позицию — у клиентов она сразу станет «Нет в наличии»</div>${myApp()?`<div style="padding:12px 16px 0"><button class="btn out" onclick="go('pmenu')">${ico('plus',20)}Добавить или изменить позиции</button></div>`:''}${cats.map(c=>`<div class="card"><h3>${c}</h3>${v.menu.filter(d=>DISH[d].cat===c).map(id=>{const d=DISH[id];const on=!S.shop.stop.includes(id);return `<div class="ci2" onclick="toggleStop('${id}')">${ph(d.img,d.e)}<div class="tx">${esc(d.name)}<small class="mut" style="display:block">${d.w}</small><b>${money(priceOf(v,id))}</b></div><div class="tog ${on?'on':''}"></div></div>`}).join('')}</div>`).join('')}<div class="pb"></div></div>`;};
 function toggleStop(id){const a=S.shop.stop;const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);save();render();}
-SCREENS.sstat=()=>{const v=shopV();const mine=S.orders.filter(o=>o.v===v.id&&o.status!=='cancelled');const rev=mine.reduce((a,o)=>a+o.sub,0);
+SCREENS.sstat=()=>{const v=shopV();const mine=S.orders.filter(o=>o.v===v.id&&o.status!=='cancelled');const rev=mine.reduce((a,o)=>a+o.sub,0);const b0=v.isNew?0:412.5,n0=v.isNew?0:38;
  const hrs=[3,5,9,14,11,6,8,13,17,12];const mx=Math.max(...hrs);
- return `<div class="bar"><h1 style="margin:0">Статистика</h1></div><div class="scroll"><div class="kpi"><div><small>Выручка сегодня</small><b>${money(412.5+rev)}</b></div><div><small>Заказов</small><b>${38+mine.length}</b></div><div><small>Средний чек</small><b>${money((412.5+rev)/(38+mine.length))}</b></div><div><small>Рейтинг</small><b>★ ${v.r}</b></div></div>
- <div class="card"><h3>Заказы по часам</h3><div class="bars">${hrs.map((h,i)=>`<div style="height:${h/mx*100}%"><span>${10+i}</span></div>`).join('')}</div><div style="height:22px"></div></div>
+ return `<div class="bar"><h1 style="margin:0">Статистика</h1></div><div class="scroll"><div class="kpi"><div><small>Выручка сегодня</small><b>${money(b0+rev)}</b></div><div><small>Заказов</small><b>${n0+mine.length}</b></div><div><small>Средний чек</small><b>${money((b0+rev)/Math.max(1,n0+mine.length))}</b></div><div><small>Рейтинг</small><b>${v.n?'★ '+v.r:'Новое'}</b></div></div>
+ ${v.isNew&&!mine.length?`<div class="card"><div class="empty" style="padding:24px 10px"><div class="e">📈</div><b>Пока нет заказов</b>Графики и топ позиций появятся после первых заказов</div></div>`:`<div class="card"><h3>Заказы по часам</h3><div class="bars">${hrs.map((h,i)=>`<div style="height:${h/mx*100}%"><span>${10+i}</span></div>`).join('')}</div><div style="height:22px"></div></div>
  <div class="card"><h3>Топ позиций</h3>${v.menu.slice(0,5).map((id,i)=>`<div class="li"><div class="ic">${DISH[id].e}</div><div class="tx">${esc(DISH[id].name)}<small>${24-i*4} продаж</small></div><b>${money(priceOf(v,id)*(24-i*4))}</b></div>`).join('')}</div>
- <div class="card"><h3>Комиссия ZarifyFood</h3><div class="sumr"><span>Комиссия с заказа</span><b>15%</b></div><div class="sumr"><span>К выплате за неделю</span><b>${money((412.5+rev)*5.2*0.85)}</b></div></div><div class="pb"></div></div>`;};
-SCREENS.sprof=()=>`<div class="scroll"><div class="rolehdr"><div class="k">Профиль партнёра</div><h1>${esc(shopV().name)}</h1><div style="opacity:.8;margin-top:4px">${S.user.phone}</div></div>
+ `}<div class="card"><h3>Комиссия ZarifyFood</h3><div class="sumr"><span>Комиссия с заказа</span><b>15%</b></div><div class="sumr"><span>К выплате за неделю</span><b>${money((b0*5.2+rev)*0.85)}</b></div></div><div class="pb"></div></div>`;};
+SCREENS.sprof=()=>myApp()?SCREENS.pprof():`<div class="scroll"><div class="rolehdr"><div class="k">Профиль партнёра</div><h1>${esc(shopV().name)}</h1><div style="opacity:.8;margin-top:4px">${S.user.phone}</div><span class="vst approved">Документы проверены</span></div>
  <div class="card"><h3>Заведение (демо)</h3><div class="fld"><label>Выберите ресторан или магазин</label><select style="width:100%;border:0;background:none;font-size:16px;padding:4px 0" onchange="S.shop.v=this.value;S.shop.stop=[];save();render()">${VENUES.map(v=>`<option value="${v.id}" ${S.shop.v===v.id?'selected':''}>${esc(v.name)}</option>`).join('')}</select></div>
  ${[['📍','Адрес',shopV().addr],['🕘','Часы работы','08:00–23:00 · пт перерыв 12:30–13:30'],['☪','Халяль-сертификат','Действителен до 12.2027'],['💳','Выплаты','Еженедельно на р/с']].map(([i,t,s])=>`<div class="li"><div class="ic">${i}</div><div class="tx">${t}<small>${esc(s)}</small></div></div>`).join('')}</div>
- <div class="card"><div class="li" onclick="go('chat',{sup:1})"><div class="ic">💬</div><div class="tx">Поддержка партнёров</div><span class="ch">›</span></div><div class="li" onclick="openSheet('demo')"><div class="ic">⚙️</div><div class="tx">Настройки демо</div><span class="ch">›</span></div></div>
+ <div class="card"><div class="li" onclick="go('chat',{sup:1})"><div class="ic">💬</div><div class="tx">Поддержка партнёров</div><span class="ch"><svg class="svi" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="li" onclick="openSheet('demo')"><div class="ic">⚙️</div><div class="tx">Настройки демо</div><span class="ch"><svg class="svi" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></div></div>
  <div style="padding:0 16px"><button class="btn red" onclick="logout()">Выйти</button></div><div class="pb"></div></div>`;
 
+// ===== PARTNER VERIFICATION =====
+// A new restaurant or shop stays hidden from customers until a moderator
+// (admin or partner manager) checks its documents, photos and data.
+// While the application is pending, the partner can keep adding photos and menu.
+const DOCS=[
+ {k:'reg',t:'Свидетельство о госрегистрации',s:'ИП или ООО — все страницы',short:'Свидетельство о регистрации',req:1},
+ {k:'inn',t:'Справка о постановке на налоговый учёт',s:'С номером ИНН',short:'Справка ИНН',req:1},
+ {k:'pass',t:'Паспорт или ID-карта руководителя',s:'Страница с фото. Видят только модераторы',short:'ID-карта руководителя',req:1},
+ {k:'ses',t:'Санитарное заключение (СЭС)',s:'На это помещение, действующее',short:'Заключение СЭС',req:1,exp:1},
+ {k:'halal',t:'Халяль-сертификат',s:'Действующий, на это заведение',short:'Халяль-сертификат',req:1,exp:1},
+ {k:'lease',t:'Договор аренды или право собственности',s:'Ускоряет проверку адреса',short:'Договор аренды',req:0},
+];
+const PHOTOS=t=>[
+ {k:'cover',t:'Обложка',s:'Главное фото — его видят клиенты'},
+ {k:'facade',t:'Вход и вывеска',s:'По нему сверяем адрес'},
+ {k:'hall',t:t==='store'?'Торговый зал':'Зал',s:'Общий вид при дневном свете'},
+ {k:'kitchen',t:t==='store'?'Склад и холодильники':'Кухня',s:'Чистота и оборудование'},
+];
+const VST={draft:'Черновик',pending:'На проверке',changes:'Нужны исправления',approved:'Проверено',rejected:'Отклонено'};
+const IST={new:'На проверке',ok:'Принято',bad:'Отклонено'};
+const REASONS={
+ photo:['Размыто или слишком темно','Не похоже на это заведение','Чужое фото или водяной знак','Видны лица посетителей'],
+ doc:['Нечитаемый скан','Истёк срок действия','Данные не совпадают с заявкой','Не тот документ','Видны не все страницы'],
+ info:['Название не совпадает с вывеской','Адрес не совпадает с документами','Неверный телефон'],
+ legal:['ИНН не совпадает со справкой','Компания не совпадает со свидетельством','Неверные банковские реквизиты'],
+ menu:['Меньше 3 позиций','Фото блюд не соответствуют','Запрещённые позиции (алкоголь, свинина)','Нет цен или веса'],
+ app:['Нет халяль-сертификата','Документы чужие или поддельные','Заведение не работает по адресу','Не соответствует правилам ZarifyFood'],
+};
+const DEMO_IMG={rest:{cover:'1466978913421-dad2ebd01d17',facade:'1552566626-52f8b828add9',hall:'1517248135467-4c7edcad34c4',kitchen:'1556910103-1c02745aae4d'},
+ store:{cover:'1542838132-92c53300491e',facade:'1604719312566-8912e9227c6a',hall:'1534723452862-4c874018d66d',kitchen:'1586201375761-83865001e31c'}};
+const DEMO_NAMES={rest:['Чайхана «Ширин»','Кафе «Навруз»','Тандыр «Бахор»'],store:['Мини-маркет «Барака»','Продукты «Нур»']};
+
+const getApp=id=>(S.apps||[]).find(a=>a.id===id);
+const myApp=()=>S.user&&(S.apps||[]).find(a=>a.owner===S.user.phone);
+const partnerLive=()=>{const a=myApp();return !a||a.status==='approved';};
+function newApp(owner){return {id:'p'+Math.random().toString(36).slice(2,8),owner,type:'rest',status:'draft',name:'',cuis:'',addr:'',phone:'',hours:'Ежедневно 09:00–23:00',
+ legal:{form:'ООО',company:'',inn:'',bank:'',mfo:'',acc:''},photos:{},docs:{},menu:[],seq:0,rv:{info:{},legal:{},menu:{}},log:[{t:now(),who:'Партнёр',x:'Заявка создана'}],created:now()};}
+function appVenue(id){const a=getApp(id);if(!a)return null;
+ return {id:a.id,name:a.name||'Новое заведение',cuis:a.cuis||(a.type==='store'?'Магазин':'Ресторан'),addr:a.addr||'Адрес не указан',hours:a.hours,r:0,n:0,km:1.5,min:5,lvl:2,img:a.photos.cover?.src||'',type:a.type,halal:true,isNew:true,menu:a.menu.map(m=>m.id)};}
+function syncAppDishes(){(S.apps||[]).forEach(a=>a.menu.forEach(m=>{DISH[m.id]={id:m.id,name:m.name||'Без названия',desc:m.desc||'',w:m.w||'',price:+m.price||0,e:a.type==='store'?'🛒':'🍽️',img:m.img||'',tag:'custom',cat:m.cat||'Меню'};}));}
+
+const okINN=v=>/^\d{9}$/.test(v||''),okMFO=v=>/^\d{5}$/.test(v||''),okACC=v=>/^\d{20}$/.test(String(v||'').replace(/\s/g,''));
+const menuOk=a=>a.menu.filter(m=>m.name&&+m.price>0).length;
+function secs(a){const P=PHOTOS(a.type),L=a.legal,R=DOCS.filter(d=>d.req),dok=d=>a.docs[d.k]&&(!d.exp||a.docs[d.k].exp);
+ return {
+  info:{t:'О заведении',s:'Название, адрес, часы работы',i:'🏪',go:"go('pinfo')",n:[a.name,a.cuis,a.addr,a.phone,a.hours].filter(Boolean).length,of:5},
+  photos:{t:'Фотографии',s:'Обложка, вход, зал, '+(a.type==='store'?'склад':'кухня'),i:'📷',go:"go('pphotos')",n:P.filter(p=>a.photos[p.k]).length,of:4},
+  docs:{t:'Документы',s:'Регистрация, ИНН, ID, СЭС, халяль',i:'📄',go:"go('pdocs')",n:R.filter(dok).length,of:R.length},
+  legal:{t:'Юр. данные и выплаты',s:'Компания, ИНН, банковский счёт',i:'🏦',go:"go('pbank')",n:[L.company,okINN(L.inn),L.bank,okMFO(L.mfo),okACC(L.acc)].filter(Boolean).length,of:5},
+  menu:{t:'Меню',s:'Минимум 3 позиции с ценами',i:'🍽️',go:"go('pmenu')",n:Math.min(3,menuOk(a)),of:3},
+ };}
+const secDone=x=>x.n>=x.of;
+function rvItems(a){const out=[];
+ PHOTOS(a.type).forEach(p=>{if(a.photos[p.k])out.push({sec:'photos',kind:'photo',k:p.k,t:'Фото «'+p.t+'»',o:a.photos[p.k]})});
+ DOCS.forEach(d=>{if(a.docs[d.k])out.push({sec:'docs',kind:'doc',k:d.k,t:d.short,o:a.docs[d.k]})});
+ [['info','Данные о заведении'],['legal','Юр. данные и реквизиты'],['menu','Меню']].forEach(([k,t])=>out.push({sec:k,kind:k,k,t,o:a.rv[k]||(a.rv[k]={})}));
+ return out;}
+const rvObj=(a,kind,k)=>kind==='photo'?a.photos[k]:kind==='doc'?a.docs[k]:(a.rv[k]||(a.rv[k]={}));
+const locked=a=>a.status==='approved'||a.status==='rejected';
+function dirty(a,kind,k){if(a.status==='draft'||a.status==='approved')return;const o=rvObj(a,kind,k);if(o&&o.st!=='new'){o.st='new';o.reason='';}}
+function noteEdit(a,what){if(a.status!=='pending'&&a.status!=='changes')return;const x='Обновлено: '+what;const l=a.log[a.log.length-1];if(!(l&&l.x===x))a.log.push({t:now(),who:'Партнёр',x});}
+function aSet(f,v){const a=myApp();a[f]=v;dirty(a,'info','info');noteEdit(a,'данные о заведении');save();}
+function aSetL(f,v){const a=myApp();a.legal[f]=v;dirty(a,'legal','legal');noteEdit(a,'реквизиты');save();}
+function expInfo(exp){if(!exp)return null;const d=new Date(exp+'T00:00');const days=Math.ceil((d-new Date())/864e5);const ds=d.toLocaleDateString('ru-RU');
+ return days<0?{c:'bad',t:'Истёк '+ds}:days<=30?{c:'new',t:'Истекает через '+days+' дн. · '+ds}:{c:'ok',t:'Действует до '+ds};}
+const kv=(k,v)=>`<div class="kv"><span>${k}</span><span>${esc(v||'—')}</span></div>`;
+const kvc=(k,v,ok)=>`<div class="kv"><span>${k}</span><span>${esc(v||'—')} ${ok?'<b style="color:var(--ok)">✓</b>':'<b style="color:var(--red)" title="Неверный формат">⚠</b>'}</span></div>`;
+const backBtn=()=>`<button class="ib" onclick="back()" aria-label="Назад">${ico('back')}</button>`;
+function logCard(a){return `<div class="card"><h3>История заявки</h3><div class="tl">${a.log.slice().reverse().slice(0,8).map((l,i)=>`<div class="on ${i?'':'cur'}">${esc(l.x)}<small>${esc(l.who)} · ${dstr(l.t)}</small></div>`).join('')}</div></div>`;}
+
+// files: photos are downscaled in the browser so the demo fits in localStorage
+function readFile(file,max){return new Promise((res,rej)=>{
+ if(file.type==='application/pdf')return res({kind:'pdf',name:file.name,size:file.size});
+ if(!file.type.startsWith('image/'))return rej(new Error('type'));
+ const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);res({kind:'img',src:c.toDataURL('image/jpeg',.72),name:file.name});};im.src=r.result;};r.readAsDataURL(file);});}
+async function upl(inp,kind,k){const f=inp.files&&inp.files[0];if(!f)return;
+ if(f.size>15*1024*1024)return toast('Файл больше 15 МБ');
+ try{const d=await readFile(f,kind==='menu'?700:1000);
+  if(kind!=='doc'&&d.kind!=='img')return toast('Нужна фотография: JPG или PNG');
+  if(kind==='menu'){tmp.dish.img=d.src;render();return;}
+  const a=myApp();const B=kind==='doc'?a.docs:a.photos;const prev=B[k]||{};
+  B[k]={exp:prev.exp||'',...d,st:'new',reason:'',t:now()};
+  noteEdit(a,kind==='doc'?'документ «'+DOCS.find(x=>x.k===k).short+'»':'фото «'+PHOTOS(a.type).find(x=>x.k===k).t+'»');
+  save();render();toast(a.status==='draft'?'Загружено':'Загружено — модератор проверит');
+ }catch(e){toast('Не удалось открыть файл');}}
+function setExp(k,v){const a=myApp();a.docs[k].exp=v;dirty(a,'doc',k);noteEdit(a,'срок документа');save();render();}
+function fakeDoc(t,id){const lines=[118,140,162,184,206,228,250].map((y,i)=>`<rect x='${id?118:36}' y='${y}' width='${id?(i%2?120:146):(i%3?228:170)}' height='8' rx='4' fill='%23d6d1c4'/>`).join('');
+ const s=`<svg xmlns='http://www.w3.org/2000/svg' width='300' height='400'><rect width='300' height='400' fill='%23fbfaf6'/><rect x='14' y='14' width='272' height='372' fill='none' stroke='%23c9c2b0' stroke-width='2'/><text x='150' y='72' font-family='Arial' font-size='15' font-weight='700' text-anchor='middle' fill='%23333'>${t}</text>${id?"<rect x='36' y='112' width='68' height='86' rx='6' fill='%23e3ded1'/>":''}${lines}<circle cx='222' cy='322' r='34' fill='none' stroke='%23147A99' stroke-width='3' opacity='.6'/><text x='222' y='327' font-family='Arial' font-size='12' text-anchor='middle' fill='%23147A99'>ДЕМО</text></svg>`;
+ return 'data:image/svg+xml;charset=utf-8,'+s.replace(/</g,'%3C').replace(/>/g,'%3E').replace(/ /g,'%20');}
+function demoFill(a){const t=a.type,y=new Date();y.setFullYear(y.getFullYear()+1);const exp=y.toISOString().slice(0,10);
+ const n=(S.apps||[]).filter(x=>x.type===t).length%DEMO_NAMES[t].length;
+ Object.assign(a,{name:a.name||DEMO_NAMES[t][n],cuis:a.cuis||(t==='store'?'Продукты · 24/7':'Узбекская · Чайхана'),addr:a.addr||'ул. Ташкентская, 12',phone:a.phone||'+998 66 000 00 00',hours:a.hours||'Ежедневно 08:00–23:00'});
+ a.legal={form:'ООО',company:a.legal.company||'ООО «'+a.name.replace(/^.*«|»$/g,'')+'»',inn:'301234567',bank:'Банк (демо)',mfo:'00873',acc:'20208000900123456001'};
+ PHOTOS(t).forEach(p=>{if(!a.photos[p.k])a.photos[p.k]={kind:'img',src:IMG(DEMO_IMG[t][p.k]),name:p.t+'.jpg',st:'new',t:now()}});
+ DOCS.forEach(d=>{if(!a.docs[d.k])a.docs[d.k]={kind:'img',src:fakeDoc(d.short,d.k==='pass'),name:d.short+'.jpg',exp:d.exp?exp:'',st:'new',t:now()}});
+ if(menuOk(a)<3)(t==='store'?['p_non','p_milk','p_rice','p_tea']:['plov','somsa','lagman','gtea']).forEach(id=>{const d=DISH[id];a.menu.push({id:a.id+'_m'+(++a.seq),name:d.name,desc:d.desc,w:d.w,price:d.price,img:IMG(d.img),cat:d.cat})});
+ noteEdit(a,'данные заполнены');}
+function demoApp(){const a=newApp('+998 55 0'+(10+Math.floor(Math.random()*89))+' 00 00');a.type=Math.random()<.7?'rest':'store';a.log=[];demoFill(a);
+ rvItems(a).forEach(i=>i.o.st='new');a.status='pending';a.created=a.submitted=now()-(1+Math.floor(Math.random()*30))*3600e3;
+ a.log.push({t:a.created,who:'Партнёр',x:'Заявка создана'},{t:a.submitted,who:'Партнёр',x:'Заявка отправлена на проверку'});S.apps.unshift(a);save();render();toast('Создана демо-заявка');}
+function submitApp(){const a=myApp();const miss=Object.values(secs(a)).filter(x=>!secDone(x));
+ if(miss.length)return toast('Заполните: '+miss.map(x=>x.t.toLowerCase()).join(', '));
+ const bad=rvItems(a).filter(i=>i.o.st==='bad');if(bad.length)return toast('Исправьте отклонённые пункты: '+bad.length);
+ const re=a.status==='changes';rvItems(a).forEach(i=>{if(!i.o.st)i.o.st='new'});
+ a.status='pending';a.submitted=now();a.log.push({t:now(),who:'Партнёр',x:re?'Исправления отправлены повторно':'Заявка отправлена на проверку'});save();render(true);toast('Отправлено на проверку');}
+
+// ----- partner: application
+SCREENS.papp=()=>{const a=myApp();if(!a)return SCREENS.shop();const X=secs(a);const L=Object.values(X);const done=L.filter(secDone).length;
+ const I=rvItems(a);const bad=I.filter(i=>i.o.st==='bad');const st=a.status;const can=st==='draft'||st==='changes';const ready=done===L.length&&!bad.length;
+ const card={
+  draft:`<h3>Заполните заявку</h3><p>Готово ${done} из ${L.length} разделов. После отправки модератор проверит документы и фото — обычно до 1 рабочего дня.</p><div class="prog"><i style="width:${done/L.length*100}%"></i></div>`,
+  pending:`<h3>Заявка на проверке</h3><p>Отправлена ${dstr(a.submitted)}. Обычно проверка занимает до 1 рабочего дня. А пока можно добавлять фото и меню — новые документы тоже уйдут модератору.</p>`,
+  changes:`<h3>Нужны исправления · ${bad.length}</h3><p>Модератор вернул заявку. Исправьте пункты ниже и отправьте ещё раз — остальное уже принято.</p>${bad.map(i=>`<div class="why"><b>${esc(i.t)}:</b> ${esc(i.o.reason||'')}</div>`).join('')}`,
+  approved:`<h3>Заведение проверено</h3><p>Документы приняты ${a.approved?dstr(a.approved):''}. Заведение опубликовано и принимает заказы.</p><button class="btn" style="margin-top:12px" onclick="S.shop.v='${a.id}';save();root('shop')">Перейти к заказам</button>`,
+  rejected:`<h3>Заявка отклонена</h3><p>${esc(a.rejReason||'')}</p><button class="btn sec2" style="margin-top:12px" onclick="go('chat',{sup:1})">Написать в поддержку</button>`}[st];
+ const vis=st==='approved'?`<div class="vis on">${ico('eye',20)}Клиенты видят заведение</div>`:`<div class="vis off">${ico('eyeoff',20)}Клиенты ${st==='rejected'?'не':'пока не'} видят заведение</div>`;
+ return `<div class="scroll"><div class="rolehdr">${stack.length>1?`<button class="hb" style="margin-bottom:10px" onclick="back()" aria-label="Назад">${ico('back')}</button>`:''}<div class="k">Подключение заведения</div><h1>${esc(a.name||'Новое заведение')}</h1><span class="vst ${st}">${VST[st]}</span></div>
+ <div class="stcard ${st}">${card}${vis}</div>
+ <div class="card" style="padding:4px 14px">${Object.entries(X).map(([k,x])=>{const nb=bad.filter(i=>i.sec===k).length;return `<div class="li" onclick="${x.go}"><div class="ic">${x.i}</div><div class="tx">${x.t}<small>${x.s}</small></div>${nb?`<span class="cnt bad">Исправить · ${nb}</span>`:`<span class="cnt ${secDone(x)?'ok':''}">${secDone(x)?'✓ Готово':x.n+' из '+x.of}</span>`}<span class="ch">${ico('chev',20)}</span></div>`}).join('')}</div>
+ <div style="padding:0 16px;display:grid;gap:8px"><button class="btn out" onclick="go('ppreview',{id:'${a.id}'})">${ico('eye',20)}Как увидят клиенты</button>
+ ${st==='draft'?`<button class="btn sec2" onclick="demoFill(myApp());save();render();toast('Заполнено демо-данными')">🧪 Заполнить демо-данными</button>`:''}</div>
+ ${logCard(a)}<div class="pb" style="height:24px"></div></div>
+ ${can?`<div class="foot" style="padding-bottom:12px">${ready?'':`<div class="mut" style="text-align:center;font-size:13px;margin-bottom:8px">${bad.length?'Исправьте отклонённые пункты':'Заполните все разделы, чтобы отправить'}</div>`}<button class="btn" ${ready?'':'disabled'} onclick="submitApp()">${st==='changes'?'Отправить исправления':'Отправить на проверку'}</button></div>`:''}`;};
+
+const lockNote=a=>locked(a)?`<div class="hint" style="margin:12px 16px 0">${a.status==='approved'?'Заведение уже проверено. Чтобы изменить данные или документы, напишите в поддержку — модератор проверит изменения, а заведение останется открытым.':'Заявка отклонена — изменения не принимаются.'}</div>`:'';
+const rvNote=(a,k)=>{const o=a.rv[k];return o&&o.st==='bad'?`<div class="why" style="margin:0 0 12px"><b>Модератор:</b> ${esc(o.reason)}</div>`:''};
+function checkSec(k){const a=myApp();if(secDone(secs(a)[k])){tmp.err=null;back();toast('Сохранено');}else{tmp.err={[k]:1};render();toast('Заполните выделенные поля');}}
+
+SCREENS.pinfo=()=>{const a=myApp();const E=tmp.err?.info;const lk=locked(a)?'disabled':'';
+ const f=(k,l,p,x='')=>`<div class="fld ${E&&!a[k]?'bad':''}"><label for="f_${k}">${l}</label><input id="f_${k}" value="${esc(a[k])}" placeholder="${p}" ${lk} oninput="aSet('${k}',this.value);this.parentNode.classList.toggle('bad',${E?1:0}&&!this.value)" ${x}></div>`;
+ return `<div class="bar">${backBtn()}<h1>О заведении</h1></div><div class="scroll">${lockNote(a)}<div class="card">${rvNote(a,'info')}
+ <div class="req" style="margin-bottom:8px">Тип заведения</div>
+ <div class="opt" style="display:grid;grid-template-columns:1fr 1fr;margin-bottom:12px"><button class="${a.type==='rest'?'on':''}" aria-pressed="${a.type==='rest'}" ${lk} onclick="aSet('type','rest');render()">🍽️ Ресторан, кафе</button><button class="${a.type==='store'?'on':''}" aria-pressed="${a.type==='store'}" ${lk} onclick="aSet('type','store');render()">🛒 Магазин</button></div>
+ ${f('name','Название, как на вывеске','Чайхана «Ширин»')}${f('cuis',a.type==='store'?'Категория':'Кухня',a.type==='store'?'Продукты · 24/7':'Узбекская · Чайхана')}${f('addr','Адрес','Улица, дом, ориентир')}${f('phone','Телефон заведения','+998 __ ___ __ __','inputmode="tel"')}${f('hours','Часы работы','Ежедневно 09:00–23:00')}
+ <div class="hint">Название и адрес должны совпадать с документами и фото вывески — так проверка пройдёт быстрее.</div></div><div class="pb" style="height:30px"></div></div>
+ ${locked(a)?'':`<div class="foot"><button class="btn" onclick="checkSec('info')">Готово</button></div>`}`;};
+
+SCREENS.pbank=()=>{const a=myApp();const E=tmp.err?.legal;const L=a.legal;const lk=locked(a)?'disabled':'';
+ const f=(k,l,p,ok,msg,x='')=>{const e=E&&!ok(L[k]);return `<div class="fld ${e?'bad':''}"><label for="l_${k}">${l}</label><input id="l_${k}" value="${esc(L[k])}" placeholder="${p}" ${lk} oninput="aSetL('${k}',this.value)" ${x}>${e?`<div class="err">${msg}</div>`:''}</div>`};
+ const any=v=>!!v;
+ return `<div class="bar">${backBtn()}<h1>Юр. данные и выплаты</h1></div><div class="scroll">${lockNote(a)}<div class="card">${rvNote(a,'legal')}
+ <div class="req" style="margin-bottom:8px">Форма</div><div class="opt" style="display:grid;grid-template-columns:1fr 1fr;margin-bottom:12px">${['ООО','ИП'].map(x=>`<button class="${L.form===x?'on':''}" aria-pressed="${L.form===x}" ${lk} onclick="aSetL('form','${x}');render()">${x}</button>`).join('')}</div>
+ ${f('company','Юридическое название','ООО «Ширин Таом»',any,'Укажите название как в свидетельстве')}${f('inn','ИНН','9 цифр',okINN,'ИНН — 9 цифр','inputmode="numeric" maxlength="9"')}
+ ${f('bank','Банк','Название банка',any,'Укажите банк')}<div class="row2">${f('mfo','МФО банка','5 цифр',okMFO,'5 цифр','inputmode="numeric" maxlength="5"')}<div></div></div>${f('acc','Расчётный счёт','20 цифр',okACC,'Счёт — 20 цифр','inputmode="numeric" maxlength="24"')}
+ <div class="hint">Выплаты — еженедельно на этот счёт. Реквизиты видят только модераторы и бухгалтерия ZarifyFood.</div></div><div class="pb" style="height:30px"></div></div>
+ ${locked(a)?'':`<div class="foot"><button class="btn" onclick="checkSec('legal')">Готово</button></div>`}`;};
+
+function upTile(a,p){const o=a.photos[p.k];const showSt=a.status!=='draft'&&o?.st;
+ return `<div class="up"><div class="th ${o?'':'empty'}">${o?`<img src="${esc(o.src)}" alt="${esc(p.t)}" onerror="this.remove()">${showSt?`<span class="vst ${o.st}">${IST[o.st]}</span>`:''}`:`${ico('camera',28)}<span>Нет фото</span>`}</div>
+ <div class="bd"><b>${p.t}</b><small>${p.s}</small>${o?.st==='bad'?`<div class="why">${esc(o.reason)}</div>`:''}
+ ${locked(a)?'':`<label class="upbtn">${ico(o?'camera':'upload',18)}${o?'Заменить':'Загрузить'}<input type="file" accept="image/*" onchange="upl(this,'photo','${p.k}')"></label>`}</div></div>`;}
+SCREENS.pphotos=()=>{const a=myApp();
+ return `<div class="bar">${backBtn()}<h1>Фотографии</h1></div><div class="scroll">${lockNote(a)}<div class="hint" style="margin:12px 16px">Только реальные фото этого заведения, без водяных знаков и чужих снимков. Модератор сверит вывеску с адресом.</div>
+ <div class="upg" style="padding:0 16px">${PHOTOS(a.type).map(p=>upTile(a,p)).join('')}</div><div class="pb"></div></div>`;};
+
+function docRow(a,d,E){const o=a.docs[d.k];const ex=o&&d.exp?expInfo(o.exp):null;const miss=E&&d.req&&(!o||(d.exp&&!o.exp));
+ return `<div class="doc"><div class="dth">${o?(o.kind==='pdf'?`${ico('file',26)}<b>PDF</b>`:`<img src="${esc(o.src)}" alt="">`):ico('file',26)}</div>
+ <div class="tx"><span class="req">${d.req?'Обязательно':'По желанию'}</span><b>${d.t}</b><small>${o?esc(o.name||'Файл загружен'):d.s}</small>
+ ${o?.st==='bad'?`<div class="why">${esc(o.reason)}</div>`:''}
+ ${d.exp&&o?`<label class="exp">Действует до <input type="date" value="${esc(o.exp||'')}" ${locked(a)?'disabled':''} onchange="setExp('${d.k}',this.value)"></label>${ex&&ex.c!=='ok'?`<div class="err">${ex.t}</div>`:''}`:''}
+ ${miss?`<div class="err">${!o?'Загрузите документ':'Укажите срок действия'}</div>`:''}
+ <div class="row">${a.status!=='draft'&&o?.st?`<span class="vst ${o.st}">${IST[o.st]}</span>`:''}${locked(a)?'':`<label class="upbtn">${ico('upload',16)}${o?'Заменить':'Загрузить'}<input type="file" accept="image/*,application/pdf" onchange="upl(this,'doc','${d.k}')"></label>`}</div></div></div>`;}
+SCREENS.pdocs=()=>{const a=myApp();const E=tmp.err?.docs;
+ return `<div class="bar">${backBtn()}<h1>Документы</h1></div><div class="scroll">${lockNote(a)}<div class="hint" style="margin:12px 16px 0">Фото или PDF: видны все углы, текст читается. Документы видят только модераторы ZarifyFood — клиенты их не видят.</div>
+ <div class="card" style="padding:2px 14px">${DOCS.map(d=>docRow(a,d,E)).join('')}</div><div class="pb" style="height:30px"></div></div>
+ ${locked(a)?'':`<div class="foot"><button class="btn" onclick="checkSec('docs')">Готово</button></div>`}`;};
+
+// ----- partner: menu (editable while the application is pending)
+SCREENS.pmenu=()=>{const a=myApp();if(!a)return SCREENS.smenu();const isRoot=stack.length===1;
+ return `<div class="bar">${isRoot?'':backBtn()}<h1 ${isRoot?'style="margin:0"':''}>Меню</h1></div><div class="scroll">
+ ${a.status!=='approved'?`<div class="hint" style="margin:12px 16px 0">Меню можно заполнять, пока идёт проверка. Клиенты увидят его после публикации.</div>`:''}
+ <div class="card" style="padding:4px 14px">${rvNote(a,'menu')}${a.menu.length?a.menu.map((m,i)=>`<div class="ci2" onclick="editDish(${i})">${ph(m.img,a.type==='store'?'🛒':'🍽️')}<div class="tx">${esc(m.name)}<small class="mut" style="display:block">${esc(m.cat||'')}${m.w?' · '+esc(m.w):''}</small><b>${money(+m.price||0)}</b></div><span class="ch">${ico('chev',20)}</span></div>`).join(''):`<div class="empty" style="padding:30px 10px"><div class="e">🍽️</div><b>Меню пока пустое</b>Добавьте минимум 3 позиции</div>`}</div>
+ <div style="padding:0 16px;display:grid;gap:8px"><button class="btn" onclick="editDish(-1)">${ico('plus',20)}Добавить позицию</button></div><div class="pb"></div></div>`;};
+const dishCats=a=>a.type==='store'?['Хлеб и выпечка','Фрукты и овощи','Молочное и яйца','Бакалея','Напитки','Чай и кофе','Сладости и снеки']:['Горячие блюда','Шашлык и гриль','Самса и манты','Супы','Салаты','Выпечка','Десерты','Напитки'];
+function editDish(i){const a=myApp();tmp.dishI=i;tmp.dish=i<0?{name:'',cat:dishCats(a)[0],price:'',w:'',desc:'',img:''}:{...a.menu[i]};openSheet('dish');}
+SHEETS.dish=()=>{const d=tmp.dish;const a=myApp();
+ return `<div class="pad"><h2>${tmp.dishI<0?'Новая позиция':'Позиция меню'}</h2>
+ <div style="display:flex;gap:12px;align-items:center;margin:10px 0 12px"><div class="ci2" style="padding:0;border:0">${ph(d.img,'📷')}</div><label class="upbtn" style="flex:1;margin:0">${ico('camera',18)}${d.img?'Заменить фото':'Добавить фото'}<input type="file" accept="image/*" onchange="upl(this,'menu')"></label></div>
+ <div class="fld"><label for="d_n">Название</label><input id="d_n" value="${esc(d.name)}" oninput="tmp.dish.name=this.value"></div>
+ <div class="fld"><label for="d_c">Категория</label><select id="d_c" onchange="tmp.dish.cat=this.value">${dishCats(a).map(c=>`<option ${d.cat===c?'selected':''}>${c}</option>`).join('')}</select></div>
+ <div class="row2"><div class="fld"><label for="d_p">Цена, $</label><input id="d_p" inputmode="decimal" value="${esc(d.price)}" oninput="tmp.dish.price=this.value.replace(',','.')"></div><div class="fld"><label for="d_w">Вес или объём</label><input id="d_w" value="${esc(d.w)}" placeholder="350 г" oninput="tmp.dish.w=this.value"></div></div>
+ <div class="fld"><label for="d_d">Описание</label><textarea id="d_d" rows="2" oninput="tmp.dish.desc=this.value">${esc(d.desc)}</textarea></div>
+ <button class="btn" onclick="saveDish()">Сохранить</button>${tmp.dishI>=0?`<button class="btn red" style="margin-top:8px" onclick="delDish()">Удалить позицию</button>`:''}</div>`;};
+function saveDish(){const a=myApp();const d=tmp.dish;if(!d.name.trim())return toast('Укажите название');if(!(+d.price>0))return toast('Укажите цену');
+ d.name=d.name.trim();if(tmp.dishI<0){d.id=a.id+'_m'+(++a.seq);a.menu.push(d);}else a.menu[tmp.dishI]=d;
+ dirty(a,'menu','menu');noteEdit(a,'меню');save();tmp.dish=null;closeSheet();toast('Сохранено');}
+function delDish(){const a=myApp();a.menu.splice(tmp.dishI,1);dirty(a,'menu','menu');noteEdit(a,'меню');save();tmp.dish=null;closeSheet();}
+
+SCREENS.ppreview=({id})=>{const a=getApp(id);return SCREENS.venue({id})+`<div class="prevbar">${ico(a.status==='approved'?'eye':'eyeoff',20)}<span>${a.status==='approved'?'Так заведение видят клиенты':'Предпросмотр — клиенты увидят после проверки'}</span><button onclick="back()">Закрыть</button></div>`;};
+
+SCREENS.pprof=()=>{const a=myApp();const h=a.docs.halal;const ex=h?expInfo(h.exp):null;const isRoot=stack.length===1;
+ return `<div class="scroll"><div class="rolehdr"><div class="k">Профиль партнёра</div><h1>${esc(a.name||'Новое заведение')}</h1><div style="opacity:.8;margin-top:4px">${S.user.phone}</div><span class="vst ${a.status}">${VST[a.status]}</span></div>
+ <div class="card">${[['🛡️','Заявка и документы',isRoot?"root('papp')":"go('papp')",VST[a.status]],['📍','Адрес',"go('pinfo')",a.addr||'Не указан'],['🕘','Часы работы',"go('pinfo')",a.hours||'Не указаны'],['☪','Халяль-сертификат',"go('pdocs')",ex?ex.t:'Не загружен'],['💳','Выплаты',"go('pbank')",okACC(a.legal.acc)?'Счёт •••• '+String(a.legal.acc).slice(-4):'Не указаны']].map(([i,t,act,s])=>`<div class="li" onclick="${act}"><div class="ic">${i}</div><div class="tx">${t}<small>${esc(s)}</small></div><span class="ch">${ico('chev',20)}</span></div>`).join('')}</div>
+ <div class="card"><div class="li" onclick="go('chat',{sup:1})"><div class="ic">💬</div><div class="tx">Поддержка партнёров</div><span class="ch">${ico('chev',20)}</span></div><div class="li" onclick="openSheet('demo')"><div class="ic">⚙️</div><div class="tx">Настройки демо</div><span class="ch">${ico('chev',20)}</span></div></div>
+ <div style="padding:0 16px"><button class="btn red" onclick="logout()">Выйти</button></div><div class="pb"></div></div>`;};
+
+SHEETS.partnerInfo=()=>`<div class="pad"><h2>Станьте партнёром</h2><p class="mut" style="margin-bottom:8px">Подключите ресторан или магазин к ZarifyFood</p>
+ ${[['1','Заполните данные','Название, адрес, фото и меню'],['2','Загрузите документы','Регистрация, ИНН, ID руководителя, СЭС, халяль-сертификат'],['3','Проверка','Модератор проверит документы и фото — обычно до 1 рабочего дня. До конца проверки заведение не видно клиентам'],['4','Публикация','Заведение появится в приложении и начнёт получать заказы']].map(([n,t,s])=>`<div class="li"><div class="ic" style="font-weight:800;color:var(--p)">${n}</div><div class="tx">${t}<small>${s}</small></div></div>`).join('')}
+ <button class="btn" style="margin-top:12px" onclick="S.user=null;save();sheet=null;tmp.lg={step:'phone',phone:'555555555',code:'',name:''};go('login')">Подать заявку</button><p class="mut" style="font-size:12px;text-align:center;margin-top:8px">Демо: вход как новый партнёр 55 555 55 55</p></div>`;
+
+// ----- moderator (admin / partner manager)
+function setRv(id,kind,k,st,reason){const a=getApp(id);const o=rvObj(a,kind,k);o.st=st;o.reason=reason||'';o.by=S.user?.name;o.at=now();save();}
+const rvStats=a=>{const I=rvItems(a);return {I,ok:I.filter(i=>i.o.st==='ok').length,bad:I.filter(i=>i.o.st==='bad').length,left:I.filter(i=>i.o.st!=='ok'&&i.o.st!=='bad').length};};
+function approveApp(id){const a=getApp(id);const R=rvStats(a);if(R.left||R.bad)return toast('Сначала примите все пункты');
+ a.status='approved';a.approved=now();a.log.push({t:now(),who:'Модератор '+S.user.name,x:'Проверено и опубликовано'});save();back();toast('Опубликовано — клиенты видят заведение');}
+function returnApp(id){const a=getApp(id);const bad=rvItems(a).filter(i=>i.o.st==='bad');
+ a.status='changes';a.log.push({t:now(),who:'Модератор '+S.user.name,x:'Вернул на доработку: '+bad.map(i=>i.t).join(', ')});save();back();toast('Заявка возвращена партнёру');}
+function rejectApp(id,reason){const a=getApp(id);a.status='rejected';a.rejReason=reason;a.log.push({t:now(),who:'Модератор '+S.user.name,x:'Заявка отклонена: '+reason});save();sheet=null;back();toast('Заявка отклонена');}
+function rvBtns(a,kind,k,can,compact){const o=rvObj(a,kind,k)||{};
+ if(!can)return o.st&&a.status!=='draft'?`<span class="vst ${o.st}">${IST[o.st]}</span>`:'';
+ return `<div class="rvb"><button class="y ${o.st==='ok'?'on':''}" aria-pressed="${o.st==='ok'}" aria-label="Принять" onclick="event.stopPropagation();setRv('${a.id}','${kind}','${k}','ok');render()">${ico('check',16)}${compact?'':'Принять'}</button><button class="n ${o.st==='bad'?'on':''}" aria-pressed="${o.st==='bad'}" aria-label="Отклонить" onclick="event.stopPropagation();tmp.rj=null;openSheet('rej',{id:'${a.id}',kind:'${kind}',k:'${k}'})">${ico('close',16)}${compact?'':'Отклонить'}</button></div>`;}
+function rvRow(a,k,can){const o=a.rv[k]||{};return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--ln)"><span class="req">Решение</span>${rvBtns(a,k,k,can)}</div>${o.st==='bad'?`<div class="why">${esc(o.reason)}</div>`:''}`;}
+function appCard(a){const R=rvStats(a);const age=a.submitted?Math.floor((now()-a.submitted)/3600e3):0;
+ return `<div class="ord" onclick="go('areview',{id:'${a.id}'})"><div class="h"><b>${a.type==='store'?'🛒':'🍽️'} ${esc(a.name||'Без названия')}</b><span class="vst ${a.status}">${VST[a.status]}</span></div>
+ <div class="mut" style="font-size:13px;margin-top:4px">${esc(a.addr||'Адрес не указан')} · ${esc(a.owner)}</div>
+ <div class="qa">${ico('clock',14)}${a.submitted?`<span class="${a.status==='pending'&&age>=24?'late':''}">${age<1?'Отправлена только что':(a.status==='pending'?'Ждёт ':'Отправлена ')+age+' ч'+(a.status==='pending'?'':' назад')}</span>`:'Ещё не отправлена'} · проверено ${R.ok} из ${R.I.length}${R.bad?` · <span class="late">отклонено ${R.bad}</span>`:''}</div></div>`;}
+SCREENS.adm=()=>{const A=S.apps||[];const t=tmp.atab||'pending';
+ const G={pending:A.filter(a=>a.status==='pending'),changes:A.filter(a=>a.status==='changes'),approved:A.filter(a=>a.status==='approved'),rejected:A.filter(a=>a.status==='rejected'),draft:A.filter(a=>a.status==='draft')};
+ const L=G[t].slice().sort((x,y)=>(x.submitted||x.created)-(y.submitted||y.created));const late=G.pending.filter(a=>now()-a.submitted>=24*3600e3).length;
+ return `<div class="scroll"><div class="rolehdr"><div class="k">Модерация ZarifyFood</div><h1>Проверка партнёров</h1><div style="opacity:.8;margin-top:4px">${esc(S.user.name)} · администратор, менеджер по партнёрам</div></div>
+ <div class="kpi"><div><small>Ждут проверки</small><b>${G.pending.length}</b></div><div><small>Ждут дольше 24 ч</small><b style="${late?'color:var(--red)':''}">${late}</b></div></div>
+ <div class="hs">${[['pending','На проверке'],['changes','На доработке'],['approved','Одобрены'],['rejected','Отклонены'],['draft','Черновики']].map(([k,l])=>`<button class="chip ${t===k?'on':''}" aria-pressed="${t===k}" onclick="tmp.atab='${k}';render()">${l}${G[k].length?' · '+G[k].length:''}</button>`).join('')}</div>
+ ${L.length?L.map(appCard).join(''):`<div class="empty"><div class="e">${t==='pending'?'✅':'📭'}</div><b>${t==='pending'?'Очередь пуста':'Здесь пусто'}</b>${t==='pending'?'Новые заявки партнёров появятся здесь':''}</div>`}
+ ${t==='pending'?`<div style="padding:0 16px"><button class="btn out" onclick="demoApp()">🧪 Создать демо-заявку</button></div>`:''}
+ <div class="pb"></div></div>`;};
+SCREENS.areview=({id})=>{const a=getApp(id);if(!a)return SCREENS.adm();const can=a.status==='pending';const R=rvStats(a);const P=PHOTOS(a.type);const L=a.legal;
+ const miss=Object.values(secs(a)).filter(x=>!secDone(x)).map(x=>x.t.toLowerCase());
+ const state={draft:'Партнёр ещё заполняет заявку — решения недоступны.',changes:'Заявка у партнёра на доработке. Решения снова станут доступны после повторной отправки.',approved:'Заведение проверено и опубликовано.',rejected:'Заявка отклонена: '+(a.rejReason||'')}[a.status];
+ return `<div class="bar">${backBtn()}<h1>${esc(a.name||'Заявка')}</h1></div><div class="scroll">
+ ${state?`<div class="hint" style="margin:12px 16px 0">${esc(state)}</div>`:''}
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><h3 style="margin:0">${a.type==='store'?'Магазин':'Ресторан'}</h3><span class="vst ${a.status}">${VST[a.status]}</span></div>
+ ${kv('Название',a.name)}${kv(a.type==='store'?'Категория':'Кухня',a.cuis)}${kv('Адрес',a.addr)}${kv('Телефон',a.phone)}${kv('Часы',a.hours)}${kv('Владелец',a.owner)}${kv('Отправлена',a.submitted?dstr(a.submitted):'—')}
+ ${rvRow(a,'info',can)}</div>
+ <div class="card"><h3>Фотографии</h3><div class="pgrid">${P.map(p=>{const o=a.photos[p.k];return `<div class="up" style="background:var(--bg)"><button class="th ${o?'':'empty'}" ${o?`aria-label="Открыть фото: ${p.t}" onclick="openSheet('aimg',{id:'${a.id}',kind:'photo',k:'${p.k}'})"`:'disabled'}>${o?`<img src="${esc(o.src)}" alt="" onerror="this.remove()">`:`${ico('camera',24)}<span>Нет фото</span>`}</button>
+ <div class="bd"><b>${p.t}</b>${o?rvBtns(a,'photo',p.k,can,true):''}${o?.st==='bad'?`<div class="why">${esc(o.reason)}</div>`:''}</div></div>`}).join('')}</div></div>
+ <div class="card" style="padding:14px 14px 2px"><h3 style="margin-bottom:0">Документы</h3>${DOCS.map(d=>{const o=a.docs[d.k];const ex=o&&d.exp?expInfo(o.exp):null;
+  return `<div class="doc"><button class="dth" ${o?`aria-label="Открыть: ${d.short}" onclick="openSheet('aimg',{id:'${a.id}',kind:'doc',k:'${d.k}'})"`:'disabled'}>${o?(o.kind==='pdf'?`${ico('file',26)}<b>PDF</b>`:`<img src="${esc(o.src)}" alt="">`):ico('file',26)}</button>
+  <div class="tx"><span class="req">${d.req?'Обязательно':'По желанию'}</span><b>${d.t}</b><small>${o?esc(o.name||'Файл'):'Не загружен'}</small>${ex?`<span class="vst ${ex.c}" style="margin-top:6px">${ex.t}</span>`:''}
+  ${o?`<div class="row">${rvBtns(a,'doc',d.k,can)}</div>`:''}${o?.st==='bad'?`<div class="why">${esc(o.reason)}</div>`:''}</div></div>`}).join('')}</div>
+ <div class="card"><h3>Юр. данные и выплаты</h3>${kv('Форма',L.form)}${kv('Компания',L.company)}${kvc('ИНН',L.inn,okINN(L.inn))}${kv('Банк',L.bank)}${kvc('МФО',L.mfo,okMFO(L.mfo))}${kvc('Счёт',L.acc,okACC(L.acc))}
+ <p class="mut" style="font-size:12px;margin-top:6px">Сверьте компанию и ИНН со свидетельством и справкой выше.</p>${rvRow(a,'legal',can)}</div>
+ <div class="card"><h3>Меню · ${a.menu.length} ${a.menu.length===1?'позиция':'поз.'}</h3>${a.menu.slice(0,8).map(m=>`<div class="ci2">${ph(m.img,a.type==='store'?'🛒':'🍽️')}<div class="tx">${esc(m.name)}<small class="mut" style="display:block">${esc(m.cat||'')}${m.w?' · '+esc(m.w):''}</small><b>${money(+m.price||0)}</b></div></div>`).join('')||'<p class="mut">Меню пустое</p>'}${rvRow(a,'menu',can)}</div>
+ <div class="card"><div class="fld" style="margin:0"><label for="anote">Заметка для команды — партнёр её не видит</label><textarea id="anote" rows="2" oninput="getApp('${a.id}').note=this.value;save()">${esc(a.note||'')}</textarea></div></div>
+ ${logCard(a)}<div class="pb" style="height:24px"></div></div>
+ ${can?`<div class="foot">${miss.length?`<div class="why" style="margin:0 0 8px">Не заполнено: ${esc(miss.join(', '))}</div>`:''}
+ ${R.bad?`<button class="btn" style="background:var(--red)" onclick="returnApp('${a.id}')">Вернуть на доработку · ${R.bad}</button>`:R.left?`<button class="btn" disabled>Проверьте все пункты · осталось ${R.left}</button>`:`<button class="btn" ${miss.length?'disabled':''} onclick="approveApp('${a.id}')">${ico('check',20)}Одобрить и опубликовать</button>`}
+ <button class="btn sec2" style="margin-top:8px;padding:11px;font-size:15px" onclick="tmp.rj=null;openSheet('rejApp',{id:'${a.id}'})">Отклонить заявку полностью</button></div>`:''}`;};
+SHEETS.rej=({id,kind,k})=>{const R=tmp.rj||(tmp.rj={r:'',c:''});const list=REASONS[kind==='photo'||kind==='doc'?kind:k];
+ return `<div class="pad"><h2>Причина отказа</h2><p class="mut" style="margin-bottom:12px">Партнёр увидит её в заявке и сможет исправить</p><div class="opt" style="margin-bottom:12px">${list.map(r=>`<button class="${R.r===r?'on':''}" aria-pressed="${R.r===r}" onclick="tmp.rj.r='${r}';render()">${r}</button>`).join('')}</div>
+ <div class="fld"><label for="rjc">Комментарий партнёру</label><textarea id="rjc" rows="2" placeholder="Что именно исправить" oninput="tmp.rj.c=this.value;$('#rjb').disabled=!(tmp.rj.r||this.value.trim())">${esc(R.c)}</textarea></div>
+ <button class="btn" id="rjb" style="background:var(--red)" ${R.r||R.c.trim()?'':'disabled'} onclick="const t=tmp.rj;setRv('${id}','${kind}','${k}','bad',[t.r,t.c.trim()].filter(Boolean).join('. '));tmp.rj=null;closeSheet()">Отклонить пункт</button></div>`;};
+SHEETS.rejApp=({id})=>{const R=tmp.rj||(tmp.rj={r:'',c:''});
+ return `<div class="pad"><h2>Отклонить заявку?</h2><p class="mut" style="margin-bottom:12px">Заведение не появится в приложении. Чтобы партнёр исправил отдельные пункты, используйте «Вернуть на доработку».</p><div class="opt" style="margin-bottom:12px">${REASONS.app.map(r=>`<button class="${R.r===r?'on':''}" aria-pressed="${R.r===r}" onclick="tmp.rj.r='${r}';render()">${r}</button>`).join('')}</div>
+ <div class="fld"><label for="rjc">Комментарий</label><textarea id="rjc" rows="2" oninput="tmp.rj.c=this.value">${esc(R.c)}</textarea></div>
+ <button class="btn" style="background:var(--red)" ${R.r?'':'disabled'} onclick="const t=tmp.rj;rejectApp('${id}',[t.r,t.c.trim()].filter(Boolean).join('. '));tmp.rj=null">Отклонить заявку</button></div>`;};
+SHEETS.aimg=({id,kind,k})=>{const a=getApp(id);const o=rvObj(a,kind,k);const t=kind==='doc'?DOCS.find(d=>d.k===k).t:PHOTOS(a.type).find(p=>p.k===k).t;const ex=kind==='doc'&&o.exp?expInfo(o.exp):null;
+ return `<div class="pad"><h2>${t}</h2><p class="mut" style="margin-bottom:10px">${esc(o.name||'')}${ex?' · '+ex.t:''}</p>${o.kind==='pdf'?`<div class="empty" style="padding:30px"><div class="e">📄</div><b>PDF-документ</b>В рабочей версии откроется во встроенном просмотрщике</div>`:`<img class="bigimg" src="${esc(o.src)}" alt="${esc(t)}">`}
+ ${a.status==='pending'?`<div style="margin-top:12px">${rvBtns(a,kind,k,true)}</div>`:''}${o.st==='bad'?`<div class="why">${esc(o.reason)}</div>`:''}</div>`;};
+SCREENS.avenues=()=>{const A=S.apps||[];
+ return `<div class="bar"><h1 style="margin:0">Заведения</h1></div><div class="scroll"><div class="sec"><h2>Новые партнёры</h2></div>
+ <div class="card" style="padding:4px 14px">${A.map(a=>`<div class="li" onclick="go('areview',{id:'${a.id}'})"><div class="ic">${a.type==='store'?'🛒':'🍽️'}</div><div class="tx">${esc(a.name||'Без названия')}<small>${esc(a.addr||a.owner)}</small></div><span class="vst ${a.status}">${VST[a.status]}</span></div>`).join('')||'<p class="mut" style="padding:10px 0">Заявок пока нет</p>'}</div>
+ <div class="sec"><h2>Работают на ZarifyFood</h2></div><div class="card" style="padding:4px 14px">${VENUES.map(v=>`<div class="li"><div class="ic">${v.type==='store'?'🛒':'🍽️'}</div><div class="tx">${esc(v.name)}<small>${esc(v.addr)}</small></div><span class="vst approved">Проверено</span></div>`).join('')}</div><div class="pb"></div></div>`;};
+SCREENS.aprof=()=>`<div class="scroll"><div class="rolehdr"><div class="k">Профиль модератора</div><h1>${esc(S.user.name)}</h1><div style="opacity:.8;margin-top:4px">${S.user.phone} · администратор, менеджер по партнёрам</div></div>
+ <div class="card">${[['🛡️','Решений принято',String((S.apps||[]).filter(a=>a.status==='approved'||a.status==='rejected').length)],['⏱','Норма проверки','До 1 рабочего дня'],['📋','Обязательно для всех','Регистрация, ИНН, ID, СЭС, халяль, 4 фото, 3+ позиции меню']].map(([i,t,s])=>`<div class="li"><div class="ic">${i}</div><div class="tx">${t}<small>${esc(s)}</small></div></div>`).join('')}</div>
+ <div class="card"><div class="li" onclick="openSheet('demo')"><div class="ic">⚙️</div><div class="tx">Настройки демо</div><span class="ch">${ico('chev',20)}</span></div></div>
+ <div style="padding:0 16px"><button class="btn red" onclick="logout()">Выйти</button></div><div class="pb"></div></div>`;
+
+// partner screens need an application; fall back to home otherwise
+['pinfo','pbank','pphotos','pdocs','pprof'].forEach(k=>{const f=SCREENS[k];SCREENS[k]=p=>myApp()?f(p):SCREENS.home(p)});
+{const f=SCREENS.ppreview;SCREENS.ppreview=p=>getApp(p.id)?f(p):SCREENS.home(p);}
 // ===== SIMULATION =====
 function tick(){if(!S.auto)return;let ch=false;const t=now();
  const shopManual=o=>role()==='shop'&&o.v===S.shop.v;
@@ -763,7 +1130,7 @@ function tick(){if(!S.auto)return;let ch=false;const t=now();
 setInterval(tick,1000);
 setInterval(()=>{if(!sheet&&(cur().s==='courier'||(cur().s==='home'&&role()==='courier'))&&S.courier.online&&!myActive()&&offers().length){offers().forEach(o=>{if(o.offerT&&now()-o.offerT>30000){S.courier.declined[o.id]=now()+60000;o.offerT=null}});render();}},1000);
 // role root
-if(role()==='courier')stack=[{s:'courier'}];else if(role()==='shop')stack=[{s:'shop'}];
+if(role()==='courier')stack=[{s:'courier'}];else if(role()==='shop')stack=[{s:partnerLive()?'shop':'papp'}];else if(role()==='admin')stack=[{s:'adm'}];
 render(true);
 
 </script>
