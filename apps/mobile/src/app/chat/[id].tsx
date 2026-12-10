@@ -18,7 +18,7 @@ export default function OrderChatScreen() {
   return (
     <View style={{ flex: 1 }}>
       <Bar title={title} />
-      {q.isLoading ? <Loading /> : !q.data ? <Empty emoji="🤷" title={t("common.error")} /> : (
+      {q.isLoading ? <Loading /> : !q.data ? <Empty icon="warning-circle" title={t("common.error")} /> : (
         <ChatView messages={q.data.messages} post={`/orders/${id}/chat`} queryKey={key} closedText={q.data.open ? undefined : t("chat.closed")} empty={t("chat.empty")} />
       )}
     </View>

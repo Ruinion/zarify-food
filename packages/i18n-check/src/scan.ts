@@ -97,3 +97,26 @@ export function scanSources(root: string, dirs: string[], allowFiles: string[] =
   }
   return out;
 }
+
+/**
+ * Emoji and symbol characters used as pictures (🛵, ★, ✓, ‹, ↑…). The apps draw icons from @zarify/icons instead:
+ * emoji look different on every phone and arrows do not turn round in Farsi.
+ */
+export const PICTURE_CHAR = /[\p{Extended_Pictographic}‹›←-⇿⌀-⏿■-➿⬀-⯿]/u;
+
+/** Strings and JSX text in `dirs` that hold a picture character (comments are not looked at). */
+export function scanPictures(root: string, dirs: string[]): Finding[] {
+  const out: Finding[] = [];
+  for (const path of dirs.flatMap((d) => files(join(root, d)))) {
+    const file = relative(root, path);
+    const src = ts.createSourceFile(path, readFileSync(path, "utf8"), ts.ScriptTarget.Latest, true, path.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+    const visit = (n: ts.Node) => {
+      if ((isStringNode(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n) || ts.isJsxText(n)) && PICTURE_CHAR.test(n.text)) {
+        out.push({ file, line: src.getLineAndCharacterOfPosition(n.getStart()).line + 1, kind: "picture", text: n.text.trim().slice(0, 80) });
+      }
+      n.forEachChild(visit);
+    };
+    visit(src);
+  }
+  return out;
+}

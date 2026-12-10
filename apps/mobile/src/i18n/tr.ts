@@ -21,7 +21,7 @@ const tr: Dict = {
     activeOrder: "Sipariş №{{n}}", closed: "Kapalı",
   },
   cats: { plov: "Pilav", shashlik: "Şiş kebap", somsa: "Samsa", soup: "Çorbalar", burger: "Burgerler", pizza: "Pizza", bake: "Fırın", dessert: "Tatlılar", coffee: "Kahve", iftar: "İftar" },
-  filters: { top: "★ 4.6+", fast: "⚡ Hızlı", free: "Ücretsiz teslimat", cheap: "$ Uygun fiyatlı", sort: "Sıralama", rec: "Önerilen", rating: "Puana göre", time: "Teslimat süresine göre", price: "Önce uygun fiyatlılar" },
+  filters: { top: "4.6+", fast: "Hızlı", free: "Ücretsiz teslimat", cheap: "Uygun fiyatlı", sort: "Sıralama", rec: "Önerilen", rating: "Puana göre", time: "Teslimat süresine göre", price: "Önce uygun fiyatlılar" },
   store: {
     delivery: "teslimat", deliveryFee: "teslimat", minOrder: "min. sipariş", freeFrom: "{{amount}} üzeri ücretsiz teslimat",
     swapTitle: "Yeni sepet başlatılsın mı?", swapText: "Sipariş yalnızca tek bir işletmeden verilebilir. Sepette zaten «{{name}}» ürünleri var.",

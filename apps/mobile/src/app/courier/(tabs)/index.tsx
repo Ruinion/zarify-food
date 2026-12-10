@@ -1,6 +1,6 @@
 import { pollMs } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, type ApiError, Btn, Card, Empty, Hint, Loading, PatternBg, Row, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
+import { api, type ApiError, Btn, Card, Empty, Hint, Icon, type IconName, IconText, Loading, PatternBg, Row, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Platform, RefreshControl, ScrollView, Text, View } from "react-native";
@@ -53,7 +53,7 @@ export default function Work() {
   });
 
   if (meQ.isLoading) return <Loading />;
-  if (!me) return <Empty emoji="🤷" title={t("common.error")} action={<Btn kind="secondary" title={t("courier.common.retry")} onPress={() => void meQ.refetch()} />} />;
+  if (!me) return <Empty icon="warning-circle" title={t("common.error")} action={<Btn kind="secondary" title={t("courier.common.retry")} onPress={() => void meQ.refetch()} />} />;
 
   const km = (n: number) => t("courier.common.km", { n: num(n, 1) });
   const used = me.cashLimit ? Math.min(1, me.cashOnHand / me.cashLimit) : 0;
@@ -101,13 +101,13 @@ export default function Work() {
         </View>
       </View>
 
-      {online.error ? <Hint style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (online.error as ApiError).code)}</Hint> : null}
-      {accept.error ? <Hint style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (accept.error as ApiError).code)}</Hint> : null}
-      {full ? <Hint style={{ margin: 16, marginBottom: 0 }}>💵 {t("courier.work.limitReached")}</Hint> : null}
+      {online.error ? <Hint icon="warning-circle" tone="warn" style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (online.error as ApiError).code)}</Hint> : null}
+      {accept.error ? <Hint icon="warning-circle" tone="warn" style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (accept.error as ApiError).code)}</Hint> : null}
+      {full ? <Hint icon="money" style={{ margin: 16, marginBottom: 0 }}>{t("courier.work.limitReached")}</Hint> : null}
 
       {me.status !== "active" ? (
         <Empty
-          emoji="⏳"
+          icon="hourglass-medium"
           title={t("courier.work.pending")}
           text={t("courier.work.pendingHint")}
           action={
@@ -120,19 +120,19 @@ export default function Work() {
         <Card style={{ marginTop: 14 }}>
           <T muted size={13}>{t("courier.work.activeOrder")}</T>
           <T bold size={20} style={{ marginVertical: 4 }}>{t("courier.order.title", { n: num(me.activeOrder.number) })}</T>
-          <T>🏪 {me.activeOrder.store.name} · {tr(me.activeOrder.store.address)}</T>
-          {me.activeOrder.address ? <T muted style={{ marginTop: 2 }}>📍 {me.activeOrder.address.street}</T> : null}
+          <IconText icon="storefront">{me.activeOrder.store.name} · {tr(me.activeOrder.store.address)}</IconText>
+          {me.activeOrder.address ? <IconText icon="map-pin" muted style={{ marginTop: 2 }}>{me.activeOrder.address.street}</IconText> : null}
           <Btn title={t("courier.work.open")} style={{ marginTop: 12 }} onPress={() => router.push({ pathname: "/courier/order/[id]", params: { id: me.activeOrder!.id } })} />
         </Card>
       ) : !me.online ? (
-        <Empty emoji="😴" title={t("courier.work.offline")} text={t("courier.work.offlineHint")} />
+        <Empty icon="moon" title={t("courier.work.offline")} text={t("courier.work.offlineHint")} />
       ) : (
         <>
-          {denied ? <Hint style={{ margin: 16, marginBottom: 0 }}>📍 {t("courier.work.locationOff")}</Hint> : null}
-          {!denied && foregroundOnly ? <Hint style={{ margin: 16, marginBottom: 0 }}>📍 {t("courier.location.foregroundOnly")}</Hint> : null}
+          {denied ? <Hint icon="map-pin" style={{ margin: 16, marginBottom: 0 }}>{t("courier.work.locationOff")}</Hint> : null}
+          {!denied && foregroundOnly ? <Hint icon="map-pin" style={{ margin: 16, marginBottom: 0 }}>{t("courier.location.foregroundOnly")}</Hint> : null}
           <T bold size={20} style={{ marginHorizontal: 16, marginTop: 18, marginBottom: 4 }}>{t("courier.work.offers")}</T>
           {offers.isLoading ? <Loading /> : null}
-          {offers.data?.length === 0 ? <Empty emoji="🔎" title={t("courier.work.waiting")} text={t("courier.work.waitingHint")} /> : null}
+          {offers.data?.length === 0 ? <Empty icon="magnifying-glass" title={t("courier.work.waiting")} text={t("courier.work.waitingHint")} /> : null}
           {offers.data?.map((o) => (
             <Card key={o.id}>
               <Row style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -143,12 +143,12 @@ export default function Work() {
                 <T bold size={17} style={{ color: th.primary }}>{t("courier.order.title", { n: num(o.number) })}</T>
               </Row>
               <Row gap={8} style={{ marginTop: 10, flexWrap: "wrap" }}>
-                {o.distanceToStoreKm != null ? <Pill text={`🛵 ${km(o.distanceToStoreKm)} ${t("courier.work.toStore")}`} /> : null}
-                <Pill text={`🏁 ${km(o.distanceKm)}`} />
-                <Pill text={`🧾 ${t("courier.work.items", { n: num(o.items.length) })}`} />
-                {o.status === "ready" ? <Pill text={`✅ ${t("courier.order.ready")}`} /> : null}
+                {o.distanceToStoreKm != null ? <Pill icon="moped" text={`${km(o.distanceToStoreKm)} ${t("courier.work.toStore")}`} /> : null}
+                <Pill icon="flag-checkered" text={km(o.distanceKm)} />
+                <Pill icon="receipt" text={t("courier.work.items", { n: num(o.items.length) })} />
+                {o.status === "ready" ? <Pill icon="check-circle" text={t("courier.order.ready")} /> : null}
               </Row>
-              {o.address ? <T style={{ marginTop: 10 }}>📍 {o.address.street}</T> : null}
+              {o.address ? <IconText icon="map-pin" style={{ marginTop: 10 }}>{o.address.street}</IconText> : null}
               <Row style={{ justifyContent: "space-between", marginTop: 10 }}>
                 <T muted>{o.payment === "cash" ? t("courier.work.collect") : ""}</T>
                 <T bold>
@@ -202,9 +202,9 @@ function Countdown({ until, onEnd }: { until: string; onEnd: () => void }) {
   }, [left === 0]);
   return (
     <View style={{ marginTop: 12 }}>
-      <T bold size={13} style={{ color: left < 10_000 ? th.danger : th.primary }}>
-        ⏱ {t("courier.work.offerFor", { s: num(Math.ceil(left / 1000)) })}
-      </T>
+      <IconText icon="timer" bold size={13} color={left < 10_000 ? th.danger : th.primary}>
+        {t("courier.work.offerFor", { s: num(Math.ceil(left / 1000)) })}
+      </IconText>
       <View style={{ height: 4, borderRadius: 2, backgroundColor: th.background, marginTop: 6, overflow: "hidden" }}>
         <View style={{ height: 4, width: `${Math.min(100, (left / total) * 100)}%`, backgroundColor: left < 10_000 ? th.danger : th.primary }} />
       </View>
@@ -212,10 +212,11 @@ function Countdown({ until, onEnd }: { until: string; onEnd: () => void }) {
   );
 }
 
-function Pill({ text }: { text: string }) {
+function Pill({ icon, text }: { icon: IconName; text: string }) {
   const th = useTheme();
   return (
-    <View style={{ backgroundColor: th.background, borderRadius: 10, paddingVertical: 5, paddingHorizontal: 9 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: th.background, borderRadius: 10, paddingVertical: 5, paddingHorizontal: 9 }}>
+      <Icon name={icon} size={15} color={th.muted} />
       <T size={13}>{text}</T>
     </View>
   );

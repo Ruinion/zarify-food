@@ -22,7 +22,7 @@ export default function Favorites() {
     <View style={{ flex: 1 }}>
       <Bar title={t("favorites.title")} />
       {all.isLoading ? <Loading /> : !saved.length ? (
-        <Empty emoji="♡" title={t("favorites.empty")} text={t("favorites.emptyHint")} />
+        <Empty icon="heart" title={t("favorites.empty")} text={t("favorites.emptyHint")} />
       ) : (
         <ScrollView contentContainerStyle={{ paddingTop: 14, paddingBottom: 30 }}>
           {saved.map((s) => <StoreCard key={s.id} s={s} />)}

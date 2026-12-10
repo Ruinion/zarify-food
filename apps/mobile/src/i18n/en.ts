@@ -20,7 +20,7 @@ const en: Dict = {
     activeOrder: "Order #{{n}}", closed: "Closed",
   },
   cats: { plov: "Plov", shashlik: "Shashlik", somsa: "Somsa", soup: "Soups", burger: "Burgers", pizza: "Pizza", bake: "Bakery", dessert: "Desserts", coffee: "Coffee", iftar: "Iftar" },
-  filters: { top: "★ 4.6+", fast: "⚡ Fast", free: "Free delivery", cheap: "$ Cheap", sort: "Sort", rec: "Recommended", rating: "By rating", time: "By delivery time", price: "Cheapest first" },
+  filters: { top: "4.6+", fast: "Fast", free: "Free delivery", cheap: "Cheap", sort: "Sort", rec: "Recommended", rating: "By rating", time: "By delivery time", price: "Cheapest first" },
   store: {
     delivery: "delivery", deliveryFee: "delivery", minOrder: "min. order", freeFrom: "Free delivery from {{amount}}",
     swapTitle: "Start a new cart?", swapText: "You can order from one place at a time. Your cart already has items from “{{name}}”.",

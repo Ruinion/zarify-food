@@ -1,10 +1,11 @@
+import type { IconName } from "@zarify/icons";
 import type { MapProviderId } from "@zarify/shared";
 
 export type Pt = { lat: number; lng: number };
 
 export interface MapMarker extends Pt {
   id: string;
-  emoji: string;
+  icon: IconName;
   /** Shown on hover; always text, never HTML (names and streets are typed by users). */
   label?: string;
   faded?: boolean;

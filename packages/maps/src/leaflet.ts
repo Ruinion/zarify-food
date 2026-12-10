@@ -1,5 +1,6 @@
 import L from "leaflet";
 import type { MapClientConfig } from "@zarify/shared";
+import { iconElement } from "@zarify/icons/dom";
 import { injectStyle } from "./style";
 import { round6, samePoint, type EngineOptions, type MapEngine, type MapLayers, type Pt, type ZoomLabels } from "./types";
 
@@ -80,9 +81,8 @@ export function createLeafletEngine(el: HTMLElement, cfg: MapClientConfig, opts:
       for (const mk of markers) {
         const icon = L.divIcon({ className: `zf-marker${mk.faded ? " faded" : ""}${mk.ring ? ` ring-${mk.ring}` : ""}`, html: "", iconSize: [32, 32], iconAnchor: [16, 16] });
         const marker = L.marker([mk.lat, mk.lng], { icon, keyboard: false, zIndexOffset: mk.z ?? 0 }).addTo(layer);
-        // The emoji is set as text after the icon is in the page.
-        const node = marker.getElement();
-        if (node) node.textContent = mk.emoji;
+        // The icon is drawn into the marker once it is in the page.
+        marker.getElement()?.replaceChildren(iconElement(mk.icon, { size: 18 }));
         if (mk.label) marker.bindTooltip(text(mk.label), { direction: "top", offset: [0, -14] });
         if (mk.onClick) marker.on("click", mk.onClick);
       }

@@ -14,7 +14,7 @@ export default function Cash() {
   const q = useQuery({ queryKey: ["courier", "cash"], queryFn: () => api<CashSummary>("/courier/cash") });
   const c = q.data;
   if (q.isLoading) return <Loading />;
-  if (!c) return <Empty emoji="🤷" title={t("common.error")} />;
+  if (!c) return <Empty icon="warning-circle" title={t("common.error")} />;
   const date = (iso: string) => formatDate(iso, locale);
 
   return (
@@ -31,7 +31,7 @@ export default function Cash() {
         <SumRow label={t("courier.cash.onHand")} value={money(c.cashOnHand, c.currency)} />
         <SumRow label={t("courier.cash.limit")} value={money(c.cashLimit, c.currency)} />
       </Card>
-      <Hint style={{ marginHorizontal: 16 }}>ℹ️ {t("courier.cash.hint")}</Hint>
+      <Hint style={{ marginHorizontal: 16 }}>{t("courier.cash.hint")}</Hint>
       <Card>
         <T bold size={17} style={{ marginBottom: 4 }}>{t("courier.cash.byOrder")}</T>
         {c.open.length ? (

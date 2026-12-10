@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { Icon } from "@zarify/icons/web";
 import { normalizeHours, validateHours, type Interval, type Weekday, type WeeklyHours } from "@zarify/shared";
 import { Button, Card, Loading } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -92,7 +93,7 @@ export default function HoursPage() {
                   setHours((h) => ({ ...h, fri: normalizeHours({ daily: [h.fri.length ? [h.fri[0]![0], h.fri.at(-1)![1]] : ["09:00", "22:00"]], fri_break: ["12:30", "13:30"] })!.fri }))
                 }
               >
-                🕌 {t("partner.hours.fridayBreak")}
+                <Icon name="mosque" /> {t("partner.hours.fridayBreak")}
               </Button>
             </div>
           </fieldset>

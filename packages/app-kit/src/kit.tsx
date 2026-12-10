@@ -1,10 +1,43 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { type ReactNode, useId } from "react";
-import { ActivityIndicator, Modal, Pressable, type StyleProp, StyleSheet, Text, type TextStyle, View, type ViewStyle } from "react-native";
+import { ActivityIndicator, type ColorValue, Modal, Pressable, type StyleProp, StyleSheet, Text, type TextStyle, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, G, LinearGradient, Path, Pattern, Rect, Stop, Circle } from "react-native-svg";
+import { FLIP_IN_RTL, type IconName, type IconWeight } from "@zarify/icons";
+import { Icon as Glyph } from "@zarify/icons/native";
 import { useDir, useKitLabels, useTheme } from "./context";
+
+export type { IconName, IconWeight } from "@zarify/icons";
+
+/** A Phosphor icon in the theme's text colour; arrows and chevrons mirror themselves in Farsi. */
+export function Icon({ name, size = 20, color, weight, label, style }: {
+  name: IconName; size?: number; color?: string; weight?: IconWeight; label?: string; style?: StyleProp<ViewStyle>;
+}) {
+  const th = useTheme();
+  const { rtl } = useDir();
+  return <Glyph name={name} size={size} color={color ?? th.text} weight={weight} label={label} flip={rtl && FLIP_IN_RTL.has(name)} style={style} />;
+}
+
+/** A tab bar icon: outlined, filled when its tab is open, in the tab bar's colour. */
+export function tabIcon(name: IconName) {
+  return function TabIcon({ focused, color }: { focused: boolean; color: ColorValue }) {
+    return <Glyph name={name} size={24} weight={focused ? "fill" : "regular"} color={color} />;
+  };
+}
+
+/** An icon in front of a line of text (an address, a comment, a store name). */
+export function IconText({ icon, children, color, iconColor, size = 15, bold, muted, numberOfLines, style }: {
+  icon: IconName; children: ReactNode; color?: string; iconColor?: string; size?: number; bold?: boolean | 600 | 700 | 800; muted?: boolean; numberOfLines?: number; style?: StyleProp<ViewStyle>;
+}) {
+  const th = useTheme();
+  return (
+    <View style={[{ flexDirection: "row", alignItems: "flex-start", gap: 6 }, style]}>
+      <Icon name={icon} size={Math.round(size * 1.2)} color={iconColor ?? color ?? th.muted} style={{ marginTop: Math.round(size * 0.05) }} />
+      <T size={size} bold={bold} muted={muted} numberOfLines={numberOfLines} style={[{ flexShrink: 1 }, color ? { color } : null]}>{children}</T>
+    </View>
+  );
+}
 
 /** Text that follows the UI direction (right-aligned in Farsi). */
 export function T({ style, children, numberOfLines, bold, muted, size }: {
@@ -88,8 +121,9 @@ export function Logo({ color = "#fff", size = 20 }: { color?: string; size?: num
   );
 }
 
-export function Btn({ title, onPress, kind = "primary", disabled, loading, right, style }: {
-  title: string; onPress?: () => void; kind?: "primary" | "secondary" | "outline" | "danger"; disabled?: boolean; loading?: boolean; right?: string; style?: StyleProp<ViewStyle>;
+export function Btn({ title, icon, label, onPress, kind = "primary", disabled, loading, right, style }: {
+  title?: string; icon?: IconName; /** Read aloud for an icon-only button. */ label?: string;
+  onPress?: () => void; kind?: "primary" | "secondary" | "outline" | "danger"; disabled?: boolean; loading?: boolean; right?: string; style?: StyleProp<ViewStyle>;
 }) {
   const th = useTheme();
   const bg = { primary: th.primary, secondary: th.background, outline: "#fff", danger: "#fdecec" }[kind];
@@ -97,6 +131,7 @@ export function Btn({ title, onPress, kind = "primary", disabled, loading, right
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       disabled={disabled || loading}
       onPress={onPress}
       style={({ pressed }) => [
@@ -105,27 +140,36 @@ export function Btn({ title, onPress, kind = "primary", disabled, loading, right
         style,
       ]}
     >
-      {loading ? <ActivityIndicator color={fg} /> : <Text style={{ color: fg, fontWeight: "700", fontSize: 17 }}>{title}</Text>}
+      {loading ? <ActivityIndicator color={fg} /> : (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1 }}>
+          {icon ? <Icon name={icon} size={20} color={fg} /> : null}
+          {title ? <Text style={{ color: fg, fontWeight: "700", fontSize: 17, flexShrink: 1 }}>{title}</Text> : null}
+        </View>
+      )}
       {right && !loading ? <Text style={{ color: fg, fontWeight: "700", fontSize: 16 }}>{right}</Text> : null}
     </Pressable>
   );
 }
 
-export function Chip({ label, on, onPress }: { label: string; on?: boolean; onPress?: () => void }) {
+export function Chip({ label, icon, iconColor, on, onPress }: { label: string; icon?: IconName; iconColor?: string; on?: boolean; onPress?: () => void }) {
   const th = useTheme();
+  const fg = on ? "#fff" : th.text;
   return (
-    <Pressable onPress={onPress} style={{ paddingVertical: 8, paddingHorizontal: 13, borderRadius: th.radius.chip, backgroundColor: on ? th.primary : th.card, borderWidth: 1, borderColor: on ? th.primary : th.line }}>
-      <Text style={{ fontWeight: "600", fontSize: 14, color: on ? "#fff" : th.text }}>{label}</Text>
+    <Pressable onPress={onPress} style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 8, paddingHorizontal: 13, borderRadius: th.radius.chip, backgroundColor: on ? th.primary : th.card, borderWidth: 1, borderColor: on ? th.primary : th.line }}>
+      {icon ? <Icon name={icon} size={16} weight={iconColor && !on ? "fill" : "regular"} color={on ? fg : (iconColor ?? fg)} /> : null}
+      <Text style={{ fontWeight: "600", fontSize: 14, color: fg }}>{label}</Text>
     </Pressable>
   );
 }
 
 /** Option button used in checkout (delivery/pickup, time, tip). */
-export function Opt({ label, on, onPress, style }: { label: string; on?: boolean; onPress?: () => void; style?: StyleProp<ViewStyle> }) {
+export function Opt({ label, icon, on, onPress, style }: { label: string; icon?: IconName; on?: boolean; onPress?: () => void; style?: StyleProp<ViewStyle> }) {
   const th = useTheme();
+  const fg = on ? th.primaryDark : th.text;
   return (
-    <Pressable onPress={onPress} style={[{ paddingVertical: 10, paddingHorizontal: 14, borderRadius: 12, backgroundColor: on ? th.tint : th.background, borderWidth: 1.5, borderColor: on ? th.primary : "transparent", alignItems: "center" }, style]}>
-      <Text style={{ fontWeight: "600", fontSize: 14, color: on ? th.primaryDark : th.text }}>{label}</Text>
+    <Pressable onPress={onPress} style={[{ flexDirection: "row", gap: 6, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 12, backgroundColor: on ? th.tint : th.background, borderWidth: 1.5, borderColor: on ? th.primary : "transparent", alignItems: "center", justifyContent: "center" }, style]}>
+      {icon ? <Icon name={icon} size={18} color={fg} /> : null}
+      <Text style={{ fontWeight: "600", fontSize: 14, color: fg }}>{label}</Text>
     </Pressable>
   );
 }
@@ -140,41 +184,47 @@ export function Row({ children, style, gap = 12 }: { children: ReactNode; style?
 }
 
 /** List row: icon, title, subtitle, optional right side. */
-export function Li({ icon, title, sub, right, onPress, last }: { icon?: string; title: ReactNode; sub?: ReactNode; right?: ReactNode; onPress?: () => void; last?: boolean }) {
+export function Li({ icon, iconColor, title, sub, right, onPress, last }: {
+  icon?: IconName; iconColor?: string; title: ReactNode; sub?: ReactNode; right?: ReactNode; onPress?: () => void; last?: boolean;
+}) {
   const th = useTheme();
-  const { rtl } = useDir();
   return (
     <Pressable onPress={onPress} disabled={!onPress} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 13, borderBottomWidth: last ? 0 : 1, borderBottomColor: th.line }}>
       {icon ? (
         <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: th.tint, alignItems: "center", justifyContent: "center" }}>
-          <Text style={{ fontSize: 18 }}>{icon}</Text>
+          <Icon name={icon} size={20} color={iconColor ?? th.primary} />
         </View>
       ) : null}
       <View style={{ flex: 1, minWidth: 0 }}>
         {typeof title === "string" ? <T>{title}</T> : title}
         {sub ? (typeof sub === "string" ? <T muted size={13} style={{ marginTop: 2 }}>{sub}</T> : sub) : null}
       </View>
-      {right ?? (onPress ? <T muted size={20}>{rtl ? "‹" : "›"}</T> : null)}
+      {right ?? (onPress ? <Icon name="caret-right" size={18} color={th.muted} /> : null)}
     </Pressable>
   );
 }
 
-export function SumRow({ label, value, total, green }: { label: string; value: string; total?: boolean; green?: boolean }) {
+export function SumRow({ label, icon, iconColor, value, total, green }: { label: string; icon?: IconName; iconColor?: string; value: string; total?: boolean; green?: boolean }) {
   const th = useTheme();
   return (
     <Row style={[{ justifyContent: "space-between", paddingVertical: 5 }, total && { borderTopWidth: 1, borderTopColor: th.line, marginTop: 6, paddingTop: 10 }]}>
-      <T bold={total ? 800 : false} size={total ? 18 : 15}>{label}</T>
+      {icon ? (
+        <Row gap={6} style={{ flexShrink: 1 }}>
+          <Icon name={icon} size={18} weight={iconColor ? "fill" : "regular"} color={iconColor ?? th.muted} />
+          <T bold={total ? 800 : false} size={total ? 18 : 15}>{label}</T>
+        </Row>
+      ) : <T bold={total ? 800 : false} size={total ? 18 : 15}>{label}</T>}
       <T bold={total ? 800 : green ? 600 : false} size={total ? 18 : 15} style={green ? { color: th.primary } : undefined}>{value}</T>
     </Row>
   );
 }
 
-/** Image with an emoji placeholder, as in the prototype. */
-export function Photo({ uri, emoji, style }: { uri?: string; emoji?: string; style?: StyleProp<ViewStyle> }) {
+/** Image with a placeholder underneath: the dish's own emoji (typed by the venue) or an icon. */
+export function Photo({ uri, emoji, icon = "fork-knife", style }: { uri?: string; emoji?: string; icon?: IconName; style?: StyleProp<ViewStyle> }) {
   const th = useTheme();
   return (
     <View style={[{ backgroundColor: th.tint, overflow: "hidden", alignItems: "center", justifyContent: "center" }, style]}>
-      <Text style={{ fontSize: 40, position: "absolute" }}>{emoji ?? "🍽️"}</Text>
+      {emoji ? <Text style={{ fontSize: 40, position: "absolute" }}>{emoji}</Text> : <Icon name={icon} size={40} weight="duotone" color={th.primary} style={{ position: "absolute", opacity: 0.55 }} />}
       {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} /> : null}
     </View>
   );
@@ -208,38 +258,46 @@ export function Stepper({ qty, label, onInc, onDec, light }: { qty: number; labe
 export function Bar({ title, back = true, right }: { title?: string; back?: boolean; right?: ReactNode }) {
   const th = useTheme();
   const insets = useSafeAreaInsets();
-  const { rtl } = useDir();
+  const labels = useKitLabels();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingBottom: 10, paddingTop: insets.top + 10, backgroundColor: th.card, borderBottomWidth: 1, borderBottomColor: th.line, minHeight: 56 }}>
-      {back ? <IconBtn icon={rtl ? "›" : "‹"} onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} /> : <View style={{ width: 36 }} />}
+      {back ? <IconBtn icon="caret-left" label={labels.back} onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} /> : <View style={{ width: 36 }} />}
       <T bold size={17} numberOfLines={1} style={{ flex: 1, textAlign: "center" }}>{title ?? ""}</T>
       {right ?? <View style={{ width: 36 }} />}
     </View>
   );
 }
 
-export function IconBtn({ icon, onPress, light }: { icon: string; onPress?: () => void; light?: boolean }) {
+export function IconBtn({ icon, label, onPress, light }: { icon: IconName; label: string; onPress?: () => void; light?: boolean }) {
   const th = useTheme();
   return (
-    <Pressable onPress={onPress} style={{ width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: light ? "rgba(255,255,255,.95)" : th.background }}>
-      <Text style={{ fontSize: 20, color: th.text }}>{icon}</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={{ width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: light ? "rgba(255,255,255,.95)" : th.background }}>
+      <Icon name={icon} size={20} color={th.text} />
     </Pressable>
   );
 }
 
-export function Hint({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+/** A note in a tinted box; `tone="warn"` for problems the user should fix. */
+export function Hint({ children, icon = "info", tone, style }: { children: ReactNode; icon?: IconName; tone?: "warn"; style?: StyleProp<ViewStyle> }) {
   const th = useTheme();
+  const { start } = useDir();
+  const warn = tone === "warn";
+  const fg = warn ? th.newOrderText : th.primaryDark;
   return (
-    <View style={[{ backgroundColor: th.tint, borderRadius: 14, padding: 12 }, style]}>
-      <Text style={{ color: th.primaryDark, fontSize: 13, lineHeight: 19 }}>{children}</Text>
+    <View style={[{ flexDirection: "row", gap: 8, backgroundColor: warn ? th.newOrderBg : th.tint, borderRadius: 14, padding: 12 }, style]}>
+      <Icon name={icon} size={18} color={fg} />
+      <Text style={{ flex: 1, color: fg, fontSize: 13, lineHeight: 19, textAlign: start }}>{children}</Text>
     </View>
   );
 }
 
-export function Empty({ emoji, title, text, action }: { emoji: string; title: string; text?: string; action?: ReactNode }) {
+export function Empty({ icon, title, text, action }: { icon: IconName; title: string; text?: string; action?: ReactNode }) {
+  const th = useTheme();
   return (
     <View style={{ alignItems: "center", paddingVertical: 60, paddingHorizontal: 30, gap: 6 }}>
-      <Text style={{ fontSize: 64, marginBottom: 6 }}>{emoji}</Text>
+      <View style={{ width: 104, height: 104, borderRadius: 52, backgroundColor: th.tint, alignItems: "center", justifyContent: "center", marginBottom: 10 }}>
+        <Icon name={icon} size={56} weight="duotone" color={th.primary} />
+      </View>
       <T bold size={19} style={{ textAlign: "center" }}>{title}</T>
       {text ? <T muted style={{ textAlign: "center" }}>{text}</T> : null}
       {action ? <View style={{ marginTop: 16, alignSelf: "stretch" }}>{action}</View> : null}

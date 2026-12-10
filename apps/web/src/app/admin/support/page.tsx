@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@zarify/icons/web";
 import { pollMs } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -78,10 +79,10 @@ function ThreadRow({ thread: x, active, onOpen }: { thread: SupportThread; activ
         </span>
         <span className="small muted row">
           <Badge tone={x.user.role === "courier" ? "info" : "neutral"}>{t(`support.roles.${x.user.role === "courier" ? "courier" : x.user.role === "store_staff" ? "staff" : "customer"}`)}</Badge>
-          <span className="grow ellipsis">{x.last?.body || (x.last?.image ? `📷 ${t("support.photo")}` : "")}</span>
+          <span className="grow ellipsis">{x.last?.body || (x.last?.image ? <><Icon name="camera" /> {t("support.photo")}</> : "")}</span>
           <span className="num">{date(x.lastMessageAt)}</span>
         </span>
-        {x.assignee && <span className="small muted ellipsis">👤 {x.assignee.name || <span className="ltr">{x.assignee.phone}</span>}</span>}
+        {x.assignee && <span className="small muted ellipsis"><Icon name="user" /> {x.assignee.name || <span className="ltr">{x.assignee.phone}</span>}</span>}
       </button>
     </li>
   );
@@ -209,7 +210,8 @@ function Conversation({ thread }: { thread: SupportThread }) {
           }}
         />
         <label className={`btn btn-secondary ${send.isPending ? "is-busy" : ""}`} title={t("support.attach")}>
-          📷<span className="sr-only">{t("support.attach")}</span>
+          <Icon name="camera" size="1.3em" />
+          <span className="sr-only">{t("support.attach")}</span>
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"

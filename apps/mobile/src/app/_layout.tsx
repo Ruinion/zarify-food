@@ -62,7 +62,7 @@ function Root() {
 export default function Layout() {
   const theme = useSettings((st) => st.theme);
   const locale = useSettings((st) => st.locale);
-  const labels = useMemo(() => ({ close: i18next.t("common.close", { lng: locale }) }), [locale]);
+  const labels = useMemo(() => ({ close: i18next.t("common.close", { lng: locale }), back: i18next.t("common.back", { lng: locale }) }), [locale]);
   return (
     <KitProvider theme={theme} locale={locale} labels={labels}>
       <SafeAreaProvider>

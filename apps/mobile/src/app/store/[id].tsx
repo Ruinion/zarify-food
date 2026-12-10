@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { deliveryFee } from "@zarify/shared";
 import { api, type MenuItem, type StoreDetail } from "../../lib/api";
 import { useT } from "../../lib/i18n";
-import { Empty, Hint, IconBtn, Loading, Photo, Row, Stepper, T, useMoney, useTheme } from "@zarify/app-kit";
+import { Empty, Hint, Icon, IconBtn, type IconName, Loading, Photo, Row, Stepper, T, useMoney, useTheme } from "@zarify/app-kit";
 import { distanceKm, etaWindow } from "../../lib/geo";
 import { useSettings } from "../../lib/state";
 import { CartBar, HeartBtn, ItemSheet, SwapSheet, useCartControls, useQtyLabel } from "../../ui/parts";
@@ -19,14 +19,14 @@ export default function StoreScreen() {
   const q = useQuery({ queryKey: ["store", id, atQ], queryFn: () => api<StoreDetail>(`/stores/${id}${atQ}`) });
   const { t } = useT();
   if (q.isLoading) return <Loading />;
-  if (!q.data) return <Empty emoji="🤷" title={t("common.error")} />;
+  if (!q.data) return <Empty icon="warning-circle" title={t("common.error")} />;
   return <Menu store={q.data} />;
 }
 
 function Menu({ store }: { store: StoreDetail }) {
   const th = useTheme();
   const money = useMoney();
-  const { t, tr, rtl } = useT();
+  const { t, tr } = useT();
   const qtyLabel = useQtyLabel();
   const insets = useSafeAreaInsets();
   const ctl = useCartControls({ id: store.id, name: store.name });
@@ -55,9 +55,9 @@ function Menu({ store }: { store: StoreDetail }) {
         contentContainerStyle={{ paddingBottom: 110 }}
       >
         <View style={{ height: 230 }}>
-          <Photo uri={store.imageUrl} emoji={store.partner.type === "shop" ? "🛒" : "🍽️"} style={{ position: "absolute", top: 0, bottom: 0, start: 0, end: 0 }} />
+          <Photo uri={store.imageUrl} icon={store.partner.type === "shop" ? "basket" : "fork-knife"} style={{ position: "absolute", top: 0, bottom: 0, start: 0, end: 0 }} />
           <Row style={{ position: "absolute", top: insets.top + 10, start: 14, end: 14, justifyContent: "space-between" }}>
-            <IconBtn light icon={rtl ? "›" : "‹"} onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
+            <IconBtn light icon="caret-left" label={t("common.back")} onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
             <HeartBtn storeId={store.id} />
           </Row>
         </View>
@@ -66,19 +66,19 @@ function Menu({ store }: { store: StoreDetail }) {
           <T bold={800} size={25}>{store.name}</T>
           <T muted size={14} style={{ marginTop: 3 }}>{tr(store.cuisine)} · {tr(store.address)}</T>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginTop: 12 }}>
-            <Stat big={`★ ${store.rating}`} small={`${store.ratingCount} ${t("common.ratings")}`} />
-            <Stat big={`${etaFrom}–${etaTo} ${t("common.min")}`} small={t("store.delivery")} />
-            <Stat big={store.freeDelivery ? t("common.free") : `${money(deliveryFee(0, km, false, store.city.tariff), cur)}`} small={t("store.deliveryFee")} />
-            <Stat big={money(store.minOrder, cur)} small={t("store.minOrder")} />
-            <Stat big="☪" small={t("common.halal")} />
+            <Stat icon="star" iconColor={th.accent} big={String(store.rating)} small={`${store.ratingCount} ${t("common.ratings")}`} />
+            <Stat icon="timer" big={`${etaFrom}–${etaTo} ${t("common.min")}`} small={t("store.delivery")} />
+            <Stat icon="moped" big={store.freeDelivery ? t("common.free") : `${money(deliveryFee(0, km, false, store.city.tariff), cur)}`} small={t("store.deliveryFee")} />
+            <Stat icon="basket" big={money(store.minOrder, cur)} small={t("store.minOrder")} />
+            <Stat icon="seal-check" iconColor={th.primary} small={t("common.halal")} />
           </ScrollView>
           {store.promoText ? (
-            <Hint style={{ marginTop: 12 }}>
-              🎁 {tr(store.promoText)}
+            <Hint icon="gift" style={{ marginTop: 12 }}>
+              {tr(store.promoText)}
               {store.city.tariff.freeDeliveryFrom > 0 && !store.freeDelivery ? ` · ${t("store.freeFrom", { amount: money(store.city.tariff.freeDeliveryFrom, cur) })}` : ""}
             </Hint>
           ) : null}
-          {!store.isOpen ? <Hint style={{ marginTop: 12 }}>🔒 {t("home.closed")}</Hint> : null}
+          {!store.isOpen ? <Hint icon="lock" style={{ marginTop: 12 }}>{t("home.closed")}</Hint> : null}
         </View>
 
         <View style={{ backgroundColor: th.card, borderBottomWidth: 1, borderBottomColor: th.line }}>
@@ -126,11 +126,14 @@ function Menu({ store }: { store: StoreDetail }) {
   );
 }
 
-function Stat({ big, small }: { big: string; small: string }) {
+function Stat({ icon, iconColor, big, small }: { icon: IconName; iconColor?: string; big?: string; small: string }) {
   const th = useTheme();
   return (
     <View style={{ backgroundColor: th.background, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 12 }}>
-      <T bold size={15}>{big}</T>
+      <Row gap={4}>
+        <Icon name={icon} size={17} weight={iconColor ? "fill" : "regular"} color={iconColor ?? th.muted} />
+        {big ? <T bold size={15}>{big}</T> : null}
+      </Row>
       <T size={13}>{small}</T>
     </View>
   );

@@ -21,7 +21,7 @@ const fa: Dict = {
     activeOrder: "سفارش شماره {{n}}", closed: "بسته",
   },
   cats: { plov: "پلو", shashlik: "کباب", somsa: "سمبوسه", soup: "سوپ", burger: "برگر", pizza: "پیتزا", bake: "نان و شیرینی", dessert: "دسر", coffee: "قهوه", iftar: "افطار" },
-  filters: { top: "★ 4.6+", fast: "⚡ سریع", free: "ارسال رایگان", cheap: "$ ارزان", sort: "مرتب‌سازی", rec: "پیشنهادی", rating: "بر اساس امتیاز", time: "بر اساس زمان تحویل", price: "ارزان‌ترین‌ها" },
+  filters: { top: "4.6+", fast: "سریع", free: "ارسال رایگان", cheap: "ارزان", sort: "مرتب‌سازی", rec: "پیشنهادی", rating: "بر اساس امتیاز", time: "بر اساس زمان تحویل", price: "ارزان‌ترین‌ها" },
   store: {
     delivery: "تحویل", deliveryFee: "هزینه ارسال", minOrder: "حداقل سفارش", freeFrom: "ارسال رایگان از {{amount}}",
     swapTitle: "سبد جدید شروع شود؟", swapText: "هر بار فقط از یک مکان می‌توان سفارش داد. سبد شما اقلامی از «{{name}}» دارد.",

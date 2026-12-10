@@ -9,7 +9,7 @@ import { etaWindow } from "../../lib/geo";
 import { errorText, useT } from "../../lib/i18n";
 import { useUnread } from "../../lib/chat";
 import { repeatOrder, statusTitle } from "../../lib/orders";
-import { Btn, Card, Empty, Hint, Li, Loading, Opt, PatternBg, Row, Sheet, SumRow, T, useMoney, useTheme } from "@zarify/app-kit";
+import { Btn, Card, Empty, Hint, Icon, type IconName, Li, Loading, Opt, PatternBg, Row, Sheet, SumRow, T, useMoney, useTheme } from "@zarify/app-kit";
 import { Map } from "../../ui/map";
 import { useQtyLabel } from "../../ui/parts";
 
@@ -18,7 +18,7 @@ export default function Track() {
   const th = useTheme();
   const money = useMoney();
   const qtyLabel = useQtyLabel();
-  const { t, tr, locale, rtl, start } = useT();
+  const { t, tr, locale, start } = useT();
   const unread = useUnread().data?.orders ?? {};
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
@@ -47,7 +47,7 @@ export default function Track() {
   }, [o?.status, o?.rating, asked]);
 
   if (q.isLoading) return <Loading />;
-  if (!o) return <Empty emoji="🤷" title={t("common.error")} />;
+  if (!o) return <Empty icon="warning-circle" title={t("common.error")} />;
 
   const steps = trackingSteps(o.fulfillment);
   const idx = steps.indexOf(o.status);
@@ -64,11 +64,11 @@ export default function Track() {
         <View style={{ padding: 16, paddingTop: insets.top + 10, borderBottomLeftRadius: 26, borderBottomRightRadius: 26, overflow: "hidden" }}>
           <PatternBg />
           <Row style={{ justifyContent: "space-between" }}>
-            <HeaderBtn icon={rtl ? "›" : "‹"} onPress={() => (router.canGoBack() ? router.back() : router.replace("/orders"))} />
-            <HeaderBtn icon="✕" onPress={() => router.navigate("/")} />
+            <HeaderBtn icon="caret-left" label={t("common.back")} onPress={() => (router.canGoBack() ? router.back() : router.replace("/orders"))} />
+            <HeaderBtn icon="x" label={t("common.close")} onPress={() => router.navigate("/")} />
           </Row>
           <Text style={{ color: "#fff", fontSize: 26, fontWeight: "800", marginTop: 14, marginBottom: 4, textAlign: start }}>{statusTitle(t, o)}</Text>
-          <Text style={{ color: "rgba(255,255,255,.85)", textAlign: start }}>{active ? t("order.eta", { time: eta }) : o.status === "delivered" ? "🙏" : ""}</Text>
+          {active ? <Text style={{ color: "rgba(255,255,255,.85)", textAlign: start }}>{t("order.eta", { time: eta })}</Text> : o.status === "delivered" ? <Icon name="hand-heart" size={26} color="rgba(255,255,255,.9)" /> : null}
           {!cancelled ? (
             <Row gap={5} style={{ marginTop: 16 }}>
               {steps.map((s, i) => <View key={s} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: i <= idx ? th.accent : "rgba(255,255,255,.3)" }} />)}
@@ -84,9 +84,9 @@ export default function Track() {
               fit
               center={{ lat: o.address.lat, lng: o.address.lng }}
               markers={[
-                { id: "store", lat: o.store.lat, lng: o.store.lng, emoji: "🍽️", label: o.store.name },
-                { id: "home", lat: o.address.lat, lng: o.address.lng, emoji: "🏠", label: o.address.street },
-                ...(o.courier?.location ? [{ id: "courier", lat: o.courier.location.lat, lng: o.courier.location.lng, emoji: "🛵", label: o.courier.user.name }] : []),
+                { id: "store", lat: o.store.lat, lng: o.store.lng, icon: "fork-knife", label: o.store.name },
+                { id: "home", lat: o.address.lat, lng: o.address.lng, icon: "house", label: o.address.street },
+                ...(o.courier?.location ? [{ id: "courier", lat: o.courier.location.lat, lng: o.courier.location.lng, icon: "moped" as const, label: o.courier.user.name }] : []),
               ]}
             />
           </Card>
@@ -95,7 +95,7 @@ export default function Track() {
         {o.courier && o.fulfillment === "delivery" && active ? (
           <Card style={{ marginTop: 12 }}>
             <Row>
-              <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: th.tint, alignItems: "center", justifyContent: "center" }}><Text style={{ fontSize: 24 }}>🛵</Text></View>
+              <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: th.tint, alignItems: "center", justifyContent: "center" }}><Icon name="moped" size={26} weight="duotone" color={th.primary} /></View>
               <View style={{ flex: 1 }}>
                 <T bold>{o.courier.user.name}</T>
                 <T muted size={13}>{o.courier.location ? t("order.courier") : `${t("order.courier")} · ${t("order.noLocation")}`}</T>
@@ -104,7 +104,7 @@ export default function Track() {
             <Btn
               kind="secondary"
               style={{ marginTop: 12 }}
-              title={`💬 ${t("chat.writeCourier")}${unread[o.id] ? ` · ${unread[o.id]}` : ""}`}
+              icon="chat-circle-dots" title={`${t("chat.writeCourier")}${unread[o.id] ? ` · ${unread[o.id]}` : ""}`}
               onPress={() => router.push({ pathname: "/chat/[id]", params: { id: o.id } })}
             />
           </Card>
@@ -134,14 +134,21 @@ export default function Track() {
           {o.discount ? <SumRow label={t("checkout.discount")} value={`−${money(o.discount, o.currency)}`} green /> : null}
           {o.tip ? <SumRow label={t("checkout.tip")} value={money(o.tip, o.currency)} /> : null}
           <SumRow total label={t("order.totalCash")} value={money(o.total, o.currency)} />
-          {o.address ? <Li icon="📍" title={o.address.street} sub={[o.leaveAtDoor ? t("checkout.leaveAtDoor") : "", o.comment].filter(Boolean).join(" · ") || undefined} last /> : null}
+          {o.address ? <Li icon="map-pin" title={o.address.street} sub={[o.leaveAtDoor ? t("checkout.leaveAtDoor") : "", o.comment].filter(Boolean).join(" · ") || undefined} last /> : null}
         </Card>
 
-        {o.rating ? <Card><T style={{ textAlign: "center" }}>{t("order.yourRating")}: {"⭐".repeat(o.rating.food)}</T></Card> : null}
+        {o.rating ? (
+          <Card>
+            <Row gap={4} style={{ justifyContent: "center" }}>
+              <T>{t("order.yourRating")}:</T>
+              {[1, 2, 3, 4, 5].map((i) => <Icon key={i} name="star" weight="fill" size={18} color={o.rating!.food >= i ? th.accent : th.line} />)}
+            </Row>
+          </Card>
+        ) : null}
         <View style={{ padding: 16, gap: 8 }}>
-          {o.status === "delivered" && !o.rating ? <Btn title={`⭐ ${t("order.rate")}`} onPress={() => setRateOpen(true)} /> : null}
+          {o.status === "delivered" && !o.rating ? <Btn icon="star" title={t("order.rate")} onPress={() => setRateOpen(true)} /> : null}
           {o.status === "placed" ? <Btn kind="danger" title={t("order.cancel")} onPress={() => setCancelOpen(true)} /> : null}
-          {!active ? <Btn kind="outline" title={`🔁 ${t("order.repeat")}`} onPress={() => void repeatOrder(o)} /> : null}
+          {!active ? <Btn kind="outline" icon="arrows-clockwise" title={t("order.repeat")} onPress={() => void repeatOrder(o)} /> : null}
         </View>
         {o.status === "cooking" ? <T muted size={13} style={{ textAlign: "center", paddingHorizontal: 30 }}>{t("order.cancelOnlyBefore")}</T> : null}
       </ScrollView>
@@ -153,7 +160,7 @@ export default function Track() {
           {(["changed", "long", "mistake", "other"] as const).map((r, i, a) => (
             <Li key={r} title={t(`order.reasons.${r}`)} onPress={() => cancel.mutate(t(`order.reasons.${r}`))} last={i === a.length - 1} />
           ))}
-          {cancel.error ? <Hint>{errorText(t, (cancel.error as ApiError).code)}</Hint> : null}
+          {cancel.error ? <Hint icon="warning-circle" tone="warn">{errorText(t, (cancel.error as ApiError).code)}</Hint> : null}
         </View>
       </Sheet>
       <RateSheet order={o} visible={rateOpen} onClose={() => setRateOpen(false)} onDone={refresh} />
@@ -161,10 +168,10 @@ export default function Track() {
   );
 }
 
-function HeaderBtn({ icon, onPress }: { icon: string; onPress: () => void }) {
+function HeaderBtn({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: "rgba(255,255,255,.16)", alignItems: "center", justifyContent: "center" }}>
-      <Text style={{ color: "#fff", fontSize: 18 }}>{icon}</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: "rgba(255,255,255,.16)", alignItems: "center", justifyContent: "center" }}>
+      <Icon name={icon} size={20} color="#fff" />
     </Pressable>
   );
 }
@@ -186,7 +193,7 @@ function RateSheet({ order, visible, onClose, onDone }: { order: Order; visible:
     <Row gap={8} style={{ justifyContent: "center", marginVertical: 10 }}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Pressable key={i} accessibilityLabel={`${i}`} onPress={() => set(i)}>
-          <Text style={{ fontSize: 40, color: v >= i ? th.accent : th.line }}>★</Text>
+          <Icon name="star" weight="fill" size={40} color={v >= i ? th.accent : th.line} />
         </Pressable>
       ))}
     </Row>

@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",
+    "@zarify/icons": "workspace:*",
     "@zarify/maps": "workspace:*",
     "@zarify/shared": "workspace:*",
     "leaflet": "1.9.4",

@@ -1,6 +1,6 @@
 import { formatDate } from "@zarify/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { api, type ApiError, Btn, Card, Empty, Hint, Li, Loading, PatternBg, Row, Sheet, SumRow, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
+import { api, type ApiError, Btn, Card, Empty, Hint, Icon, IconText, Li, Loading, PatternBg, Row, Sheet, SumRow, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
@@ -42,7 +42,7 @@ export default function CourierOrder() {
     return (
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom + 16 }}>
         <Empty
-          emoji={done.failed ? "📝" : "🎉"}
+          icon={done.failed ? "note-pencil" : "confetti"}
           title={done.failed ? t("courier.order.title", { n: done.n }) : t("courier.order.doneTitle")}
           text={done.failed ? t("courier.order.failedText", { n: done.n }) : t("courier.order.doneText", { n: done.n })}
           action={<Btn title={t("courier.order.toWork")} onPress={() => router.replace("/courier")} />}
@@ -54,7 +54,7 @@ export default function CourierOrder() {
   if (!o) {
     return (
       <View style={{ flex: 1, paddingTop: insets.top }}>
-        <Empty emoji="🤷" title={t("common.error")} action={<Btn kind="secondary" title={t("courier.order.toWork")} onPress={() => router.replace("/courier")} />} />
+        <Empty icon="warning-circle" title={t("common.error")} action={<Btn kind="secondary" title={t("courier.order.toWork")} onPress={() => router.replace("/courier")} />} />
       </View>
     );
   }
@@ -75,8 +75,8 @@ export default function CourierOrder() {
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
         <View style={{ padding: 16, paddingTop: insets.top + 10, borderBottomLeftRadius: 26, borderBottomRightRadius: 26, overflow: "hidden" }}>
           <PatternBg />
-          <Pressable onPress={back} style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: "rgba(255,255,255,.16)", alignItems: "center", justifyContent: "center" }}>
-            <Text style={{ color: "#fff", fontSize: 18 }}>{rtl ? "›" : "‹"}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={t("common.back")} onPress={back} style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: "rgba(255,255,255,.16)", alignItems: "center", justifyContent: "center" }}>
+            <Icon name="caret-left" size={20} color="#fff" />
           </Pressable>
           <Text style={{ color: "#fff", fontSize: 26, fontWeight: "800", marginTop: 12, textAlign: rtl ? "right" : "left" }}>{t("courier.order.title", { n: num(o.number) })}</Text>
           <Row gap={5} style={{ marginTop: 14 }}>
@@ -99,15 +99,15 @@ export default function CourierOrder() {
             fit
             center={toCustomer && a ? { lat: a.lat, lng: a.lng } : { lat: o.store.lat, lng: o.store.lng }}
             markers={[
-              { id: "store", lat: o.store.lat, lng: o.store.lng, emoji: "🍽️", label: o.store.name },
-              ...(a ? [{ id: "home", lat: a.lat, lng: a.lng, emoji: "🏠", label: a.street }] : []),
-              ...(me.data?.lat != null && me.data.lng != null ? [{ id: "me", lat: me.data.lat, lng: me.data.lng, emoji: "🛵", label: t("courier.order.you") }] : []),
+              { id: "store", lat: o.store.lat, lng: o.store.lng, icon: "fork-knife", label: o.store.name },
+              ...(a ? [{ id: "home", lat: a.lat, lng: a.lng, icon: "house" as const, label: a.street }] : []),
+              ...(me.data?.lat != null && me.data.lng != null ? [{ id: "me", lat: me.data.lat, lng: me.data.lng, icon: "moped" as const, label: t("courier.order.you") }] : []),
             ]}
             line={a ? [{ lat: o.store.lat, lng: o.store.lng }, { lat: a.lat, lng: a.lng }] : undefined}
           />
         </Card>
 
-        {act.error ? <Hint style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (act.error as ApiError).code)}</Hint> : null}
+        {act.error ? <Hint icon="warning-circle" tone="warn" style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (act.error as ApiError).code)}</Hint> : null}
 
         {!toCustomer ? (
           <>
@@ -116,25 +116,25 @@ export default function CourierOrder() {
               <T bold size={19} style={{ marginTop: 2 }}>{o.store.name}</T>
               <T muted>{tr(o.store.address)}</T>
               <Row gap={8} style={{ marginTop: 12 }}>
-                <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} title={`🧭 ${t("courier.common.route")}`} onPress={() => openMap(o.store.lat, o.store.lng)} />
+                <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} icon="navigation-arrow" title={t("courier.common.route")} onPress={() => openMap(o.store.lat, o.store.lng)} />
                 <Btn
                   kind="secondary"
                   style={{ flex: 1, paddingVertical: 12 }}
-                  title={`💬 ${t("chat.customer")}${unread[o.id] ? ` · ${unread[o.id]}` : ""}`}
+                  icon="chat-circle-dots" title={`${t("chat.customer")}${unread[o.id] ? ` · ${unread[o.id]}` : ""}`}
                   onPress={() => router.push({ pathname: "/chat/[id]", params: { id: o.id } })}
                 />
               </Row>
               <View style={{ marginTop: 12, padding: 12, borderRadius: 14, backgroundColor: o.status === "ready" ? "#E6F6EC" : th.newOrderBg }}>
-                <T bold style={{ color: o.status === "ready" ? "#1F7A3A" : th.newOrderText }}>
-                  {o.status === "ready" ? `✅ ${t("courier.order.ready")}` : `👨‍🍳 ${t("courier.order.cooking")}`}
-                </T>
+                <IconText icon={o.status === "ready" ? "check-circle" : "chef-hat"} bold color={o.status === "ready" ? "#1F7A3A" : th.newOrderText}>
+                  {o.status === "ready" ? t("courier.order.ready") : t("courier.order.cooking")}
+                </IconText>
                 {o.courierArrivedAt ? <T muted size={13}>{t("courier.order.arrivedAt", { time: time(o.courierArrivedAt) })}</T> : null}
               </View>
             </Card>
             <Items o={o} />
             <View style={{ padding: 16, gap: 8 }}>
-              {!o.courierArrivedAt ? <Btn kind="secondary" title={`📍 ${t("courier.order.arrived")}`} loading={busy("arrived")} onPress={() => act.mutate({ step: "arrived" })} /> : null}
-              <Btn title={`📦 ${t("courier.order.pickedUp")}`} disabled={o.status !== "ready"} loading={busy("pickup")} onPress={() => act.mutate({ step: "pickup" })} />
+              {!o.courierArrivedAt ? <Btn kind="secondary" icon="map-pin" title={t("courier.order.arrived")} loading={busy("arrived")} onPress={() => act.mutate({ step: "arrived" })} /> : null}
+              <Btn icon="package" title={t("courier.order.pickedUp")} disabled={o.status !== "ready"} loading={busy("pickup")} onPress={() => act.mutate({ step: "pickup" })} />
               {o.status !== "ready" && !o.courierArrivedAt ? <T muted size={13} style={{ textAlign: "center" }}>{t("courier.order.waitHint")}</T> : null}
             </View>
           </>
@@ -143,25 +143,25 @@ export default function CourierOrder() {
             <Card style={{ marginTop: 12 }}>
               <T muted size={13}>{t("courier.order.customer")}</T>
               <T bold size={19} style={{ marginTop: 2 }}>{o.customer?.name || o.customer?.phone}</T>
-              {a ? <T style={{ marginTop: 6 }}>📍 {a.street}</T> : null}
+              {a ? <IconText icon="map-pin" style={{ marginTop: 6 }}>{a.street}</IconText> : null}
               {details ? <T muted>{details}</T> : null}
-              {o.leaveAtDoor ? <T style={{ marginTop: 6 }}>🚪 {t("courier.order.leaveAtDoor")}</T> : null}
-              {o.comment || a?.comment ? <T style={{ marginTop: 6 }}>💬 {[a?.comment, o.comment].filter(Boolean).join(" · ")}</T> : null}
+              {o.leaveAtDoor ? <IconText icon="door-open" style={{ marginTop: 6 }}>{t("courier.order.leaveAtDoor")}</IconText> : null}
+              {o.comment || a?.comment ? <IconText icon="chat-circle-dots" style={{ marginTop: 6 }}>{[a?.comment, o.comment].filter(Boolean).join(" · ")}</IconText> : null}
               <Row gap={8} style={{ marginTop: 12 }}>
-                {o.customer?.phone ? <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} title={`📞 ${t("courier.common.call")}`} onPress={() => call(o.customer!.phone)} /> : null}
-                {a ? <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} title={`🧭 ${t("courier.common.route")}`} onPress={() => openMap(a.lat, a.lng)} /> : null}
+                {o.customer?.phone ? <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} icon="phone" title={t("courier.common.call")} onPress={() => call(o.customer!.phone)} /> : null}
+                {a ? <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} icon="navigation-arrow" title={t("courier.common.route")} onPress={() => openMap(a.lat, a.lng)} /> : null}
               </Row>
               <Btn
                 kind="secondary"
                 style={{ marginTop: 8, paddingVertical: 12 }}
-                title={`💬 ${t("chat.writeCustomer")}${unread[o.id] ? ` · ${unread[o.id]}` : ""}`}
+                icon="chat-circle-dots" title={`${t("chat.writeCustomer")}${unread[o.id] ? ` · ${unread[o.id]}` : ""}`}
                 onPress={() => router.push({ pathname: "/chat/[id]", params: { id: o.id } })}
               />
             </Card>
             {cash ? (
               <Card>
                 <Row style={{ justifyContent: "space-between" }}>
-                  <T bold size={17}>💵 {t("courier.order.collect")}</T>
+                  <IconText icon="money" bold size={17}>{t("courier.order.collect")}</IconText>
                   <T bold size={22} style={{ color: th.primary }}>{money(o.total, o.currency)}</T>
                 </Row>
                 {o.tip ? <T muted size={13}>{t("courier.order.tipIncluded", { amount: money(o.tip, o.currency) })}</T> : null}
@@ -174,7 +174,7 @@ export default function CourierOrder() {
             ) : null}
             <Items o={o} />
             <View style={{ padding: 16, gap: 8 }}>
-              <Btn title={`✅ ${t("courier.order.delivered")}`} onPress={() => setSheet("confirm")} />
+              <Btn icon="check-circle" title={t("courier.order.delivered")} onPress={() => setSheet("confirm")} />
               <Btn kind="danger" title={t("courier.order.problem")} onPress={() => setSheet("fail")} />
             </View>
           </>

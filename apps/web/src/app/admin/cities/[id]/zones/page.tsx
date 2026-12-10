@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Icon } from "@zarify/icons/web";
 import type { LocalizedText, Tariff } from "@zarify/shared";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -59,7 +60,7 @@ export default function ZonesPage() {
         .map((z, i) => ({ id: z.id, points: z.polygon, color: COLORS[i % COLORS.length], label: loc(z.name), muted: !z.active })),
     [list, editing, loc],
   );
-  const markers = useMemo(() => (stores.data?.stores ?? []).map((s) => ({ id: s.id, lat: s.lat, lng: s.lng, emoji: "🍽️", label: s.name, faded: true })), [stores.data]);
+  const markers = useMemo(() => (stores.data?.stores ?? []).map((s) => ({ id: s.id, lat: s.lat, lng: s.lng, icon: "fork-knife" as const, label: s.name, faded: true })), [stores.data]);
   const open = (z: Zone | "new") => {
     setEditing(z);
     setPoints(z === "new" ? [] : z.polygon);
@@ -72,7 +73,7 @@ export default function ZonesPage() {
       <div className="page-head">
         <div>
           <p className="small">
-            <Link href="/admin/cities">← {t("cities.title")}</Link>
+            <Link href="/admin/cities" className="with-icon"><Icon name="arrow-left" />{t("cities.title")}</Link>
           </p>
           <h1>{t("zones.title", { city: loc(city.name) })}</h1>
         </div>
@@ -101,10 +102,10 @@ export default function ZonesPage() {
                     <Switch label={`${loc(z.name)}: ${t("zones.active")}`} checked={z.active} disabled={patch.isPending} onChange={() => patch.mutate({ zone: z, body: { active: !z.active } })} />
                     <span className="row">
                       <button type="button" className="icon-btn" aria-label={t("zones.up")} disabled={i === 0} onClick={() => void move(i, -1)}>
-                        ↑
+                        <Icon name="arrow-up" />
                       </button>
                       <button type="button" className="icon-btn" aria-label={t("zones.down")} disabled={i === list.length - 1} onClick={() => void move(i, 1)}>
-                        ↓
+                        <Icon name="arrow-down" />
                       </button>
                     </span>
                     <Button variant="secondary" onClick={() => open(z)}>

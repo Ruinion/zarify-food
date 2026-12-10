@@ -2,9 +2,9 @@ import { COLORS, formatMoney, intlTag, isRtl, type CurrencyCode, type Locale, RA
 import { createContext, type ReactNode, useContext, useMemo } from "react";
 
 /** Texts the shared components show, in the app's language (the kit has no dictionary of its own). */
-export type KitLabels = { close: string };
+export type KitLabels = { close: string; back: string };
 type KitValue = { theme: ThemeName; locale: Locale; labels: KitLabels };
-const KitContext = createContext<KitValue>({ theme: "registan", locale: "ru", labels: { close: "×" } });
+const KitContext = createContext<KitValue>({ theme: "registan", locale: "ru", labels: { close: "Close", back: "Back" } });
 
 /** Each app passes its current theme, language and the kit's texts; the shared components read them from here. */
 export function KitProvider({ theme, locale, labels, children }: KitValue & { children: ReactNode }) {

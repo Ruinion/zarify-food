@@ -40,6 +40,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .side a { color: #fff; opacity: .82; padding: 9px 12px; border-radius: 10px; display: flex; justify-content: space-between; gap: 8px; }
 .side a:hover { opacity: 1; background: rgba(255,255,255,.08); text-decoration: none; }
 .side a[aria-current="page"] { opacity: 1; background: rgba(255,255,255,.16); font-weight: 600; }
+.side .nav-label { display: inline-flex; align-items: center; gap: 10px; }
 .side .count { background: var(--accent); color: #1b1f1d; border-radius: 999px; padding: 0 7px; font-size: 12px; font-weight: 700; }
 .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 0 12px; font-size: 13px; }
 .side-foot select { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 8px; padding: 6px; }
@@ -241,3 +242,13 @@ label.btn { display: inline-flex; align-items: center; white-space: nowrap; curs
 .zone-list li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .zone-list li:last-child { border-bottom: 0; }
 .swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+
+/* ---- icons (Phosphor, @zarify/icons/web) ---- */
+.icon { display: inline-block; flex-shrink: 0; vertical-align: -0.2em; }
+[dir="rtl"] .icon-flip { transform: scaleX(-1); }
+.with-icon { display: inline-flex; align-items: center; gap: 6px; }
+.status-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: var(--muted); margin-top: 6px; }
+.status-dot.good { background: #16a34a; }
+.status-dot.warn { background: #d97706; }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.legend .icon { color: var(--primary-dark); margin-inline-end: 4px; }

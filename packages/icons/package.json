@@ -1,0 +1,41 @@
+{
+  "name": "@zarify/icons",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The apps' icons: Phosphor (MIT) glyphs as path data, with renderers for React Native, React DOM and plain DOM (map markers). Source-only; bundled by each app.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./native": "./src/native.tsx",
+    "./web": "./src/web.tsx",
+    "./dom": "./src/dom.ts"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-native": "*",
+    "react-native-svg": "*"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    },
+    "react-native-svg": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@phosphor-icons/core": "2.1.1",
+    "@types/react": "~19.3.0",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-svg": "15.16.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.0"
+  }
+}

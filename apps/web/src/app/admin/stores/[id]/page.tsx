@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { Icon } from "@zarify/icons/web";
 import type { CurrencyCode } from "@zarify/shared";
 import { BalanceCell } from "@/components/balance";
 import { ProfileDialog } from "@/components/store-forms";
@@ -77,10 +78,10 @@ function Profile({ store }: { store: AdminStore }) {
             {store.slug} · {num(store.lat)}, {num(store.lng)}
           </span>
           <span className="row wrap gap-8 small">
-            {store.halal && <span>☪ {store.halalCertUntil ? t("stores.halalUntil", { date: store.halalCertUntil.slice(0, 10) }) : t("stores.halal")}</span>}
-            {store.freeDelivery && <span>🚚 {t("stores.freeDelivery")}</span>}
+            {store.halal && <span className="with-icon"><Icon name="seal-check" />{store.halalCertUntil ? t("stores.halalUntil", { date: store.halalCertUntil.slice(0, 10) }) : t("stores.halal")}</span>}
+            {store.freeDelivery && <span className="with-icon"><Icon name="truck" />{t("stores.freeDelivery")}</span>}
             {store.discountPercent > 0 && <span>−{num(store.discountPercent)}%</span>}
-            {store.promoText && <span>🎁 {loc(store.promoText)}</span>}
+            {store.promoText && <span className="with-icon"><Icon name="gift" />{loc(store.promoText)}</span>}
           </span>
         </div>
       </div>
@@ -384,8 +385,8 @@ function Ledger({ store }: { store: AdminStore }) {
                     <td>
                       {t(`reasons.${l.reason}`)}
                       {l.order && <span className="muted small"> · № {num(l.order.number)}</span>}
-                      <div className="small muted">
-                        {t(`parties.${l.fromParty}`)} → {t(`parties.${l.toParty}`)}
+                      <div className="small muted with-icon">
+                        {t(`parties.${l.fromParty}`)} <Icon name="arrow-right" /> {t(`parties.${l.toParty}`)}
                       </div>
                     </td>
                     <td className={`end num ${sign < 0 ? "danger" : sign > 0 ? "good" : "muted"}`}>

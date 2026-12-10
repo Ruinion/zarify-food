@@ -1,4 +1,4 @@
-import { T, useTheme } from "@zarify/app-kit";
+import { IconText, useTheme } from "@zarify/app-kit";
 import { createAudioPlayer, setAudioModeAsync } from "expo-audio";
 import { Redirect, Stack } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -49,7 +49,7 @@ function NewOrderAlert({ storeId }: { storeId: string }) {
   if (!show) return null;
   return (
     <View pointerEvents="none" style={{ position: "absolute", top: insets.top + 8, start: 16, end: 16, backgroundColor: th.accent, borderRadius: 16, padding: 14, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 12, elevation: 6 }}>
-      <T bold size={17} style={{ color: "#fff", textAlign: "center" }}>🔔 {t("partner.orders.tabs.new")} · {count}</T>
+      <IconText icon="bell" bold size={17} color="#fff" style={{ justifyContent: "center" }}>{t("partner.orders.tabs.new")} · {count}</IconText>
     </View>
   );
 }

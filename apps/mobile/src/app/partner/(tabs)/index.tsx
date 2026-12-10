@@ -1,6 +1,6 @@
 import { formatDate, pollMs } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, type ApiError, Btn, Card, Empty, Hint, Li, Loading, PatternBg, Row, Sheet, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
+import { api, type ApiError, Btn, Card, Empty, Hint, Icon, type IconName, IconText, Li, Loading, PatternBg, Row, Sheet, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -32,7 +32,7 @@ export default function PartnerOrders() {
   });
 
   if (isLoading) return <Loading />;
-  if (!store) return <View style={{ flex: 1, paddingTop: insets.top }}><Empty emoji="🏪" title={t("partner.stores.none")} text={t("partner.stores.noneHint")} /></View>;
+  if (!store) return <View style={{ flex: 1, paddingTop: insets.top }}><Empty icon="storefront" title={t("partner.stores.none")} text={t("partner.stores.noneHint")} /></View>;
 
   const isOpen = summary.data?.isOpen ?? store.isOpen;
   const counts = summary.data?.counts;
@@ -76,17 +76,17 @@ export default function PartnerOrders() {
               })}
             </Row>
           </View>
-          {!isOpen ? <Hint style={{ margin: 16, marginBottom: 0 }}>🔒 {t("partner.orders.closedHint")}</Hint> : null}
+          {!isOpen ? <Hint icon="lock" style={{ margin: 16, marginBottom: 0 }}>{t("partner.orders.closedHint")}</Hint> : null}
           {tab === "scheduled" ? (
             <View style={{ margin: 16, marginBottom: 0, gap: 10 }}>
-              <Btn kind="secondary" title={`← ${t("partner.orders.back")}`} onPress={() => setTab("new")} />
-              <Hint>⏰ {t("partner.orders.preordersHint")}</Hint>
+              <Btn kind="secondary" icon="arrow-left" title={t("partner.orders.back")} onPress={() => setTab("new")} />
+              <Hint icon="alarm">{t("partner.orders.preordersHint")}</Hint>
             </View>
           ) : counts?.scheduled ? (
-            <Btn kind="outline" style={{ margin: 16, marginBottom: 0 }} title={`⏰ ${t("partner.orders.preorders", { n: num(counts.scheduled) })}`} onPress={() => setTab("scheduled")} />
+            <Btn kind="outline" style={{ margin: 16, marginBottom: 0 }} icon="alarm" title={t("partner.orders.preorders", { n: num(counts.scheduled) })} onPress={() => setTab("scheduled")} />
           ) : null}
           {orders.isLoading ? <Loading /> : null}
-          {orders.data?.length === 0 ? <Empty emoji={tab === "new" ? "🔔" : "📭"} title={t("partner.orders.empty")} /> : null}
+          {orders.data?.length === 0 ? <Empty icon={tab === "new" ? "bell" : "tray"} title={t("partner.orders.empty")} /> : null}
         </>
       }
       renderItem={({ item }) => <OrderCard o={item} store={store} />}
@@ -131,13 +131,13 @@ function OrderCard({ o, store }: { o: PartnerOrder; store: PartnerStore }) {
         </View>
         <View style={{ alignItems: "flex-end" }}>
           <T bold size={18}>{money(o.subtotal, o.currency)}</T>
-          <T muted size={13}>{o.payment === "cash" ? `💵 ${t("partner.orders.cash")}` : `💳 ${t("partner.orders.card")}`}</T>
+          <IconText icon={o.payment === "cash" ? "money" : "credit-card"} muted size={13}>{o.payment === "cash" ? t("partner.orders.cash") : t("partner.orders.card")}</IconText>
         </View>
       </Row>
       <Row gap={6} style={{ marginTop: 8, flexWrap: "wrap" }}>
-        <Tag text={pickup ? `🚶 ${t("partner.orders.pickup")}` : own ? `🛵 ${t("partner.orders.ownDelivery")}` : `🛵 ${t("partner.orders.delivery")}`} />
-        {o.scheduledFor ? <Tag text={`⏰ ${t("partner.orders.scheduled", { time: time(o.scheduledFor) })}`} strong /> : null}
-        {o.releaseAt ? <Tag text={`↪ ${t("partner.orders.releaseAt", { time: time(o.releaseAt) })}`} /> : null}
+        <Tag icon={pickup ? "person-simple-walk" : "moped"} text={pickup ? t("partner.orders.pickup") : own ? t("partner.orders.ownDelivery") : t("partner.orders.delivery")} />
+        {o.scheduledFor ? <Tag icon="alarm" text={t("partner.orders.scheduled", { time: time(o.scheduledFor) })} strong /> : null}
+        {o.releaseAt ? <Tag icon="clock-countdown" text={t("partner.orders.releaseAt", { time: time(o.releaseAt) })} /> : null}
         {o.status in STATUS_TAGS ? <Tag text={t(`partner.orders.statuses.${o.status}`)} /> : null}
       </Row>
       <View style={{ marginTop: 10, gap: 2 }}>
@@ -148,20 +148,20 @@ function OrderCard({ o, store }: { o: PartnerOrder; store: PartnerStore }) {
           </Row>
         ))}
       </View>
-      {o.comment ? <T style={{ marginTop: 8 }}>💬 {o.comment}</T> : null}
+      {o.comment ? <IconText icon="chat-circle-dots" style={{ marginTop: 8 }}>{o.comment}</IconText> : null}
       {o.cancelReason ? <T muted style={{ marginTop: 8 }}>— {o.cancelReason}</T> : null}
       {pickup && o.status !== "delivered" ? (
-        <Li icon="👤" title={o.customer.name || o.customer.phone} sub={o.customer.phone} right={<Btn kind="secondary" title="📞" style={{ paddingVertical: 8 }} onPress={() => call(o.customer.phone)} />} last />
+        <Li icon="user" title={o.customer.name || o.customer.phone} sub={o.customer.phone} right={<Btn kind="secondary" icon="phone" label={t("courier.common.call")} style={{ paddingVertical: 8 }} onPress={() => call(o.customer.phone)} />} last />
       ) : null}
       {o.fulfillment === "delivery" && (o.status === "cooking" || o.status === "ready") ? (
         <View style={{ marginTop: 10, padding: 10, borderRadius: 12, backgroundColor: th.background }}>
-          <T size={14}>
-            🛵 {!o.courier ? t("partner.orders.courierWaiting") : o.courierArrivedAt ? t("partner.orders.courierArrived", { name: courierName }) : t("partner.orders.courierOnWay", { name: courierName })}
-          </T>
+          <IconText icon="moped" size={14}>
+            {!o.courier ? t("partner.orders.courierWaiting") : o.courierArrivedAt ? t("partner.orders.courierArrived", { name: courierName }) : t("partner.orders.courierOnWay", { name: courierName })}
+          </IconText>
         </View>
       ) : null}
 
-      {act.error ? <Hint style={{ marginTop: 10 }}>{errorText(t, (act.error as ApiError).code)}</Hint> : null}
+      {act.error ? <Hint icon="warning-circle" tone="warn" style={{ marginTop: 10 }}>{errorText(t, (act.error as ApiError).code)}</Hint> : null}
 
       {o.status === "placed" ? (
         <Row gap={8} style={{ marginTop: 12 }}>
@@ -171,7 +171,7 @@ function OrderCard({ o, store }: { o: PartnerOrder; store: PartnerStore }) {
       ) : null}
       {o.status === "cooking" ? (
         <View style={{ marginTop: 12, gap: 8 }}>
-          {own ? <Btn kind="secondary" title={o.courier ? `🔁 ${t("partner.orders.reassign", { name: courierName })}` : `🛵 ${t("partner.orders.assign")}`} onPress={() => setSheet("assign")} /> : null}
+          {own ? <Btn kind="secondary" icon={o.courier ? "arrows-clockwise" : "moped"} title={o.courier ? t("partner.orders.reassign", { name: courierName }) : t("partner.orders.assign")} onPress={() => setSheet("assign")} /> : null}
           <Btn
             title={pickup ? t("partner.orders.readyPickup") : own ? t("partner.orders.readyOwn") : t("partner.orders.ready")}
             loading={busy("ready")}
@@ -182,8 +182,8 @@ function OrderCard({ o, store }: { o: PartnerOrder; store: PartnerStore }) {
           </Pressable>
         </View>
       ) : null}
-      {o.status === "ready" && pickup ? <Btn title={`✅ ${t("partner.orders.handover")}`} style={{ marginTop: 12 }} loading={busy("handover")} onPress={() => act.mutate({ path: "handover" })} /> : null}
-      {o.status === "ready" && own && !o.courier ? <Btn kind="secondary" title={`🛵 ${t("partner.orders.assign")}`} style={{ marginTop: 12 }} onPress={() => setSheet("assign")} /> : null}
+      {o.status === "ready" && pickup ? <Btn icon="check-circle" title={t("partner.orders.handover")} style={{ marginTop: 12 }} loading={busy("handover")} onPress={() => act.mutate({ path: "handover" })} /> : null}
+      {o.status === "ready" && own && !o.courier ? <Btn kind="secondary" icon="moped" title={t("partner.orders.assign")} style={{ marginTop: 12 }} onPress={() => setSheet("assign")} /> : null}
 
       <Sheet visible={sheet === "reject" || sheet === "cancel"} onClose={() => setSheet(null)}>
         <View style={{ paddingHorizontal: 18, paddingBottom: 12 }}>
@@ -201,14 +201,15 @@ function OrderCard({ o, store }: { o: PartnerOrder; store: PartnerStore }) {
           {couriers.data?.map((c, i, all) => (
             <Li
               key={c.userId}
-              icon={c.online ? "🟢" : "⚪"}
+              icon="moped"
+              iconColor={c.online ? "#16A34A" : th.muted}
               title={c.user.name || c.user.phone}
               sub={`${c.online ? t("partner.orders.online") : t("partner.orders.offline")} · ${t("partner.orders.cashOnHand", { amount: money(c.openCash, o.currency) })}`}
               last={i === all.length - 1}
               onPress={() => act.mutate({ path: "assign", body: { courierId: c.userId } })}
             />
           ))}
-          {act.error && sheet === "assign" ? <Hint>{errorText(t, (act.error as ApiError).code)}</Hint> : null}
+          {act.error && sheet === "assign" ? <Hint icon="warning-circle" tone="warn">{errorText(t, (act.error as ApiError).code)}</Hint> : null}
         </View>
       </Sheet>
     </Card>
@@ -218,10 +219,11 @@ function OrderCard({ o, store }: { o: PartnerOrder; store: PartnerStore }) {
 /** Final statuses shown as a tag in the history tab. */
 const STATUS_TAGS = { picked_up: 1, delivered: 1, failed_delivery: 1, rejected: 1, cancelled: 1 };
 
-function Tag({ text, strong }: { text: string; strong?: boolean }) {
+function Tag({ text, icon, strong }: { text: string; icon?: IconName; strong?: boolean }) {
   const th = useTheme();
   return (
-    <View style={{ backgroundColor: strong ? th.newOrderBg : th.background, borderRadius: 10, paddingVertical: 4, paddingHorizontal: 9 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: strong ? th.newOrderBg : th.background, borderRadius: 10, paddingVertical: 4, paddingHorizontal: 9 }}>
+      {icon ? <Icon name={icon} size={14} color={strong ? th.newOrderText : th.muted} /> : null}
       <T size={13} style={strong ? { color: th.newOrderText, fontWeight: "700" } : undefined}>{text}</T>
     </View>
   );

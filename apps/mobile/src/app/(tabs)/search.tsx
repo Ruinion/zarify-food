@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, type StoreCard as StoreCardT } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useSettings } from "../../lib/state";
-import { Chip, Empty, Loading, T, useTheme } from "@zarify/app-kit";
+import { Chip, Empty, Icon, Loading, T, useTheme } from "@zarify/app-kit";
 import { StoreCard } from "../../ui/parts";
 
 /** Brand names are the same in every language. */
@@ -28,7 +28,7 @@ export default function Search() {
     <View style={{ flex: 1 }}>
       <View style={{ backgroundColor: th.card, paddingHorizontal: 14, paddingBottom: 10, paddingTop: insets.top + 10, borderBottomWidth: 1, borderBottomColor: th.line }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: th.background, borderRadius: 14, paddingHorizontal: 14 }}>
-          <T>🔍</T>
+          <Icon name="magnifying-glass" size={20} color={th.muted} />
           <TextInput
             value={q}
             onChangeText={setQ}
@@ -55,7 +55,7 @@ export default function Search() {
             {res.data.map((s) => <StoreCard key={s.id} s={s} />)}
           </>
         ) : (
-          <Empty emoji="🤷" title={t("search.empty")} />
+          <Empty icon="smiley-meh" title={t("search.empty")} />
         )}
       </ScrollView>
     </View>

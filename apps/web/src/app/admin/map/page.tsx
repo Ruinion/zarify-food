@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@zarify/icons/web";
 import { DEFAULT_MAP_CONFIG, pollMs, type OrderStatus } from "@zarify/shared";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
@@ -42,15 +43,15 @@ export default function MapPage() {
     if (!d) return { markers: [], lines: [] };
     const stores = new Map(d.stores.map((s) => [s.id, s]));
     const markers: MapMarker[] = [
-      ...d.stores.map((s) => ({ id: `s${s.id}`, lat: s.lat, lng: s.lng, emoji: "🍽️", label: s.isOpen ? s.name : `${s.name} · ${t("map.closed")}`, faded: !s.isOpen })),
+      ...d.stores.map((s) => ({ id: `s${s.id}`, lat: s.lat, lng: s.lng, icon: "fork-knife" as const, label: s.isOpen ? s.name : `${s.name} · ${t("map.closed")}`, faded: !s.isOpen })),
       ...d.orders.flatMap((o) =>
-        o.address ? [{ id: `o${o.id}`, lat: o.address.lat, lng: o.address.lng, emoji: "🏠", label: `№${o.number} · ${o.address.street}`, ring: o.courierId ? undefined : ("bad" as const), z: 100 }] : [],
+        o.address ? [{ id: `o${o.id}`, lat: o.address.lat, lng: o.address.lng, icon: "house" as const, label: `№${o.number} · ${o.address.street}`, ring: o.courierId ? undefined : ("bad" as const), z: 100 }] : [],
       ),
       ...d.couriers.map((c) => ({
         id: `c${c.userId}`,
         lat: c.lat,
         lng: c.lng,
-        emoji: "🛵",
+        icon: "moped" as const,
         label: `${c.user.name || c.user.phone}${c.orderNumber ? ` · №${c.orderNumber}` : ` · ${t("map.free")}`}`,
         ring: c.orderNumber ? ("warn" as const) : ("good" as const),
         faded: stale(c.locationAt),
@@ -95,7 +96,7 @@ export default function MapPage() {
                   {d.couriers.map((c) => (
                     <li key={c.userId}>
                       <button type="button" onClick={() => setFocus({ lat: c.lat, lng: c.lng })}>
-                        <span>{c.orderNumber ? "🟠" : "🟢"}</span>
+                        <span className={`status-dot ${c.orderNumber ? "warn" : "good"}`} aria-hidden />
                         <span className="grow">
                           {c.user.name || <span className="ltr">{c.user.phone}</span>}
                           <span className="small muted" style={{ display: "block" }}>
@@ -135,7 +136,15 @@ export default function MapPage() {
                 <Link href="/admin/orders">{t("map.allOrders", { n: num(d.orders.length) })}</Link>
               </p>
             </section>
-            <p className="muted small">{t("map.legend")}</p>
+            <ul className="legend muted small">
+              <li>
+                <Icon name="moped" /> {t("map.legend.couriers")}
+              </li>
+              <li>
+                <Icon name="house" /> {t("map.legend.orders")}
+              </li>
+              <li>{t("map.legend.refresh")}</li>
+            </ul>
           </aside>
         </div>
       )}

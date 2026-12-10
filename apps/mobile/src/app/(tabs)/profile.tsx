@@ -7,7 +7,7 @@ import { useT } from "../../lib/i18n";
 import { SupportBadge } from "../../ui/chat";
 import { useAuth, useSettings } from "../../lib/state";
 import { LanguageSheet, ThemeSheet } from "../../ui/settings";
-import { Btn, Card, Li, PatternBg, Row } from "@zarify/app-kit";
+import { Btn, Card, Icon, Li, PatternBg, Row } from "@zarify/app-kit";
 
 export default function Profile() {
   const { t, start } = useT();
@@ -23,7 +23,7 @@ export default function Profile() {
           <PatternBg />
           <Row>
             <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: "rgba(255,255,255,.18)", alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ fontSize: 24 }}>{token ? "👤" : "🔑"}</Text>
+              <Icon name={token ? "user" : "key"} size={26} color="#fff" />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ color: "#fff", fontSize: 20, fontWeight: "700", textAlign: start }}>{token ? user?.name || user?.phone : t("profile.guest")}</Text>
@@ -34,27 +34,27 @@ export default function Profile() {
         </View>
 
         <Card style={{ marginTop: 12 }}>
-          <Li icon="🧾" title={t("profile.orders")} onPress={() => router.navigate("/orders")} />
-          <Li icon="♥" title={t("favorites.title")} onPress={() => router.push(token ? "/favorites" : "/login")} />
-          <Li icon="📍" title={t("profile.addresses")} onPress={() => router.push("/address")} />
-          <Li icon="💵" title={t("profile.payment")} sub={t("profile.paymentValue")} last />
+          <Li icon="receipt" title={t("profile.orders")} onPress={() => router.navigate("/orders")} />
+          <Li icon="heart" title={t("favorites.title")} onPress={() => router.push(token ? "/favorites" : "/login")} />
+          <Li icon="map-pin" title={t("profile.addresses")} onPress={() => router.push("/address")} />
+          <Li icon="money" title={t("profile.payment")} sub={t("profile.paymentValue")} last />
         </Card>
         <Card>
-          <Li icon="🌐" title={t("profile.language")} sub={LOCALE_NAMES[locale]} onPress={() => setSheet("lang")} />
-          <Li icon="🎨" title={t("profile.theme")} sub={t(`profile.themes.${theme}`)} onPress={() => setSheet("theme")} last />
+          <Li icon="globe" title={t("profile.language")} sub={LOCALE_NAMES[locale]} onPress={() => setSheet("lang")} />
+          <Li icon="palette" title={t("profile.theme")} sub={t(`profile.themes.${theme}`)} onPress={() => setSheet("theme")} last />
         </Card>
         <Card>
-          <Li icon="🛟" title={t("support.entry")} right={<SupportBadge />} onPress={() => router.push("/support")} last />
+          <Li icon="lifebuoy" title={t("support.entry")} right={<SupportBadge />} onPress={() => router.push("/support")} last />
         </Card>
         {!user || user.role === "customer" ? (
           <Card>
-            <Li icon="🛵" title={t("apply.entry")} sub={t("apply.entrySub")} onPress={() => router.push(user ? "/courier-apply" : "/login")} last />
+            <Li icon="moped" title={t("apply.entry")} sub={t("apply.entrySub")} onPress={() => router.push(user ? "/courier-apply" : "/login")} last />
           </Card>
         ) : null}
         {user?.role === "courier" || user?.role === "store_staff" ? (
           <Card>
             <Li
-              icon={user.role === "courier" ? "🛵" : "🏪"}
+              icon={user.role === "courier" ? "moped" : "storefront"}
               title={t(user.role === "courier" ? "profile.courierMode" : "profile.partnerMode")}
               onPress={() => { setCustomerMode(false); router.replace(user.role === "courier" ? "/courier" : "/partner"); }}
               last

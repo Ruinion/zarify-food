@@ -7,7 +7,7 @@ import { api, ApiError, type Order, type OrderInput, type Quote, type StoreDetai
 import { distanceKm, etaWindow } from "../lib/geo";
 import { errorText, useT } from "../lib/i18n";
 import { useCart, useSettings } from "../lib/state";
-import { Bar, Btn, Card, Hint, Li, Loading, Opt, Row, Sheet, SumRow, T, useMoney, useTheme } from "@zarify/app-kit";
+import { Bar, Btn, Card, Hint, Icon, Li, Loading, Opt, Row, Sheet, SumRow, T, useMoney, useTheme } from "@zarify/app-kit";
 import { CURRENCIES } from "@zarify/shared";
 
 type Mode = "delivery" | "pickup";
@@ -100,21 +100,21 @@ export default function Checkout() {
       <ScrollView contentContainerStyle={{ paddingVertical: 6 }} keyboardShouldPersistTaps="handled">
         <Card>
           <Row gap={8}>
-            <Opt style={{ flex: 1 }} label={`🛵 ${t("checkout.delivery")}`} on={mode === "delivery"} onPress={() => setMode("delivery")} />
-            <Opt style={{ flex: 1 }} label={`🏃 ${t("checkout.pickup")}`} on={mode === "pickup"} onPress={() => setMode("pickup")} />
+            <Opt style={{ flex: 1 }} icon="moped" label={t("checkout.delivery")} on={mode === "delivery"} onPress={() => setMode("delivery")} />
+            <Opt style={{ flex: 1 }} icon="person-simple-walk" label={t("checkout.pickup")} on={mode === "pickup"} onPress={() => setMode("pickup")} />
           </Row>
           {mode === "delivery" ? (
             <>
               <Li
-                icon="📍"
+                icon="map-pin"
                 title={<T bold>{address?.street ?? t("home.chooseAddress")}</T>}
                 sub={address ? [address.entrance && `${t("address.entrance")} ${address.entrance}`, address.floor && `${t("address.floor")} ${address.floor}`, address.flat && `${t("address.flat")} ${address.flat}`].filter(Boolean).join(", ") || t("checkout.addressDetails") : undefined}
                 onPress={() => router.push("/address")}
               />
-              <Li icon="🚪" title={t("checkout.leaveAtDoor")} sub={t("checkout.leaveAtDoorHint")} onPress={() => setLeaveAtDoor(!leaveAtDoor)} last right={<Toggle on={leaveAtDoor} />} />
+              <Li icon="door-open" title={t("checkout.leaveAtDoor")} sub={t("checkout.leaveAtDoorHint")} onPress={() => setLeaveAtDoor(!leaveAtDoor)} last right={<Toggle on={leaveAtDoor} />} />
             </>
           ) : (
-            <Li icon="🏪" title={<T bold>{s.name}</T>} sub={`${tr(s.address)} · ${t("checkout.readyIn", { min: 20 })}`} last />
+            <Li icon="storefront" title={<T bold>{s.name}</T>} sub={`${tr(s.address)} · ${t("checkout.readyIn", { min: 20 })}`} last />
           )}
         </Card>
 
@@ -137,15 +137,15 @@ export default function Checkout() {
 
         <Card>
           <T bold size={17} style={{ marginBottom: 4 }}>{t("checkout.payment")}</T>
-          <Li icon="💵" title={<T bold>{t("checkout.cash")}</T>} sub={mode === "pickup" ? t("checkout.cashPickup") : undefined} right={<T bold style={{ color: th.primary }}>✓</T>} />
-          <Li icon="💳" title={<T muted>{t("checkout.card")}</T>} right={<T muted size={13}>{t("checkout.soon")}</T>} />
+          <Li icon="money" title={<T bold>{t("checkout.cash")}</T>} sub={mode === "pickup" ? t("checkout.cashPickup") : undefined} right={<Icon name="check" size={20} color={th.primary} />} />
+          <Li icon="credit-card" title={<T muted>{t("checkout.card")}</T>} right={<T muted size={13}>{t("checkout.soon")}</T>} />
           <T size={14} style={{ marginTop: 10, marginBottom: 8 }}>{t("checkout.changeFrom")}</T>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             <Opt label={t("checkout.noChange")} on={changeFrom == null} onPress={() => setChangeFrom(null)} />
             {CURRENCIES[cur].bills.filter((b) => !q || b >= q.total).map((b) => <Opt key={b} label={money(b, cur)} on={changeFrom === b} onPress={() => setChangeFrom(b)} />)}
           </View>
           <Li
-            icon="🎁"
+            icon="gift"
             title={promo ? <T bold>{promo}</T> : t("checkout.promo")}
             sub={promoError ? <T size={13} style={{ color: th.danger }}>{errorText(t, promoError)}</T> : undefined}
             onPress={() => { setPromoDraft(promo ?? ""); setPromoOpen(true); }}
@@ -190,7 +190,7 @@ export default function Checkout() {
             <T muted>{errorText(t, quoteError?.code ?? (input ? undefined : "address_required"))}</T>
           )}
         </Card>
-        {place.error ? <Hint style={{ marginHorizontal: 16 }}>⚠️ {errorText(t, (place.error as ApiError).code)}</Hint> : null}
+        {place.error ? <Hint icon="warning" tone="warn" style={{ marginHorizontal: 16 }}>{errorText(t, (place.error as ApiError).code)}</Hint> : null}
       </ScrollView>
       <View style={{ padding: 16, paddingBottom: insets.bottom + 12, backgroundColor: th.card, borderTopWidth: 1, borderTopColor: th.line }}>
         <Btn

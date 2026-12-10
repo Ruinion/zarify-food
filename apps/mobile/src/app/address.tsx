@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, type Address, type City } from "../lib/api";
 import { useT } from "../lib/i18n";
 import { useAuth, useSettings } from "../lib/state";
-import { Bar, Btn, Card, Chip, Li, Row, T, useTheme } from "@zarify/app-kit";
+import { Bar, Btn, Card, Chip, Icon, Li, Row, T, useTheme } from "@zarify/app-kit";
 import { Map, type MapPoint } from "../ui/map";
 
 type Draft = Omit<Address, "id">;
@@ -96,12 +96,13 @@ export default function AddressScreen() {
         {view ? <Map height={260} center={view} picker onCenter={(p) => void pinAt(p)} /> : <View style={{ height: 260, backgroundColor: th.line }} />}
         <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
           <T muted size={13} style={{ textAlign: start }}>{t("address.mapHint")}</T>
-          <View style={{ backgroundColor: th.card, borderRadius: 14, borderWidth: 1, borderColor: th.line, paddingHorizontal: 14, marginTop: 8, flexDirection: "row", alignItems: "center" }}>
+          <View style={{ backgroundColor: th.card, borderRadius: 14, borderWidth: 1, borderColor: th.line, paddingHorizontal: 14, marginTop: 8, flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <Icon name="magnifying-glass" size={20} color={th.muted} />
             <TextInput
               testID="address-search"
               value={q}
               onChangeText={setQ}
-              placeholder={`🔍 ${t("address.search")}`}
+              placeholder={t("address.search")}
               placeholderTextColor={th.muted}
               accessibilityLabel={t("address.search")}
               style={{ flex: 1, fontSize: 16, color: th.text, paddingVertical: 10, textAlign: start }}
@@ -115,7 +116,7 @@ export default function AddressScreen() {
               found.data.map((r, i) => (
                 <Li
                   key={`${r.lat},${r.lng}`}
-                  icon="📍"
+                  icon="map-pin"
                   title={r.street}
                   sub={r.label}
                   last={i === found.data!.length - 1}
@@ -133,7 +134,7 @@ export default function AddressScreen() {
         ) : null}
         {found.error ? <T style={{ color: th.danger, paddingHorizontal: 16, marginTop: 6 }}>{t("address.searchFailed")}</T> : null}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 8 }}>
-          <Chip label={`📍 ${t("address.myLocation")}`} onPress={useMyLocation} />
+          <Chip icon="crosshair" label={t("address.myLocation")} onPress={useMyLocation} />
           {(saved.data ?? []).slice(0, 8).map((a) => (
             <Chip key={a.id} label={`${a.label ? `${a.label} · ` : ""}${a.street.split(",")[0]}`} onPress={() => { setD({ ...a }); setView({ lat: a.lat, lng: a.lng }); }} />
           ))}
@@ -150,8 +151,8 @@ export default function AddressScreen() {
           {field("comment", t("address.comment"), { placeholder: t("address.commentPh") })}
           {signedIn ? (
             <Row gap={8}>
-              <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} title={`🏠 ${t("address.saveHome")}`} disabled={!ok} onPress={() => save.mutate(t("address.home"))} />
-              <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} title={`💼 ${t("address.saveWork")}`} disabled={!ok} onPress={() => save.mutate(t("address.work"))} />
+              <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} icon="house" title={t("address.saveHome")} disabled={!ok} onPress={() => save.mutate(t("address.home"))} />
+              <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} icon="briefcase" title={t("address.saveWork")} disabled={!ok} onPress={() => save.mutate(t("address.work"))} />
             </Row>
           ) : null}
         </Card>
@@ -159,7 +160,7 @@ export default function AddressScreen() {
           <Card>
             <T bold size={17}>{t("address.saved")}</T>
             {saved.data.map((a, i) => (
-              <Li key={a.id} icon={i === 0 ? "🏠" : "💼"} title={a.label || a.street} sub={a.street} onPress={() => { setD({ ...a }); setView({ lat: a.lat, lng: a.lng }); }} last={i === saved.data!.length - 1} />
+              <Li key={a.id} icon={i === 0 ? "house" : "briefcase"} title={a.label || a.street} sub={a.street} onPress={() => { setD({ ...a }); setView({ lat: a.lat, lng: a.lng }); }} last={i === saved.data!.length - 1} />
             ))}
           </Card>
         ) : null}

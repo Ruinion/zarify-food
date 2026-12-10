@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@zarify/icons/web";
 import { pollMs } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -46,7 +47,8 @@ export default function OrdersBoard() {
           </button>
         </div>
         <Button variant={sound ? "ghost" : "secondary"} disabled={sound} onClick={() => setSound(enableSound())}>
-          {sound ? `🔔 ${t("partner.orders.soundOn")}` : `🔕 ${t("partner.orders.soundOff")}`}
+          <Icon name={sound ? "bell" : "bell-slash"} />
+          {sound ? t("partner.orders.soundOn") : t("partner.orders.soundOff")}
         </Button>
       </div>
       {view === "board" ? (
@@ -139,8 +141,8 @@ function OrderCard({ order: o }: { order: PartnerOrder }) {
         {pickup ? t("partner.orders.pickup") : own ? t("partner.orders.ownDelivery") : t("partner.orders.delivery")} · {t("partner.orders.cash")}
         {o.changeFrom ? ` · ${t("partner.orders.changeFrom", { amount: money(o.changeFrom, o.currency) })}` : ""}
       </div>
-      {o.scheduledFor && <div className="note">⏰ {t("partner.orders.scheduled", { time: date(o.scheduledFor, true) })}</div>}
-      {o.releaseAt && <div className="small muted">↪ {t("partner.orders.releaseAt", { time: date(o.releaseAt) })}</div>}
+      {o.scheduledFor && <div className="note"><Icon name="alarm" /> {t("partner.orders.scheduled", { time: date(o.scheduledFor, true) })}</div>}
+      {o.releaseAt && <div className="small muted"><Icon name="clock-countdown" /> {t("partner.orders.releaseAt", { time: date(o.releaseAt) })}</div>}
       <ul>
         {o.items.map((i) => (
           <li key={i.id}>
@@ -149,10 +151,10 @@ function OrderCard({ order: o }: { order: PartnerOrder }) {
           </li>
         ))}
       </ul>
-      {o.comment && <div className="note">💬 {o.comment}</div>}
+      {o.comment && <div className="note"><Icon name="chat-circle-dots" /> {o.comment}</div>}
       {o.fulfillment === "delivery" && (o.status === "cooking" || o.status === "ready") && (
         <div className="courier-line">
-          🛵{" "}
+          <Icon name="moped" />{" "}
           {!o.courier ? t("partner.orders.courierWaiting") : o.courierArrivedAt ? t("partner.orders.courierArrived", { name: courierName }) : t("partner.orders.courierOnWay", { name: courierName })}
         </div>
       )}
@@ -172,7 +174,7 @@ function OrderCard({ order: o }: { order: PartnerOrder }) {
         <>
           {own && (
             <Button variant="secondary" onClick={() => setDialog("assign")}>
-              🛵 {o.courier ? t("partner.orders.reassign", { name: courierName }) : t("partner.orders.assign")}
+              <Icon name={o.courier ? "arrows-clockwise" : "moped"} /> {o.courier ? t("partner.orders.reassign", { name: courierName }) : t("partner.orders.assign")}
             </Button>
           )}
           <div className="actions">
@@ -187,12 +189,12 @@ function OrderCard({ order: o }: { order: PartnerOrder }) {
       )}
       {o.status === "ready" && pickup && (
         <Button busy={busy("handover")} onClick={() => act.mutate({ path: "handover" })}>
-          ✅ {t("partner.orders.handover")}
+          <Icon name="check-circle" /> {t("partner.orders.handover")}
         </Button>
       )}
       {o.status === "ready" && own && (
         <Button variant="secondary" onClick={() => setDialog("assign")}>
-          🛵 {o.courier ? t("partner.orders.reassign", { name: courierName }) : t("partner.orders.assign")}
+          <Icon name={o.courier ? "arrows-clockwise" : "moped"} /> {o.courier ? t("partner.orders.reassign", { name: courierName }) : t("partner.orders.assign")}
         </Button>
       )}
 

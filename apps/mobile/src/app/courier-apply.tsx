@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { type ApiError, Bar, Btn, Card, Chip, Hint, Row, T, useTheme } from "@zarify/app-kit";
+import { type ApiError, Bar, Btn, Card, Chip, Hint, Icon, type IconName, Row, T, useTheme } from "@zarify/app-kit";
 import { router } from "expo-router";
 import { useState } from "react";
 import { ScrollView, TextInput, View } from "react-native";
@@ -10,7 +10,8 @@ import { useAuth, useSettings } from "../lib/state";
 
 const VEHICLES = ["foot", "bike", "scooter", "car"] as const;
 type Vehicle = (typeof VEHICLES)[number];
-const ICONS: Record<Vehicle, string> = { foot: "🚶", bike: "🚲", scooter: "🛵", car: "🚗" };
+const ICONS: Record<Vehicle, IconName> = { foot: "person-simple-walk", bike: "bicycle", scooter: "moped", car: "car" };
+const HOW: IconName[] = ["timer", "money", "coins"];
 
 /** A customer applies to deliver for Zarify; the account waits for an admin's approval. */
 export default function CourierApply() {
@@ -39,7 +40,7 @@ export default function CourierApply() {
         <Card style={{ marginTop: 14, gap: 12 }}>
           {(["how1", "how2", "how3"] as const).map((k, i) => (
             <Row key={k} style={{ alignItems: "flex-start" }}>
-              <T size={18} style={{ width: 28, textAlign: "center" }}>{["⏱️", "💵", "💰"][i]}</T>
+              <View style={{ width: 28, alignItems: "center" }}><Icon name={HOW[i]!} size={22} color={th.primary} /></View>
               <T style={{ flex: 1 }}>{t(`apply.${k}`)}</T>
             </Row>
           ))}
@@ -59,12 +60,12 @@ export default function CourierApply() {
           <T bold style={{ marginTop: 16, marginBottom: 8 }}>{t("apply.vehicle")}</T>
           <Row gap={8} style={{ flexWrap: "wrap" }}>
             {VEHICLES.map((v) => (
-              <Chip key={v} label={`${ICONS[v]} ${t(`courier.vehicles.${v}`)}`} on={vehicle === v} onPress={() => setVehicle(v)} />
+              <Chip key={v} icon={ICONS[v]} label={t(`courier.vehicles.${v}`)} on={vehicle === v} onPress={() => setVehicle(v)} />
             ))}
           </Row>
         </Card>
-        <Hint style={{ marginHorizontal: 16 }}>🪪 {t("apply.note")}</Hint>
-        {send.error ? <Hint style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (send.error as ApiError).code)}</Hint> : null}
+        <Hint icon="identification-card" style={{ marginHorizontal: 16 }}>{t("apply.note")}</Hint>
+        {send.error ? <Hint icon="warning-circle" tone="warn" style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (send.error as ApiError).code)}</Hint> : null}
         <Btn title={t("apply.submit")} disabled={!ok} loading={send.isPending} style={{ margin: 16 }} onPress={() => send.mutate()} />
       </ScrollView>
     </View>

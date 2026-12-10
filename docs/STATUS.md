@@ -8,6 +8,7 @@ Updated 2026-12-10. See [PLAN.md](PLAN.md) for the full plan.
 - Monorepo (pnpm + Turborepo), CI on GitHub Actions (Postgres service, typecheck, tests).
 - `packages/shared`: order state machine, pricing and delivery fee, cash rules (change, courier cash limit), settlement ledger, currencies (RUB, USD, UZS, AFN, TJS, TRY; som and somoni named in each language, tips and "change from" notes per currency), 6 languages, dates with month names of their own for Uzbek and Tajik (browsers lack them), theme.
 - `packages/app-kit`: shared React Native components, theme, API client, storage.
+- `packages/icons`: one icon set for both apps, [Phosphor](https://phosphoricons.com) (MIT): tab bars (outline, filled when open), lists, buttons, hints, empty screens, food categories (with our own shashlik and somsa in the same style), map markers and the address pin, the web panel's menus. Arrows and chevrons mirror in Farsi. No emoji are left in the interface; a dish's own emoji, typed by the venue, still shows.
 
 **API (NestJS + Prisma + PostgreSQL)**
 - Phone sign-in with SMS code (test code in development; no real SMS provider yet).
@@ -30,7 +31,7 @@ Updated 2026-12-10. See [PLAN.md](PLAN.md) for the full plan.
 - Chat: customer ↔ courier about an order (open while a courier is assigned, then read-only), and support chat for every user, answered from the admin web; live updates, pushes and unread counts.
 - Favourite venues per user.
 - Picture uploads for venues (JPEG, PNG, WebP up to 10 MB, type checked from the file itself; re-encoded on the server: turned upright, scaled to 1600 px at most, metadata such as GPS location removed), stored on the server's disk and served by the API.
-- 26 end-to-end API tests, 33 unit tests (29 shared, 3 API, 1 maps).
+- 26 end-to-end API tests, 38 unit tests (29 shared, 3 API, 1 maps, 5 icons).
 
 **Admin web (Next.js, `apps/web` → `/admin`)**
 - Phone sign-in for admins; Russian, Farsi (right-to-left), Uzbek, Tajik, Turkish, English.
@@ -64,7 +65,7 @@ Updated 2026-12-10. See [PLAN.md](PLAN.md) for the full plan.
 
 **Languages**
 - Russian (the source text and the fallback), Farsi (right-to-left, Persian digits), Uzbek (Latin), Tajik (Cyrillic), Turkish and English, everywhere: the phone app for all roles, the admin and venue web, push notifications, API error messages, address lookups (Yandex answers Tajik readers in Russian: it has no Tajik), the demo catalog, the app's name (iOS and Android) and its iOS permission prompts.
-- Static checks (`packages/i18n-check`, 30 tests in `pnpm test`): every text in every language with the same placeholders; no letters of another script or of a neighbouring language (e.g. Uzbek o‘/g‘ in Turkish, Russian щ/ы in Tajik); no text left as a copy of the Russian or English; every API error code, push text and admin audit action translated; money in every currency shown in the language; the demo catalog complete; no hardcoded text in the apps' source.
+- Static checks (`packages/i18n-check`, 34 tests in `pnpm test`): every text in every language with the same placeholders; no letters of another script or of a neighbouring language (e.g. Uzbek o‘/g‘ in Turkish, Russian щ/ы in Tajik); no text left as a copy of the Russian or English; every API error code, push text and admin audit action translated; money in every currency shown in the language; the demo catalog complete; no hardcoded text in the apps' source; no emoji or symbol characters standing in for icons, in the code or the dictionaries, and no icon bundled that nothing uses.
 - End-to-end translation coverage (`e2e/`, Playwright, also on CI): 54 screens (29 in the phone app for customers, couriers and venue staff, 25 in the web panel) × 6 languages = 324 checks, each opening the screen with real data and failing on any text out of its language or any request the API rejects; prints a coverage table.
 
 ## Left

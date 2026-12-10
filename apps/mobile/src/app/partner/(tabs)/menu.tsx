@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, Card, Hint, Loading, PatternBg, Row, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
+import { api, Card, Hint, Icon, Loading, PatternBg, Row, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { useMemo, useState } from "react";
 import { Pressable, SectionList, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -53,11 +53,12 @@ export default function StopList() {
             <PatternBg />
             <Text style={{ color: "#fff", fontSize: 22, fontWeight: "800", textAlign: start }}>{t("partner.tabs.menu")}</Text>
             <Text style={{ color: "rgba(255,255,255,.85)", textAlign: start }}>{t("partner.menu.outCount", { n: num(out) })}</Text>
-            <View style={{ backgroundColor: "#fff", borderRadius: 14, paddingHorizontal: 14, marginTop: 12 }}>
-              <TextInput value={q} onChangeText={setQ} placeholder={`🔍 ${t("partner.menu.search")}`} placeholderTextColor={th.muted} style={{ paddingVertical: 11, fontSize: 16, color: th.text, textAlign: start }} />
+            <View style={{ backgroundColor: "#fff", borderRadius: 14, paddingHorizontal: 14, marginTop: 12, flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <Icon name="magnifying-glass" size={20} color={th.muted} />
+              <TextInput value={q} onChangeText={setQ} placeholder={t("partner.menu.search")} accessibilityLabel={t("partner.menu.search")} placeholderTextColor={th.muted} style={{ flex: 1, paddingVertical: 11, fontSize: 16, color: th.text, textAlign: start }} />
             </View>
           </View>
-          <Hint style={{ margin: 16, marginBottom: 0 }}>ℹ️ {t("partner.menu.hint")}</Hint>
+          <Hint style={{ margin: 16, marginBottom: 0 }}>{t("partner.menu.hint")}</Hint>
         </>
       }
       renderSectionHeader={({ section }) => <T bold size={18} style={{ marginHorizontal: 16, marginTop: 18, marginBottom: 2 }}>{section.title}</T>}

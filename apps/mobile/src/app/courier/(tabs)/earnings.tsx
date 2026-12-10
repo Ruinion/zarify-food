@@ -52,7 +52,7 @@ export default function Earnings() {
               </View>
             ))}
           </Row>
-          {!list.length ? <Empty emoji="🛵" title={t("courier.earnings.empty")} /> : null}
+          {!list.length ? <Empty icon="moped" title={t("courier.earnings.empty")} /> : null}
         </>
       }
       renderItem={({ item: e }) => (

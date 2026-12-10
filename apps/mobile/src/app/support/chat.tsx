@@ -14,7 +14,7 @@ export default function SupportChat() {
   return (
     <View style={{ flex: 1 }}>
       <Bar title={t("chat.support")} />
-      {q.isLoading ? <Loading /> : !q.data ? <Empty emoji="🤷" title={t("common.error")} /> : (
+      {q.isLoading ? <Loading /> : !q.data ? <Empty icon="warning-circle" title={t("common.error")} /> : (
         <ChatView messages={q.data.messages} post="/me/support" queryKey={key} empty={t("chat.supportEmpty")} />
       )}
     </View>

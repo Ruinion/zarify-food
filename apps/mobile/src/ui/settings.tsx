@@ -1,4 +1,4 @@
-import { Li, Row, Sheet, T, useTheme } from "@zarify/app-kit";
+import { Icon, Li, Row, Sheet, T, useTheme } from "@zarify/app-kit";
 import { LOCALE_NAMES, LOCALES, THEMES, type ThemeName } from "@zarify/shared";
 import { Pressable, View } from "react-native";
 import { useT } from "../lib/i18n";
@@ -14,7 +14,7 @@ export function LanguageSheet({ visible, onClose }: { visible: boolean; onClose:
       <View style={{ paddingHorizontal: 18, paddingBottom: 12 }}>
         <T bold size={22}>{t("profile.language")}</T>
         {LOCALES.map((l, i) => (
-          <Li key={l} title={LOCALE_NAMES[l]} last={i === LOCALES.length - 1} right={locale === l ? <T bold style={{ color: th.primary }}>✓</T> : <View />} onPress={() => { setLocale(l); onClose(); }} />
+          <Li key={l} title={LOCALE_NAMES[l]} last={i === LOCALES.length - 1} right={locale === l ? <Icon name="check" size={20} color={th.primary} /> : <View />} onPress={() => { setLocale(l); onClose(); }} />
         ))}
       </View>
     </Sheet>

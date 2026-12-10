@@ -31,7 +31,7 @@ export default function CartScreen() {
     return (
       <View style={{ flex: 1 }}>
         <Bar title={t("cart.title")} back={false} />
-        <Empty emoji="🛒" title={t("cart.empty")} text={t("cart.emptyHint")} action={<Btn title={t("cart.choose")} onPress={() => router.navigate("/")} />} />
+        <Empty icon="shopping-cart" title={t("cart.empty")} text={t("cart.emptyHint")} action={<Btn title={t("cart.choose")} onPress={() => router.navigate("/")} />} />
       </View>
     );
   }
@@ -71,7 +71,7 @@ export default function CartScreen() {
             <Chip label={t("cart.addMore")} onPress={() => router.push(`/store/${s.slug}`)} />
           </View>
         </Card>
-        {fee > 0 && tariff.freeDeliveryFrom > 0 ? <Hint style={{ marginHorizontal: 16 }}>{t("cart.freeHint", { amount: money(tariff.freeDeliveryFrom - sub, cur) })}</Hint> : null}
+        {fee > 0 && tariff.freeDeliveryFrom > 0 ? <Hint icon="moped" style={{ marginHorizontal: 16 }}>{t("cart.freeHint", { amount: money(tariff.freeDeliveryFrom - sub, cur) })}</Hint> : null}
         <Card>
           <SumRow label={t("cart.items")} value={money(sub, cur)} />
           <SumRow label={t("cart.delivery")} value={fee ? money(fee, cur) : t("common.free")} green={!fee} />

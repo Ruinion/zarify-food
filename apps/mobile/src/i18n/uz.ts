@@ -21,7 +21,7 @@ const uz: Dict = {
     activeOrder: "Buyurtma №{{n}}", closed: "Yopiq",
   },
   cats: { plov: "Palov", shashlik: "Shashlik", somsa: "Somsa", soup: "Sho'rvalar", burger: "Burgerlar", pizza: "Pitsa", bake: "Pishiriqlar", dessert: "Shirinliklar", coffee: "Qahva", iftar: "Iftor" },
-  filters: { top: "★ 4.6+", fast: "⚡ Tez", free: "Bepul yetkazish", cheap: "$ Arzon", sort: "Saralash", rec: "Tavsiya etamiz", rating: "Reyting bo'yicha", time: "Yetkazish vaqti bo'yicha", price: "Avval arzonlari" },
+  filters: { top: "4.6+", fast: "Tez", free: "Bepul yetkazish", cheap: "Arzon", sort: "Saralash", rec: "Tavsiya etamiz", rating: "Reyting bo'yicha", time: "Yetkazish vaqti bo'yicha", price: "Avval arzonlari" },
   store: {
     delivery: "yetkazish", deliveryFee: "yetkazish", minOrder: "min. buyurtma", freeFrom: "{{amount}} dan bepul yetkazish",
     swapTitle: "Yangi savat boshlansinmi?", swapText: "Bir vaqtda faqat bitta joydan buyurtma berish mumkin. Savatda «{{name}}» mahsulotlari bor.",

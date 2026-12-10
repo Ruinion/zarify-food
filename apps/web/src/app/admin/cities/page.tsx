@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { Icon } from "@zarify/icons/web";
 import { CURRENCIES, type CurrencyCode, type MapProviderId } from "@zarify/shared";
 import { EMPTY_TARIFF, TariffFields, tariffFromDraft, type TariffDraft } from "@/components/tariff-fields";
 import { emptyDraft, fromDraft, LocalizedFields, toDraft } from "@/components/localized";
@@ -63,7 +64,7 @@ export default function CitiesPage() {
                   <td>
                     <Badge tone="info">{c.currency}</Badge>
                     <div className="muted small" title={t("cities.mapProvider")}>
-                      🗺️ {t(`cities.providers.${c.mapProvider}`)}
+                      <Icon name="map-trifold" /> {t(`cities.providers.${c.mapProvider}`)}
                       {c.map.provider !== c.mapProvider && ` · ${t("cities.providerNoKeys")}`}
                     </div>
                   </td>

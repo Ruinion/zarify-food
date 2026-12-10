@@ -1,14 +1,8 @@
-import { useTheme } from "@zarify/app-kit";
+import { tabIcon, useTheme } from "@zarify/app-kit";
 import { Tabs } from "expo-router";
-import { Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useT } from "../../../lib/i18n";
 import { usePartnerStores, usePartnerSummary } from "../../../lib/partner";
-
-const icon = (e: string) =>
-  function TabIcon({ focused }: { focused: boolean }) {
-    return <Text style={{ fontSize: 20, lineHeight: 24, opacity: focused ? 1 : 0.55 }}>{e}</Text>;
-  };
 
 export default function PartnerTabs() {
   const th = useTheme();
@@ -27,11 +21,11 @@ export default function PartnerTabs() {
         sceneStyle: { backgroundColor: th.background },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t("partner.tabs.orders"), tabBarIcon: icon("🧾"), tabBarBadge: counts?.new || undefined }} />
-      <Tabs.Screen name="menu" options={{ title: t("partner.tabs.menu"), tabBarIcon: icon("🚫") }} />
+      <Tabs.Screen name="index" options={{ title: t("partner.tabs.orders"), tabBarIcon: tabIcon("receipt"), tabBarBadge: counts?.new || undefined }} />
+      <Tabs.Screen name="menu" options={{ title: t("partner.tabs.menu"), tabBarIcon: tabIcon("prohibit") }} />
       {/* Only venues that deliver with their own couriers manage couriers. */}
-      <Tabs.Screen name="couriers" options={{ title: t("partner.tabs.couriers"), tabBarIcon: icon("🛵"), href: store?.deliveryMode === "own" ? undefined : null }} />
-      <Tabs.Screen name="profile" options={{ title: t("partner.tabs.profile"), tabBarIcon: icon("🏪") }} />
+      <Tabs.Screen name="couriers" options={{ title: t("partner.tabs.couriers"), tabBarIcon: tabIcon("moped"), href: store?.deliveryMode === "own" ? undefined : null }} />
+      <Tabs.Screen name="profile" options={{ title: t("partner.tabs.profile"), tabBarIcon: tabIcon("storefront") }} />
     </Tabs>
   );
 }

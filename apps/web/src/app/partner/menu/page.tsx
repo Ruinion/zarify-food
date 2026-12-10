@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
+import { Icon } from "@zarify/icons/web";
 import { emptyDraft, fromDraft, LocalizedFields, toDraft, type LocalizedDraft } from "@/components/localized";
 import { Button, Card, Dialog, Empty, ErrorBox, Field, Loading, MoneyInput, Switch } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -80,10 +81,10 @@ export default function MenuPage() {
                 canManage && (
                   <>
                     <button type="button" className="icon-btn" aria-label={`${loc(c.name)}: ${t("partner.menu.moveUp")}`} disabled={ci === 0 || move.isPending} onClick={() => move.mutate({ kind: "category", list: menu.data!, from: ci, to: ci - 1 })}>
-                      ↑
+                      <Icon name="arrow-up" />
                     </button>
                     <button type="button" className="icon-btn" aria-label={`${loc(c.name)}: ${t("partner.menu.moveDown")}`} disabled={ci === menu.data!.length - 1 || move.isPending} onClick={() => move.mutate({ kind: "category", list: menu.data!, from: ci, to: ci + 1 })}>
-                      ↓
+                      <Icon name="arrow-down" />
                     </button>
                     <Button variant="ghost" onClick={() => setCatDialog(c)}>
                       {t("partner.menu.renameCategory")}
@@ -105,7 +106,7 @@ export default function MenuPage() {
                   return (
                     <div key={i.id} className={`menu-item ${i.available ? "" : "off"}`}>
                       <div className="thumb" style={i.imageUrl ? { backgroundImage: `url("${i.imageUrl}")` } : undefined} aria-hidden>
-                        {!i.imageUrl && (i.emoji || "🍽")}
+                        {!i.imageUrl && (i.emoji || <Icon name="fork-knife" />)}
                       </div>
                       <div className="grow">
                         <div>{loc(i.name)}</div>
@@ -118,10 +119,10 @@ export default function MenuPage() {
                       {canManage && !needle && (
                         <>
                           <button type="button" className="icon-btn" aria-label={`${loc(i.name)}: ${t("partner.menu.moveUp")}`} disabled={ii === 0 || move.isPending} onClick={() => move.mutate({ kind: "item", list: c.items, from: ii, to: ii - 1 })}>
-                            ↑
+                            <Icon name="arrow-up" />
                           </button>
                           <button type="button" className="icon-btn" aria-label={`${loc(i.name)}: ${t("partner.menu.moveDown")}`} disabled={ii === c.items.length - 1 || move.isPending} onClick={() => move.mutate({ kind: "item", list: c.items, from: ii, to: ii + 1 })}>
-                            ↓
+                            <Icon name="arrow-down" />
                           </button>
                         </>
                       )}

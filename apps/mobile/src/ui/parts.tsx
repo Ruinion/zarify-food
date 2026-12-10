@@ -7,7 +7,7 @@ import type { MenuItem, StoreCard as StoreCardT } from "../lib/api";
 import { useFavorites, useToggleFavorite } from "../lib/favorites";
 import { useT } from "../lib/i18n";
 import { cartCount, cartSubtotal, useCart } from "../lib/state";
-import { Btn, Photo, Row, Sheet, Stepper, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
+import { Btn, Icon, type IconName, Photo, Row, Sheet, Stepper, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 
 /** A quantity in the UI language: "1,5 кг" or "2". */
 export function useQtyLabel() {
@@ -23,23 +23,25 @@ export function StoreCard({ s }: { s: StoreCardT }) {
   return (
     <Pressable onPress={() => router.push(`/store/${s.slug}`)} style={{ marginHorizontal: 16, marginBottom: 18, backgroundColor: th.card, borderRadius: th.radius.card, overflow: "hidden", opacity: s.isOpen ? 1 : 0.6 }}>
       <View>
-        <Photo uri={s.imageUrl} emoji={s.type === "shop" ? "🛒" : "🍽️"} style={{ height: 150 }} />
+        <Photo uri={s.imageUrl} icon={s.type === "shop" ? "basket" : "fork-knife"} style={{ height: 150 }} />
         <Row gap={6} style={{ position: "absolute", top: 10, start: 10 }}>
           {s.promoText ? <Tag text={tr(s.promoText)} bg={th.accent} fg="#fff" /> : null}
-          {s.halal ? <Tag text={`☪ ${t("common.halal")}`} bg={th.primary} fg="#fff" /> : null}
+          {s.halal ? <Tag icon="seal-check" text={t("common.halal")} bg={th.primary} fg="#fff" /> : null}
           {!s.isOpen ? <Tag text={t("home.closed")} bg="#fff" fg={th.danger} /> : null}
         </Row>
         <View style={{ position: "absolute", top: 8, end: 8 }}>
           <HeartBtn storeId={s.id} />
         </View>
-        <View style={{ position: "absolute", bottom: 10, end: 10, backgroundColor: "#fff", borderRadius: 10, paddingVertical: 4, paddingHorizontal: 9 }}>
-          <Text style={{ fontWeight: "700", fontSize: 13 }}>{s.etaMinutes[0]}–{s.etaMinutes[1]} {t("common.min")}</Text>
+        <View style={{ position: "absolute", bottom: 10, end: 10, flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "#fff", borderRadius: 10, paddingVertical: 4, paddingHorizontal: 9 }}>
+          <Icon name="timer" size={14} color="#1B1F1D" />
+          <Text style={{ fontWeight: "700", fontSize: 13, color: "#1B1F1D" }}>{s.etaMinutes[0]}–{s.etaMinutes[1]} {t("common.min")}</Text>
         </View>
       </View>
       <View style={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 13 }}>
-        <Row style={{ justifyContent: "space-between" }}>
-          <T bold size={17} numberOfLines={1} style={{ flex: 1 }}>{s.name}</T>
-          <T bold size={14}><Text style={{ color: th.accent }}>★ </Text>{s.rating} <Text style={{ color: th.muted, fontWeight: "500" }}>({s.ratingCount > 999 ? t("common.thousands", { n: num(s.ratingCount / 1000, 1) }) : num(s.ratingCount)})</Text></T>
+        <Row gap={4}>
+          <T bold size={17} numberOfLines={1} style={{ flex: 1, marginEnd: 8 }}>{s.name}</T>
+          <Icon name="star" weight="fill" size={15} color={th.accent} />
+          <T bold size={14}>{s.rating} <Text style={{ color: th.muted, fontWeight: "500" }}>({s.ratingCount > 999 ? t("common.thousands", { n: num(s.ratingCount / 1000, 1) }) : num(s.ratingCount)})</Text></T>
         </Row>
         <T muted size={13} style={{ marginTop: 3 }} numberOfLines={1}>
           {tr(s.cuisine)} · {"$".repeat(s.priceLevel)} · {s.freeDelivery ? `${t("cart.delivery")} ${t("common.free").toLowerCase()}` : `${t("cart.delivery")} ${money(s.deliveryFeeFrom, s.currency)}+`}
@@ -66,20 +68,21 @@ export function HeartBtn({ storeId }: { storeId: string }) {
       }}
       style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(255,255,255,.95)", alignItems: "center", justifyContent: "center" }}
     >
-      <Text style={{ fontSize: 18, color: on ? "#E0393E" : "#5b625f" }}>{on ? "♥" : "♡"}</Text>
+      <Icon name="heart" weight={on ? "fill" : "regular"} size={20} color={on ? "#E0393E" : "#5b625f"} />
     </Pressable>
   );
 }
 
-export function Tag({ text, bg, fg }: { text: string; bg: string; fg: string }) {
+export function Tag({ text, icon, bg, fg }: { text: string; icon?: IconName; bg: string; fg: string }) {
   return (
-    <View style={{ backgroundColor: bg, borderRadius: 9, paddingVertical: 4, paddingHorizontal: 8 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: bg, borderRadius: 9, paddingVertical: 4, paddingHorizontal: 8 }}>
+      {icon ? <Icon name={icon} size={14} color={fg} /> : null}
       <Text style={{ color: fg, fontSize: 12, fontWeight: "700" }}>{text}</Text>
     </View>
   );
 }
 
-/** Floating "🛒 n · store · total" bar shown when the cart has items. */
+/** Floating "cart: n · store · total" bar shown when the cart has items. */
 export function CartBar({ currency, aboveTabs }: { currency: CurrencyCode; aboveTabs?: boolean }) {
   const items = useCart((s) => s.items);
   const storeName = useCart((s) => s.storeName);
@@ -91,7 +94,7 @@ export function CartBar({ currency, aboveTabs }: { currency: CurrencyCode; above
   return (
     <View style={{ position: "absolute", start: 12, end: 12, bottom: aboveTabs ? 12 : insets.bottom + 12 }}>
       <Btn
-        title={`🛒 ${n} · ${storeName.length > 18 ? t("cart.title") : storeName}`}
+        icon="shopping-cart" title={`${n} · ${storeName.length > 18 ? t("cart.title") : storeName}`}
         right={money(cartSubtotal(items), currency)}
         onPress={() => router.push("/cart")}
         style={{ shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 8 }, elevation: 6 }}
@@ -155,7 +158,7 @@ export function ItemSheet({ item, currency, ctl, onClose }: { item: MenuItem | n
           <T muted>{tr(item.weightLabel)}</T>
           {item.description ? <T style={{ lineHeight: 21, marginTop: 4 }}>{tr(item.description)}</T> : null}
           <Row gap={8} style={{ marginTop: 8 }}>
-            <Tag text={`☪ ${t("common.halal")}`} bg={th.tint} fg={th.primaryDark} />
+            <Tag icon="seal-check" text={t("common.halal")} bg={th.tint} fg={th.primaryDark} />
             <Tag text={t("common.noAlcohol")} bg={th.background} fg={th.muted} />
           </Row>
           <Row style={{ marginTop: 16 }}>

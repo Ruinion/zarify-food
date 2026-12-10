@@ -50,6 +50,7 @@ pnpm --filter @zarify/mobile export:web
 - `src/i18n/`: translations. `ru.ts` defines the keys; each role section has its own folder (`courier/`, `partner/`), loaded under its key. The `uz` and `fa` texts are drafts that need review by native speakers.
 - `src/lib/`: API client, state (settings, auth, cart), helpers.
 - `src/ui/`: app components (store cards, cart parts, language and theme pickers). Generic components, theme and API client are in `packages/app-kit`.
+- Icons: `Icon` from `packages/app-kit` (Phosphor, from `packages/icons`), in the theme's colour and mirrored in Farsi where they point somewhere. Lists (`Li`), buttons (`Btn`, `Chip`, `Opt`), hints and empty screens take an icon name.
 
 Right-to-left: Farsi sets `direction: rtl` on the root view, so switching languages needs no restart. Use `start`/`end` rather than `left`/`right` in styles.
 

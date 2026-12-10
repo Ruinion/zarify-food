@@ -1,17 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Redirect, Tabs } from "expo-router";
-import { Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ACTIVE_STATUSES } from "@zarify/shared";
 import { api, type Order } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { cartCount, homeFor, useAuth, useCart, useSettings } from "../../lib/state";
-import { useTheme } from "@zarify/app-kit";
-
-const icon = (e: string) =>
-  function TabIcon({ focused }: { focused: boolean }) {
-    return <Text style={{ fontSize: 20, lineHeight: 24, opacity: focused ? 1 : 0.55 }}>{e}</Text>;
-  };
+import { tabIcon, useTheme } from "@zarify/app-kit";
 
 export default function TabsLayout() {
   const th = useTheme();
@@ -37,11 +31,11 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: th.background },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t("tabs.home"), tabBarIcon: icon("🏠") }} />
-      <Tabs.Screen name="search" options={{ title: t("tabs.search"), tabBarIcon: icon("🔍") }} />
-      <Tabs.Screen name="cart" options={{ title: t("tabs.cart"), tabBarIcon: icon("🛒"), tabBarBadge: n || undefined }} />
-      <Tabs.Screen name="orders" options={{ title: t("tabs.orders"), tabBarIcon: icon("🧾"), tabBarBadge: active || undefined }} />
-      <Tabs.Screen name="profile" options={{ title: t("tabs.profile"), tabBarIcon: icon("👤") }} />
+      <Tabs.Screen name="index" options={{ title: t("tabs.home"), tabBarIcon: tabIcon("house") }} />
+      <Tabs.Screen name="search" options={{ title: t("tabs.search"), tabBarIcon: tabIcon("magnifying-glass") }} />
+      <Tabs.Screen name="cart" options={{ title: t("tabs.cart"), tabBarIcon: tabIcon("shopping-cart"), tabBarBadge: n || undefined }} />
+      <Tabs.Screen name="orders" options={{ title: t("tabs.orders"), tabBarIcon: tabIcon("receipt"), tabBarBadge: active || undefined }} />
+      <Tabs.Screen name="profile" options={{ title: t("tabs.profile"), tabBarIcon: tabIcon("user") }} />
     </Tabs>
   );
 }

@@ -8,6 +8,7 @@ Food & grocery delivery platform: one mobile app (iOS/Android) with a section pe
 - `packages/shared`: order rules, pricing, settlement, currencies, i18n helpers
 - `packages/maps`: map engines behind one interface (Leaflet for OpenStreetMap tiles, Yandex Maps JS API v3), used by the admin web and the app
 - `packages/app-kit`: shared React Native components, theme and API client
+- `packages/icons`: the apps' icons (Phosphor, MIT), for React Native, the web and map markers
 - `packages/i18n-check`: static translation checks (run with `pnpm test`)
 - `e2e`: every screen in every language in a real browser (see its README)
 

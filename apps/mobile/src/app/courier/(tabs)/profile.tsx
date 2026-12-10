@@ -1,4 +1,4 @@
-import { Btn, Card, Li, Loading, PatternBg, Row } from "@zarify/app-kit";
+import { Btn, Card, Icon, Li, Loading, PatternBg, Row } from "@zarify/app-kit";
 import { LOCALE_NAMES } from "@zarify/shared";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -26,7 +26,7 @@ export default function CourierProfile() {
           <PatternBg />
           <Row>
             <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: "rgba(255,255,255,.18)", alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ fontSize: 24 }}>🛵</Text>
+              <Icon name="moped" size={26} color="#fff" />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ color: "#fff", fontSize: 20, fontWeight: "700", textAlign: start }}>{me.user.name || me.user.phone}</Text>
@@ -35,18 +35,18 @@ export default function CourierProfile() {
           </Row>
         </View>
         <Card style={{ marginTop: 12 }}>
-          <Li icon="🪪" title={t("courier.profile.kind")} sub={me.storeName ? t("courier.profile.kindStore", { name: me.storeName }) : t("courier.profile.kindPlatform")} />
-          <Li icon="🛵" title={t("courier.profile.vehicle")} sub={me.vehicle ? (["foot", "bike", "scooter", "car"].includes(me.vehicle) ? t(`courier.vehicles.${me.vehicle}`) : me.vehicle) : "—"} last />
+          <Li icon="identification-card" title={t("courier.profile.kind")} sub={me.storeName ? t("courier.profile.kindStore", { name: me.storeName }) : t("courier.profile.kindPlatform")} />
+          <Li icon="moped" title={t("courier.profile.vehicle")} sub={me.vehicle ? (["foot", "bike", "scooter", "car"].includes(me.vehicle) ? t(`courier.vehicles.${me.vehicle}`) : me.vehicle) : "—"} last />
         </Card>
         <Card>
-          <Li icon="🌐" title={t("courier.profile.language")} sub={LOCALE_NAMES[locale]} onPress={() => setSheet("lang")} />
-          <Li icon="🎨" title={t("courier.profile.theme")} sub={t(`courier.profile.themes.${theme}`)} onPress={() => setSheet("theme")} last />
+          <Li icon="globe" title={t("courier.profile.language")} sub={LOCALE_NAMES[locale]} onPress={() => setSheet("lang")} />
+          <Li icon="palette" title={t("courier.profile.theme")} sub={t(`courier.profile.themes.${theme}`)} onPress={() => setSheet("theme")} last />
         </Card>
         <Card>
-          <Li icon="🛟" title={t("support.entry")} right={<SupportBadge />} onPress={() => router.push("/support")} last />
+          <Li icon="lifebuoy" title={t("support.entry")} right={<SupportBadge />} onPress={() => router.push("/support")} last />
         </Card>
         <Card>
-          <Li icon="🍽️" title={t("courier.profile.orderFood")} onPress={() => { setCustomerMode(true); router.replace("/"); }} last />
+          <Li icon="fork-knife" title={t("courier.profile.orderFood")} onPress={() => { setCustomerMode(true); router.replace("/"); }} last />
         </Card>
         <Btn kind="danger" title={t("courier.profile.logout")} style={{ marginHorizontal: 16, marginTop: 6 }} onPress={() => void signOut().then(() => router.replace("/"))} />
       </ScrollView>

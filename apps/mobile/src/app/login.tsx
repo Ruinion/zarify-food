@@ -116,7 +116,7 @@ export default function Login() {
             </Row>
             {err ? <T style={{ color: th.danger, marginTop: 10 }}>{errorText(t, err)}</T> : null}
             <View style={{ flex: 1 }} />
-            {__DEV__ ? <Hint style={{ marginBottom: 10 }}>🧪 {t("login.devHint")}</Hint> : null}
+            {__DEV__ ? <Hint icon="flask" style={{ marginBottom: 10 }}>{t("login.devHint")}</Hint> : null}
             <Btn title={t("login.getCode")} disabled={digits.length < 7} loading={busy} onPress={requestCode} />
             <T muted size={12} style={{ textAlign: "center", marginTop: 10 }}>{t("login.terms")}</T>
           </>
@@ -151,7 +151,7 @@ export default function Login() {
             <View style={{ alignItems: "center", marginTop: 8 }}>
               {wait > 0 ? <T muted>{t("login.resendIn", { s: wait })}</T> : <Btn kind="secondary" title={t("login.resend")} onPress={requestCode} />}
             </View>
-            {__DEV__ ? <Hint style={{ marginTop: 16 }}>🧪 {t("login.devHint")}</Hint> : null}
+            {__DEV__ ? <Hint icon="flask" style={{ marginTop: 16 }}>{t("login.devHint")}</Hint> : null}
           </>
         ) : (
           <>

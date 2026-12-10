@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
+import { Icon, type IconName } from "@zarify/icons/web";
 import { LOCALES, LOCALE_NAMES, type Locale } from "@zarify/shared";
 import { ErrorBox, Loading, Switch } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -73,13 +74,13 @@ function Shell({ children }: { children: ReactNode }) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["partner"] }),
   });
 
-  const nav = [
-    { href: "/partner", label: t("partner.nav.orders"), count: summary.data ? summary.data.counts.new : 0 },
-    { href: "/partner/menu", label: t("partner.nav.menu") },
-    { href: "/partner/hours", label: t("partner.nav.hours") },
-    { href: "/partner/staff", label: t("partner.nav.staff") },
-    ...(store.deliveryMode === "own" ? [{ href: "/partner/couriers", label: t("partner.nav.couriers") }] : []),
-    ...(canManage ? [{ href: "/partner/reports", label: t("partner.nav.reports") }] : []),
+  const nav: { href: string; label: string; icon: IconName; count?: number }[] = [
+    { href: "/partner", label: t("partner.nav.orders"), icon: "receipt", count: summary.data ? summary.data.counts.new : 0 },
+    { href: "/partner/menu", label: t("partner.nav.menu"), icon: "fork-knife" },
+    { href: "/partner/hours", label: t("partner.nav.hours"), icon: "clock" },
+    { href: "/partner/staff", label: t("partner.nav.staff"), icon: "users-three" },
+    ...(store.deliveryMode === "own" ? [{ href: "/partner/couriers", label: t("partner.nav.couriers"), icon: "moped" as const }] : []),
+    ...(canManage ? [{ href: "/partner/reports", label: t("partner.nav.reports"), icon: "chart-bar" as const }] : []),
   ];
 
   return (
@@ -110,7 +111,10 @@ function Shell({ children }: { children: ReactNode }) {
           const current = n.href === "/partner" ? path === "/partner" : path.startsWith(n.href);
           return (
             <Link key={n.href} href={n.href} aria-current={current ? "page" : undefined}>
-              {n.label}
+              <span className="nav-label">
+                <Icon name={n.icon} weight={current ? "fill" : "regular"} size="1.25em" />
+                {n.label}
+              </span>
               {!!n.count && <span className="count num">{num(n.count)}</span>}
             </Link>
           );
@@ -127,7 +131,8 @@ function Shell({ children }: { children: ReactNode }) {
               </option>
             ))}
           </select>
-          <button type="button" onClick={signOut}>
+          <button type="button" className="nav-label" onClick={signOut}>
+            <Icon name="sign-out" />
             {t("nav.logout")}
           </button>
         </div>

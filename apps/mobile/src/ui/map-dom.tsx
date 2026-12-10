@@ -2,12 +2,14 @@
 
 import "leaflet/dist/leaflet.css";
 import type { DOMProps } from "expo/dom";
+import type { IconName } from "@zarify/icons";
+import { Icon } from "@zarify/icons/web";
 import { MapView } from "@zarify/maps/react";
 import type { MapClientConfig } from "@zarify/shared";
 import { useMemo } from "react";
 
 export type MapPoint = { lat: number; lng: number };
-export type MapMarker = MapPoint & { id: string; emoji: string; label?: string };
+export type MapMarker = MapPoint & { id: string; icon: IconName; label?: string };
 
 export type MapDomProps = {
   /** The city's map config: which provider draws it (OpenStreetMap tiles or Yandex). */
@@ -37,8 +39,8 @@ export default function MapDom({ config, locale, labels, center, zoom = 16, mark
       <style>{CSS}</style>
       <MapView config={config} locale={locale} labels={labels} center={center} zoom={zoom} markers={markers} lines={lines} fit={fit} onCenter={onCenter} style={{ position: "absolute", inset: 0 }} />
       {picker ? (
-        <div aria-hidden style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -100%)", fontSize: 38, lineHeight: 1, zIndex: 500, pointerEvents: "none", filter: "drop-shadow(0 2px 2px rgba(0,0,0,.35))" }}>
-          📍
+        <div aria-hidden style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -92%)", lineHeight: 0, color: "#0D3F66", zIndex: 500, pointerEvents: "none", filter: "drop-shadow(0 2px 2px rgba(0,0,0,.35))" }}>
+          <Icon name="map-pin" weight="fill" size={44} />
         </div>
       ) : null}
     </div>

@@ -19,11 +19,11 @@ export default function Orders() {
     <View style={{ flex: 1 }}>
       <Bar title={t("order.history")} back={false} />
       {!signedIn ? (
-        <Empty emoji="🔑" title={t("profile.guestHint")} action={<Btn title={t("profile.signIn")} onPress={() => router.push("/login")} />} />
+        <Empty icon="key" title={t("profile.guestHint")} action={<Btn title={t("profile.signIn")} onPress={() => router.push("/login")} />} />
       ) : q.isLoading ? (
         <Loading />
       ) : !q.data?.length ? (
-        <Empty emoji="🧾" title={t("order.noOrders")} text={t("order.noOrdersHint")} action={<Btn title={t("order.toRestaurants")} onPress={() => router.navigate("/")} />} />
+        <Empty icon="receipt" title={t("order.noOrders")} text={t("order.noOrdersHint")} action={<Btn title={t("order.toRestaurants")} onPress={() => router.navigate("/")} />} />
       ) : (
         <ScrollView refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} />} contentContainerStyle={{ paddingVertical: 6 }}>
           {q.data.map((o) => {
@@ -43,7 +43,7 @@ export default function Orders() {
                 <T size={14} numberOfLines={2} style={{ marginTop: 6 }}>{o.items.map((i) => tr(i.name)).join(", ")}</T>
                 {done ? (
                   <View style={{ flexDirection: "row", marginTop: 10 }}>
-                    <Btn kind="secondary" title={`🔁 ${t("order.repeat")}`} onPress={() => repeatOrder(o)} style={{ paddingVertical: 8 }} />
+                    <Btn kind="secondary" icon="arrows-clockwise" title={t("order.repeat")} onPress={() => repeatOrder(o)} style={{ paddingVertical: 8 }} />
                   </View>
                 ) : null}
               </Pressable>

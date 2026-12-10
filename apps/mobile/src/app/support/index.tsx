@@ -1,4 +1,4 @@
-import { Bar, Btn, Card, T, useTheme } from "@zarify/app-kit";
+import { Bar, Btn, Card, IconText, T, useTheme } from "@zarify/app-kit";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
@@ -22,7 +22,7 @@ export default function Support() {
       <Bar title={t("support.title")} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30 }}>
         <Card style={{ marginTop: 12 }}>
-          <T bold size={17}>💬 {t("support.chatTitle")}</T>
+          <IconText icon="chat-circle-dots" bold size={17}>{t("support.chatTitle")}</IconText>
           <T muted style={{ marginTop: 4 }}>{t("support.chatHint")}</T>
           <Btn
             style={{ marginTop: 12 }}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { Icon, type IconName } from "@zarify/icons/web";
 import { LOCALES, LOCALE_NAMES, type Locale } from "@zarify/shared";
 import { Loading } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
@@ -10,18 +11,18 @@ import { useI18n } from "@/lib/i18n";
 import { useInbox, useSummary } from "@/lib/queries";
 
 const NAV = [
-  { href: "/admin", key: "dashboard" },
-  { href: "/admin/orders", key: "orders" },
-  { href: "/admin/couriers", key: "couriers" },
-  { href: "/admin/map", key: "map" },
-  { href: "/admin/stores", key: "stores" },
-  { href: "/admin/partners", key: "partners" },
-  { href: "/admin/cities", key: "cities" },
-  { href: "/admin/users", key: "users" },
-  { href: "/admin/promos", key: "promos" },
-  { href: "/admin/support", key: "support" },
-  { href: "/admin/audit", key: "audit" },
-] as const;
+  { href: "/admin", key: "dashboard", icon: "squares-four" },
+  { href: "/admin/orders", key: "orders", icon: "receipt" },
+  { href: "/admin/couriers", key: "couriers", icon: "moped" },
+  { href: "/admin/map", key: "map", icon: "map-trifold" },
+  { href: "/admin/stores", key: "stores", icon: "storefront" },
+  { href: "/admin/partners", key: "partners", icon: "handshake" },
+  { href: "/admin/cities", key: "cities", icon: "city" },
+  { href: "/admin/users", key: "users", icon: "users" },
+  { href: "/admin/promos", key: "promos", icon: "ticket" },
+  { href: "/admin/support", key: "support", icon: "headset" },
+  { href: "/admin/audit", key: "audit", icon: "clipboard-text" },
+] as const satisfies readonly { href: string; key: string; icon: IconName }[];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const { user, signOut } = useAuth();
@@ -50,7 +51,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           const current = n.href === "/admin" ? path === "/admin" : path.startsWith(n.href);
           return (
             <Link key={n.href} href={n.href} aria-current={current ? "page" : undefined}>
-              {t(`nav.${n.key}`)}
+              <span className="nav-label">
+                <Icon name={n.icon} weight={current ? "fill" : "regular"} size="1.25em" />
+                {t(`nav.${n.key}`)}
+              </span>
               {!!counts[n.key] && <span className="count num">{counts[n.key]}</span>}
             </Link>
           );
@@ -66,7 +70,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               </option>
             ))}
           </select>
-          <button type="button" onClick={signOut}>
+          <button type="button" className="nav-label" onClick={signOut}>
+            <Icon name="sign-out" />
             {t("nav.logout")}
           </button>
         </div>

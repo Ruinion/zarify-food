@@ -1,4 +1,4 @@
-import { Btn, Card, Li, Loading, PatternBg, Row, Sheet, SumRow, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
+import { Btn, Card, Icon, Li, Loading, PatternBg, Row, Sheet, SumRow, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { type CurrencyCode, LOCALE_NAMES } from "@zarify/shared";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -31,7 +31,10 @@ export default function VenueProfile() {
           <PatternBg />
           <Text style={{ color: "#fff", fontSize: 22, fontWeight: "800", textAlign: start }}>{store.name}</Text>
           <Text style={{ color: "rgba(255,255,255,.85)", textAlign: start }}>{tr(store.address)}</Text>
-          <Text style={{ color: "rgba(255,255,255,.7)", fontSize: 13, marginTop: 6, textAlign: start }}>👤 {user?.name || user?.phone}</Text>
+          <Row gap={6} style={{ marginTop: 6 }}>
+            <Icon name="user" size={16} color="rgba(255,255,255,.7)" />
+            <Text style={{ color: "rgba(255,255,255,.7)", fontSize: 13, textAlign: start }}>{user?.name || user?.phone}</Text>
+          </Row>
         </View>
         {s ? (
           <>
@@ -49,7 +52,7 @@ export default function VenueProfile() {
               ))}
             </Row>
             <Card style={{ marginTop: 12 }}>
-              <SumRow label={`⭐ ${t("partner.profile.rating")}`} value={`${num(s.rating, 1)} (${num(s.ratingCount)})`} />
+              <SumRow icon="star" iconColor={th.accent} label={t("partner.profile.rating")} value={`${num(s.rating, 1)} (${num(s.ratingCount)})`} />
               <T bold style={{ marginTop: 8 }}>{t("partner.profile.balance")}</T>
               {balances.length === 0 || balances.every(([, v]) => v === 0) ? <T muted>{t("partner.profile.settled")}</T> : null}
               {balances.filter(([, v]) => v !== 0).map(([cur, v]) => (
@@ -59,13 +62,13 @@ export default function VenueProfile() {
           </>
         ) : null}
         <Card>
-          {stores && stores.length > 1 ? <Li icon="🏪" title={t("partner.profile.switchStore")} sub={store.name} onPress={() => setSheet("store")} /> : null}
-          <Li icon="🌐" title={t("profile.language")} sub={LOCALE_NAMES[locale]} onPress={() => setSheet("lang")} />
-          <Li icon="🎨" title={t("profile.theme")} sub={t(`profile.themes.${theme}`)} onPress={() => setSheet("theme")} last />
+          {stores && stores.length > 1 ? <Li icon="storefront" title={t("partner.profile.switchStore")} sub={store.name} onPress={() => setSheet("store")} /> : null}
+          <Li icon="globe" title={t("profile.language")} sub={LOCALE_NAMES[locale]} onPress={() => setSheet("lang")} />
+          <Li icon="palette" title={t("profile.theme")} sub={t(`profile.themes.${theme}`)} onPress={() => setSheet("theme")} last />
         </Card>
         <Card>
-          <Li icon="🛟" title={t("support.entry")} right={<SupportBadge />} onPress={() => router.push("/support")} />
-          <Li icon="🍽️" title={t("partner.profile.orderFood")} onPress={() => { setCustomerMode(true); router.replace("/"); }} last />
+          <Li icon="lifebuoy" title={t("support.entry")} right={<SupportBadge />} onPress={() => router.push("/support")} />
+          <Li icon="fork-knife" title={t("partner.profile.orderFood")} onPress={() => { setCustomerMode(true); router.replace("/"); }} last />
         </Card>
         <Btn kind="danger" title={t("partner.profile.logout")} style={{ marginHorizontal: 16, marginTop: 6 }} onPress={() => void signOut().then(() => router.replace("/"))} />
       </ScrollView>
@@ -75,7 +78,7 @@ export default function VenueProfile() {
         <View style={{ paddingHorizontal: 18, paddingBottom: 12 }}>
           <T bold size={22}>{t("partner.stores.title")}</T>
           {stores?.map((x, i) => (
-            <Li key={x.id} icon="🏪" title={x.name} sub={tr(x.address)} last={i === stores.length - 1} right={x.id === store.id ? <T bold style={{ color: th.primary }}>✓</T> : <View />} onPress={() => { setPartnerStoreId(x.id); setSheet(null); }} />
+            <Li key={x.id} icon="storefront" title={x.name} sub={tr(x.address)} last={i === stores.length - 1} right={x.id === store.id ? <Icon name="check" size={20} color={th.primary} /> : <View />} onPress={() => { setPartnerStoreId(x.id); setSheet(null); }} />
           ))}
         </View>
       </Sheet>

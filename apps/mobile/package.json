@@ -7,6 +7,7 @@
     "@react-native-async-storage/async-storage": "2.2.0",
     "@tanstack/react-query": "^5.108.4",
     "@zarify/app-kit": "workspace:*",
+    "@zarify/icons": "workspace:*",
     "@zarify/maps": "workspace:*",
     "@zarify/shared": "workspace:*",
     "expo": "~58.1.1",

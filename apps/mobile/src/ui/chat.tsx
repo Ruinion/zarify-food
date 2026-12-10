@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type ApiError, apiUpload, fileUrl, Hint, Li, Sheet, T, useTheme } from "@zarify/app-kit";
+import { type ApiError, apiUpload, fileUrl, Hint, Icon, Li, Sheet, T, useTheme } from "@zarify/app-kit";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useEffect, useRef, useState } from "react";
@@ -92,8 +92,8 @@ export function ChatView({ messages, post, queryKey, closedText, empty }: {
           );
         }}
       />
-      {send.error ? <Hint style={{ marginHorizontal: 14 }}>{errorText(t, (send.error as ApiError).code)}</Hint> : null}
-      {denied ? <Hint style={{ marginHorizontal: 14 }}>{t("chat.cameraDenied")}</Hint> : null}
+      {send.error ? <Hint icon="warning-circle" tone="warn" style={{ marginHorizontal: 14 }}>{errorText(t, (send.error as ApiError).code)}</Hint> : null}
+      {denied ? <Hint icon="camera" tone="warn" style={{ marginHorizontal: 14 }}>{t("chat.cameraDenied")}</Hint> : null}
       {closedText ? (
         <T muted style={{ textAlign: "center", padding: 14, paddingBottom: insets.bottom + 14 }}>{closedText}</T>
       ) : (
@@ -107,7 +107,7 @@ export function ChatView({ messages, post, queryKey, closedText, empty }: {
             onPress={() => (Platform.OS === "web" ? void pick("gallery") : setPicking(true))}
             style={{ width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: th.background }}
           >
-            {send.isPending && send.variables?.photo ? <ActivityIndicator color={th.primary} /> : <Text style={{ fontSize: 20 }}>📷</Text>}
+            {send.isPending && send.variables?.photo ? <ActivityIndicator color={th.primary} /> : <Icon name="camera" size={22} color={th.text} />}
           </Pressable>
           <TextInput
             testID="chat-input"
@@ -127,14 +127,14 @@ export function ChatView({ messages, post, queryKey, closedText, empty }: {
             onPress={() => send.mutate({ body: text.trim() })}
             style={{ width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: text.trim() ? th.primary : th.line }}
           >
-            <Text style={{ color: "#fff", fontSize: 18, fontWeight: "800", transform: [{ scaleX: start === "right" ? -1 : 1 }] }}>➤</Text>
+            <Icon name="paper-plane-right" weight="fill" size={20} color="#fff" />
           </Pressable>
         </View>
       )}
       <Sheet visible={picking} onClose={() => setPicking(false)}>
         <View style={{ paddingHorizontal: 18, paddingBottom: 12 }}>
-          <Li icon="📷" title={t("chat.camera")} onPress={() => void pick("camera")} />
-          <Li icon="🖼️" title={t("chat.gallery")} onPress={() => void pick("gallery")} last />
+          <Li icon="camera" title={t("chat.camera")} onPress={() => void pick("camera")} />
+          <Li icon="image" title={t("chat.gallery")} onPress={() => void pick("gallery")} last />
         </View>
       </Sheet>
       <Modal visible={!!viewing} transparent animationType="fade" onRequestClose={() => setViewing(null)}>

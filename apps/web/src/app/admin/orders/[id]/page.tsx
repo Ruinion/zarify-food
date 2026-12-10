@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@zarify/icons/web";
 import { pollMs } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -193,8 +194,8 @@ export default function OrderPage() {
                   <li key={l.id}>
                     <span className="grow">
                       {t(`reasons.${l.reason}`)}
-                      <div className="small muted">
-                        {t(`parties.${l.fromParty}`)} → {t(`parties.${l.toParty}`)}
+                      <div className="small muted with-icon">
+                        {t(`parties.${l.fromParty}`)} <Icon name="arrow-right" /> {t(`parties.${l.toParty}`)}
                       </div>
                     </span>
                     <span className="num">{money(l.amount, l.currency)}</span>
