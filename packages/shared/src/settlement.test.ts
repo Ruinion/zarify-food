@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { balances, formatMoney, localize, settle, type SettlementInput } from "./index.js";
+import { balances, CURRENCIES, formatMoney, localize, settle, type SettlementInput } from "./index.js";
 
 const base: SettlementInput = {
   payment: "cash", fulfillment: "delivery", deliveryMode: "platform",
@@ -41,6 +41,26 @@ describe("currency & locale", () => {
     expect(formatMoney(1250, "USD", "en")).toBe("$12.50");
     expect(formatMoney(15000000, "UZS", "en")).toBe("150,000 so'm");
     expect(formatMoney(50000, "AFN", "en")).toBe("500 ؋");
+    expect(formatMoney(2550, "TJS", "tg")).toBe("25,50 сомонӣ");
+    expect(formatMoney(2550, "TJS", "en")).toBe("25.50 somoni");
+    expect(formatMoney(12500050, "TRY", "tr")).toBe("₺125.000,50");
+    expect(formatMoney(12500, "TRY", "fa")).toBe("₺۱۲۵٫۰۰");
+  });
+  it("names a currency without a sign in the UI language", () => {
+    expect(formatMoney(15000000, "UZS", "ru")).toBe("150\u00a0000 сум");
+    expect(formatMoney(15000000, "UZS", "uz")).toBe("150\u00a0000 so'm");
+    expect(formatMoney(15000000, "UZS", "tg")).toBe("150\u00a0000 сӯм");
+    expect(formatMoney(10000, "TJS", "ru")).toBe("100,00 сомони");
+  });
+  it("offers tips and notes in each currency, smallest first", () => {
+    for (const [code, c] of Object.entries(CURRENCIES)) {
+      for (const list of [c.tips, c.bills]) {
+        expect(list.length, code).toBeGreaterThan(0);
+        expect([...list].sort((a, b) => a - b), code).toEqual([...list]);
+      }
+      // A tip is smaller than the smallest note offered for change.
+      expect(Math.max(...c.tips), code).toBeLessThan(Math.min(...c.bills));
+    }
   });
   it("falls back to Russian", () => {
     expect(localize({ ru: "Плов", fa: "پلو" }, "fa")).toBe("پلو");

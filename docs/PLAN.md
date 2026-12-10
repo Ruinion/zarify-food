@@ -2,7 +2,7 @@
 
 Food and grocery delivery platform: restaurants **and** shops, delivered by **platform couriers** or the **store's own couriers**.
 Payments: **cash on delivery is primary**, **card is secondary** (deferred — integration is behind an adapter).
-Languages: **Russian, Farsi (RTL), Uzbek, English**. Currencies: **RUB, USD, UZS, AFN**. Maps: **OpenStreetMap**.
+Languages: **Russian, Farsi (RTL), Uzbek, Tajik, Turkish, English**. Currencies: **RUB, USD, UZS, AFN, TJS, TRY**. Maps: **OpenStreetMap**.
 Launch market (from prototype): **Samarkand, Uzbekistan** — phone `+998`, halal-only venues, Islamic-geometric visual style.
 
 > Status: draft v0.2 — aligned with the interactive prototype [`docs/prototype/ZarifyFood.html`](prototype/ZarifyFood.html) (open in a browser; demo logins: any number = customer, `22 222 22 22` = courier, `33 333 33 33` = partner).

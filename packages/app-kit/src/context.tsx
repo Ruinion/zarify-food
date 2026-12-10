@@ -38,8 +38,7 @@ export const intlLocale = intlTag;
 /** Money in the current UI language. */
 export function useMoney() {
   const { locale } = useContext(KitContext);
-  const intl = intlLocale(locale);
-  return (minor: number, currency: CurrencyCode) => formatMoney(minor, currency, intl);
+  return (minor: number, currency: CurrencyCode) => formatMoney(minor, currency, locale);
 }
 
 /** Plain numbers (ratings, counts) in the current UI language. */

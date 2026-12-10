@@ -15,6 +15,8 @@ export interface Fixtures {
   cart: { storeId: string; storeName: string; items: object[] };
   /** Names of the people in the database: data, the same in every language. */
   people: string[];
+  /** Cities added by the fixtures: code and time zone are identifiers; the name is per language. */
+  cities: { id: string; timezone: string; name: Record<string, string> }[];
 }
 
 let cached: Fixtures | undefined;

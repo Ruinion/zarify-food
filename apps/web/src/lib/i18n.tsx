@@ -75,7 +75,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       dir: isRtl(locale) ? "rtl" : "ltr",
       t,
       dict: DICTS[locale],
-      money: (minor, currency) => formatMoney(minor, currency, tag),
+      money: (minor, currency) => formatMoney(minor, currency, locale),
       num: (n) => nf.format(n),
       date: (iso, withDate) => {
         const d = new Date(iso);

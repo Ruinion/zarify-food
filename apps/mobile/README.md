@@ -8,7 +8,7 @@ One Expo (React Native) app for every role. Runs on iOS, Android and web. After 
 
 Couriers and venue staff can switch to ordering food from their profile ("Order food for yourself") and back ("Courier mode" / "Venue mode").
 
-Languages: Russian, Farsi (right-to-left), Uzbek and English. Currencies come from the city (RUB, USD, UZS, AFN).
+Languages: Russian, Farsi (right-to-left), Uzbek, Tajik, Turkish and English. Currencies come from the city (RUB, USD, UZS, AFN, TJS, TRY); checkout offers tips and "change from" notes that fit the currency.
 
 ## Run
 

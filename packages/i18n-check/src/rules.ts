@@ -2,7 +2,8 @@ import type { Locale } from "@zarify/shared";
 
 /** Letters of each script the app's languages are written in. */
 export const CYRILLIC = /[Ѐ-ӿԀ-ԯ]/;
-export const ARABIC = /[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/;
+/** Arabic-script letters, marks and digits; currency signs such as ؋ (afghani) are shown in every language. */
+export const ARABIC = /(?!\p{Sc})[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/u;
 export const LETTER = /\p{L}/u;
 
 /** Scripts a text in each language may not contain. Latin is allowed everywhere: brand names, "SMS", "Ctrl+Enter". */

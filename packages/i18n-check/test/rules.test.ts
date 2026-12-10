@@ -18,6 +18,12 @@ describe("translation rules", () => {
     ]);
   });
 
+  it("let currency signs through but not letters or digits of another script", () => {
+    expect(textProblems("ru", "500 ؋")).toEqual([]);
+    expect(textProblems("ru", "۵۰۰ ؋")).toEqual(["contains Arabic script"]);
+    expect(textProblems("en", "100 сомони")).toEqual(["contains Cyrillic"]);
+  });
+
   it("catch texts left in Russian or English", () => {
     const bad = { ...ok, tg: { ...ok.tg, a: "Заказ №{{n}}" }, tr: { ...ok.tr, a: "Order {{n}}" } };
     expect(dictProblems(bad)).toEqual(['tg: a is the Russian text, untranslated: "Заказ №{{n}}"', 'tr: a is the English text, untranslated: "Order {{n}}"']);

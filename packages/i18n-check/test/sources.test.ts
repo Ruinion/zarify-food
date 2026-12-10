@@ -10,8 +10,8 @@ describe("source code", () => {
     const findings = scanSources(
       ROOT,
       ["apps/mobile/src", "apps/web/src", "packages/app-kit/src", "packages/maps/src", "packages/shared/src"],
-      // Each language's name, written in that language.
-      ["packages/shared/src/i18n.ts"],
+      // Each language's name, month names and currency names, written in each language.
+      ["packages/shared/src/i18n.ts", "packages/shared/src/currency.ts"],
     );
     expect(findings.map((f) => `${f.file}:${f.line} ${f.kind} ${JSON.stringify(f.text)}`)).toEqual([]);
   });

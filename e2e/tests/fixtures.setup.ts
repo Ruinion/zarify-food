@@ -13,6 +13,30 @@ const PHONES = { admin: "+998111111111", courier: "+998222222222", partner: "+99
 const NAMES = { customer: "Laylo", other: "Nodira", applicant: "Jasur" };
 const ADDRESS = { street: "Registan 1", lat: 39.6548, lng: 66.9757, entrance: "2", floor: "4", flat: "17" };
 
+/** Cities in the newer currencies, switched off so customers don't see them: the admin's list shows their tariffs. */
+const MORE_CITIES = [
+  {
+    id: "dushanbe",
+    name: { ru: "Душанбе", fa: "دوشنبه", uz: "Dushanbe", tg: "Душанбе", tr: "Duşanbe", en: "Dushanbe" },
+    currency: "TJS",
+    timezone: "Asia/Dushanbe",
+    phoneCode: "+992",
+    lat: 38.5598,
+    lng: 68.787,
+    tariff: { baseDeliveryFee: 500, includedKm: 2, perKmFee: 150, freeDeliveryFrom: 20000, serviceFee: 200, courierBasePay: 800, courierPerKm: 100 },
+  },
+  {
+    id: "istanbul",
+    name: { ru: "Стамбул", fa: "استانبول", uz: "Istanbul", tg: "Истанбул", tr: "İstanbul", en: "Istanbul" },
+    currency: "TRY",
+    timezone: "Europe/Istanbul",
+    phoneCode: "+90",
+    lat: 41.0082,
+    lng: 28.9784,
+    tariff: { baseDeliveryFee: 2500, includedKm: 2, perKmFee: 1000, freeDeliveryFrom: 50000, serviceFee: 500, courierBasePay: 6000, courierPerKm: 500 },
+  },
+];
+
 async function call<T = any>(path: string, token?: string, body?: unknown, method = body === undefined ? "GET" : "POST"): Promise<T> {
   const res = await fetch(API + path, {
     method,
@@ -81,6 +105,12 @@ setup("demo data for every screen", async () => {
   if (cashToHandIn > 0) await call(`/admin/couriers/${before.userId}/hand-in`, t.admin, { amount: cashToHandIn });
   await call(`/admin/couriers/${before.userId}`, t.admin, { cashLimit: 10_000_000 }, "PATCH");
 
+  const cities = await call<{ id: string }[]>("/admin/cities", t.admin);
+  for (const c of MORE_CITIES) {
+    if (!cities.some((x) => x.id === c.id)) await call("/admin/cities", t.admin, c);
+    await call(`/admin/cities/${c.id}`, t.admin, { active: false }, "PATCH");
+  }
+
   // A delivered order (to rate) and one on its way, with a chat between the customer and the courier.
   const delivered = await order(t.customer, platan);
   await deliverUpTo(delivered.id, "deliver");
@@ -111,6 +141,7 @@ setup("demo data for every screen", async () => {
     address: ADDRESS,
     cart: { storeId: platan.id, storeName: platan.name, items: items(platan).slice(0, 2).map((i) => ({ menuItemId: i.id, quantity: 1, unit: i.unit, price: i.price, name: i.name, emoji: i.emoji, imageUrl: i.imageUrl, weightLabel: i.weightLabel })) },
     people: [...new Set([...people, ...Object.values(NAMES)])],
+    cities: MORE_CITIES.map(({ id, timezone, name }) => ({ id, timezone, name })),
   };
   mkdirSync(dirname(FIXTURES), { recursive: true });
   writeFileSync(FIXTURES, JSON.stringify(fixtures, null, 2));

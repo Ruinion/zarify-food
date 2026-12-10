@@ -8,11 +8,9 @@ import { distanceKm, etaWindow } from "../lib/geo";
 import { errorText, useT } from "../lib/i18n";
 import { useCart, useSettings } from "../lib/state";
 import { Bar, Btn, Card, Hint, Li, Loading, Opt, Row, Sheet, SumRow, T, useMoney, useTheme } from "@zarify/app-kit";
+import { CURRENCIES } from "@zarify/shared";
 
 type Mode = "delivery" | "pickup";
-const TIPS_MINOR = [0, 50, 100, 200];
-/** Bill sizes offered for "change from", in minor units of the city currency. */
-const BILLS: Record<string, number[]> = { USD: [1000, 2000, 5000, 10000], RUB: [100000, 200000, 500000], UZS: [10000000, 20000000, 50000000], AFN: [50000, 100000] };
 
 function hourlySlots(hours = 8): { label: string; iso: string }[] {
   const base = new Date();
@@ -144,7 +142,7 @@ export default function Checkout() {
           <T size={14} style={{ marginTop: 10, marginBottom: 8 }}>{t("checkout.changeFrom")}</T>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             <Opt label={t("checkout.noChange")} on={changeFrom == null} onPress={() => setChangeFrom(null)} />
-            {(BILLS[cur] ?? []).filter((b) => !q || b >= q.total).map((b) => <Opt key={b} label={money(b, cur)} on={changeFrom === b} onPress={() => setChangeFrom(b)} />)}
+            {CURRENCIES[cur].bills.filter((b) => !q || b >= q.total).map((b) => <Opt key={b} label={money(b, cur)} on={changeFrom === b} onPress={() => setChangeFrom(b)} />)}
           </View>
           <Li
             icon="🎁"
@@ -159,7 +157,7 @@ export default function Checkout() {
           <Card>
             <T bold size={17} style={{ marginBottom: 10 }}>{t("checkout.tip")}</T>
             <Row gap={8}>
-              {TIPS_MINOR.map((v) => <Opt key={v} style={{ flex: 1 }} label={v ? money(v, cur) : t("checkout.noTip")} on={tip === v} onPress={() => setTip(v)} />)}
+              {[0, ...CURRENCIES[cur].tips].map((v) => <Opt key={v} style={{ flex: 1 }} label={v ? money(v, cur) : t("checkout.noTip")} on={tip === v} onPress={() => setTip(v)} />)}
             </Row>
             <T muted size={12} style={{ marginTop: 8 }}>{t("checkout.tipHint")}</T>
           </Card>

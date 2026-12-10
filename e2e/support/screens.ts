@@ -56,7 +56,8 @@ export function screenTests<Role extends string>(app: "phone" | "web", screens: 
           await page.waitForLoadState("networkidle").catch(() => undefined);
           // A screen that failed to load would pass the checks with its error message alone.
           for (const message of failures(locale)) await expect(page.getByText(message, { exact: true }).filter({ visible: true })).toHaveCount(0);
-          expect(await untranslated(page, locale, [...f.people, f.address.street])).toEqual([]);
+          const data = [...f.people, f.address.street, ...f.cities.flatMap((c) => [c.id, c.timezone, c.name[locale]!])];
+          expect(await untranslated(page, locale, data)).toEqual([]);
           await Promise.all(answers);
           expect(errors).toEqual([]);
         });

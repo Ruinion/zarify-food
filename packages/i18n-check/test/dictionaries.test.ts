@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, intlTag, LOCALE_NAMES, LOCALES } from "@zarify/shared";
+import { CURRENCIES, type CurrencyCode, formatDate, formatMoney, intlTag, LOCALE_NAMES, LOCALES } from "@zarify/shared";
 import { dictProblems, textProblems } from "../src/rules";
 import { loadDicts, localeFiles } from "./helpers";
 
@@ -42,5 +42,13 @@ describe("languages", () => {
     expect(formatDate(date, "tg", { date: false, utc: true })).toBe("16:28");
     expect(formatDate(date, "ru", { utc: true })).toBe("9 дек., 16:28");
     for (const l of ["uz", "tg"] as const) expect(new Intl.NumberFormat(intlTag(l)).format(1234.5)).toBe("1\u00a0234,5");
+  });
+
+  it("show money in the language", () => {
+    for (const code of Object.keys(CURRENCIES) as CurrencyCode[])
+      for (const l of LOCALES) {
+        const text = formatMoney(123456789, code, l);
+        expect([code, l, text, textProblems(l, text)]).toEqual([code, l, text, []]);
+      }
   });
 });

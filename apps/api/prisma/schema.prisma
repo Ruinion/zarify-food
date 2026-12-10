@@ -22,6 +22,8 @@ enum Currency {
   USD
   UZS
   AFN
+  TJS
+  TRY
 }
 
 enum PartnerType {

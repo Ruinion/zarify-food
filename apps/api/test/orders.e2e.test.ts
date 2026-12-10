@@ -797,6 +797,13 @@ describe("admin management", () => {
     await admin.patch("/v1/admin/cities/bukhara", { active: false }).expect(200);
     const cities = (await admin.get("/v1/admin/cities").expect(200)).body as { id: string; active: boolean }[];
     expect(cities.find((c) => c.id === "bukhara")?.active).toBe(false);
+    // Every currency the apps know can be a city's.
+    for (const [id, currency, timezone] of [["dushanbe", "TJS", "Asia/Dushanbe"], ["istanbul", "TRY", "Europe/Istanbul"]])
+      await admin.post("/v1/admin/cities", { ...city, id, currency, timezone, name: { ru: id } }).expect(201);
+    const byId = new Map(((await admin.get("/v1/admin/cities").expect(200)).body as { id: string; currency: string }[]).map((c) => [c.id, c.currency]));
+    expect([byId.get("dushanbe"), byId.get("istanbul")]).toEqual(["TJS", "TRY"]);
+    await admin.patch("/v1/admin/cities/dushanbe", { active: false }).expect(200);
+    await admin.patch("/v1/admin/cities/istanbul", { active: false }).expect(200);
     // A city with orders keeps its currency.
     const used = await prisma.order.findFirst({ select: { cityId: true, currency: true } });
     if (used) expect((await admin.patch(`/v1/admin/cities/${used.cityId}`, { currency: used.currency === "USD" ? "RUB" : "USD" }).expect(400)).body.code).toBe("city_currency_locked");
@@ -848,7 +855,8 @@ describe("admin management", () => {
     expect(actions).toContain("POST /admin/cities");
     expect(actions).toContain("POST /admin/stores");
     expect(actions).toContain("PATCH /admin/users/:id");
-    expect(actions.filter((a: string) => a === "POST /admin/cities")).toHaveLength(1);
+    // Bukhara, Dushanbe and Istanbul; the rejected requests are not logged.
+    expect(actions.filter((a: string) => a === "POST /admin/cities")).toHaveLength(3);
     expect(actions.some((a: string) => a.startsWith("GET"))).toBe(false);
     const byStore = (await admin.get(`/v1/admin/audit?entityId=${store.id}`).expect(200)).body;
     expect(byStore.rows.map((r: { action: string }) => r.action)).toEqual(["PATCH /admin/stores/:id/profile", "PATCH /admin/stores/:id/profile", "POST /admin/stores"]);
