@@ -91,6 +91,16 @@ export default function Checkout() {
   const s = store.data;
   const cur = s.city.currency;
   const q = quote.data;
+  // Cash limits for a new customer or after a missed delivery, and cash closed after several.
+  const cashNote = !q?.cash
+    ? null
+    : q.cash.blocked
+      ? { stop: true, text: t("checkout.cashBlocked") }
+      : q.cash.limit == null
+        ? null
+        : q.total > q.cash.limit
+          ? { stop: true, text: t("checkout.cashOverLimit", { amount: money(q.cash.limit, cur) }) }
+          : { stop: false, text: t(q.cash.reason === "no_show" ? "checkout.cashLimitNoShow" : "checkout.cashLimitNew", { amount: money(q.cash.limit, cur) }) };
   const [etaA] = etaWindow(address ? distanceKm(address, s) : 1.5);
   const isShop = s.partner.type === "shop";
 
@@ -190,13 +200,14 @@ export default function Checkout() {
             <T muted>{errorText(t, quoteError?.code ?? (input ? undefined : "address_required"))}</T>
           )}
         </Card>
+        {cashNote ? <Hint icon={cashNote.stop ? "warning" : "info"} tone={cashNote.stop ? "warn" : undefined} style={{ marginHorizontal: 16 }}>{cashNote.text}</Hint> : null}
         {place.error ? <Hint icon="warning" tone="warn" style={{ marginHorizontal: 16 }}>{errorText(t, (place.error as ApiError).code)}</Hint> : null}
       </ScrollView>
       <View style={{ padding: 16, paddingBottom: insets.bottom + 12, backgroundColor: th.card, borderTopWidth: 1, borderTopColor: th.line }}>
         <Btn
           title={t("checkout.place")}
           right={q ? `${money(q.total, cur)} · ${t("checkout.byCash")}` : undefined}
-          disabled={!q || q.belowMinimumBy > 0}
+          disabled={!q || q.belowMinimumBy > 0 || !!cashNote?.stop}
           loading={place.isPending}
           onPress={() => (mode === "delivery" && !address ? router.push("/address") : place.mutate())}
         />

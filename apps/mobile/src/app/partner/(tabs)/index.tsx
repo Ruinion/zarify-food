@@ -102,7 +102,7 @@ function OrderCard({ o, store }: { o: PartnerOrder; store: PartnerStore }) {
   const num = useNum();
   const { t, tr, locale } = useT();
   const qc = useQueryClient();
-  const [sheet, setSheet] = useState<"reject" | "cancel" | "assign" | null>(null);
+  const [sheet, setSheet] = useState<"reject" | "cancel" | "assign" | "noShow" | null>(null);
   const act = useMutation({
     mutationFn: ({ path, body }: { path: string; body?: object }) => api(`/partner/orders/${o.id}/${path}`, { body: body ?? {} }),
     onSuccess: () => {
@@ -187,8 +187,23 @@ function OrderCard({ o, store }: { o: PartnerOrder; store: PartnerStore }) {
           </Pressable>
         </View>
       ) : null}
-      {o.status === "ready" && pickup ? <Btn icon="check-circle" title={t("partner.orders.handover")} style={{ marginTop: 12 }} loading={busy("handover")} onPress={() => act.mutate({ path: "handover" })} /> : null}
+      {o.status === "ready" && pickup ? (
+        <View style={{ marginTop: 12, gap: 6 }}>
+          <Btn icon="check-circle" title={t("partner.orders.handover")} loading={busy("handover")} onPress={() => act.mutate({ path: "handover" })} />
+          <Pressable onPress={() => setSheet("noShow")} style={{ alignItems: "center", paddingVertical: 4 }}>
+            <T muted size={13}>{t("partner.orders.noShow")}</T>
+          </Pressable>
+        </View>
+      ) : null}
       {o.status === "ready" && own && !o.courier ? <Btn kind="secondary" icon="moped" title={t("partner.orders.assign")} style={{ marginTop: 12 }} onPress={() => setSheet("assign")} /> : null}
+
+      <Sheet visible={sheet === "noShow"} onClose={() => setSheet(null)}>
+        <View style={{ paddingHorizontal: 18, paddingBottom: 12, gap: 12 }}>
+          <T bold size={22}>{t("partner.orders.noShowTitle", { n: o.number })}</T>
+          <T muted>{t("partner.orders.noShowText")}</T>
+          <Btn kind="danger" title={t("partner.orders.noShowConfirm")} loading={busy("no-show")} onPress={() => act.mutate({ path: "no-show", body: { reason: t("partner.orders.noShowReason") } })} />
+        </View>
+      </Sheet>
 
       <Sheet visible={sheet === "reject" || sheet === "cancel"} onClose={() => setSheet(null)}>
         <View style={{ paddingHorizontal: 18, paddingBottom: 12 }}>

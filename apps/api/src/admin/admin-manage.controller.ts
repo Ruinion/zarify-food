@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, UseInterceptors } from "@nestjs/common";
 import { Currency, Prisma } from "@prisma/client";
-import { ACTIVE_STATUSES, cityTariff, type Tariff } from "@zarify/shared";
+import { ACTIVE_STATUSES, cityTariff, DEFAULT_CASH_RULES, NO_SHOW_DAYS, type Tariff } from "@zarify/shared";
 import { z } from "zod";
 import { Auth } from "../auth/auth.guard";
 import { bad, notFound, parse } from "../common/http";
@@ -54,6 +54,8 @@ const cityBody = z.object({
   active: z.boolean(),
   tariff,
   mapProvider: z.enum(["osm", "yandex"]),
+  newCustomerCashMax: money,
+  noShowsToBlockCash: z.number().int().min(0).max(20),
 });
 
 const partnerBody = z.object({
@@ -109,7 +111,15 @@ export class AdminManageController {
 
   @Post("cities")
   async addCity(@Body() body: unknown) {
-    const b = parse(cityBody.extend({ active: z.boolean().default(true), mapProvider: cityBody.shape.mapProvider.default("osm") }), body);
+    const b = parse(
+      cityBody.extend({
+        active: z.boolean().default(true),
+        mapProvider: cityBody.shape.mapProvider.default("osm"),
+        newCustomerCashMax: money.default(DEFAULT_CASH_RULES.newCustomerCashMax),
+        noShowsToBlockCash: cityBody.shape.noShowsToBlockCash.default(DEFAULT_CASH_RULES.noShowsToBlockCash),
+      }),
+      body,
+    );
     if (await this.prisma.city.count({ where: { id: b.id } })) throw bad("city_exists");
     return this.prisma.city.create({ data: { ...b, name: clean(b.name) } });
   }
@@ -251,10 +261,27 @@ export class AdminManageController {
         orderBy: { createdAt: "desc" },
         skip: (q.page - 1) * 50,
         take: 50,
-        select: { id: true, phone: true, name: true, role: true, blocked: true, locale: true, createdAt: true, _count: { select: { orders: true } } },
+        select: { id: true, phone: true, name: true, role: true, blocked: true, locale: true, createdAt: true, cashResetAt: true, _count: { select: { orders: true } } },
       }),
     ]);
-    return { total, page: q.page, pageSize: 50, rows };
+    // Missed deliveries still limiting each customer's cash orders.
+    const recent = await this.prisma.order.findMany({
+      where: { customerId: { in: rows.map((r) => r.id) }, noShowAt: { gt: new Date(Date.now() - NO_SHOW_DAYS * 86_400_000) } },
+      select: { customerId: true, noShowAt: true },
+    });
+    return {
+      total, page: q.page, pageSize: 50,
+      rows: rows.map(({ cashResetAt, ...u }) => ({ ...u, noShows: recent.filter((o) => o.customerId === u.id && o.noShowAt! > (cashResetAt ?? new Date(0))).length })),
+    };
+  }
+
+  /** Forgive a customer's missed deliveries: their cash orders are no longer limited by them. */
+  @Post("users/:id/cash-reset")
+  @HttpCode(200)
+  async cashReset(@Param("id") id: string) {
+    if (!(await this.prisma.user.count({ where: { id } }))) throw notFound("user_not_found");
+    await this.prisma.user.update({ where: { id }, data: { cashResetAt: new Date() } });
+    return { ok: true };
   }
 
   // ---------- audit ----------

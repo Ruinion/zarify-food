@@ -137,9 +137,18 @@ setup("demo data for every screen", async () => {
     await call(`/admin/cities/${c.id}`, t.admin, { active: false }, "PATCH");
   }
 
+  // Cash rules in Samarkand: cash orders up to $200 for new customers and after a missed delivery.
+  // The customer starts each run with a clean record (earlier runs' misses forgiven).
+  await call("/admin/cities/samarkand", t.admin, { newCustomerCashMax: 20_000, noShowsToBlockCash: 2 }, "PATCH");
+  await call(`/admin/users/${(await call<{ id: string }>("/me", t.customer)).id}/cash-reset`, t.admin, {});
+
   // A delivered order (to rate) and one on its way, with a chat and calls between the customer and the courier.
   const delivered = await order(t.customer, platan);
   await deliverUpTo(delivered.id, "deliver");
+  // One the customer did not answer for: their cash orders are limited again.
+  const missed = await order(t.customer, platan);
+  await deliverUpTo(missed.id, "pickup");
+  await call(`/courier/orders/${missed.id}/fail`, t.courier, { reason: "🚪", code: "noAnswer" });
   const active = await order(t.customer, platan, { tip: 100 });
   await deliverUpTo(active.id, "pickup");
   await call(`/orders/${active.id}/chat`, t.customer, { body: "👍" });
@@ -152,6 +161,12 @@ setup("demo data for every screen", async () => {
   await order(t.other, platan);
   const pickup = await order(t.other, kyzyl, { fulfillment: "pickup", address: undefined });
   await call(`/partner/orders/${pickup.id}/accept`, t.partner, {});
+  // And one ready for pickup that nobody has come for yet (earlier runs' are handed over).
+  for (const o of await call<{ id: string; fulfillment: string }[]>(`/partner/stores/${kyzyl.id}/orders?tab=ready`, t.partner))
+    if (o.fulfillment === "pickup") await call(`/partner/orders/${o.id}/handover`, t.partner, {});
+  const waiting = await order(t.other, kyzyl, { fulfillment: "pickup", address: undefined });
+  await call(`/partner/orders/${waiting.id}/accept`, t.partner, {});
+  await call(`/partner/orders/${waiting.id}/ready`, t.partner, {});
 
   // A support conversation and a courier application waiting for review.
   await call("/me/support", t.customer, { body: "🙏" });

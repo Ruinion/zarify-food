@@ -43,7 +43,8 @@ function rules(from: OrderStatus, mode: FulfillmentMode): Rules {
   if (from !== "ready") return COMMON[from];
   return mode === "delivery"
     ? { ...COMMON.ready, picked_up: ["courier", "admin"] }
-    : { ...COMMON.ready, delivered: ["store", "admin"] };
+    : // A pickup order the customer never collects is closed as not handed over.
+      { ...COMMON.ready, delivered: ["store", "admin"], failed_delivery: ["store", "admin"] };
 }
 
 export const TERMINAL_STATUSES: readonly OrderStatus[] = ["delivered", "failed_delivery", "rejected", "cancelled"];

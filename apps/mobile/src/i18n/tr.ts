@@ -35,6 +35,7 @@ const tr: Dict = {
     freeHint: "{{amount}} daha ekleyin, teslimat ücretsiz olsun", minHint: "Minimum sipariş tutarı {{min}}; {{missing}} eksik",
   },
   checkout: {
+    cashBlocked: "Nakit ödeme size kapalı: birkaç sipariş teslim alınmadı. Açtırmak için destek ekibine yazın.", cashOverLimit: "Şu an {{amount}} tutarına kadar bir siparişi nakit ödeyebilirsiniz. Sepetten bir şey çıkarın.", cashLimitNew: "İlk nakit siparişiniz en fazla {{amount}} olabilir. İlk teslimattan sonra sınır kalmaz.", cashLimitNoShow: "Önceki bir sipariş teslim alınmadı, bu yüzden nakit sipariş şimdilik en fazla {{amount}}.",
     title: "Siparişi tamamla", delivery: "Teslimat", pickup: "Gel al", leaveAtDoor: "Kapıya bırak", leaveAtDoorHint: "Kurye arayıp siparişi kapıya bırakır",
     addressDetails: "Giriş, kat ve daireyi belirtin", when: "Ne zaman", asap: "En kısa sürede · {{eta}} dk",
     ifMissing: "Ürün yoksa", call: "Beni arayın", replace: "Benzeriyle değiştirin", remove: "Siparişten çıkarın",
@@ -44,6 +45,7 @@ const tr: Dict = {
     serviceFee: "Hizmet bedeli", discount: "İndirim", total: "Toplam", place: "Sipariş ver", byCash: "nakit", readyIn: "yaklaşık {{min}} dk içinde hazır",
   },
   order: {
+    failedPickup: "Sipariş teslim alınmadı",
     callCourier: "Kuryeyi ara", calling: "Şimdi sizi arıyoruz: açın, sizi kuryeye bağlayalım. Birbirinizin numarasını görmezsiniz.",
     noLocation: "konum henüz bilinmiyor",
     placed: "Onay bekleniyor", placedSub: "Sipariş işletmeye gönderildi", cooking: "Siparişiniz hazırlanıyor", cookingShop: "Siparişiniz toplanıyor",
@@ -107,6 +109,7 @@ const tr: Dict = {
     themes: { registan: "Registan", emerald: "Zümrüt", garnet: "Lal" },
   },
   errors: {
+    cash_blocked: "Teslim alınmayan siparişlerden sonra nakit ödeme size kapatıldı. Destek ekibine yazın", cash_order_limit: "Nakit sipariş tutarınız şimdilik sınırlı",
     call_not_available: "Şu an arayamazsınız: henüz kurye yok ya da sipariş tamamlandı", call_too_often: "Arka arkaya çok fazla arama. Birkaç dakika bekleyin", call_failed: "Arama yapılamadı. Tekrar deneyin veya sohbete yazın",
     options_invalid: "Bu ekstra seçimi mümkün değil, yeniden seçin", options_required: "Zorunlu seçenekleri seçin, örneğin boyutu", option_unavailable: "Ekstralardan biri tükendi", option_group_invalid: "“En az” ve “en fazla” değerlerini kontrol edin: grupta yeterli seçenek olmalı",
     application_locked: "Başvuru şu anda değiştirilemez", application_incomplete: "Başvuruyu eksiksiz doldurun", application_has_rejected: "Önce notlu maddeleri düzeltin", application_not_sent: "Başvuru henüz incelemeye gönderilmedi", application_not_ready: "Önce başvurunun tüm maddelerini kontrol edin", application_nothing_rejected: "Neyin düzeltilmesi gerektiğini işaretleyin", document_expired: "Belgenin süresi zaten dolmuş", store_not_verified: "İşletme henüz incelemeden geçmedi", tax_id_invalid: "Vergi numarası 9 ila 12 haneli olmalı", bank_code_invalid: "Banka kodu 5 ila 11 haneli olmalı",

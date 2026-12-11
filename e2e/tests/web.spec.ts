@@ -48,13 +48,22 @@ const SCREENS: Screen<Role>[] = [
   { name: "Admin: new promo code", role: "admin", path: () => "/admin/promos", shows: "promos.name", act: async (page, t) => page.getByRole("button", { name: t("promos.add") }).click() },
   { name: "Admin: support", role: "admin", path: () => "/admin/support", shows: "support.title" },
   { name: "Admin: support conversation", role: "admin", path: () => "/admin/support", shows: "support.send", act: async (page) => page.getByText("Laylo").first().click() },
-  { name: "Admin: users", role: "admin", path: () => "/admin/users", shows: "users.title" },
+  { name: "Admin: users", role: "admin", path: () => "/admin/users", shows: "users.forgive" },
   { name: "Admin: audit log", role: "admin", path: () => "/admin/audit", shows: "audit.title" },
   { name: "Admin: cities", role: "admin", path: () => "/admin/cities", shows: "cities.title" },
+  {
+    name: "Admin: city settings",
+    role: "admin",
+    path: () => "/admin/cities",
+    shows: "cities.cashHint",
+    act: async (page, t) => {
+      await page.locator("tr", { hasText: "samarkand" }).getByRole("button", { name: t("app.edit"), exact: true }).click();
+    },
+  },
   { name: "Admin: delivery zones", role: "admin", path: () => "/admin/cities/samarkand/zones", shows: "zones.add" },
   { name: "Admin: courier bonuses", role: "admin", path: () => "/admin/cities/samarkand/bonuses", shows: "bonuses.addPeak" },
   { name: "Venue: application", role: "venue", path: () => "/partner/application", shows: "partner.application.docsHint" },
-  { name: "Venue: orders", role: "partner", path: () => "/partner", shows: "partner.nav.orders" },
+  { name: "Venue: orders", role: "partner", path: () => "/partner", shows: "partner.orders.noShow" },
   { name: "Venue: menu", role: "partner", path: () => "/partner/menu", shows: "partner.menu.addCategory" },
   {
     name: "Venue: dish add-ons",

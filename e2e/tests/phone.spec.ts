@@ -45,7 +45,8 @@ const SCREENS: Screen<Role>[] = [
       await page.getByText(fixtures().optionDish[locale]!, { exact: true }).first().click();
     },
   },
-  { name: "Checkout", role: "customer", path: () => "/checkout", shows: "checkout.title" },
+  // The customer missed a delivery: cash is limited, and the checkout says so.
+  { name: "Checkout", role: "customer", path: () => "/checkout", shows: "checkout.cashLimitNoShow" },
   { name: "Delivery address", role: "customer", path: () => "/address", shows: "address.title" },
   {
     name: "Address search",
@@ -89,6 +90,16 @@ const SCREENS: Screen<Role>[] = [
   { name: "Courier: order", role: "courier", path: (f) => `/courier/order/${f.activeOrderId}`, shows: "courier.order.stepCustomer" },
   { name: "Courier: chat with the customer", role: "courier", path: (f) => `/chat/${f.activeOrderId}`, shows: "chat.withCustomer" },
   { name: "Venue staff: orders", role: "partner", path: () => "/partner", shows: "partner.tabs.orders" },
+  {
+    name: "Venue staff: customer didn't come",
+    role: "partner",
+    path: () => "/partner",
+    shows: "partner.orders.noShowText",
+    act: async (page, t) => {
+      await page.getByText(t("partner.orders.tabs.ready"), { exact: true }).click();
+      await page.getByText(t("partner.orders.noShow"), { exact: true }).first().click();
+    },
+  },
   { name: "Venue staff: venue being checked", role: "venue", path: () => "/partner", shows: "partner.venue.state.pending" },
   { name: "Venue staff: stop-list", role: "partner", path: () => "/partner/menu", shows: "partner.menu.hint" },
   { name: "Venue staff: couriers", role: "partner", path: () => "/partner/couriers", shows: "partner.couriers.hint" },

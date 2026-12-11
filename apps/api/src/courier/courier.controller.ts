@@ -9,7 +9,7 @@ import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, forbidden, parse } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
 import { CashService } from "../orders/cash.service";
-import { OrdersService } from "../orders/orders.service";
+import { FAIL_CODES, OrdersService } from "../orders/orders.service";
 import { RealtimeService } from "../realtime/realtime.service";
 import { DispatchService } from "../orders/dispatch.service";
 import { distanceKm } from "../common/geo";
@@ -217,7 +217,8 @@ export class CourierController {
   @Post("orders/:id/fail")
   @HttpCode(200)
   fail(@CurrentUser() user: User, @Param("id") id: string, @Body() body: unknown) {
-    return this.orders.courierFail(user, id, parse(z.object({ reason: z.string().min(1).max(200) }), body).reason);
+    const b = parse(z.object({ reason: z.string().min(1).max(200), code: z.enum(FAIL_CODES).optional() }), body);
+    return this.orders.courierFail(user, id, b.reason, b.code);
   }
 
   /** Earnings: pay fixed at delivery by the city's tariff (Zarify couriers), bonuses and tips, from delivered orders. */

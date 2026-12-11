@@ -1,4 +1,4 @@
-import type { CurrencyCode, LocalizedText, MapClientConfig, OrderStatus, Tariff } from "@zarify/shared";
+import type { CashAllowance, CurrencyCode, LocalizedText, MapClientConfig, OrderStatus, Tariff } from "@zarify/shared";
 
 import { api, configureApi } from "@zarify/app-kit";
 
@@ -140,6 +140,8 @@ export interface Quote {
   toFreeDelivery: number;
   distanceKm: number;
   currency: CurrencyCode;
+  /** What this customer may pay in cash (null when paying by card). */
+  cash: CashAllowance | null;
 }
 
 export interface Order {

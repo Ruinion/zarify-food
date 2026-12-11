@@ -33,6 +33,10 @@ export default function UsersPage() {
     mutationFn: (u: AdminUser) => api(`/admin/users/${u.id}`, { method: "PATCH", body: { blocked: !u.blocked } }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "users"] }),
   });
+  const forgive = useMutation({
+    mutationFn: (u: AdminUser) => api(`/admin/users/${u.id}/cash-reset`, { method: "POST" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "users"] }),
+  });
   const pages = list.data ? Math.max(1, Math.ceil(list.data.total / list.data.pageSize)) : 1;
 
   return (
@@ -70,6 +74,7 @@ export default function UsersPage() {
         </label>
       </div>
       {block.error && <ErrorBox error={block.error} />}
+      {forgive.error && <ErrorBox error={forgive.error} />}
       {list.error ? (
         <ErrorBox error={list.error} onRetry={() => list.refetch()} />
       ) : !list.data ? (
@@ -86,6 +91,9 @@ export default function UsersPage() {
                   <th>{t("users.phone")}</th>
                   <th>{t("users.role")}</th>
                   <th className="end">{t("users.orders")}</th>
+                  <th className="end" title={t("users.noShowsHint")}>
+                    {t("users.noShows")}
+                  </th>
                   <th>{t("users.since")}</th>
                   <th className="end">{t("users.blocked")}</th>
                 </tr>
@@ -101,6 +109,24 @@ export default function UsersPage() {
                       <Badge tone={u.role === "admin" ? "warn" : u.role === "customer" ? "neutral" : "info"}>{t(`users.roles.${u.role}`)}</Badge>
                     </td>
                     <td className="end num">{num(u._count.orders)}</td>
+                    <td className="end">
+                      {u.noShows > 0 ? (
+                        <span className="row gap-8" style={{ justifyContent: "flex-end" }}>
+                          <Badge tone="warn">{num(u.noShows)}</Badge>
+                          <Button
+                            variant="secondary"
+                            disabled={forgive.isPending}
+                            onClick={() => {
+                              if (window.confirm(t("users.forgiveConfirm", { name: u.name || u.phone }))) forgive.mutate(u);
+                            }}
+                          >
+                            {t("users.forgive")}
+                          </Button>
+                        </span>
+                      ) : (
+                        <span className="muted num">{num(0)}</span>
+                      )}
+                    </td>
                     <td className="num">{date(u.createdAt, true)}</td>
                     <td className="end">
                       <Switch

@@ -6,6 +6,7 @@ const partner: PartnerDict = {
   roles: { owner: "Owner", manager: "Manager", cashier: "Cashier" },
   readOnly: "Only the owner or a manager can make changes.",
   orders: {
+    noShow: "The customer didn't come", noShowConfirm: "The customer never collected order #{{n}}? The order will close as not handed over.", noShowReason: "The customer didn't come for the order",
     columns: { new: "New", work: "Preparing", workShop: "Packing", ready: "Ready" }, history: "History", preorders: "Pre-orders", preordersHint: "Orders for a later time. They move to New, with a sound, when it is time to cook; you can also accept them earlier.", releaseAt: "Moves to New at {{time}}", board: "Current",
     empty: "Nothing here", newAlert: "New order No. {{n}}", soundOn: "Sound on", soundOff: "Turn sound on",
     accept: "Accept", reject: "Reject", ready: "Ready — call a courier", readyPickup: "Ready for pickup", readyOwn: "Ready",

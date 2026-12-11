@@ -190,9 +190,21 @@ function OrderCard({ order: o }: { order: PartnerOrder }) {
         </>
       )}
       {o.status === "ready" && pickup && (
-        <Button busy={busy("handover")} onClick={() => act.mutate({ path: "handover" })}>
-          <Icon name="check-circle" /> {t("partner.orders.handover")}
-        </Button>
+        <div className="row gap-8">
+          <Button busy={busy("handover")} onClick={() => act.mutate({ path: "handover" })}>
+            <Icon name="check-circle" /> {t("partner.orders.handover")}
+          </Button>
+          <Button
+            variant="ghost"
+            busy={busy("no-show")}
+            style={{ flex: "none" }}
+            onClick={() => {
+              if (window.confirm(t("partner.orders.noShowConfirm", { n: o.number }))) act.mutate({ path: "no-show", body: { reason: t("partner.orders.noShowReason") } });
+            }}
+          >
+            {t("partner.orders.noShow")}
+          </Button>
+        </div>
       )}
       {o.status === "ready" && own && (
         <Button variant="secondary" onClick={() => setDialog("assign")}>

@@ -33,7 +33,9 @@ export default function CourierOrder() {
   const o = me.data?.activeOrder?.id === id ? me.data.activeOrder : null;
 
   const act = useMutation({
-    mutationFn: ({ step, reason }: { step: Step; reason?: string }) => api(`/courier/orders/${id}/${step}`, { body: reason ? { reason } : {} }),
+    // A failed delivery sends its reason code too: "no answer" and "refused" count against the customer's cash orders.
+    mutationFn: ({ step, reason, code }: { step: Step; reason?: string; code?: (typeof REASONS)[number] }) =>
+      api(`/courier/orders/${id}/${step}`, { body: reason ? { reason, code } : {} }),
     onSuccess: async (_r, { step }) => {
       if ((step === "deliver" || step === "fail") && o) setDone({ n: num(o.number), failed: step === "fail" });
       setSheet(null);
@@ -220,7 +222,7 @@ export default function CourierOrder() {
           <T bold size={22}>{t("courier.order.failTitle")}</T>
           <T muted style={{ marginVertical: 8 }}>{t("courier.order.failText")}</T>
           {REASONS.map((r, i) => (
-            <Li key={r} title={t(`courier.order.reasons.${r}`)} onPress={() => act.mutate({ step: "fail", reason: t(`courier.order.reasons.${r}`) })} last={i === REASONS.length - 1} />
+            <Li key={r} title={t(`courier.order.reasons.${r}`)} onPress={() => act.mutate({ step: "fail", reason: t(`courier.order.reasons.${r}`), code: r })} last={i === REASONS.length - 1} />
           ))}
         </View>
       </Sheet>

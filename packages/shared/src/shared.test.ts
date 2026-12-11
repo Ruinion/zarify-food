@@ -17,6 +17,8 @@ describe("order state machine", () => {
   it("pickup: store hands over, no courier", () => {
     expect(canTransition("ready", "delivered", "store", "pickup")).toBe(true);
     expect(canTransition("ready", "picked_up", "courier", "pickup")).toBe(false);
+    expect(canTransition("ready", "failed_delivery", "store", "pickup")).toBe(true);
+    expect(canTransition("ready", "failed_delivery", "store", "delivery")).toBe(false);
     expect(canTransition("ready", "delivered", "store", "delivery")).toBe(false);
   });
   it("card orders wait for payment", () => {

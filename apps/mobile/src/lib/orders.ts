@@ -9,6 +9,7 @@ export function statusTitle(t: TFunction | ((k: string) => string), o: Pick<Orde
   if (o.status === "cooking" && o.isShop) return t("order.cookingShop");
   if (o.status === "ready" && o.fulfillment === "pickup") return t("order.readyPickup");
   if (o.status === "delivered" && o.fulfillment === "pickup") return t("order.deliveredPickup");
+  if (o.status === "failed_delivery" && o.fulfillment === "pickup") return t("order.failedPickup");
   return t(`order.${o.status}`);
 }
 

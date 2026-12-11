@@ -42,6 +42,8 @@ export interface AdminOrder extends AdminOrderRow {
   promoCode: string | null;
   comment: string;
   cancelReason: string | null;
+  /** The customer did not answer, refused it at the door, or never came for it. */
+  noShowAt: string | null;
   scheduledFor: string | null;
   distanceKm: number;
   address: { street: string; entrance?: string; floor?: string; flat?: string; intercom?: string; comment?: string } | null;
@@ -344,6 +346,10 @@ export interface City {
   mapProvider: MapProviderId;
   /** What the map needs (falls back to OpenStreetMap when the provider has no keys). */
   map: MapClientConfig;
+  /** Largest cash order for customers with no order received yet or a recent no-show; 0 = no limit. */
+  newCustomerCashMax: number;
+  /** No-shows that close cash for a customer; 0 = never. */
+  noShowsToBlockCash: number;
   _count: { stores: number };
 }
 
@@ -364,6 +370,8 @@ export interface AdminUser {
   locale: string;
   createdAt: string;
   _count: { orders: number };
+  /** Missed deliveries still limiting their cash orders. */
+  noShows: number;
 }
 
 export interface AuditRow {

@@ -146,6 +146,13 @@ export class StoreController {
     return this.orders.storeCancel(user, id, parse(reasonBody, body ?? {}).reason);
   }
 
+  /** A ready pickup order the customer never came for. */
+  @Post("partner/orders/:id/no-show")
+  @HttpCode(200)
+  noShow(@CurrentUser() user: User, @Param("id") id: string, @Body() body: unknown) {
+    return this.orders.storeNoShow(user, id, parse(reasonBody, body ?? {}).reason);
+  }
+
   @Post("partner/orders/:id/assign")
   @HttpCode(200)
   assign(@CurrentUser() user: User, @Param("id") id: string, @Body() body: unknown) {

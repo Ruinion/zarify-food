@@ -5,7 +5,11 @@ import {
   normalizeHours,
   type Actor,
   canTransition,
+  type CashRecord,
+  cashAllowance,
+  cashRefusal,
   checkOptions,
+  NO_SHOW_DAYS,
   initialOrderStatus,
   lineTotal,
   cityTariff,
@@ -63,6 +67,10 @@ export const orderInput = z.object({
   changeFrom: z.number().int().positive().optional(),
 });
 export type OrderInput = z.infer<typeof orderInput>;
+
+/** Why a courier could not deliver (the phone app's choices). */
+export const FAIL_CODES = ["noAnswer", "wrongAddress", "refused", "other"] as const;
+export type FailCode = (typeof FAIL_CODES)[number];
 
 /** A caller may make this many calls on one order in this long. */
 const CALLS_PER_WINDOW = 3;
@@ -165,7 +173,20 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       const ms = input.scheduledFor.getTime() - Date.now();
       if (ms < 30 * 60_000 || ms > MAX_SCHEDULE_HOURS * 3600_000) throw bad("invalid_schedule_time");
     }
-    return { store, lines, address, distanceKm: km, price, promo, tariff: zone.tariff, zoneId: zone.zoneId };
+    // What this customer may pay in cash in this city: limited while new or after a missed delivery.
+    const cash = input.payment === "cash" ? cashAllowance(store.city, await this.cashRecord(user.id)) : null;
+    return { store, lines, address, distanceKm: km, price, promo, tariff: zone.tariff, zoneId: zone.zoneId, cash };
+  }
+
+  /** Orders the customer received, and missed deliveries still counting against their cash orders. */
+  async cashRecord(customerId: string): Promise<CashRecord> {
+    const u = await this.prisma.user.findUnique({ where: { id: customerId }, select: { cashResetAt: true } });
+    const since = Math.max(Date.now() - NO_SHOW_DAYS * 86_400_000, u?.cashResetAt?.getTime() ?? 0);
+    const [received, noShows] = await Promise.all([
+      this.prisma.order.count({ where: { customerId, status: "delivered" } }),
+      this.prisma.order.count({ where: { customerId, noShowAt: { gt: new Date(since) } } }),
+    ]);
+    return { received, noShows };
   }
 
   /**
@@ -198,6 +219,9 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
   async create(user: User, input: OrderInput) {
     const q = await this.quote(user, input);
     if (q.price.belowMinimumBy > 0) throw bad("below_minimum_order", { missing: q.price.belowMinimumBy });
+    const refused = q.cash && cashRefusal(q.cash, q.price.total);
+    if (refused?.code === "cash_blocked") throw bad("cash_blocked");
+    if (refused?.code === "cash_order_limit") throw bad("cash_order_limit", { limit: refused.limit, reason: refused.reason, currency: q.store.city.currency });
     const status = initialOrderStatus(input.payment);
     const order = await this.prisma.order.create({
       data: {
@@ -425,6 +449,14 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     return this.move(o, to[action], "store", user, action === "reject" ? { cancelReason: reason ?? "" } : {});
   }
 
+  /** A ready pickup order the customer never collected: closed as not handed over, and a no-show. */
+  async storeNoShow(user: User, id: string, reason: string) {
+    const o = await this.load(id);
+    await this.assertStaff(user, o.storeId);
+    if (o.fulfillment !== "pickup") throw bad("invalid_transition", { from: o.status, to: "failed_delivery" });
+    return this.move(o, "failed_delivery", "store", user, { cancelReason: reason, noShowAt: new Date() });
+  }
+
   async storeCancel(user: User, id: string, reason: string) {
     const o = await this.load(id);
     await this.assertStaff(user, o.storeId);
@@ -544,8 +576,10 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     return this.move(await this.assigned(user, id), "delivered", "courier", user);
   }
 
-  async courierFail(user: User, id: string, reason: string) {
-    return this.move(await this.assigned(user, id), "failed_delivery", "courier", user, { cancelReason: reason });
+  /** Not delivered. "No answer" and "refused" count as the customer's no-show (cash rules). */
+  async courierFail(user: User, id: string, reason: string, code?: FailCode) {
+    const noShow = code === "noAnswer" || code === "refused";
+    return this.move(await this.assigned(user, id), "failed_delivery", "courier", user, { cancelReason: reason, ...(noShow ? { noShowAt: new Date() } : {}) });
   }
 
   /** Orders a courier may accept now: accepted by the store, unassigned, nearest first. */

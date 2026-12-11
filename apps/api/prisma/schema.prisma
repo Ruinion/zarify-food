@@ -87,22 +87,26 @@ enum ReplacePolicy {
 }
 
 model City {
-  id          String         @id
-  name        Json
-  currency    Currency
-  timezone    String
-  phoneCode   String // e.g. "+998"
-  tariff      Json? // Tariff (packages/shared/src/pricing.ts) in the city's currency; null = DEFAULT_TARIFF
-  lat         Float
-  lng         Float
-  active      Boolean        @default(true)
-  stores      Store[]
-  orders      Order[]
-  zones       DeliveryZone[]
+  id                 String         @id
+  name               Json
+  currency           Currency
+  timezone           String
+  phoneCode          String // e.g. "+998"
+  tariff             Json? // Tariff (packages/shared/src/pricing.ts) in the city's currency; null = DEFAULT_TARIFF
+  lat                Float
+  lng                Float
+  active             Boolean        @default(true)
+  stores             Store[]
+  orders             Order[]
+  zones              DeliveryZone[]
   /// Who draws this city's maps and looks up its addresses.
-  mapProvider MapProvider    @default(osm)
-  couriers    Courier[]
-  bonuses     CourierBonus[]
+  mapProvider        MapProvider    @default(osm)
+  /// Cash orders (packages/shared/src/cash-rules.ts): largest cash order for a customer who has received no
+  /// order yet or recently missed a delivery (0 = no limit), and missed deliveries that close cash (0 = never).
+  newCustomerCashMax Int            @default(0)
+  noShowsToBlockCash Int            @default(2)
+  couriers           Courier[]
+  bonuses            CourierBonus[]
 }
 
 model User {
@@ -125,6 +129,8 @@ model User {
   favorites       Favorite[]
   favoriteItems   FavoriteItem[]
   auditEntries    AuditEntry[]
+  /// Missed deliveries before this no longer limit the customer's cash orders (an admin forgave them).
+  cashResetAt     DateTime?
 }
 
 /// An Expo push token of one device. A token moves to whoever signs in on that device last.
@@ -508,6 +514,8 @@ model Order {
   courier          Courier?        @relation(fields: [courierId], references: [userId])
   courierArrivedAt DateTime?
   cancelReason     String?
+  /// The customer did not answer or refused the order at the door, or never collected a pickup order.
+  noShowAt         DateTime?
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
   items            OrderItem[]
@@ -520,6 +528,7 @@ model Order {
   @@index([storeId, status])
   @@index([status, releaseAt])
   @@index([customerId, createdAt])
+  @@index([customerId, noShowAt])
   @@index([courierId, status])
 }
 

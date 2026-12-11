@@ -7,7 +7,7 @@ import { Icon } from "@zarify/icons/web";
 import { CURRENCIES, type CurrencyCode, type MapProviderId } from "@zarify/shared";
 import { EMPTY_TARIFF, TariffFields, tariffFromDraft, type TariffDraft } from "@/components/tariff-fields";
 import { emptyDraft, fromDraft, LocalizedFields, toDraft } from "@/components/localized";
-import { Badge, Button, Dialog, Empty, ErrorBox, Field, Loading, Switch } from "@/components/ui";
+import { Badge, Button, Dialog, Empty, ErrorBox, Field, Loading, MoneyInput, Switch } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useCities } from "@/lib/queries";
@@ -90,6 +90,11 @@ export default function CitiesPage() {
                     ) : (
                       <Badge tone="warn">{t("cities.noTariff")}</Badge>
                     )}
+                    <div className="muted">
+                      {c.newCustomerCashMax > 0 ? t("cities.cashNewShort", { amount: money(c.newCustomerCashMax, c.currency) }) : t("cities.cashNoLimit")}
+                      {" · "}
+                      {c.noShowsToBlockCash > 0 ? t("cities.cashBlockShort", { n: c.noShowsToBlockCash }) : t("cities.cashNeverBlock")}
+                    </div>
                   </td>
                   <td className="end num">{num(c._count.stores)}</td>
                   <td className="end">
@@ -138,10 +143,12 @@ function CityDialog({ city, onClose }: { city: City | null; onClose: () => void 
   const [tf, setTf] = useState<TariffDraft>(
     city?.tariff ?? EMPTY_TARIFF,
   );
+  const [cash, setCash] = useState({ newCustomerCashMax: city?.newCustomerCashMax ?? 0, noShowsToBlockCash: String(city?.noShowsToBlockCash ?? 2) });
   const save = useMutation({
     mutationFn: () => {
       const body = { name: fromDraft(name), currency: f.currency, timezone: f.timezone.trim(), phoneCode: f.phoneCode.trim(), lat: Number(f.lat), lng: Number(f.lng),
-        mapProvider: f.mapProvider, tariff: tariffFromDraft(tf) };
+        mapProvider: f.mapProvider, tariff: tariffFromDraft(tf),
+        newCustomerCashMax: cash.newCustomerCashMax, noShowsToBlockCash: Number(cash.noShowsToBlockCash) || 0 };
       return city ? api(`/admin/cities/${city.id}`, { method: "PATCH", body }) : api("/admin/cities", { body: { ...body, id: f.id.trim() } });
     },
     onSuccess: () => {
@@ -208,6 +215,20 @@ function CityDialog({ city, onClose }: { city: City | null; onClose: () => void 
             {t("cities.tariffHint")}
           </p>
           <TariffFields value={tf} onChange={setTf} />
+        </fieldset>
+        <fieldset className="fieldset">
+          <legend>{t("cities.cash")}</legend>
+          <p className="muted small" style={{ margin: "0 0 8px" }}>
+            {t("cities.cashHint")}
+          </p>
+          <div className="form-row">
+            <Field label={`${t("cities.cashNewMax")} · ${f.currency}`} hint={t("cities.cashNewMaxHint")}>
+              <MoneyInput value={cash.newCustomerCashMax} onChange={(v) => setCash({ ...cash, newCustomerCashMax: v === "" ? 0 : v })} />
+            </Field>
+            <Field label={t("cities.cashBlockAfter")} hint={t("cities.cashBlockAfterHint")}>
+              <input type="number" min={0} max={20} inputMode="numeric" value={cash.noShowsToBlockCash} onChange={(e) => setCash({ ...cash, noShowsToBlockCash: e.target.value })} />
+            </Field>
+          </div>
         </fieldset>
         {save.error && <p className="form-error">{error(save.error)}</p>}
         <div className="dialog-foot">

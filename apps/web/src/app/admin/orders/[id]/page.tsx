@@ -120,6 +120,11 @@ export default function OrderPage() {
                 <span className="muted">{t("orders.cancelReason")}:</span> {o.cancelReason}
               </p>
             )}
+            {o.noShowAt && (
+              <p className="small" style={{ marginBottom: 0 }}>
+                <Badge tone="warn">{t("orders.noShow")}</Badge> <span className="muted">{t("orders.noShowHint")}</span>
+              </p>
+            )}
           </Card>
 
           {!!o.calls?.length && (
