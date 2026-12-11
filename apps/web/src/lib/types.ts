@@ -63,6 +63,9 @@ export interface AdminCourier {
   vehicle: string;
   cashLimit: number;
   locationAt: string | null;
+  /** Customers' average rating of their deliveries, and how many; dispatch weighs it. */
+  rating: number;
+  ratingCount: number;
   user: Person & { blocked: boolean };
   store: { id: string; name: string } | null;
   /** Where they work; null for older accounts (offered orders from any city). */

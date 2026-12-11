@@ -437,6 +437,14 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       const s = await tx.store.findUniqueOrThrow({ where: { id: o.storeId } });
       const n = s.ratingCount + 1;
       await tx.store.update({ where: { id: s.id }, data: { ratingCount: n, rating: Math.round(((s.rating * s.ratingCount + r.food) / n) * 10) / 10 } });
+      // The courier's rating, which dispatch weighs.
+      if (r.courier != null && o.courierId) {
+        const c = await tx.courier.findUnique({ where: { userId: o.courierId } });
+        if (c) {
+          const k = c.ratingCount + 1;
+          await tx.courier.update({ where: { userId: c.userId }, data: { ratingCount: k, rating: Math.round(((c.rating * c.ratingCount + r.courier) / k) * 10) / 10 } });
+        }
+      }
       return rating;
     });
   }

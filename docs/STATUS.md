@@ -28,7 +28,7 @@ Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
 - Opening hours per weekday (with breaks and past-midnight intervals) enforced at checkout and in the venue list, in the venue's time zone.
 - Partner web API: menu editing, hours, staff with roles (owner, manager, cashier), sales report, settlement history.
 - Live updates over WebSocket (`/v1/live`): venues, customers, couriers and admins get a hint as soon as an order, cash or courier position changes, and screens refresh at once; polling stays as a slow fallback.
-- Automatic dispatch for Zarify couriers: each order is offered to the nearest free online courier of the order's city who can carry its cash, for 40 seconds; on skip or timeout it goes to the next one, and after 2 minutes round again. Venue couriers still pick from their venue's list.
+- Automatic dispatch for Zarify couriers: each order is offered to the best free online courier of the order's city who can carry its cash (nearest to the venue, preferring couriers inside the order's delivery zones and better-rated ones), for 40 seconds; on skip or timeout it goes to the next one, and after 2 minutes round again. Venue couriers still pick from their venue's list.
 - Push notifications through Expo: new orders for venue staff, offers and assignments for couriers, progress and cancellation for customers, in each user's language; tapping one opens the order.
 - Scheduled orders wait in the venue's "Pre-orders" list and move to "New" (with a sound and a push) in time to cook and deliver: delivery estimate + 15 minutes before the chosen time, 30 minutes for pickup; venues can accept them earlier.
 - Rate limits per IP (sign-in codes 5 per 15 minutes, code checks 20, everything else 600 a minute), shared by all servers through Redis, and at most 10 codes per phone a day.
@@ -40,13 +40,13 @@ Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
 - Picture uploads for venues (JPEG, PNG, WebP up to 10 MB, type checked from the file itself; re-encoded on the server: turned upright, scaled to 1600 px at most, metadata such as GPS location removed), stored on the server's disk and served by the API.
 - Calls between customer and courier without showing either number (Twilio rings the caller, then the other person, from one Zarify number), while a courier has the order; every call kept on the order; 3 calls per order per 5 minutes.
 - Cash orders by the customer's record, per city: up to a limit for a new customer (no order received yet) or after a no-show (the courier could not reach them or they refused the order, or a pickup order was never collected), and closed after several no-shows; no-shows count 180 days or until an admin forgives them.
-- 55 end-to-end API tests (two of them run two API servers on one database, Redis and a fake S3 bucket), 56 unit tests (46 shared, 4 API, 1 maps, 5 icons).
+- 56 end-to-end API tests (two of them run two API servers on one database, Redis and a fake S3 bucket), 60 unit tests (50 shared, 4 API, 1 maps, 5 icons).
 
 **Admin web (Next.js, `apps/web` → `/admin`)**
 - Phone sign-in for admins; Russian, Farsi (right-to-left), Uzbek, Tajik, Turkish, English.
 - Overview: today by currency, orders in progress, couriers online and awaiting review, open venues, cash held by Zarify couriers.
 - Orders: filters by status and venue, search by number or customer, details with history, settlement and calls between customer and courier, cancel with reason, assign/change/remove courier.
-- Couriers: add, edit, approve (once their documents are), block, city (venue couriers take their venue's), cash limit in the city's currency, accept cash from Zarify couriers (and pay their earnings out of it); a page per courier with documents to approve or send back (or upload for them), what Zarify owes them, payouts and recent deliveries with pay, bonus and tip.
+- Couriers: add, edit, approve (once their documents are), block, customers' rating, city (venue couriers take their venue's), cash limit in the city's currency, accept cash from Zarify couriers (and pay their earnings out of it); a page per courier with documents to approve or send back (or upload for them), what Zarify owes them, payouts and recent deliveries with pay, bonus and tip.
 - Venue applications: the ones waiting first (count in the menu), each with its photos and documents to accept or send back with a reason, its details, bank details and menu to mark fine or wrong, and approve, send back for changes or reject.
 - Courier bonuses per city: peak hours (days, hours, amount, on/off) and bad weather (amount, for how long, end now).
 - Venues: create (with a new or existing partner and an owner), venue card with photo, open/closed, delivery mode, minimum order, commission, staff, balance with Zarify, record payments, settlement history.
@@ -87,6 +87,7 @@ Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
 **Server**
 - Sign-in codes: a Prelude account (key, Telegram/WhatsApp/Viber/SMS allowed for the launch countries, message template in each language), the sender name "ZarifyFood" registered for SMS in Uzbekistan (Ucell), Turkey and Afghanistan (MTN), about 2–3 weeks each; Prelude's delivery webhooks are not handled. Russia: an SMS provider (a Russian SMS company needs a Russian legal entity).
 - Masked calls: a Twilio account, its keys and a number that can call the launch countries (`CALLS_FROM`), or a local provider instead; until then production runs with calls off and couriers see the number. The venue still sees the customer's number.
+- Dispatch: straight-line distance to the venue (not by road), no zones assigned to couriers by admins, and a courier's skips and vehicle are not weighed yet.
 - Card payments (provider not chosen). Until then a customer whose cash is closed after no-shows can only order once support forgives them, and the demo cities have no cash limit for new customers (each city sets its own).
 - Courier payouts are recorded, not sent: no bank or card payout integration. Road distance in delivery prices (OSRM is used for drawing only). A geocoder cache and Nominatim's spacing shared between servers. Production needs its own OSRM server (the public demo allows light use only).
 

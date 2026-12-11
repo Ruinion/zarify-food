@@ -1,5 +1,6 @@
 import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from "@nestjs/common";
 import type { Order } from "@prisma/client";
+import { inPolygon, type LatLng, rankCouriers } from "@zarify/shared";
 import { distanceKm } from "../common/geo";
 import { PrismaService } from "../common/prisma.service";
 import { RedisService } from "../common/redis";
@@ -19,9 +20,11 @@ const LOCK = "dispatch";
 const LOCK_TTL_MS = 30_000;
 
 /**
- * Automatic dispatch for orders delivered by Zarify couriers: the order is offered to the nearest
- * free courier (online, not carrying an order, within their cash limit) for OFFER_SECONDS; if they
- * skip it or time runs out, it goes to the next one. A courier has at most one offer at a time.
+ * Automatic dispatch for orders delivered by Zarify couriers: the order is offered to the best free courier
+ * (online, not carrying an order, within their cash limit) for OFFER_SECONDS; if they skip it or time runs
+ * out, it goes to the next one. A courier has at most one offer at a time. "Best" (packages/shared/src/dispatch.ts):
+ * nearest to the venue, counting a courier outside the venue's and the address's delivery zones as farther,
+ * and a better-rated courier as nearer.
  * Venues' own couriers are not dispatched: the venue assigns them.
  * Offers are made under one lock shared by all API servers, so two servers never offer the same order
  * twice or give one courier two offers.
@@ -92,26 +95,38 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
     const now = new Date();
     if (await this.prisma.courierOffer.count({ where: { orderId, status: "offered", expiresAt: { gt: now } } })) return null;
 
-    const [couriers, busy, offered, tried] = await Promise.all([
+    const [couriers, busy, offered, tried, zones] = await Promise.all([
       // Couriers of the order's city (and older accounts with no city).
       this.prisma.courier.findMany({ where: { kind: "platform", status: "active", online: true, user: { blocked: false }, OR: [{ cityId: o.cityId }, { cityId: null }] } }),
       this.prisma.order.findMany({ where: { courierId: { not: null }, status: { in: [...BUSY] } }, select: { courierId: true } }),
       this.prisma.courierOffer.findMany({ where: { status: "offered", expiresAt: { gt: now } }, select: { courierId: true } }),
       this.prisma.courierOffer.findMany({ where: { orderId, status: { in: ["declined", "expired"] } }, select: { courierId: true, createdAt: true } }),
+      this.prisma.deliveryZone.findMany({ where: { cityId: o.cityId, active: true }, select: { id: true, polygon: true } }),
     ]);
+    // The order's zones: the one it is delivered to and any the venue is in. Without zones, location alone counts.
+    const near = zones.filter((z) => z.id === o.zoneId || inPolygon(o.store, z.polygon as LatLng[])).map((z) => z.polygon as LatLng[]);
     const unavailable = new Set([...busy.map((b) => b.courierId), ...offered.map((x) => x.courierId)]);
     const lastTried = new Map<string, number>();
     for (const t of tried) lastTried.set(t.courierId, Math.max(lastTried.get(t.courierId) ?? 0, t.createdAt.getTime()));
 
-    const ranked = couriers
+    const candidates = couriers
       .filter((c) => !unavailable.has(c.userId))
       .map((c) => {
-        const fresh = c.lat != null && c.lng != null && c.locationAt && now.getTime() - c.locationAt.getTime() < FRESH_LOCATION_MS;
-        return { c, km: fresh ? distanceKm({ lat: c.lat!, lng: c.lng! }, o.store) : Number.POSITIVE_INFINITY, tried: lastTried.get(c.userId) };
+        const at = c.lat != null && c.lng != null && c.locationAt && now.getTime() - c.locationAt.getTime() < FRESH_LOCATION_MS ? { lat: c.lat!, lng: c.lng! } : null;
+        const triedAt = lastTried.get(c.userId);
+        return {
+          c,
+          triedAt,
+          km: at ? distanceKm(at, o.store) : null,
+          inZone: at && near.length ? near.some((p) => inPolygon(at, p)) : null,
+          rating: c.rating,
+          ratingCount: c.ratingCount,
+          tried: triedAt != null,
+        };
       })
-      // Couriers who haven't seen this order come first; the others only after a pause.
-      .filter((x) => x.tried == null || now.getTime() - x.tried > RETRY_SAME_COURIER_MS)
-      .sort((a, b) => Number(a.tried != null) - Number(b.tried != null) || a.km - b.km);
+      // Couriers who let this order pass get it again only after a pause, and after everyone else.
+      .filter((x) => x.triedAt == null || now.getTime() - x.triedAt > RETRY_SAME_COURIER_MS);
+    const ranked = rankCouriers(candidates);
 
     for (const { c } of ranked) {
       if (!(await this.cash.canCarry(c, o)).ok) continue;

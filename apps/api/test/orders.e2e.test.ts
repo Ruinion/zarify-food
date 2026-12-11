@@ -124,8 +124,13 @@ describe("delivery order with a platform courier, cash", () => {
     await admin.post(`/v1/admin/couriers/${me.userId}/hand-in`, { amount: cash }).expect(201);
     expect((await courier.get("/v1/courier/me").expect(200)).body.cashToHandIn).toBe(0);
 
+    const before = await prisma.courier.findUniqueOrThrow({ where: { userId: me.userId } });
     await customer.post(`/v1/orders/${id}/rating`, { food: 5, courier: 5, tags: ["Вкусно"] }).expect(201);
     await customer.post(`/v1/orders/${id}/rating`, { food: 4 }).expect(400);
+    // The courier's own rating, which dispatch weighs.
+    const after = await prisma.courier.findUniqueOrThrow({ where: { userId: me.userId } });
+    expect(after.ratingCount).toBe(before.ratingCount + 1);
+    expect(after.rating).toBe(Math.round(((before.rating * before.ratingCount + 5) / after.ratingCount) * 10) / 10);
   });
 });
 
@@ -476,6 +481,57 @@ describe("dispatch", () => {
     await near.post(`/v1/courier/orders/${o.id}/accept`).expect(200);
     expect(await prisma.courierOffer.findFirst({ where: { orderId: o.id, courierId: near.user.id, status: "accepted" } })).not.toBeNull();
     for (const c of [near, far]) await c.post("/v1/courier/online", { online: false }).expect(200);
+  });
+
+  it("prefers couriers in the order's delivery zones, and better-rated ones", async () => {
+    const admin = await login(app, DEMO.admin);
+    const store = await storeWithItems("platan");
+    await admin.post("/v1/admin/couriers", { phone: "+998905551011", name: "Across the line", kind: "platform", cashLimit: 10_000_000 }).expect(201);
+    await admin.post("/v1/admin/couriers", { phone: "+998905551012", name: "In the zone", kind: "platform", cashLimit: 10_000_000 }).expect(201);
+    const across = await login(app, "+998905551011");
+    const inside = await login(app, "+998905551012");
+    await prisma.courier.updateMany({ where: { kind: "platform", userId: { notIn: [across.user.id, inside.user.id] } }, data: { online: false } });
+    await prisma.courierOffer.updateMany({ where: { status: "offered" }, data: { status: "cancelled" } });
+    await prisma.order.updateMany({ where: { courierId: null, status: { in: ["placed", "cooking", "ready"] } }, data: { status: "cancelled" } });
+
+    // A zone whose edge runs just past the venue, on the side away from the address: one courier stands
+    // 0.4 km beyond that edge, the other 1.7 km away inside the zone.
+    const north = ADDRESS.lat <= store.lat;
+    const edge = north ? store.lat + 0.001 : store.lat - 0.001;
+    const far = north ? Math.min(store.lat, ADDRESS.lat) - 0.02 : Math.max(store.lat, ADDRESS.lat) + 0.02;
+    const [w, e] = [Math.min(store.lng, ADDRESS.lng) - 0.02, Math.max(store.lng, ADDRESS.lng) + 0.02];
+    const polygon = [{ lat: edge, lng: w }, { lat: edge, lng: e }, { lat: far, lng: e }, { lat: far, lng: w }];
+    const zone = (await admin.post(`/v1/admin/cities/${store.cityId}/zones`, { name: { ru: "Центр" }, polygon, tariff: null }).expect(201)).body;
+    const sign = north ? 1 : -1;
+    for (const [c, dLat] of [[across, 0.004 * sign], [inside, -0.015 * sign]] as const) {
+      await c.post("/v1/courier/online", { online: true }).expect(200);
+      await c.post("/v1/courier/location", { lat: store.lat + dLat, lng: store.lng }).expect(200);
+    }
+    const customer = await login(app, "+998905551013");
+    const partner = await login(app, DEMO.partner);
+    const offeredTo = async () => {
+      const o = (await customer.post("/v1/orders", { storeId: store.id, items: [{ menuItemId: store.items[0]!.id, quantity: 4 }], address: ADDRESS }).expect(201)).body;
+      await partner.post(`/v1/partner/orders/${o.id}/accept`).expect(200);
+      const who = (await prisma.courierOffer.findFirstOrThrow({ where: { orderId: o.id, status: "offered" } })).courierId;
+      await admin.post(`/v1/admin/orders/${o.id}/cancel`, { reason: "test" }).expect(200);
+      return who;
+    };
+    try {
+      expect(await offeredTo()).toBe(inside.user.id);
+    } finally {
+      await admin.delete(`/v1/admin/zones/${zone.id}`).expect(200);
+    }
+    // Without zones, the nearer one.
+    expect(await offeredTo()).toBe(across.user.id);
+    // Unless customers rate them much lower than the other.
+    await prisma.courier.update({ where: { userId: across.user.id }, data: { rating: 1, ratingCount: 100 } });
+    await prisma.courier.update({ where: { userId: inside.user.id }, data: { rating: 5, ratingCount: 100 } });
+    expect(await offeredTo()).toBe(inside.user.id);
+    // A couple of bad ratings don't: few ratings count little.
+    await prisma.courier.update({ where: { userId: across.user.id }, data: { rating: 1, ratingCount: 2 } });
+    await prisma.courier.update({ where: { userId: inside.user.id }, data: { rating: 0, ratingCount: 0 } });
+    expect(await offeredTo()).toBe(across.user.id);
+    for (const c of [across, inside]) await c.post("/v1/courier/online", { online: false }).expect(200);
   });
 
   it("offers orders only to couriers of the order's city", async () => {

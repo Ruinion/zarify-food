@@ -69,6 +69,9 @@ function Couriers() {
                 <th>{t("couriers.kind")}</th>
                 <th>{t("couriers.status")}</th>
                 <th>{t("couriers.vehicle")}</th>
+                <th className="end" title={t("couriers.ratingHint")}>
+                  {t("couriers.rating")}
+                </th>
                 <th className="end">{t("couriers.activeOrders")}</th>
                 <th className="end">{t("couriers.cash")}</th>
                 <th className="end">{t("couriers.owed")}</th>
@@ -95,6 +98,16 @@ function Couriers() {
                     </div>
                   </td>
                   <td>{c.vehicle ? (VEHICLES.includes(c.vehicle) ? t(`couriers.vehicles.${c.vehicle}`) : c.vehicle) : <span className="muted">—</span>}</td>
+                  <td className="end num">
+                    {c.ratingCount ? (
+                      <>
+                        {num(c.rating)}
+                        <div className="small muted">{t("couriers.ratings", { n: num(c.ratingCount) })}</div>
+                      </>
+                    ) : (
+                      <span className="muted">—</span>
+                    )}
+                  </td>
                   <td className="end num">{num(c.activeOrders)}</td>
                   <td className="end num">
                     {c.openCash.length ? c.openCash.map((x) => <div key={x.currency}>{money(x.amount, x.currency)}</div>) : <span className="muted">—</span>}

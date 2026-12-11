@@ -368,26 +368,29 @@ model MenuOption {
 }
 
 model Courier {
-  userId     String            @id
-  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  kind       CourierKind       @default(platform)
-  storeId    String? // set for store-employed couriers
-  store      Store?            @relation(fields: [storeId], references: [id])
+  userId      String            @id
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind        CourierKind       @default(platform)
+  storeId     String? // set for store-employed couriers
+  store       Store?            @relation(fields: [storeId], references: [id])
   /// Where they work: offers come from this city, money is in its currency. Null: any city (older accounts).
-  cityId     String?
-  city       City?             @relation(fields: [cityId], references: [id])
-  status     CourierStatus     @default(pending)
-  vehicle    String            @default("")
-  online     Boolean           @default(false)
-  lat        Float?
-  lng        Float?
-  locationAt DateTime?
-  cashLimit  Int               @default(10000)
-  orders     Order[]
-  handIns    CashHandIn[]
-  offers     CourierOffer[]
-  documents  CourierDocument[]
-  payouts    CourierPayout[]
+  cityId      String?
+  city        City?             @relation(fields: [cityId], references: [id])
+  status      CourierStatus     @default(pending)
+  vehicle     String            @default("")
+  online      Boolean           @default(false)
+  lat         Float?
+  lng         Float?
+  locationAt  DateTime?
+  cashLimit   Int               @default(10000)
+  /// Customers' ratings of their deliveries (1–5): average to one decimal, and how many. Dispatch weighs it.
+  rating      Float             @default(0)
+  ratingCount Int               @default(0)
+  orders      Order[]
+  handIns     CashHandIn[]
+  offers      CourierOffer[]
+  documents   CourierDocument[]
+  payouts     CourierPayout[]
 }
 
 enum CourierDocKind {

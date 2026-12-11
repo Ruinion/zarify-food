@@ -145,6 +145,10 @@ setup("demo data for every screen", async () => {
   // A delivered order (to rate) and one on its way, with a chat and calls between the customer and the courier.
   const delivered = await order(t.customer, platan);
   await deliverUpTo(delivered.id, "deliver");
+  // One the customer rated: the courier's rating shows to admins and weighs in dispatch.
+  const rated = await order(t.customer, platan);
+  await deliverUpTo(rated.id, "deliver");
+  await call(`/orders/${rated.id}/rating`, t.customer, { food: 5, courier: 5, tags: [] });
   // One the customer did not answer for: their cash orders are limited again.
   const missed = await order(t.customer, platan);
   await deliverUpTo(missed.id, "pickup");

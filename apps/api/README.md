@@ -69,9 +69,14 @@ carry no data: clients refetch. Bad tokens close with code 4003.
 
 ## Dispatch
 
-Orders of venues that use Zarify couriers are offered to one courier at a time: the nearest free online courier of
-the order's city (couriers with no city get any city's orders; position under 10 minutes old; others come last) whose cash limit allows the order, starting when
-the venue accepts. The offer lasts `OFFER_SECONDS` (40); on decline or timeout it goes to the next courier,
+Orders of venues that use Zarify couriers are offered to one courier at a time: the best free online courier of
+the order's city (couriers with no city get any city's orders) whose cash limit allows the order, starting when
+the venue accepts. "Best" is the lowest score in kilometres (`packages/shared/src/dispatch.ts`): the distance to
+the venue (a position under 10 minutes old; couriers without one come last, the better rated first), plus 2 km
+for a courier outside the order's delivery zones (the zone it is delivered to and any the venue is in; cities
+without zones skip this), minus 1 km per star the courier's customer rating is above 4.5 (plus, below it). The
+rating is taken as if the courier had 5 more ratings of 4.5, so a new courier's first few ratings move them little;
+`Courier.rating`/`ratingCount` are updated when a customer rates a delivery (`POST orders/:id/rating`). The offer lasts `OFFER_SECONDS` (40); on decline or timeout it goes to the next courier,
 and couriers who already passed get it again after 2 minutes. A background tick every 5 s handles
 timeouts and couriers coming online; `BACKGROUND_TICKS=off` turns this and the scheduled-order tick off (tests do).
 
