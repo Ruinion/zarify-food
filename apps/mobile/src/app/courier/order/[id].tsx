@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { callThroughZarify } from "../../../lib/api";
 import { type CourierOrder, useCourierMe } from "../../../lib/courier";
 import { errorText, useT } from "../../../lib/i18n";
 import { call, openMap } from "../../../lib/links";
@@ -28,6 +29,7 @@ export default function CourierOrder() {
   const me = useCourierMe();
   const [done, setDone] = useState<{ n: string; failed: boolean } | null>(null);
   const [sheet, setSheet] = useState<"confirm" | "fail" | null>(null);
+  const callCustomer = useMutation({ mutationFn: () => callThroughZarify(id) });
   const o = me.data?.activeOrder?.id === id ? me.data.activeOrder : null;
 
   const act = useMutation({
@@ -159,15 +161,22 @@ export default function CourierOrder() {
           <>
             <Card style={{ marginTop: 12 }}>
               <T muted size={13}>{t("courier.order.customer")}</T>
-              <T bold size={19} style={{ marginTop: 2 }}>{o.customer?.name || o.customer?.phone}</T>
+              <T bold size={19} style={{ marginTop: 2 }}>{o.customer?.name || o.customer?.phone || t("courier.order.customer")}</T>
               {a ? <IconText icon="map-pin" style={{ marginTop: 6 }}>{a.street}</IconText> : null}
               {details ? <T muted>{details}</T> : null}
               {o.leaveAtDoor ? <IconText icon="door-open" style={{ marginTop: 6 }}>{t("courier.order.leaveAtDoor")}</IconText> : null}
               {o.comment || a?.comment ? <IconText icon="chat-circle-dots" style={{ marginTop: 6 }}>{[a?.comment, o.comment].filter(Boolean).join(" · ")}</IconText> : null}
               <Row gap={8} style={{ marginTop: 12 }}>
-                {o.customer?.phone ? <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} icon="phone" title={t("courier.common.call")} onPress={() => call(o.customer!.phone)} /> : null}
+                {o.canCall ? (
+                  // Zarify's number rings the courier, then connects them: neither sees the other's number.
+                  <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} icon="phone" title={t("courier.common.call")} loading={callCustomer.isPending} onPress={() => callCustomer.mutate()} />
+                ) : o.customer?.phone ? (
+                  <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} icon="phone" title={t("courier.common.call")} onPress={() => call(o.customer!.phone!)} />
+                ) : null}
                 {a ? <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} icon="navigation-arrow" title={t("courier.common.route")} onPress={() => openMap(a.lat, a.lng)} /> : null}
               </Row>
+              {callCustomer.isSuccess ? <Hint icon="phone" style={{ marginTop: 8 }}>{t("courier.order.calling")}</Hint> : null}
+              {callCustomer.error ? <Hint icon="warning-circle" tone="warn" style={{ marginTop: 8 }}>{errorText(t, (callCustomer.error as ApiError).code)}</Hint> : null}
               <Btn
                 kind="secondary"
                 style={{ marginTop: 8, paddingVertical: 12 }}

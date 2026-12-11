@@ -44,6 +44,7 @@ const uz: Dict = {
     serviceFee: "Xizmat haqi", discount: "Chegirma", total: "Jami", place: "Buyurtma berish", byCash: "naqd", readyIn: "~{{min}} daqiqada tayyor",
   },
   order: {
+    callCourier: "Kuryerga qo'ng'iroq qilish", calling: "Hozir sizga qo'ng'iroq qilamiz: javob bering, sizni kuryer bilan bog'laymiz. Bir-biringizning raqamingizni ko'rmaysiz.",
     noLocation: "joylashuvi hali noma'lum",
     placed: "Tasdiqlash kutilmoqda", placedSub: "Buyurtma joyga yuborildi", cooking: "Buyurtmangiz tayyorlanmoqda", cookingShop: "Buyurtma yig'ilmoqda",
     ready: "Buyurtma tayyor", readyPickup: "Tayyor — olib ketishingiz mumkin", picked_up: "Kuryer yo'lda", delivered: "Yetkazildi",
@@ -106,6 +107,7 @@ const uz: Dict = {
     themes: { registan: "Registon", emerald: "Zumrad", garnet: "Anor" },
   },
   errors: {
+    call_not_available: "Hozir qo'ng'iroq qilib bo'lmaydi: kuryer hali yo'q yoki buyurtma yakunlangan", call_too_often: "Ketma-ket juda ko'p qo'ng'iroq. Bir-ikki daqiqa kuting", call_failed: "Qo'ng'iroq amalga oshmadi. Qayta urinib ko'ring yoki chatga yozing",
     options_invalid: "Bunday qo'shimchalar tanlovi mumkin emas, qaytadan tanlang", options_required: "Majburiy variantlarni tanlang, masalan, o'lchamni", option_unavailable: "Qo'shimchalardan biri tugadi", option_group_invalid: "“Kamida” va “ko'pi bilan”ni tekshiring: guruhda variantlar yetarli bo'lishi kerak",
     application_locked: "Arizani hozir o'zgartirib bo'lmaydi", application_incomplete: "Arizani to'liq to'ldiring", application_has_rejected: "Avval izohli bandlarni tuzating", application_not_sent: "Ariza hali tekshiruvga yuborilmagan", application_not_ready: "Avval arizaning barcha bandlarini tekshiring", application_nothing_rejected: "Nimani tuzatish kerakligini belgilang", document_expired: "Hujjatning amal qilish muddati o'tib ketgan", store_not_verified: "Muassasa hali tekshiruvdan o'tmagan", tax_id_invalid: "STIR 9 tadan 12 tagacha raqamdan iborat", bank_code_invalid: "Bank kodi 5 tadan 11 tagacha raqamdan iborat",
     courier_not_found: "Kuryer topilmadi", amount_exceeds_balance: "Summa qoldiqdan ko'p", document_not_found: "Hujjat topilmadi", courier_documents_missing: "Hali hamma hujjatlar tasdiqlanmagan", point_invalid: "Koordinatalar noto'g'ri",

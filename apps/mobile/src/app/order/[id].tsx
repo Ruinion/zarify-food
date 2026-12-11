@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ACTIVE_STATUSES, formatDate, trackingSteps, pollMs } from "@zarify/shared";
-import { api, type ApiError, type Order } from "../../lib/api";
+import { api, type ApiError, callThroughZarify, type Order } from "../../lib/api";
 import { etaWindow } from "../../lib/geo";
 import { errorText, useT } from "../../lib/i18n";
 import { useUnread } from "../../lib/chat";
@@ -23,6 +23,8 @@ export default function Track() {
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const [cancelOpen, setCancelOpen] = useState(false);
+  // Zarify's number rings the customer, then connects them with the courier.
+  const callCourier = useMutation({ mutationFn: () => callThroughZarify(id) });
   const [rateOpen, setRateOpen] = useState(false);
   const q = useQuery({
     queryKey: ["order", id],
@@ -108,6 +110,11 @@ export default function Track() {
               icon="chat-circle-dots" title={`${t("chat.writeCourier")}${unread[o.id] ? ` · ${unread[o.id]}` : ""}`}
               onPress={() => router.push({ pathname: "/chat/[id]", params: { id: o.id } })}
             />
+            {o.canCall ? (
+              <Btn kind="secondary" style={{ marginTop: 8 }} icon="phone" title={t("order.callCourier")} loading={callCourier.isPending} onPress={() => callCourier.mutate()} />
+            ) : null}
+            {callCourier.isSuccess ? <Hint icon="phone" style={{ marginTop: 8 }}>{t("order.calling")}</Hint> : null}
+            {callCourier.error ? <Hint icon="warning-circle" tone="warn" style={{ marginTop: 8 }}>{errorText(t, (callCourier.error as ApiError).code)}</Hint> : null}
           </Card>
         ) : null}
 

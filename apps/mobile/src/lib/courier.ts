@@ -44,7 +44,9 @@ export interface CourierOrder {
   createdAt: string;
   store: StoreRef;
   items: { id: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; options?: { name: LocalizedText }[] }[];
-  customer?: { name: string; phone: string };
+  /** The customer's phone is missing when calls go through Zarify's number (then `canCall`). */
+  customer?: { name: string; phone?: string };
+  canCall?: boolean;
   /** Offers only: straight-line distance from the courier to the venue. */
   distanceToStoreKm?: number | null;
   /** Offers made to this courier alone (Zarify couriers): when the offer passes to the next courier. */

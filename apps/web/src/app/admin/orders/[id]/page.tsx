@@ -121,6 +121,19 @@ export default function OrderPage() {
               </p>
             )}
           </Card>
+
+          {!!o.calls?.length && (
+            <Card title={t("orders.calls")}>
+              <ul className="list">
+                {o.calls.map((c) => (
+                  <li key={c.id}>
+                    <span className="num muted">{date(c.createdAt, true)}</span>
+                    <span className="grow">{c.fromUserId === o.courier?.userId ? t("orders.callBy.courier") : t("orders.callBy.customer")}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
         </div>
 
         <div className="stack">

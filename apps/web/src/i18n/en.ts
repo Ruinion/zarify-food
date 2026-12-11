@@ -18,6 +18,7 @@ const en: Dict = {
     notAdmin: "This number has no access: sign in as venue staff or an admin.",
   },
   errors: {
+    call_not_available: "You can't call now: there's no courier yet or the order is finished", call_too_often: "Too many calls in a row. Wait a couple of minutes", call_failed: "The call didn't go through. Try again or write in the chat",
     options_invalid: "This choice of options isn't possible, choose again", options_required: "Choose the required options, such as the size", option_unavailable: "One of the options is out of stock", option_group_invalid: "Check “at least” and “at most”: the group needs enough options",
     application_locked: "The application can't be changed now", application_incomplete: "Fill in the whole application", application_has_rejected: "Fix the items with notes first", application_not_sent: "The application hasn't been sent for checking yet", application_not_ready: "Check every item of the application first", application_nothing_rejected: "Mark what needs fixing", document_expired: "The document has already expired", store_not_verified: "The venue hasn't passed the check yet", tax_id_invalid: "Tax number: 9 to 12 digits", bank_code_invalid: "Bank code: 5 to 11 digits", bank_account_invalid: "Account: 16 to 34 digits and Latin letters",
     bonus_hours_invalid: "Start and end times must differ", bonus_not_found: "Bonus not found", point_invalid: "Invalid coordinates", courier_documents_missing: "Not all the courier's documents are approved", document_not_found: "Document not found",
@@ -46,6 +47,7 @@ const en: Dict = {
     storesOpen: "Venues open", courierCash: "Cash held by Zarify couriers", noCash: "All cash handed in", open: "Open",
   },
   orders: {
+    calls: "Calls through Zarify", callBy: { customer: "The customer called the courier", courier: "The courier called the customer" },
     heading: "Order No. {{n}}", title: "Orders", searchHint: "Number, customer phone or name", store: "Venue", number: "No.", created: "Created", customer: "Customer",
     courier: "Courier", total: "Total", empty: "No orders", page: "Page {{page}} of {{pages}}", prev: "Previous", next: "Next",
     delivery: "Delivery", pickup: "Pickup", own: "venue courier", platform: "Zarify courier", cash: "Cash", card: "Card",

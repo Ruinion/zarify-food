@@ -33,6 +33,13 @@ export class OrdersController {
     return this.orders.getVisible(user, id);
   }
 
+  /** Call the courier (as the customer) or the customer (as the courier): Zarify's number rings you back and connects you. */
+  @Post(":id/call")
+  @HttpCode(200)
+  call(@CurrentUser() user: User, @Param("id") id: string) {
+    return this.orders.call(user, id);
+  }
+
   @Post(":id/cancel")
   @HttpCode(200)
   cancel(@CurrentUser() user: User, @Param("id") id: string, @Body() body: unknown) {

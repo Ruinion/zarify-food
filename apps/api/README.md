@@ -44,7 +44,7 @@ pnpm -F @zarify/api test
 | Auth | `POST auth/otp/request`, `POST auth/otp/verify`, `GET/PATCH me` (name, `locale`: `ru`/`fa`/`uz`/`tg`/`tr`/`en`), `POST/DELETE me/push-token {token, platform}`, `GET/POST/DELETE me/courier-application` (customers apply as Zarify couriers: `{name, vehicle: foot\|bike\|scooter\|car}`; admins approve with `PATCH admin/couriers/:userId {status: "active"}`) |
 | Catalog | `GET cities`, `GET stores?city&type&tag&q&sort&lat&lng`, `GET stores/:idOrSlug` (approved venues only), `GET promos`, `GET/POST/DELETE me/addresses`, `GET me/favorites`, `PUT/DELETE me/favorites/:storeId`, `GET me/favorites/items` (saved dishes with their venue), `PUT/DELETE me/favorites/items/:itemId` |
 | Maps | `GET geo/reverse?lat&lng&lang` (the address at a point: `{street, label, lat, lng}`), `GET geo/search?q&city&lang` (addresses near the city), open to everyone, 30 a minute per IP. The city's map provider answers (`reverse` without `city` uses the nearest active city): **osm** asks a Nominatim server (`NOMINATIM_URL`, default the public one; `GEOCODER_URL` is still read) at most once a second (`NOMINATIM_MIN_GAP_MS`), cached for a week; **yandex** asks the Yandex Geocoder (`YANDEX_GEOCODER_KEY`; Persian is answered in English), cached for an hour. `GET cities` gives each city's `mapProvider` and `map {provider, tiles {url, attribution, maxZoom}, yandex? {apiKey}}`: what the apps draw with (`yandex` only when `YANDEX_MAPS_JS_KEY` is set; tiles from `OSM_TILE_URL` are always there as the fallback). Map code for both apps is in `packages/maps` |
-| Customer orders | `POST orders/quote`, `POST orders`, `GET orders`, `GET orders/:id`, `POST orders/:id/cancel`, `POST orders/:id/rating`. Each item is `{menuItemId, quantity, options?: [optionId…]}`: the options' prices add to the dish's (`options_required`, `options_invalid`, `option_unavailable`), and the order keeps a copy of them |
+| Customer orders | `POST orders/quote`, `POST orders`, `GET orders`, `GET orders/:id`, `POST orders/:id/cancel`, `POST orders/:id/rating`, `POST orders/:id/call` (masked call, see below). Each item is `{menuItemId, quantity, options?: [optionId…]}`: the options' prices add to the dish's (`options_required`, `options_invalid`, `option_unavailable`), and the order keeps a copy of them |
 | Partner | `GET partner/stores`, `GET partner/stores/:id/summary` (tab counters, today, rating, balance), `GET partner/stores/:id/menu`, `GET partner/stores/:id/orders?tab=new\|work\|ready\|done\|scheduled` (pre-orders not yet released), `POST partner/stores/:id/open`, `PATCH partner/stores/:id/items/:itemId` (stop-list), `POST partner/orders/:id/accept\|reject\|ready\|handover\|cancel\|assign`, `GET partner/stores/:id/couriers`, `POST partner/stores/:id/couriers/:courierId/hand-in`, `GET partner/stores/:id/balance` |
 | Partner web (owners/managers) | `GET partner/stores/:id/profile` (incl. your role), `PUT partner/stores/:id/hours`, `POST partner/stores/:id/categories`, `PATCH/DELETE partner/stores/:id/categories/:catId`, `POST partner/stores/:id/items`, `PUT/DELETE partner/stores/:id/items/:itemId`, `PUT partner/stores/:id/items/:itemId/options` (sizes and extras, all at once: `{groups: [{id?, name, min, max, options: [{id?, name, price, available}]}]}`; ids sent back are kept, the rest removed), `GET/POST partner/stores/:id/staff`, `PATCH/DELETE partner/stores/:id/staff/:userId` (owner only), `GET partner/stores/:id/report?from&to`, `GET partner/stores/:id/ledger`, `POST partner/stores/:id/uploads` (multipart `file`: JPEG/PNG/WebP up to 10 MB → `{url}`), `GET files/:name` |
 | Courier | `GET courier/me` (incl. `documents {missing, rejected, pending}` and live `bonuses` for Zarify couriers), `POST courier/online`, `POST courier/location`, `GET courier/offers` (Zarify couriers: the one order offered to them, with `offerExpiresAt` and the `bonus` it pays now; venue couriers: the venue's list), `POST courier/orders/:id/accept\|decline\|arrived\|pickup\|deliver\|fail`, `GET courier/cash`, `GET courier/earnings` (pay, bonus, tip per delivery), `GET courier/documents` (what the vehicle needs, what is missing, each photo with a 15-minute link), `POST courier/documents/:kind` (multipart `file`; `id_card`, `selfie`, `driver_license`, `vehicle_registration`), `GET courier/payouts` (`{balance, payouts}`) |
@@ -102,6 +102,26 @@ Prelude account settings: allow Telegram, WhatsApp, Viber and SMS for these coun
 name "ZarifyFood" where SMS needs it (Uzbekistan on Ucell, Turkey, Afghanistan on MTN; about 2–3 weeks each
 with company documents); `PRELUDE_TEMPLATE_ID` picks a message template made in the dashboard (languages
 Prelude has no text for get English), `PRELUDE_CALLBACK_URL` would receive delivery webhooks (not handled yet).
+
+## Calls between customer and courier
+
+While a courier has a delivery order (cooking, ready, picked up), the customer and the courier can call each other
+without seeing the other's number: `POST orders/:id/call` (customer or courier of that order) asks the provider
+to ring the caller first and then connect them to the other person, both seeing only `CALLS_FROM`
+(`src/calls/calls.service.ts`). The customer's order has `canCall`; the courier's active order has `canCall`
+and no customer phone while calls are masked.
+
+- `CALLS=twilio` (default once `TWILIO_ACCOUNT_SID` is set): a Twilio call to the caller from `CALLS_FROM` whose
+  TwiML dials the other person (15 minutes at most). Needs `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and a
+  number that can call the countries served.
+- `CALLS=log` (default in development): the call is only written to the API log. Refused in production.
+- `CALLS=off` (default in production without Twilio): no masked calls; couriers see the customer's number as
+  before.
+
+Each call is kept (`CallLog`: who called, when, the provider's call id) and shown on the admin order page.
+A caller gets 3 calls per order per 5 minutes (`call_too_often`, lifted with `RATE_LIMITS=off`).
+Errors: `call_not_available` (no courier yet, pickup order or order finished), `call_failed` (503: the provider
+did not take the call). The venue still sees the customer's number.
 
 ## Files
 

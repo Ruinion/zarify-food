@@ -44,6 +44,7 @@ const tr: Dict = {
     serviceFee: "Hizmet bedeli", discount: "İndirim", total: "Toplam", place: "Sipariş ver", byCash: "nakit", readyIn: "yaklaşık {{min}} dk içinde hazır",
   },
   order: {
+    callCourier: "Kuryeyi ara", calling: "Şimdi sizi arıyoruz: açın, sizi kuryeye bağlayalım. Birbirinizin numarasını görmezsiniz.",
     noLocation: "konum henüz bilinmiyor",
     placed: "Onay bekleniyor", placedSub: "Sipariş işletmeye gönderildi", cooking: "Siparişiniz hazırlanıyor", cookingShop: "Siparişiniz toplanıyor",
     ready: "Sipariş hazır", readyPickup: "Sipariş hazır, gelip alabilirsiniz", picked_up: "Kurye yolda", delivered: "Sipariş teslim edildi",
@@ -106,6 +107,7 @@ const tr: Dict = {
     themes: { registan: "Registan", emerald: "Zümrüt", garnet: "Lal" },
   },
   errors: {
+    call_not_available: "Şu an arayamazsınız: henüz kurye yok ya da sipariş tamamlandı", call_too_often: "Arka arkaya çok fazla arama. Birkaç dakika bekleyin", call_failed: "Arama yapılamadı. Tekrar deneyin veya sohbete yazın",
     options_invalid: "Bu ekstra seçimi mümkün değil, yeniden seçin", options_required: "Zorunlu seçenekleri seçin, örneğin boyutu", option_unavailable: "Ekstralardan biri tükendi", option_group_invalid: "“En az” ve “en fazla” değerlerini kontrol edin: grupta yeterli seçenek olmalı",
     application_locked: "Başvuru şu anda değiştirilemez", application_incomplete: "Başvuruyu eksiksiz doldurun", application_has_rejected: "Önce notlu maddeleri düzeltin", application_not_sent: "Başvuru henüz incelemeye gönderilmedi", application_not_ready: "Önce başvurunun tüm maddelerini kontrol edin", application_nothing_rejected: "Neyin düzeltilmesi gerektiğini işaretleyin", document_expired: "Belgenin süresi zaten dolmuş", store_not_verified: "İşletme henüz incelemeden geçmedi", tax_id_invalid: "Vergi numarası 9 ila 12 haneli olmalı", bank_code_invalid: "Banka kodu 5 ila 11 haneli olmalı",
     courier_not_found: "Kurye bulunamadı", amount_exceeds_balance: "Tutar bakiyeden fazla", document_not_found: "Belge bulunamadı", courier_documents_missing: "Henüz tüm belgeler onaylanmadı", point_invalid: "Geçersiz koordinatlar",

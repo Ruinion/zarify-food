@@ -19,6 +19,7 @@ const tr: Dict = {
     notAdmin: "Bu numaranın erişimi yok: işletme çalışanı veya yönetici olarak giriş yapın.",
   },
   errors: {
+    call_not_available: "Şu an arayamazsınız: henüz kurye yok ya da sipariş tamamlandı", call_too_often: "Arka arkaya çok fazla arama. Birkaç dakika bekleyin", call_failed: "Arama yapılamadı. Tekrar deneyin veya sohbete yazın",
     options_invalid: "Bu ekstra seçimi mümkün değil, yeniden seçin", options_required: "Zorunlu seçenekleri seçin, örneğin boyutu", option_unavailable: "Ekstralardan biri tükendi", option_group_invalid: "“En az” ve “en fazla” değerlerini kontrol edin: grupta yeterli seçenek olmalı",
     application_locked: "Başvuru şu anda değiştirilemez", application_incomplete: "Başvuruyu eksiksiz doldurun", application_has_rejected: "Önce notlu maddeleri düzeltin", application_not_sent: "Başvuru henüz incelemeye gönderilmedi", application_not_ready: "Önce başvurunun tüm maddelerini kontrol edin", application_nothing_rejected: "Neyin düzeltilmesi gerektiğini işaretleyin", document_expired: "Belgenin süresi zaten dolmuş", store_not_verified: "İşletme henüz incelemeden geçmedi", tax_id_invalid: "Vergi numarası 9 ila 12 haneli olmalı", bank_code_invalid: "Banka kodu 5 ila 11 haneli olmalı", bank_account_invalid: "Hesap 16 ila 34 rakam ve Latin harfinden oluşmalı",
     bonus_hours_invalid: "Başlangıç ve bitiş saati farklı olmalı", bonus_not_found: "Prim bulunamadı", point_invalid: "Geçersiz koordinatlar", courier_documents_missing: "Kuryenin tüm belgeleri onaylanmadı", document_not_found: "Belge bulunamadı",
@@ -47,6 +48,7 @@ const tr: Dict = {
     storesOpen: "Açık işletme", courierCash: "Zarify kuryelerindeki nakit", noCash: "Tüm nakit teslim edildi", open: "Aç",
   },
   orders: {
+    calls: "Zarify üzerinden aramalar", callBy: { customer: "Müşteri kuryeyi aradı", courier: "Kurye müşteriyi aradı" },
     heading: "Sipariş № {{n}}", title: "Siparişler", searchHint: "Numara, telefon veya müşteri adı", store: "İşletme", number: "№", created: "Oluşturma", customer: "Müşteri",
     courier: "Kurye", total: "Tutar", empty: "Sipariş yok", page: "Sayfa {{page}} / {{pages}}", prev: "Önceki", next: "Sonraki",
     delivery: "Teslimat", pickup: "Gel al", own: "kendi kuryesi", platform: "Zarify kuryesi", cash: "Nakit", card: "Kart",

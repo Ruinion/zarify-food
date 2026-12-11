@@ -1,6 +1,6 @@
 import type { CurrencyCode, LocalizedText, MapClientConfig, OrderStatus, Tariff } from "@zarify/shared";
 
-import { configureApi } from "@zarify/app-kit";
+import { api, configureApi } from "@zarify/app-kit";
 
 export { api, ApiError, setApiToken, setOnUnauthorized } from "@zarify/app-kit";
 
@@ -170,6 +170,8 @@ export interface Order {
   courier?: { user: { name: string }; vehicle?: string; location?: { lat: number; lng: number; at: string } | null } | null;
   /** The road from the venue to the address, [[lat, lng], ...], when the router found one. */
   route?: [number, number][] | null;
+  /** Whether the customer can call the courier now, through Zarify's number. */
+  canCall?: boolean;
 }
 
 export interface OrderInput {
@@ -185,4 +187,9 @@ export interface OrderInput {
   tip: number;
   promoCode?: string;
   changeFrom?: number;
+}
+
+/** Call the other side of an order (the courier, or the customer) through Zarify's number: it rings you back and connects you. */
+export function callThroughZarify(orderId: string) {
+  return api<{ ok: true }>(`/orders/${orderId}/call`, { method: "POST" });
 }

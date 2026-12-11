@@ -515,6 +515,7 @@ model Order {
   ledger           LedgerEntry[]
   rating           Rating?
   offers           CourierOffer[]
+  calls            CallLog[]
 
   @@index([storeId, status])
   @@index([status, releaseAt])
@@ -589,6 +590,22 @@ model Promo {
   maxDiscount Int     @default(0)
   weekday     Int? // 0-6 (Sun-Sat), e.g. 5 = Friday
   active      Boolean @default(true)
+}
+
+/// A call between an order's customer and courier through Zarify's number, so neither sees the other's.
+model CallLog {
+  id         String   @id @default(cuid())
+  orderId    String
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromUserId String
+  toUserId   String
+  /// twilio | log
+  provider   String
+  /// The provider's id for the call.
+  providerId String   @default("")
+  createdAt  DateTime @default(now())
+
+  @@index([orderId, createdAt])
 }
 
 model Rating {

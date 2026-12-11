@@ -44,6 +44,7 @@ const fa: Dict = {
     serviceFee: "هزینه خدمات", discount: "تخفیف", total: "جمع کل", place: "ثبت سفارش", byCash: "نقدی", readyIn: "حدود {{min}} دقیقه دیگر آماده است",
   },
   order: {
+    callCourier: "تماس با پیک", calling: "همین الان با شما تماس می‌گیریم: پاسخ دهید تا شما را به پیک وصل کنیم. شماره‌های یکدیگر را نمی‌بینید.",
     noLocation: "مکان هنوز معلوم نیست",
     placed: "در انتظار تأیید", placedSub: "سفارش به فروشنده ارسال شد", cooking: "در حال آماده‌سازی", cookingShop: "در حال جمع‌آوری سفارش",
     ready: "سفارش آماده است", readyPickup: "آماده است — می‌توانید تحویل بگیرید", picked_up: "پیک در راه است", delivered: "تحویل داده شد",
@@ -106,6 +107,7 @@ const fa: Dict = {
     themes: { registan: "ریگستان", emerald: "زمرد", garnet: "انار" },
   },
   errors: {
+    call_not_available: "الان نمی‌توانید تماس بگیرید: هنوز پیکی نیست یا سفارش تمام شده است", call_too_often: "تماس‌های پشت سر هم زیاد است. چند دقیقه صبر کنید", call_failed: "تماس برقرار نشد. دوباره تلاش کنید یا در گفتگو بنویسید",
     options_invalid: "این انتخاب افزودنی‌ها ممکن نیست، دوباره انتخاب کنید", options_required: "گزینه‌های اجباری را انتخاب کنید، مثلاً اندازه", option_unavailable: "یکی از افزودنی‌ها تمام شده است", option_group_invalid: "«حداقل» و «حداکثر» را بررسی کنید: گروه باید گزینهٔ کافی داشته باشد",
     application_locked: "اکنون نمی‌توان درخواست را تغییر داد", application_incomplete: "درخواست را کامل پر کنید", application_has_rejected: "اول موارد دارای ایراد را اصلاح کنید", application_not_sent: "درخواست هنوز برای بررسی ارسال نشده است", application_not_ready: "اول همه موارد درخواست را بررسی کنید", application_nothing_rejected: "مشخص کنید چه چیزی باید اصلاح شود", document_expired: "اعتبار مدرک تمام شده است", store_not_verified: "مکان هنوز بررسی نشده است", tax_id_invalid: "شماره مالیاتی ۹ تا ۱۲ رقم است", bank_code_invalid: "کد بانک ۵ تا ۱۱ رقم است",
     courier_not_found: "پیک پیدا نشد", amount_exceeds_balance: "مبلغ بیشتر از مانده است", document_not_found: "مدرک پیدا نشد", courier_documents_missing: "هنوز همه مدارک تأیید نشده‌اند", point_invalid: "مختصات نامعتبر است",

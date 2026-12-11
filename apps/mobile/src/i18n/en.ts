@@ -43,6 +43,7 @@ const en: Dict = {
     serviceFee: "Service fee", discount: "Discount", total: "Total", place: "Place order", byCash: "cash", readyIn: "ready in ~{{min}} min",
   },
   order: {
+    callCourier: "Call the courier", calling: "We're calling you now: answer, and we'll put you through to the courier. Neither of you sees the other's number.",
     noLocation: "location not known yet",
     placed: "Waiting for confirmation", placedSub: "Your order was sent to the venue", cooking: "Cooking your order", cookingShop: "Packing your order",
     ready: "Order is ready", readyPickup: "Ready — you can collect it", picked_up: "Courier is on the way", delivered: "Delivered",
@@ -105,6 +106,7 @@ const en: Dict = {
     themes: { registan: "Registan", emerald: "Emerald", garnet: "Garnet" },
   },
   errors: {
+    call_not_available: "You can't call now: there's no courier yet or the order is finished", call_too_often: "Too many calls in a row. Wait a couple of minutes", call_failed: "The call didn't go through. Try again or write in the chat",
     options_invalid: "This choice of options isn't possible, choose again", options_required: "Choose the required options, such as the size", option_unavailable: "One of the options is out of stock", option_group_invalid: "Check “at least” and “at most”: the group needs enough options",
     application_locked: "The application can't be changed now", application_incomplete: "Fill in the whole application", application_has_rejected: "Fix the items with notes first", application_not_sent: "The application hasn't been sent for checking yet", application_not_ready: "Check every item of the application first", application_nothing_rejected: "Mark what needs fixing", document_expired: "The document has already expired", store_not_verified: "The venue hasn't passed the check yet", tax_id_invalid: "Tax number: 9 to 12 digits", bank_code_invalid: "Bank code: 5 to 11 digits",
     courier_not_found: "Courier not found", amount_exceeds_balance: "The amount is more than the balance", document_not_found: "Document not found", courier_documents_missing: "Not all documents are approved yet", point_invalid: "Invalid coordinates",

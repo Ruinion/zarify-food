@@ -19,6 +19,7 @@ const tg: Dict = {
     notAdmin: "Ин рақам дастрасӣ надорад: ҳамчун корманди муассиса ё маъмур ворид шавед.",
   },
   errors: {
+    call_not_available: "Ҳоло занг задан мумкин нест: ҳанӯз курер нест ё фармоиш анҷом ёфтааст", call_too_often: "Зангҳои пай дар пай аз ҳад зиёданд. Якчанд дақиқа сабр кунед", call_failed: "Занг нашуд. Боз кӯшиш кунед ё дар чат нависед",
     options_invalid: "Чунин интихоби иловаҳо имконнопазир аст, аз нав интихоб кунед", options_required: "Интихобҳои ҳатмиро интихоб кунед, масалан, андоза", option_unavailable: "Яке аз иловаҳо тамом шуд", option_group_invalid: "«Ҳадди ақал» ва «ҳадди аксар»-ро санҷед: дар гурӯҳ бояд интихоб кофӣ бошад",
     application_locked: "Аризаро ҳозир тағйир додан мумкин нест", application_incomplete: "Аризаро пурра пур кунед", application_has_rejected: "Аввал бандҳои бо эзоҳро ислоҳ кунед", application_not_sent: "Ариза ҳанӯз ба санҷиш фиристода нашудааст", application_not_ready: "Аввал ҳамаи бандҳои аризаро санҷед", application_nothing_rejected: "Қайд кунед, ки чиро ислоҳ кардан лозим", document_expired: "Мӯҳлати эътибори ҳуҷҷат аллакай гузаштааст", store_not_verified: "Муассиса ҳанӯз аз санҷиш нагузаштааст", tax_id_invalid: "РМА аз 9 то 12 рақам дорад", bank_code_invalid: "Рамзи бонк аз 5 то 11 рақам дорад", bank_account_invalid: "Ҳисоб аз 16 то 34 рақам ва ҳарфи лотинӣ дорад",
     bonus_hours_invalid: "Оғоз ва анҷом бояд фарқ кунанд", bonus_not_found: "Мукофот ёфт нашуд", point_invalid: "Координатаҳо нодурустанд", courier_documents_missing: "На ҳамаи ҳуҷҷатҳои курер тасдиқ шудаанд", document_not_found: "Ҳуҷҷат ёфт нашуд",
@@ -47,6 +48,7 @@ const tg: Dict = {
     storesOpen: "Муассисаҳои кушода", courierCash: "Пули нақд дар курерҳои Zarify", noCash: "Ҳамаи пули нақд супорида шуд", open: "Кушодан",
   },
   orders: {
+    calls: "Зангҳо тавассути Zarify", callBy: { customer: "Мизоҷ ба курер занг зад", courier: "Курер ба мизоҷ занг зад" },
     heading: "Фармоиши № {{n}}", title: "Фармоишҳо", searchHint: "Рақам, телефон ё номи мизоҷ", store: "Муассиса", number: "№", created: "Сохта шуд", customer: "Мизоҷ",
     courier: "Курер", total: "Маблағ", empty: "Фармоиш нест", page: "Саҳ. {{page}} аз {{pages}}", prev: "Қаблӣ", next: "Баъдӣ",
     delivery: "Расонидан", pickup: "Худ гирифтан", own: "курери худӣ", platform: "курери Zarify", cash: "Нақд", card: "Корт",

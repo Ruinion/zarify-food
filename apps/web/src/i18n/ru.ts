@@ -17,6 +17,7 @@ const ru = {
     notAdmin: "У этого номера нет доступа: войдите как сотрудник заведения или администратор.",
   },
   errors: {
+    call_not_available: "Позвонить сейчас нельзя: курьера ещё нет или заказ завершён", call_too_often: "Слишком много звонков подряд. Подождите пару минут", call_failed: "Не удалось позвонить. Попробуйте ещё раз или напишите в чат",
     options_invalid: "Такой выбор добавок невозможен, выберите заново", options_required: "Выберите обязательные варианты, например размер", option_unavailable: "Одна из добавок закончилась", option_group_invalid: "Проверьте «не меньше» и «не больше»: в группе должно хватать вариантов",
     application_locked: "Заявку сейчас нельзя изменить", application_incomplete: "Заполните заявку полностью", application_has_rejected: "Сначала исправьте пункты с замечаниями", application_not_sent: "Заявка ещё не отправлена на проверку", application_not_ready: "Сначала проверьте все пункты заявки", application_nothing_rejected: "Отметьте, что нужно исправить", document_expired: "Срок действия документа уже истёк", store_not_verified: "Заведение ещё не прошло проверку", tax_id_invalid: "ИНН — от 9 до 12 цифр", bank_code_invalid: "Код банка — от 5 до 11 цифр", bank_account_invalid: "Счёт — от 16 до 34 цифр и латинских букв",
     bonus_hours_invalid: "Начало и конец должны различаться", bonus_not_found: "Бонус не найден", point_invalid: "Неверные координаты", courier_documents_missing: "Не все документы курьера одобрены", document_not_found: "Документ не найден",
@@ -45,6 +46,7 @@ const ru = {
     storesOpen: "Заведений открыто", courierCash: "Наличные у курьеров Zarify", noCash: "Все наличные сданы", open: "Открыть",
   },
   orders: {
+    calls: "Звонки через Zarify", callBy: { customer: "Клиент позвонил курьеру", courier: "Курьер позвонил клиенту" },
     heading: "Заказ № {{n}}", title: "Заказы", searchHint: "Номер, телефон или имя клиента", store: "Заведение", number: "№", created: "Создан", customer: "Клиент",
     courier: "Курьер", total: "Сумма", empty: "Заказов нет", page: "Стр. {{page}} из {{pages}}", prev: "Назад", next: "Дальше",
     delivery: "Доставка", pickup: "Самовывоз", own: "свой курьер", platform: "курьер Zarify", cash: "Наличные", card: "Карта",

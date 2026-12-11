@@ -21,6 +21,7 @@ import { distanceKm, etaMinutes, weekdayIn } from "../common/geo";
 import { bad, forbidden, notFound } from "../common/http";
 import { deliveryTariffAt } from "../common/zones";
 import { PrismaService } from "../common/prisma.service";
+import { CallFailed, CallsService } from "../calls/calls.service";
 import { BonusService } from "../courier/bonus.service";
 import { RouterService } from "../geo/router.service";
 import { PushService } from "../push/push.service";
@@ -63,6 +64,9 @@ export const orderInput = z.object({
 });
 export type OrderInput = z.infer<typeof orderInput>;
 
+/** A caller may make this many calls on one order in this long. */
+const CALLS_PER_WINDOW = 3;
+const CALL_WINDOW_MS = 5 * 60_000;
 /** Statuses in which the customer sees the courier on the map. */
 const TRACKED: OrderStatus[] = ["cooking", "ready", "picked_up"];
 /** An older position is hidden: the courier's phone has stopped reporting. */
@@ -81,6 +85,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     private readonly push: PushService,
     private readonly bonuses: BonusService,
     private readonly router: RouterService,
+    private readonly calls: CallsService,
   ) {}
 
   onModuleInit() {
@@ -259,7 +264,41 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     // The customer sees who brings the order and, only while it is on its way and the fix is fresh, where they are.
     const c = order.courier;
     const live = c && TRACKED.includes(order.status) && c.lat != null && c.lng != null && c.locationAt && Date.now() - c.locationAt.getTime() < LOCATION_FRESH_MS;
-    return { ...order, courier: c ? { user: c.user, vehicle: c.vehicle, location: live ? { lat: c.lat, lng: c.lng, at: c.locationAt } : null } : null };
+    return { ...order, courier: c ? { user: c.user, vehicle: c.vehicle, location: live ? { lat: c.lat, lng: c.lng, at: c.locationAt } : null } : null, canCall: this.canCall(order) };
+  }
+
+  // ---------- calls between the customer and the courier ----------
+
+  /** Whether the customer and the courier can call each other through Zarify's number now. */
+  canCall(o: Pick<Order, "courierId" | "status" | "fulfillment">): boolean {
+    return this.calls.masked && !!o.courierId && o.fulfillment === "delivery" && TRACKED.includes(o.status);
+  }
+
+  /**
+   * The customer calls the courier, or the courier the customer: Zarify's number rings the caller and
+   * connects them, so neither sees the other's number. At most CALLS_PER_WINDOW calls a caller per order in CALL_WINDOW_MS.
+   */
+  async call(user: User, id: string) {
+    const o = await this.prisma.order.findUnique({
+      where: { id },
+      select: { id: true, status: true, fulfillment: true, courierId: true, customerId: true, customer: { select: { phone: true } }, courier: { select: { user: { select: { phone: true } } } } },
+    });
+    if (!o || (o.customerId !== user.id && o.courierId !== user.id)) throw notFound("order_not_found");
+    if (!this.canCall(o) || !o.courier) throw bad("call_not_available");
+    const fromCustomer = o.customerId === user.id;
+    const to = fromCustomer ? { id: o.courierId!, phone: o.courier.user.phone } : { id: o.customerId, phone: o.customer.phone };
+    const recent = await this.prisma.callLog.count({ where: { orderId: id, fromUserId: user.id, createdAt: { gt: new Date(Date.now() - CALL_WINDOW_MS) } } });
+    // RATE_LIMITS=off (screen tests that call many times) lifts this limit too.
+    if (recent >= CALLS_PER_WINDOW && process.env.RATE_LIMITS !== "off") throw bad("call_too_often");
+    let providerId: string;
+    try {
+      providerId = await this.calls.bridge(user.phone, to.phone);
+    } catch (e) {
+      if (e instanceof CallFailed) throw bad("call_failed");
+      throw e;
+    }
+    await this.prisma.callLog.create({ data: { orderId: id, fromUserId: user.id, toUserId: to.id, provider: this.calls.route, providerId } });
+    return { ok: true };
   }
 
   // ---------- transitions ----------

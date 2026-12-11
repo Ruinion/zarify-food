@@ -137,13 +137,16 @@ setup("demo data for every screen", async () => {
     await call(`/admin/cities/${c.id}`, t.admin, { active: false }, "PATCH");
   }
 
-  // A delivered order (to rate) and one on its way, with a chat between the customer and the courier.
+  // A delivered order (to rate) and one on its way, with a chat and calls between the customer and the courier.
   const delivered = await order(t.customer, platan);
   await deliverUpTo(delivered.id, "deliver");
   const active = await order(t.customer, platan, { tip: 100 });
   await deliverUpTo(active.id, "pickup");
   await call(`/orders/${active.id}/chat`, t.customer, { body: "👍" });
   await call(`/orders/${active.id}/chat`, t.courier, { body: "🙂" });
+  // A masked call each way (the API logs them: no phone rings), shown on the admin order page.
+  await call(`/orders/${active.id}/call`, t.customer, {});
+  await call(`/orders/${active.id}/call`, t.courier, {});
 
   // The venue board: a new order at Platan, one being cooked for pickup at Kyzyl.
   await order(t.other, platan);

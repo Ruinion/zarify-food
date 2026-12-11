@@ -19,6 +19,7 @@ const fa: Dict = {
     notAdmin: "این شماره دسترسی ندارد: با حساب کارمند رستوران یا مدیر وارد شوید.",
   },
   errors: {
+    call_not_available: "الان نمی‌توانید تماس بگیرید: هنوز پیکی نیست یا سفارش تمام شده است", call_too_often: "تماس‌های پشت سر هم زیاد است. چند دقیقه صبر کنید", call_failed: "تماس برقرار نشد. دوباره تلاش کنید یا در گفتگو بنویسید",
     options_invalid: "این انتخاب افزودنی‌ها ممکن نیست، دوباره انتخاب کنید", options_required: "گزینه‌های اجباری را انتخاب کنید، مثلاً اندازه", option_unavailable: "یکی از افزودنی‌ها تمام شده است", option_group_invalid: "«حداقل» و «حداکثر» را بررسی کنید: گروه باید گزینهٔ کافی داشته باشد",
     application_locked: "اکنون نمی‌توان درخواست را تغییر داد", application_incomplete: "درخواست را کامل پر کنید", application_has_rejected: "اول موارد دارای ایراد را اصلاح کنید", application_not_sent: "درخواست هنوز برای بررسی ارسال نشده است", application_not_ready: "اول همه موارد درخواست را بررسی کنید", application_nothing_rejected: "مشخص کنید چه چیزی باید اصلاح شود", document_expired: "اعتبار مدرک تمام شده است", store_not_verified: "مکان هنوز بررسی نشده است", tax_id_invalid: "شماره مالیاتی ۹ تا ۱۲ رقم است", bank_code_invalid: "کد بانک ۵ تا ۱۱ رقم است", bank_account_invalid: "حساب ۱۶ تا ۳۴ رقم و حرف لاتین است",
     bonus_hours_invalid: "زمان شروع و پایان باید متفاوت باشد", bonus_not_found: "پاداش پیدا نشد", point_invalid: "مختصات نامعتبر است", courier_documents_missing: "همه مدارک پیک تأیید نشده‌اند", document_not_found: "مدرک پیدا نشد",
@@ -47,6 +48,7 @@ const fa: Dict = {
     storesOpen: "رستوران‌های باز", courierCash: "پول نقد نزد پیک‌های زریفای", noCash: "همه پول نقد تحویل شده", open: "باز کردن",
   },
   orders: {
+    calls: "تماس‌ها از طریق زریفای", callBy: { customer: "مشتری با پیک تماس گرفت", courier: "پیک با مشتری تماس گرفت" },
     heading: "سفارش شماره {{n}}", title: "سفارش‌ها", searchHint: "شماره، تلفن یا نام مشتری", store: "رستوران", number: "شماره", created: "ثبت", customer: "مشتری",
     courier: "پیک", total: "مبلغ", empty: "سفارشی نیست", page: "صفحه {{page}} از {{pages}}", prev: "قبلی", next: "بعدی",
     delivery: "ارسال", pickup: "تحویل حضوری", own: "پیک رستوران", platform: "پیک زریفای", cash: "نقد", card: "کارت",

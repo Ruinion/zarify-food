@@ -41,6 +41,7 @@ const ru = {
     serviceFee: "Сервисный сбор", discount: "Скидка", total: "Итого", place: "Заказать", byCash: "наличными", readyIn: "будет готово через ~{{min}} мин",
   },
   order: {
+    callCourier: "Позвонить курьеру", calling: "Сейчас мы вам позвоним: ответьте, и мы соединим вас с курьером. Номера друг друга вы не увидите.",
     noLocation: "место пока неизвестно",
     placed: "Ждём подтверждения", placedSub: "Отправили заказ в заведение", cooking: "Готовим ваш заказ", cookingShop: "Собираем заказ",
     ready: "Заказ готов", readyPickup: "Заказ готов — можно забирать", picked_up: "Курьер в пути", delivered: "Заказ доставлен",
@@ -103,6 +104,7 @@ const ru = {
     themes: { registan: "Регистан", emerald: "Изумруд", garnet: "Гранат" },
   },
   errors: {
+    call_not_available: "Позвонить сейчас нельзя: курьера ещё нет или заказ завершён", call_too_often: "Слишком много звонков подряд. Подождите пару минут", call_failed: "Не удалось позвонить. Попробуйте ещё раз или напишите в чат",
     options_invalid: "Такой выбор добавок невозможен, выберите заново", options_required: "Выберите обязательные варианты, например размер", option_unavailable: "Одна из добавок закончилась", option_group_invalid: "Проверьте «не меньше» и «не больше»: в группе должно хватать вариантов",
     application_locked: "Заявку сейчас нельзя изменить", application_incomplete: "Заполните заявку полностью", application_has_rejected: "Сначала исправьте пункты с замечаниями", application_not_sent: "Заявка ещё не отправлена на проверку", application_not_ready: "Сначала проверьте все пункты заявки", application_nothing_rejected: "Отметьте, что нужно исправить", document_expired: "Срок действия документа уже истёк", store_not_verified: "Заведение ещё не прошло проверку", tax_id_invalid: "ИНН — от 9 до 12 цифр", bank_code_invalid: "Код банка — от 5 до 11 цифр",
     courier_not_found: "Курьер не найден", amount_exceeds_balance: "Сумма больше остатка", document_not_found: "Документ не найден", courier_documents_missing: "Ещё не все документы одобрены", point_invalid: "Неверные координаты",

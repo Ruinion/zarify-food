@@ -19,6 +19,7 @@ const uz: Dict = {
     notAdmin: "Bu raqamda kirish huquqi yo'q: muassasa xodimi yoki administrator sifatida kiring.",
   },
   errors: {
+    call_not_available: "Hozir qo'ng'iroq qilib bo'lmaydi: kuryer hali yo'q yoki buyurtma yakunlangan", call_too_often: "Ketma-ket juda ko'p qo'ng'iroq. Bir-ikki daqiqa kuting", call_failed: "Qo'ng'iroq amalga oshmadi. Qayta urinib ko'ring yoki chatga yozing",
     options_invalid: "Bunday qo'shimchalar tanlovi mumkin emas, qaytadan tanlang", options_required: "Majburiy variantlarni tanlang, masalan, o'lchamni", option_unavailable: "Qo'shimchalardan biri tugadi", option_group_invalid: "“Kamida” va “ko'pi bilan”ni tekshiring: guruhda variantlar yetarli bo'lishi kerak",
     application_locked: "Arizani hozir o'zgartirib bo'lmaydi", application_incomplete: "Arizani to'liq to'ldiring", application_has_rejected: "Avval izohli bandlarni tuzating", application_not_sent: "Ariza hali tekshiruvga yuborilmagan", application_not_ready: "Avval arizaning barcha bandlarini tekshiring", application_nothing_rejected: "Nimani tuzatish kerakligini belgilang", document_expired: "Hujjatning amal qilish muddati o'tib ketgan", store_not_verified: "Muassasa hali tekshiruvdan o'tmagan", tax_id_invalid: "STIR 9 tadan 12 tagacha raqamdan iborat", bank_code_invalid: "Bank kodi 5 tadan 11 tagacha raqamdan iborat", bank_account_invalid: "Hisob raqami 16 tadan 34 tagacha raqam va lotin harfidan iborat",
     bonus_hours_invalid: "Boshlanish va tugash vaqti farq qilishi kerak", bonus_not_found: "Ustama topilmadi", point_invalid: "Koordinatalar noto'g'ri", courier_documents_missing: "Kuryerning hamma hujjatlari tasdiqlanmagan", document_not_found: "Hujjat topilmadi",
@@ -47,6 +48,7 @@ const uz: Dict = {
     storesOpen: "Ochiq muassasalar", courierCash: "Zarify kuryerlaridagi naqd pul", noCash: "Barcha naqd pul topshirilgan", open: "Ochish",
   },
   orders: {
+    calls: "Zarify orqali qo'ng'iroqlar", callBy: { customer: "Mijoz kuryerga qo'ng'iroq qildi", courier: "Kuryer mijozga qo'ng'iroq qildi" },
     heading: "Buyurtma № {{n}}", title: "Buyurtmalar", searchHint: "Raqam, mijoz telefoni yoki ismi", store: "Muassasa", number: "№", created: "Yaratilgan", customer: "Mijoz",
     courier: "Kuryer", total: "Summa", empty: "Buyurtmalar yo'q", page: "{{page}}-sahifa, jami {{pages}}", prev: "Oldingi", next: "Keyingi",
     delivery: "Yetkazish", pickup: "Olib ketish", own: "o'z kuryeri", platform: "Zarify kuryeri", cash: "Naqd", card: "Karta",

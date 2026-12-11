@@ -1,3 +1,4 @@
+import { CallsService } from "../calls/calls.service";
 import { Body, Controller, Get, HttpCode, Param, Post, Req, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import type { Currency, User } from "@prisma/client";
@@ -29,6 +30,7 @@ export class CourierController {
     private readonly bonuses: BonusService,
     private readonly documents: DocumentsService,
     private readonly payouts: PayoutsService,
+    private readonly calls: CallsService,
   ) {}
 
   private async me(user: User) {
@@ -63,7 +65,8 @@ export class CourierController {
     const c = await this.prisma.courier.findUniqueOrThrow({ where: { userId: user.id }, include: { store: { include: { city: true } }, city: true, documents: { select: { kind: true, status: true, expiresAt: true } } } });
     const active = await this.prisma.order.findFirst({
       where: { courierId: user.id, status: { in: ["placed", "cooking", "ready", "picked_up"] } },
-      include: { store: true, items: true, customer: { select: { name: true, phone: true } } },
+      // With masked calls the courier calls through Zarify's number and never sees the customer's.
+      include: { store: true, items: true, customer: { select: { name: true, phone: !this.calls.masked } } },
     });
     const { toParty, toId } = this.cashParty(c);
     const open = await this.cash.openCash(user.id, toParty, toId);
@@ -77,7 +80,7 @@ export class CourierController {
       user: { name: user.name, phone: user.phone },
       storeName: store?.name ?? null,
       currency: await this.currency(c),
-      activeOrder: active,
+      activeOrder: active && { ...active, canCall: this.orders.canCall(active) },
       cashOnHand: await this.orders.courierCashOnHand(user.id),
       cashToHandIn: open.amount,
     };

@@ -20,6 +20,7 @@ const tr: CourierDict = {
     storeCourier: "«{{name}}» işletmesinin kuryesi",
   },
   order: {
+    calling: "Şimdi sizi arıyoruz: açın, sizi müşteriye bağlayalım. Birbirinizin numarasını görmezsiniz.",
     you: "Siz",
     title: "Sipariş №{{n}}",
     stepStore: "İşletmeye", stepCustomer: "Müşteriye", stepDone: "Teslim edildi",

@@ -67,6 +67,15 @@ const SCREENS: Screen<Role>[] = [
     },
   },
   { name: "Order on its way", role: "customer", path: (f) => `/order/${f.activeOrderId}`, shows: "order.courier" },
+  {
+    name: "Calling the courier",
+    role: "customer",
+    path: (f) => `/order/${f.activeOrderId}`,
+    shows: "order.calling",
+    act: async (page, t) => {
+      await page.getByText(t("order.callCourier"), { exact: true }).click();
+    },
+  },
   { name: "Delivered order", role: "customer", path: (f) => `/order/${f.deliveredOrderId}`, shows: "order.repeat" },
   { name: "Chat with the courier", role: "customer", path: (f) => `/chat/${f.activeOrderId}`, shows: "chat.withCourier" },
   { name: "Support", role: "customer", path: () => "/support", shows: "support.title" },

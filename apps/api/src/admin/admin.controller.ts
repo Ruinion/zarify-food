@@ -118,6 +118,7 @@ export class AdminController {
         courier: { include: { user: { select: { name: true, phone: true } } } },
         ledger: true,
         rating: true,
+        calls: { orderBy: { createdAt: "asc" }, select: { id: true, fromUserId: true, createdAt: true } },
       },
     });
     if (!o) throw notFound("order_not_found");

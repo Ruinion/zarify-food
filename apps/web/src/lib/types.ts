@@ -49,6 +49,8 @@ export interface AdminOrder extends AdminOrderRow {
   events: { id: string; from: OrderStatus | null; to: OrderStatus; actor: string; createdAt: string }[];
   ledger: { id: string; fromParty: string; toParty: string; amount: number; reason: string; currency: CurrencyCode }[];
   rating: { food: number; courier: number | null; tags: string[]; comment: string } | null;
+  /** Calls between the customer and the courier through Zarify's number. */
+  calls?: { id: string; fromUserId: string; createdAt: string }[];
 }
 
 export interface AdminCourier {
