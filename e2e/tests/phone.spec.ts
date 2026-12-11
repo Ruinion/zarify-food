@@ -57,6 +57,15 @@ const SCREENS: Screen<Role>[] = [
     },
   },
   { name: "Favourites", role: "customer", path: () => "/favorites", shows: "favorites.title" },
+  {
+    name: "Favourite dishes",
+    role: "customer",
+    path: () => "/favorites",
+    shows: "favorites.dishesHint",
+    act: async (page, t) => {
+      await page.getByText(t("favorites.tabs.dishes"), { exact: true }).click();
+    },
+  },
   { name: "Order on its way", role: "customer", path: (f) => `/order/${f.activeOrderId}`, shows: "order.courier" },
   { name: "Delivered order", role: "customer", path: (f) => `/order/${f.deliveredOrderId}`, shows: "order.repeat" },
   { name: "Chat with the courier", role: "customer", path: (f) => `/chat/${f.activeOrderId}`, shows: "chat.withCourier" },

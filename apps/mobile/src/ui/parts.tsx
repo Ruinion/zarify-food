@@ -4,7 +4,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { checkOptions, defaultOptions, intlTag, toggleOption, type CurrencyCode } from "@zarify/shared";
 import type { MenuItem, MenuOptionGroup, StoreCard as StoreCardT } from "../lib/api";
-import { useFavorites, useToggleFavorite } from "../lib/favorites";
+import { type FavoriteDish, useFavoriteDishes, useFavorites, useToggleFavorite, useToggleFavoriteDish } from "../lib/favorites";
 import { useT } from "../lib/i18n";
 import { cartCount, cartSubtotal, lineKey, useCart, type CartOption } from "../lib/state";
 import { Btn, Icon, type IconName, Photo, Row, Sheet, Stepper, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
@@ -53,9 +53,20 @@ export function StoreCard({ s }: { s: StoreCardT }) {
 
 /** Save or unsave a venue. */
 export function HeartBtn({ storeId }: { storeId: string }) {
-  const { t } = useT();
   const on = useFavorites().includes(storeId);
   const toggle = useToggleFavorite();
+  return <Heart on={on} onToggle={() => toggle(storeId, !on)} />;
+}
+
+/** Save or unsave a dish, with its venue. */
+export function DishHeartBtn({ item, store }: { item: MenuItem; store: FavoriteDish["store"] }) {
+  const on = useFavoriteDishes().dishes.some((d) => d.id === item.id);
+  const toggle = useToggleFavoriteDish();
+  return <Heart on={on} onToggle={() => toggle({ ...item, store }, !on)} />;
+}
+
+function Heart({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  const { t } = useT();
   return (
     <Pressable
       accessibilityRole="button"
@@ -64,7 +75,7 @@ export function HeartBtn({ storeId }: { storeId: string }) {
       hitSlop={8}
       onPress={(e) => {
         e.stopPropagation?.();
-        toggle(storeId, !on);
+        onToggle();
       }}
       style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(255,255,255,.95)", alignItems: "center", justifyContent: "center" }}
     >
@@ -153,7 +164,7 @@ export function SwapSheet({ ctl }: { ctl: ReturnType<typeof useCartControls> }) 
   );
 }
 
-export function ItemSheet({ item, currency, ctl, onClose }: { item: MenuItem | null; currency: CurrencyCode; ctl: ReturnType<typeof useCartControls>; onClose: () => void }) {
+export function ItemSheet({ item, currency, ctl, store, onClose }: { item: MenuItem | null; currency: CurrencyCode; ctl: ReturnType<typeof useCartControls>; store: FavoriteDish["store"]; onClose: () => void }) {
   const th = useTheme();
   const money = useMoney();
   const { t, tr } = useT();
@@ -170,7 +181,12 @@ export function ItemSheet({ item, currency, ctl, onClose }: { item: MenuItem | n
   return (
     <Sheet visible={!!item} onClose={onClose}>
       <ScrollView>
-        <Photo uri={item.imageUrl} emoji={item.emoji} style={{ height: 260, marginHorizontal: 12, borderRadius: 20 }} />
+        <View>
+          <Photo uri={item.imageUrl} emoji={item.emoji} style={{ height: 260, marginHorizontal: 12, borderRadius: 20 }} />
+          <View style={{ position: "absolute", top: 10, end: 22 }}>
+            <DishHeartBtn item={item} store={store} />
+          </View>
+        </View>
         <View style={{ padding: 18, gap: 6 }}>
           <T bold size={22}>{tr(item.name)}</T>
           <T muted>{tr(item.weightLabel)}</T>

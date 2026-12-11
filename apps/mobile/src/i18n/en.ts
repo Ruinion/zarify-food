@@ -96,7 +96,7 @@ const en: Dict = {
       courier: "In your profile tap Become a courier and send the application. We'll call you and turn your account on.",
     },
   },
-  favorites: { title: "Favourites", empty: "Nothing here yet", emptyHint: "Tap ♡ on a venue to keep it here", add: "Add to favourites", remove: "Remove from favourites" },
+  favorites: { title: "Favourites", empty: "Nothing here yet", emptyHint: "Tap ♡ on a venue to keep it here", add: "Add to favourites", remove: "Remove from favourites", tabs: { venues: "Venues", dishes: "Dishes" }, emptyDishes: "No favourite dishes yet", emptyDishesHint: "Open a dish and tap the heart to keep it here", dishesHint: "Tap a dish to open it at its venue" },
   profile: {
     partnerMode: "Venue mode",
     courierMode: "Courier mode",

@@ -107,6 +107,7 @@ setup("demo data for every screen", async () => {
   for (const k of ["customer", "other", "applicant"] as const) await call("/me", t[k], { name: NAMES[k] }, "PATCH");
   if (!(await call<unknown[]>("/me/addresses", t.customer)).length) await call("/me/addresses", t.customer, ADDRESS);
   await call(`/me/favorites/${platan.id}`, t.customer, {}, "PUT");
+  for (const l of lines(platan)) await call(`/me/favorites/items/${l.item.id}`, t.customer, {}, "PUT");
 
   const order = (token: string, store: Store, extra: object = {}) =>
     call<{ id: string }>("/orders", token, { storeId: store.id, items: lines(store).map((l) => ({ menuItemId: l.item.id, quantity: 3, options: l.options.map((o) => o.id) })), address: ADDRESS, ...extra });

@@ -106,23 +106,24 @@ model City {
 }
 
 model User {
-  id              String        @id @default(cuid())
-  phone           String        @unique
-  name            String        @default("")
-  role            Role          @default(customer)
-  locale          String        @default("ru")
-  blocked         Boolean       @default(false)
-  createdAt       DateTime      @default(now())
+  id              String         @id @default(cuid())
+  phone           String         @unique
+  name            String         @default("")
+  role            Role           @default(customer)
+  locale          String         @default("ru")
+  blocked         Boolean        @default(false)
+  createdAt       DateTime       @default(now())
   addresses       Address[]
-  orders          Order[]       @relation("CustomerOrders")
+  orders          Order[]        @relation("CustomerOrders")
   courier         Courier?
   staff           StoreStaff[]
   pushTokens      PushToken[]
-  supportThread   ChatThread?   @relation("SupportThread")
-  supportAssigned ChatThread[]  @relation("SupportAssignee")
+  supportThread   ChatThread?    @relation("SupportThread")
+  supportAssigned ChatThread[]   @relation("SupportAssignee")
   chatMessages    ChatMessage[]
   chatReads       ChatRead[]
   favorites       Favorite[]
+  favoriteItems   FavoriteItem[]
   auditEntries    AuditEntry[]
 }
 
@@ -328,6 +329,7 @@ model MenuItem {
   sort         Int               @default(0)
   /// Choices on the dish: its size, extras… (see MenuOptionGroup).
   optionGroups MenuOptionGroup[]
+  favoritedBy  FavoriteItem[]
 }
 
 /// A choice on a dish: pick one size (min 1, max 1), or any extras (min 0, max n). Option prices add to the dish's.
@@ -683,6 +685,18 @@ model Favorite {
   createdAt DateTime @default(now())
 
   @@id([userId, storeId])
+}
+
+/// A dish the customer saved.
+model FavoriteItem {
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  menuItemId String
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@id([userId, menuItemId])
+  @@index([menuItemId])
 }
 
 /// Every change made in the admin web: who, what (method and route), on which record, with what input.

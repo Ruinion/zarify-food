@@ -97,7 +97,7 @@ const tr: Dict = {
       courier: "Profilde «Kurye ol»a dokunun ve başvuru gönderin. Sizi arayıp hesabınızı açacağız.",
     },
   },
-  favorites: { title: "Favoriler", empty: "Burası henüz boş", emptyHint: "Bir işletmeyi buraya kaydetmek için ♡ simgesine dokunun", add: "Favorilere ekle", remove: "Favorilerden çıkar" },
+  favorites: { title: "Favoriler", empty: "Burası henüz boş", emptyHint: "Bir işletmeyi buraya kaydetmek için ♡ simgesine dokunun", add: "Favorilere ekle", remove: "Favorilerden çıkar", tabs: { venues: "İşletmeler", dishes: "Yemekler" }, emptyDishes: "Henüz favori yemek yok", emptyDishesHint: "Bir yemeği açın ve burada tutmak için kalbe dokunun", dishesHint: "Yemeği işletmesinde açmak için üstüne dokunun" },
   profile: {
     partnerMode: "İşletme modu",
     courierMode: "Kurye modu",

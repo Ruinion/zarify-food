@@ -754,6 +754,31 @@ describe("favourites", () => {
     expect((await u.get("/v1/me/favorites").expect(200)).body).toEqual([a.id]);
     await request(app.getHttpServer()).get("/v1/me/favorites").expect(401);
   });
+
+  it("saves dishes with their venue, and drops them with the dish", async () => {
+    const u = await login(app, "+998905556003");
+    const other = await login(app, "+998905556004");
+    const owner = await login(app, DEMO.partner);
+    const platan = await prisma.store.findUniqueOrThrow({ where: { slug: "platan" }, include: { items: { where: { tag: "plov" }, include: { optionGroups: true } }, categories: true } });
+    const plov = platan.items[0]!;
+    const soup = (await owner.post(`/v1/partner/stores/${platan.id}/items`, { categoryId: platan.categories[0]!.id, name: { ru: "Мастава" }, price: 700, available: false }).expect(201)).body;
+    expect((await u.get("/v1/me/favorites/items").expect(200)).body).toEqual([]);
+    await u.put(`/v1/me/favorites/items/${plov.id}`).expect(200);
+    await u.put(`/v1/me/favorites/items/${soup.id}`).expect(200);
+    await u.put(`/v1/me/favorites/items/${soup.id}`).expect(200); // twice is fine
+    expect((await u.put("/v1/me/favorites/items/nope").expect(404)).body.code).toBe("item_not_found");
+    const saved = (await u.get("/v1/me/favorites/items").expect(200)).body;
+    expect(saved.map((i: { id: string }) => i.id)).toEqual([soup.id, plov.id]);
+    expect(saved[0]).toMatchObject({ available: false, store: { id: platan.id, slug: "platan", currency: "USD", isOpen: true } });
+    expect(saved[1].optionGroups).toHaveLength(plov.optionGroups.length);
+    expect((await other.get("/v1/me/favorites/items").expect(200)).body).toEqual([]);
+    // A dish taken off the menu leaves the list; so does one the customer unsaves.
+    await owner.delete(`/v1/partner/stores/${platan.id}/items/${soup.id}`).expect(200);
+    expect((await u.get("/v1/me/favorites/items").expect(200)).body.map((i: { id: string }) => i.id)).toEqual([plov.id]);
+    await u.delete(`/v1/me/favorites/items/${plov.id}`).expect(200);
+    expect((await u.get("/v1/me/favorites/items").expect(200)).body).toEqual([]);
+    await request(app.getHttpServer()).get("/v1/me/favorites/items").expect(401);
+  });
 });
 
 describe("uploads", () => {

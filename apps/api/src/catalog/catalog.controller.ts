@@ -132,6 +132,43 @@ export class CatalogController {
     return { ok: true };
   }
 
+  /** Saved dishes of approved venues, newest first, each with its venue (open now or not) and its add-ons. */
+  @Get("me/favorites/items")
+  @Auth()
+  async favoriteItems(@CurrentUser() user: User) {
+    const rows = await this.prisma.favoriteItem.findMany({
+      where: { userId: user.id, menuItem: { store: { verification: "approved" } } },
+      orderBy: { createdAt: "desc" },
+      include: {
+        menuItem: {
+          include: {
+            optionGroups: { orderBy: { sort: "asc" }, include: { options: { orderBy: { sort: "asc" } } } },
+            store: { select: { id: true, slug: true, name: true, isOpen: true, hours: true, city: { select: { currency: true, timezone: true } } } },
+          },
+        },
+      },
+    });
+    return rows.map(({ menuItem: { store, ...item } }) => ({
+      ...item,
+      store: { id: store.id, slug: store.slug, name: store.name, currency: store.city.currency, isOpen: store.isOpen && isOpenNow(normalizeHours(store.hours), store.city.timezone) },
+    }));
+  }
+
+  @Put("me/favorites/items/:itemId")
+  @Auth()
+  async addFavoriteItem(@CurrentUser() user: User, @Param("itemId") menuItemId: string) {
+    if (!(await this.prisma.menuItem.count({ where: { id: menuItemId, store: { verification: "approved" } } }))) throw notFound("item_not_found");
+    await this.prisma.favoriteItem.upsert({ where: { userId_menuItemId: { userId: user.id, menuItemId } }, create: { userId: user.id, menuItemId }, update: {} });
+    return { ok: true };
+  }
+
+  @Delete("me/favorites/items/:itemId")
+  @Auth()
+  async removeFavoriteItem(@CurrentUser() user: User, @Param("itemId") menuItemId: string) {
+    await this.prisma.favoriteItem.deleteMany({ where: { userId: user.id, menuItemId } });
+    return { ok: true };
+  }
+
   @Get("me/addresses")
   @Auth()
   addresses(@CurrentUser() user: User) {

@@ -97,7 +97,7 @@ const uz: Dict = {
       courier: "Profilda «Kuryer bo'lish»ni bosing va ariza yuboring. Sizga qo'ng'iroq qilib, hisobni yoqamiz.",
     },
   },
-  favorites: { title: "Sevimlilar", empty: "Hozircha bo'sh", emptyHint: "Muassasani shu yerda saqlash uchun ♡ ni bosing", add: "Sevimlilarga qo'shish", remove: "Sevimlilardan olib tashlash" },
+  favorites: { title: "Sevimlilar", empty: "Hozircha bo'sh", emptyHint: "Muassasani shu yerda saqlash uchun ♡ ni bosing", add: "Sevimlilarga qo'shish", remove: "Sevimlilardan olib tashlash", tabs: { venues: "Muassasalar", dishes: "Taomlar" }, emptyDishes: "Sevimli taomlar hali yo'q", emptyDishesHint: "Taomni oching va bu yerda saqlash uchun yurakchani bosing", dishesHint: "Taomni muassasada ochish uchun ustiga bosing" },
   profile: {
     partnerMode: "Muassasa rejimi",
     courierMode: "Kuryer rejimi",

@@ -12,7 +12,8 @@ import { useSettings } from "../../lib/state";
 import { CartBar, hasOptions, HeartBtn, ItemSheet, SwapSheet, useCartControls, useQtyLabel } from "../../ui/parts";
 
 export default function StoreScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // `item`: a dish to open at once, e.g. from favourites.
+  const { id, item } = useLocalSearchParams<{ id: string; item?: string }>();
   const at = useSettings((s) => s.address);
   // With the delivery address, the venue comes with that address's zone tariff.
   const atQ = at ? `?lat=${at.lat}&lng=${at.lng}` : "";
@@ -20,17 +21,17 @@ export default function StoreScreen() {
   const { t } = useT();
   if (q.isLoading) return <Loading />;
   if (!q.data) return <Empty icon="warning-circle" title={t("common.error")} />;
-  return <Menu store={q.data} />;
+  return <Menu store={q.data} itemId={item} />;
 }
 
-function Menu({ store }: { store: StoreDetail }) {
+function Menu({ store, itemId }: { store: StoreDetail; itemId?: string }) {
   const th = useTheme();
   const money = useMoney();
   const { t, tr } = useT();
   const qtyLabel = useQtyLabel();
   const insets = useSafeAreaInsets();
   const ctl = useCartControls({ id: store.id, name: store.name });
-  const [open, setOpen] = useState<MenuItem | null>(null);
+  const [open, setOpen] = useState<MenuItem | null>(() => (itemId && store.categories.flatMap((c) => c.items).find((i) => i.id === itemId)) || null);
   const [activeCat, setActiveCat] = useState(0);
   const scroll = useRef<ScrollViewInstance>(null);
   const offsets = useRef<number[]>([]);
@@ -121,7 +122,7 @@ function Menu({ store }: { store: StoreDetail }) {
         ))}
       </ScrollView>
       <CartBar currency={cur} />
-      <ItemSheet item={open} currency={cur} ctl={ctl} onClose={() => setOpen(null)} />
+      <ItemSheet item={open} currency={cur} ctl={ctl} store={{ id: store.id, slug: store.slug, name: store.name, currency: cur, isOpen: store.isOpen }} onClose={() => setOpen(null)} />
       <SwapSheet ctl={ctl} />
     </View>
   );
