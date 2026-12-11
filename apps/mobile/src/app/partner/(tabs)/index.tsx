@@ -145,7 +145,10 @@ function OrderCard({ o, store }: { o: PartnerOrder; store: PartnerStore }) {
       <View style={{ marginTop: 10, gap: 2 }}>
         {o.items.map((i) => (
           <Row key={i.id} style={{ justifyContent: "space-between" }}>
-            <T style={{ flex: 1 }}>{tr(i.name)}</T>
+            <View style={{ flex: 1 }}>
+              <T>{tr(i.name)}</T>
+              {i.options?.length ? <T muted size={13}>{i.options.map((x) => tr(x.name)).join(", ")}</T> : null}
+            </View>
             <T bold>{i.unit === "kg" ? `${num(i.quantity, 1)} ${t("common.kg")}` : `× ${num(i.quantity)}`}</T>
           </Row>
         ))}

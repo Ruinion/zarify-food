@@ -23,6 +23,7 @@ const uz: Dict = {
   cats: { plov: "Palov", shashlik: "Shashlik", somsa: "Somsa", soup: "Sho'rvalar", burger: "Burgerlar", pizza: "Pitsa", bake: "Pishiriqlar", dessert: "Shirinliklar", coffee: "Qahva", iftar: "Iftor" },
   filters: { top: "4.6+", fast: "Tez", free: "Bepul yetkazish", cheap: "Arzon", sort: "Saralash", rec: "Tavsiya etamiz", rating: "Reyting bo'yicha", time: "Yetkazish vaqti bo'yicha", price: "Avval arzonlari" },
   store: {
+    options: { add: "Savatga", inCart: "Savatda: {{n}}", exactly: "Majburiy, {{n}} ta tanlang", upTo: "Ixtiyoriy, {{n}} tagacha", range: "{{min}} tadan {{max}} tagacha tanlang" },
     delivery: "yetkazish", deliveryFee: "yetkazish", minOrder: "min. buyurtma", freeFrom: "{{amount}} dan bepul yetkazish",
     swapTitle: "Yangi savat boshlansinmi?", swapText: "Bir vaqtda faqat bitta joydan buyurtma berish mumkin. Savatda «{{name}}» mahsulotlari bor.",
     swapConfirm: "Tozalash va qo'shish", swapKeep: "Qoldirish", perKg: "/kg", toCart: "Savatga · {{amount}}",
@@ -105,6 +106,7 @@ const uz: Dict = {
     themes: { registan: "Registon", emerald: "Zumrad", garnet: "Anor" },
   },
   errors: {
+    options_invalid: "Bunday qo'shimchalar tanlovi mumkin emas, qaytadan tanlang", options_required: "Majburiy variantlarni tanlang, masalan, o'lchamni", option_unavailable: "Qo'shimchalardan biri tugadi", option_group_invalid: "“Kamida” va “ko'pi bilan”ni tekshiring: guruhda variantlar yetarli bo'lishi kerak",
     application_locked: "Arizani hozir o'zgartirib bo'lmaydi", application_incomplete: "Arizani to'liq to'ldiring", application_has_rejected: "Avval izohli bandlarni tuzating", application_not_sent: "Ariza hali tekshiruvga yuborilmagan", application_not_ready: "Avval arizaning barcha bandlarini tekshiring", application_nothing_rejected: "Nimani tuzatish kerakligini belgilang", document_expired: "Hujjatning amal qilish muddati o'tib ketgan", store_not_verified: "Muassasa hali tekshiruvdan o'tmagan", tax_id_invalid: "STIR 9 tadan 12 tagacha raqamdan iborat", bank_code_invalid: "Bank kodi 5 tadan 11 tagacha raqamdan iborat",
     courier_not_found: "Kuryer topilmadi", amount_exceeds_balance: "Summa qoldiqdan ko'p", document_not_found: "Hujjat topilmadi", courier_documents_missing: "Hali hamma hujjatlar tasdiqlanmagan", point_invalid: "Koordinatalar noto'g'ri",
     out_of_delivery_zone: "Bu manzil yetkazish hududidan tashqarida — olib ketishni yoki boshqa manzilni tanlang",

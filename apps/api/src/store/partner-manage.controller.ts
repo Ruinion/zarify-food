@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query } from "@nestjs/common";
 import { Prisma, type User } from "@prisma/client";
-import { normalizeHours, storePayout, validateHours, WEEKDAYS, type WeeklyHours } from "@zarify/shared";
+import { MAX_GROUP_OPTIONS, MAX_OPTION_GROUPS, normalizeHours, storePayout, validateHours, validOptionGroup, WEEKDAYS, type WeeklyHours } from "@zarify/shared";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, forbidden, notFound, parse } from "../common/http";
@@ -27,6 +27,16 @@ const itemFields = {
   available: z.boolean(),
   sort: z.number().int(),
 };
+
+const optionBody = z.object({ id: z.string().optional(), name: localized, price: z.number().int().min(0).max(100_000_00), available: z.boolean().default(true) });
+const optionGroupBody = z.object({
+  id: z.string().optional(),
+  name: localized,
+  min: z.number().int().min(0).max(MAX_GROUP_OPTIONS),
+  max: z.number().int().min(1).max(MAX_GROUP_OPTIONS),
+  options: z.array(optionBody).min(1).max(MAX_GROUP_OPTIONS),
+});
+const optionGroupsInclude = { orderBy: { sort: "asc" }, include: { options: { orderBy: { sort: "asc" } } } } as const;
 
 /**
  * Partner web: what owners and managers change about their venue: menu, opening hours, staff;
@@ -152,8 +162,46 @@ export class PartnerManageController {
       },
     });
     if (!count) throw notFound("item_not_found");
+    // Sizes and extras are for dishes sold by the piece.
+    if (b.unit === "kg") await this.prisma.menuOptionGroup.deleteMany({ where: { itemId: id } });
     await this.applications.menuChanged(storeId);
     return this.prisma.menuItem.findUniqueOrThrow({ where: { id } });
+  }
+
+  /**
+   * A dish's sizes and extras, all at once, in the order given. Groups and options left out are removed;
+   * those sent with their id keep it, so carts that hold them stay valid.
+   */
+  @Put("items/:id/options")
+  async setOptions(@CurrentUser() user: User, @Param("storeId") storeId: string, @Param("id") id: string, @Body() body: unknown) {
+    await this.require(user, storeId, "owner", "manager");
+    const b = parse(z.object({ groups: z.array(optionGroupBody).max(MAX_OPTION_GROUPS) }), body);
+    const item = await this.prisma.menuItem.findFirst({ where: { id, storeId }, include: { optionGroups: { include: { options: true } } } });
+    if (!item) throw notFound("item_not_found");
+    if (b.groups.length && item.unit !== "pcs") throw bad("options_invalid");
+    b.groups.forEach((g, index) => {
+      if (!validOptionGroup(g)) throw bad("option_group_invalid", { index });
+    });
+    const groups = new Set(item.optionGroups.map((g) => g.id));
+    // An option keeps its id only in its own group; moved elsewhere, it is a new option.
+    const optionGroup = new Map(item.optionGroups.flatMap((g) => g.options.map((o) => [o.id, g.id] as const)));
+    await this.prisma.$transaction(async (tx) => {
+      const kept = b.groups.flatMap((g) => (g.id && groups.has(g.id) ? [g.id] : []));
+      await tx.menuOptionGroup.deleteMany({ where: { itemId: id, id: { notIn: kept } } });
+      for (const [sort, g] of b.groups.entries()) {
+        const data = { name: clean(g.name), min: g.min, max: g.max, sort };
+        const group = g.id && groups.has(g.id) ? await tx.menuOptionGroup.update({ where: { id: g.id }, data }) : await tx.menuOptionGroup.create({ data: { ...data, itemId: id } });
+        const own = g.options.flatMap((o) => (o.id && optionGroup.get(o.id) === group.id ? [o.id] : []));
+        await tx.menuOption.deleteMany({ where: { groupId: group.id, id: { notIn: own } } });
+        for (const [i, o] of g.options.entries()) {
+          const option = { name: clean(o.name), price: o.price, available: o.available, sort: i };
+          if (o.id && own.includes(o.id)) await tx.menuOption.update({ where: { id: o.id }, data: option });
+          else await tx.menuOption.create({ data: { ...option, groupId: group.id } });
+        }
+      }
+    });
+    await this.applications.menuChanged(storeId);
+    return this.prisma.menuOptionGroup.findMany({ where: { itemId: id }, ...optionGroupsInclude });
   }
 
   /** Past orders keep their own copy of the name and price, so deleting an item doesn't change them. */

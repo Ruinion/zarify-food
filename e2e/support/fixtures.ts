@@ -17,7 +17,9 @@ export interface Fixtures {
   venueAppId: string;
   address: { street: string; lat: number; lng: number };
   /** The phone app's saved cart (zustand state). */
-  cart: { storeId: string; storeName: string; items: object[] };
+  cart: { storeId: string; storeName: string; items: Record<string, object> };
+  /** The name, per language, of a demo dish with add-ons. */
+  optionDish: Record<string, string>;
   /** Names of the people in the database: data, the same in every language. */
   people: string[];
   /** Cities added by the fixtures: code and time zone are identifiers; the name is per language. */

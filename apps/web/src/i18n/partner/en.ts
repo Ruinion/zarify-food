@@ -18,6 +18,7 @@ const partner: PartnerDict = {
     cashOnHand: "Holding: {{amount}}",
   },
   menu: {
+    options: { title: "Sizes and extras", edit: "Add-ons", hint: "Choices on the dish: a size, extras, a sauce. An option's price adds to the dish's price. Fill in the names in every language; Russian shows where there is no translation.", group: "Group name", option: "Option", price: "extra charge", min: "At least", max: "At most", addGroup: "Group", addOption: "Option", removeGroup: "Delete group", removeOption: "Delete option", empty: "No add-ons yet. Add a group: for example, a portion size or extras.", nameRequired: "Fill in every name in Russian: it shows where there is no translation.", weightNote: "Items sold by weight have no add-ons: they are removed when you save.", rule: { exactly: "Required, pick: {{n}}", upTo: "Optional, up to {{n}}", range: "Pick {{min}} to {{max}}" } },
     addCategory: "New category", category: "Category", renameCategory: "Rename", deleteCategory: "Delete category",
     deleteCategoryConfirm: "Delete category “{{name}}”?", emptyCategory: "No dishes in this category",
     addItem: "Add", newItem: "New item", editItem: "Item", deleteItem: "Delete item", deleteItemConfirm: "Remove “{{name}}” from the menu?",

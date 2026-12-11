@@ -22,6 +22,7 @@ const en: Dict = {
   cats: { plov: "Plov", shashlik: "Shashlik", somsa: "Somsa", soup: "Soups", burger: "Burgers", pizza: "Pizza", bake: "Bakery", dessert: "Desserts", coffee: "Coffee", iftar: "Iftar" },
   filters: { top: "4.6+", fast: "Fast", free: "Free delivery", cheap: "Cheap", sort: "Sort", rec: "Recommended", rating: "By rating", time: "By delivery time", price: "Cheapest first" },
   store: {
+    options: { add: "Add to cart", inCart: "In the cart: {{n}}", exactly: "Required, choose {{n}}", upTo: "Optional, up to {{n}}", range: "Choose {{min}} to {{max}}" },
     delivery: "delivery", deliveryFee: "delivery", minOrder: "min. order", freeFrom: "Free delivery from {{amount}}",
     swapTitle: "Start a new cart?", swapText: "You can order from one place at a time. Your cart already has items from “{{name}}”.",
     swapConfirm: "Clear and add", swapKeep: "Keep cart", perKg: "/kg", toCart: "Go to cart · {{amount}}",
@@ -104,6 +105,7 @@ const en: Dict = {
     themes: { registan: "Registan", emerald: "Emerald", garnet: "Garnet" },
   },
   errors: {
+    options_invalid: "This choice of options isn't possible, choose again", options_required: "Choose the required options, such as the size", option_unavailable: "One of the options is out of stock", option_group_invalid: "Check “at least” and “at most”: the group needs enough options",
     application_locked: "The application can't be changed now", application_incomplete: "Fill in the whole application", application_has_rejected: "Fix the items with notes first", application_not_sent: "The application hasn't been sent for checking yet", application_not_ready: "Check every item of the application first", application_nothing_rejected: "Mark what needs fixing", document_expired: "The document has already expired", store_not_verified: "The venue hasn't passed the check yet", tax_id_invalid: "Tax number: 9 to 12 digits", bank_code_invalid: "Bank code: 5 to 11 digits",
     courier_not_found: "Courier not found", amount_exceeds_balance: "The amount is more than the balance", document_not_found: "Document not found", courier_documents_missing: "Not all documents are approved yet", point_invalid: "Invalid coordinates",
     out_of_delivery_zone: "This address is outside the delivery area: choose pickup or another address",

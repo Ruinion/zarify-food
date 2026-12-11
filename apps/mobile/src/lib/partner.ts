@@ -38,7 +38,7 @@ export interface PartnerOrder {
   courierArrivedAt: string | null;
   createdAt: string;
   updatedAt: string;
-  items: { id: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; lineTotal: number }[];
+  items: { id: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; lineTotal: number; options?: { name: LocalizedText }[] }[];
   customer: { name: string; phone: string };
   courier: { userId: string; user: { name: string; phone: string } } | null;
 }

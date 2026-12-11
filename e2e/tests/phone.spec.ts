@@ -1,6 +1,6 @@
 import type { BrowserContext } from "@playwright/test";
 import type { Locale } from "@zarify/shared";
-import type { Fixtures } from "../support/fixtures";
+import { fixtures, type Fixtures } from "../support/fixtures";
 import { phoneFor, type Screen, screenTests } from "../support/screens";
 import { dictText } from "../support/texts";
 
@@ -36,6 +36,15 @@ const SCREENS: Screen<Role>[] = [
   { name: "Orders", role: "customer", path: () => "/orders", shows: "order.history" },
   { name: "Profile", role: "customer", path: () => "/profile", shows: "profile.logout" },
   { name: "Venue menu", role: "customer", path: (f) => `/store/${f.platanId}`, shows: "store.minOrder" },
+  {
+    name: "Dish with add-ons",
+    role: "customer",
+    path: (f) => `/store/${f.platanId}`,
+    shows: "store.options.add",
+    act: async (page, _t, locale) => {
+      await page.getByText(fixtures().optionDish[locale]!, { exact: true }).first().click();
+    },
+  },
   { name: "Checkout", role: "customer", path: () => "/checkout", shows: "checkout.title" },
   { name: "Delivery address", role: "customer", path: () => "/address", shows: "address.title" },
   {

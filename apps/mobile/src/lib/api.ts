@@ -67,6 +67,32 @@ export interface MenuItem {
   emoji: string;
   tag: string;
   available: boolean;
+  /** Sizes and extras; only dishes sold by the piece have them. */
+  optionGroups?: MenuOptionGroup[];
+}
+
+export interface MenuOption {
+  id: string;
+  name: LocalizedText;
+  price: number;
+  available: boolean;
+}
+
+export interface MenuOptionGroup {
+  id: string;
+  name: LocalizedText;
+  min: number;
+  max: number;
+  options: MenuOption[];
+}
+
+/** An option as the customer chose it, kept on the order. */
+export interface OrderItemOption {
+  groupId: string;
+  group: LocalizedText;
+  id: string;
+  name: LocalizedText;
+  price: number;
 }
 
 export interface StoreDetail {
@@ -137,7 +163,7 @@ export interface Order {
   createdAt: string;
   storeId: string;
   store: { id: string; name: string; address: LocalizedText; slug: string; partnerId: string; lat: number; lng: number };
-  items: { id: string; menuItemId: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; lineTotal: number }[];
+  items: { id: string; menuItemId: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; lineTotal: number; options?: OrderItemOption[] }[];
   events: { to: OrderStatus; createdAt: string }[];
   rating: { food: number } | null;
   /** For the customer: the courier's position only while the order is on its way and the fix is fresh. */
@@ -148,7 +174,7 @@ export interface Order {
 
 export interface OrderInput {
   storeId: string;
-  items: { menuItemId: string; quantity: number }[];
+  items: { menuItemId: string; quantity: number; options?: string[] }[];
   fulfillment: "delivery" | "pickup";
   payment: "cash";
   address?: Omit<Address, "id" | "label">;

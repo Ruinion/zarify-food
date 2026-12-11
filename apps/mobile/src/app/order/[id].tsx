@@ -128,7 +128,7 @@ export default function Track() {
         <Card>
           <T bold size={17} style={{ marginBottom: 6 }}>{o.store.name} · №{o.number}</T>
           {o.items.map((i) => (
-            <SumRow key={i.id} label={`${tr(i.name)} × ${qtyLabel(i.quantity, i.unit)}`} value={money(i.lineTotal, o.currency)} />
+            <SumRow key={i.id} label={`${tr(i.name)}${i.options?.length ? ` (${i.options.map((x) => tr(x.name)).join(", ")})` : ""} × ${qtyLabel(i.quantity, i.unit)}`} value={money(i.lineTotal, o.currency)} />
           ))}
           {o.deliveryFee ? <SumRow label={t("cart.delivery")} value={money(o.deliveryFee, o.currency)} /> : null}
           {o.serviceFee ? <SumRow label={t("checkout.serviceFee")} value={money(o.serviceFee, o.currency)} /> : null}

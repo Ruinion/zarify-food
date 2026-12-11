@@ -19,6 +19,7 @@ const partner: PartnerDict = {
     cashOnHand: "Elde: {{amount}}",
   },
   menu: {
+    options: { title: "Boyutlar ve ekstralar", edit: "Ekstralar", hint: "Yemek için seçimler: boyut, ekstralar, sos. Seçeneğin fiyatı yemeğin fiyatına eklenir. Adları her dilde doldurun; çeviri yoksa Rusçası gösterilir.", group: "Grup adı", option: "Seçenek", price: "ek ücret", min: "En az", max: "En fazla", addGroup: "Grup", addOption: "Seçenek", removeGroup: "Grubu sil", removeOption: "Seçeneği sil", empty: "Henüz ekstra yok. Bir grup ekleyin: örneğin porsiyon boyutu veya ekstralar.", nameRequired: "Tüm adları Rusça doldurun: çeviri olmadığında bunlar gösterilir.", weightNote: "Tartıyla satılan ürünlerde ekstra olmaz: kaydedince silinir.", rule: { exactly: "Zorunlu, seçim: {{n}}", upTo: "İsteğe bağlı, en fazla {{n}}", range: "{{min}} ile {{max}} arası seçim" } },
     addCategory: "Yeni kategori", category: "Kategori", renameCategory: "Yeniden adlandır", deleteCategory: "Kategoriyi sil",
     deleteCategoryConfirm: "«{{name}}» kategorisi silinsin mi?", emptyCategory: "Kategoride yemek yok",
     addItem: "Ekle", newItem: "Yeni ürün", editItem: "Ürün", deleteItem: "Ürünü sil", deleteItemConfirm: "«{{name}}» menüden silinsin mi?",

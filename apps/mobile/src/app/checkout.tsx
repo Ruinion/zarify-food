@@ -49,7 +49,7 @@ export default function Checkout() {
     cart.storeId && (mode === "pickup" || address)
       ? {
           storeId: cart.storeId,
-          items: Object.values(cart.items).map((i) => ({ menuItemId: i.menuItemId, quantity: i.quantity })),
+          items: Object.values(cart.items).map((i) => ({ menuItemId: i.menuItemId, quantity: i.quantity, options: (i.options ?? []).map((o) => o.id) })),
           fulfillment: mode,
           payment: "cash",
           address: mode === "delivery" && address ? { street: address.street, lat: address.lat, lng: address.lng, entrance: address.entrance, floor: address.floor, flat: address.flat, intercom: address.intercom, comment: address.comment } : undefined,

@@ -5,6 +5,7 @@ import {
   normalizeHours,
   type Actor,
   canTransition,
+  checkOptions,
   initialOrderStatus,
   lineTotal,
   cityTariff,
@@ -44,7 +45,10 @@ const addressSnapshot = z.object({
 
 export const orderInput = z.object({
   storeId: z.string(),
-  items: z.array(z.object({ menuItemId: z.string(), quantity: z.number().positive().max(100) })).min(1).max(50),
+  items: z
+    .array(z.object({ menuItemId: z.string(), quantity: z.number().positive().max(100), options: z.array(z.string()).max(40).default([]) }))
+    .min(1)
+    .max(50),
   fulfillment: z.enum(["delivery", "pickup"]).default("delivery"),
   payment: z.enum(["cash", "card"]).default("cash"),
   addressId: z.string().optional(),
@@ -99,6 +103,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
 
     const menu = await this.prisma.menuItem.findMany({
       where: { storeId: store.id, id: { in: input.items.map((i) => i.menuItemId) } },
+      include: { optionGroups: { orderBy: { sort: "asc" }, include: { options: { orderBy: { sort: "asc" } } } } },
     });
     const lines = input.items.map((i) => {
       const item = menu.find((m) => m.id === i.menuItemId);
@@ -106,7 +111,17 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       if (!item.available) throw bad("item_unavailable", { menuItemId: item.id });
       const step = quantityStep(item.unit);
       if (Math.abs(i.quantity / step - Math.round(i.quantity / step)) > 1e-9) throw bad("invalid_quantity", { menuItemId: item.id, step });
-      return { item, quantity: i.quantity, lineTotal: lineTotal(item.price, i.quantity) };
+      // Sizes and extras: each chosen option's price adds to the dish's.
+      const picked = checkOptions(item.optionGroups, i.options);
+      if (!picked.ok) {
+        const at = { menuItemId: item.id, groupId: picked.groupId, optionId: picked.optionId };
+        if (picked.code === "options_required") throw bad("options_required", at);
+        if (picked.code === "option_unavailable") throw bad("option_unavailable", at);
+        throw bad("options_invalid", at);
+      }
+      const unitPrice = item.price + picked.price;
+      const options = picked.chosen.map(({ group, option }) => ({ groupId: group.id, group: group.name, id: option.id, name: option.name, price: option.price }));
+      return { item, options, unitPrice, quantity: i.quantity, lineTotal: lineTotal(unitPrice, i.quantity) };
     });
     const subtotal = lines.reduce((a, l) => a + l.lineTotal, 0);
 
@@ -193,7 +208,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
         items: {
           create: q.lines.map((l) => ({
             menuItemId: l.item.id, name: l.item.name as Prisma.InputJsonValue, unit: l.item.unit,
-            unitPrice: l.item.price, quantity: l.quantity, lineTotal: l.lineTotal,
+            unitPrice: l.unitPrice, quantity: l.quantity, lineTotal: l.lineTotal, options: l.options as Prisma.InputJsonValue,
           })),
         },
         events: { create: { to: status, actor: "customer", actorUserId: user.id } },

@@ -6,7 +6,7 @@ import { deliveryFee } from "@zarify/shared";
 import { api, type StoreDetail } from "../../lib/api";
 import { distanceKm } from "../../lib/geo";
 import { useT } from "../../lib/i18n";
-import { cartSubtotal, useAuth, useCart, useSettings } from "../../lib/state";
+import { cartSubtotal, lineKey, useAuth, useCart, useSettings } from "../../lib/state";
 import { Bar, Btn, Card, Chip, Empty, Hint, Loading, Photo, Row, Stepper, SumRow, T, useMoney, useTheme } from "@zarify/app-kit";
 import { useQtyLabel } from "../../ui/parts";
 
@@ -55,15 +55,16 @@ export default function CartScreen() {
             <Btn kind="secondary" title={t("cart.clear")} onPress={cart.clear} style={{ paddingVertical: 6, paddingHorizontal: 10 }} />
           </Row>
           {lines.map((l) => (
-            <Row key={l.menuItemId} style={{ paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: th.line }}>
+            <Row key={lineKey(l)} style={{ paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: th.line }}>
               <Photo uri={l.imageUrl} emoji={l.emoji} style={{ width: 64, height: 64, borderRadius: 14 }} />
               <View style={{ flex: 1 }}>
                 <T size={14} numberOfLines={2}>{tr(l.name)}</T>
+                {l.options?.length ? <T muted size={13}>{l.options.map((o) => tr(o.name)).join(", ")}</T> : null}
                 <T muted size={13}>{tr(l.weightLabel)}</T>
                 <T bold>{money(Math.round(l.price * l.quantity), cur)}</T>
               </View>
               <View style={{ width: 110 }}>
-                <Stepper light qty={l.quantity} label={qtyLabel(l.quantity, l.unit)} onInc={() => cart.add(storeRef, l)} onDec={() => cart.dec(l.menuItemId)} />
+                <Stepper light qty={l.quantity} label={qtyLabel(l.quantity, l.unit)} onInc={() => cart.add(storeRef, l)} onDec={() => cart.dec(lineKey(l))} />
               </View>
             </Row>
           ))}

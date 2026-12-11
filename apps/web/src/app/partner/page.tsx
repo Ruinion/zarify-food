@@ -4,6 +4,7 @@ import { Icon } from "@zarify/icons/web";
 import { pollMs } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { optionsLabel } from "@/components/menu-options";
 import { Button, Dialog, Empty, ErrorBox, Loading, StatusBadge } from "@/components/ui";
 import { api } from "@/lib/api";
 import { enableSound, soundEnabled } from "@/lib/beep";
@@ -148,6 +149,7 @@ function OrderCard({ order: o }: { order: PartnerOrder }) {
           <li key={i.id}>
             {loc(i.name)}{" "}
             <span className="muted num">{i.unit === "kg" ? `${num(i.quantity)} ${t("app.kg")}` : `× ${num(i.quantity)}`}</span>
+            {!!i.options?.length && <div className="line-options">{optionsLabel(i.options, loc)}</div>}
           </li>
         ))}
       </ul>

@@ -105,7 +105,7 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 
 /** Major-unit number input that reports minor units (all currencies use 2 decimals). */
-export function MoneyInput({ value, onChange, ...rest }: { value: number | ""; onChange: (minor: number | "") => void; id?: string; required?: boolean }) {
+export function MoneyInput({ value, onChange, ...rest }: { value: number | ""; onChange: (minor: number | "") => void; id?: string; required?: boolean; "aria-label"?: string }) {
   return (
     <input
       {...rest}

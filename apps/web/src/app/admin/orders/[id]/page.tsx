@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { canTransition } from "@zarify/shared";
+import { optionsLabel } from "@/components/menu-options";
 import { Badge, Button, Card, Dialog, ErrorBox, Field, Loading, StatusBadge } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -50,7 +51,10 @@ export default function OrderPage() {
             <ul className="list">
               {o.items.map((i) => (
                 <li key={i.id}>
-                  <span className="grow">{loc(i.name)}</span>
+                  <span className="grow">
+                    {loc(i.name)}
+                    {!!i.options?.length && <span className="line-options"> · {optionsLabel(i.options, loc)}</span>}
+                  </span>
                   <span className="muted num">
                     {i.unit === "kg" ? `${num(i.quantity)} ${t("app.kg")}` : `× ${num(i.quantity)}`}
                   </span>

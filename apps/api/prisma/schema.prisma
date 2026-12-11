@@ -311,21 +311,52 @@ model MenuCategory {
 }
 
 model MenuItem {
-  id          String       @id @default(cuid())
-  storeId     String
-  store       Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  categoryId  String
-  category    MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  name        Json
-  description Json?
-  weightLabel Json? // localized portion, e.g. { ru: "450 г", en: "450 g" }
-  unit        Unit         @default(pcs)
-  price       Int
-  imageUrl    String       @default("")
-  emoji       String       @default("")
-  tag         String       @default("") // home-screen category (plov, shashlik, ...)
-  available   Boolean      @default(true) // false = on stop-list
-  sort        Int          @default(0)
+  id           String            @id @default(cuid())
+  storeId      String
+  store        Store             @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  categoryId   String
+  category     MenuCategory      @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name         Json
+  description  Json?
+  weightLabel  Json? // localized portion, e.g. { ru: "450 г", en: "450 g" }
+  unit         Unit              @default(pcs)
+  price        Int
+  imageUrl     String            @default("")
+  emoji        String            @default("")
+  tag          String            @default("") // home-screen category (plov, shashlik, ...)
+  available    Boolean           @default(true) // false = on stop-list
+  sort         Int               @default(0)
+  /// Choices on the dish: its size, extras… (see MenuOptionGroup).
+  optionGroups MenuOptionGroup[]
+}
+
+/// A choice on a dish: pick one size (min 1, max 1), or any extras (min 0, max n). Option prices add to the dish's.
+model MenuOptionGroup {
+  id      String       @id @default(cuid())
+  itemId  String
+  item    MenuItem     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  name    Json
+  /// How many options the customer picks: at least `min` (0 = optional), at most `max`.
+  min     Int          @default(0)
+  max     Int          @default(1)
+  sort    Int          @default(0)
+  options MenuOption[]
+
+  @@index([itemId])
+}
+
+model MenuOption {
+  id        String          @id @default(cuid())
+  groupId   String
+  group     MenuOptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  name      Json
+  /// Added to the dish's price, in minor units (0: no extra charge).
+  price     Int             @default(0)
+  /// false = on the stop-list (e.g. out of cheese).
+  available Boolean         @default(true)
+  sort      Int             @default(0)
+
+  @@index([groupId])
 }
 
 model Courier {
@@ -496,9 +527,12 @@ model OrderItem {
   menuItemId String
   name       Json
   unit       Unit
+  /// The dish's price with its options.
   unitPrice  Int
   quantity   Float
   lineTotal  Int
+  /// What the customer chose, as it was: [{ groupId, group: {ru…}, id, name: {ru…}, price }].
+  options    Json   @default("[]")
 }
 
 model OrderEvent {

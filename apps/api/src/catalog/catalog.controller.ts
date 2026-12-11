@@ -94,7 +94,7 @@ export class CatalogController {
       include: {
         city: true,
         partner: { select: { type: true } },
-        categories: { orderBy: { sort: "asc" }, include: { items: { orderBy: { sort: "asc" } } } },
+        categories: { orderBy: { sort: "asc" }, include: { items: { orderBy: { sort: "asc" }, include: { optionGroups: { orderBy: { sort: "asc" }, include: { options: { orderBy: { sort: "asc" } } } } } } } },
       },
     });
     if (!store) throw notFound("store_not_found");

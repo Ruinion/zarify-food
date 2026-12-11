@@ -23,6 +23,7 @@ const tg: Dict = {
   cats: { plov: "Палав", shashlik: "Шашлик", somsa: "Самбӯса", soup: "Шӯрбоҳо", burger: "Бургерҳо", pizza: "Питса", bake: "Нонпазӣ", dessert: "Ширинӣ", coffee: "Қаҳва", iftar: "Ифторӣ" },
   filters: { top: "4.6+", fast: "Зуд", free: "Расонидани ройгон", cheap: "Арзон", sort: "Тартиб", rec: "Тавсия медиҳем", rating: "Аз рӯи рейтинг", time: "Аз рӯи вақти расонидан", price: "Аввал арзонҳо" },
   store: {
+    options: { add: "Ба сабад", inCart: "Дар сабад: {{n}}", exactly: "Ҳатмӣ, {{n}} адад интихоб кунед", upTo: "Ихтиёрӣ, то {{n}} адад", range: "Аз {{min}} то {{max}} адад интихоб кунед" },
     delivery: "расонидан", deliveryFee: "расонидан", minOrder: "ҳадди ақали фармоиш", freeFrom: "Расонидани ройгон аз {{amount}}",
     swapTitle: "Сабади нав оғоз шавад?", swapText: "Фармоишро танҳо аз як муассиса додан мумкин аст. Дар сабад аллакай моли «{{name}}» ҳаст.",
     swapConfirm: "Тоза кардан ва илова", swapKeep: "Ҳамин тавр монад", perKg: "/кг", toCart: "Ба сабад · {{amount}}",
@@ -105,6 +106,7 @@ const tg: Dict = {
     themes: { registan: "Регистон", emerald: "Зумуррад", garnet: "Ёқут" },
   },
   errors: {
+    options_invalid: "Чунин интихоби иловаҳо имконнопазир аст, аз нав интихоб кунед", options_required: "Интихобҳои ҳатмиро интихоб кунед, масалан, андоза", option_unavailable: "Яке аз иловаҳо тамом шуд", option_group_invalid: "«Ҳадди ақал» ва «ҳадди аксар»-ро санҷед: дар гурӯҳ бояд интихоб кофӣ бошад",
     application_locked: "Аризаро ҳозир тағйир додан мумкин нест", application_incomplete: "Аризаро пурра пур кунед", application_has_rejected: "Аввал бандҳои бо эзоҳро ислоҳ кунед", application_not_sent: "Ариза ҳанӯз ба санҷиш фиристода нашудааст", application_not_ready: "Аввал ҳамаи бандҳои аризаро санҷед", application_nothing_rejected: "Қайд кунед, ки чиро ислоҳ кардан лозим", document_expired: "Мӯҳлати эътибори ҳуҷҷат аллакай гузаштааст", store_not_verified: "Муассиса ҳанӯз аз санҷиш нагузаштааст", tax_id_invalid: "РМА аз 9 то 12 рақам дорад", bank_code_invalid: "Рамзи бонк аз 5 то 11 рақам дорад",
     courier_not_found: "Курер ёфт нашуд", amount_exceeds_balance: "Маблағ аз бақия зиёд аст", document_not_found: "Ҳуҷҷат ёфт нашуд", courier_documents_missing: "Ҳоло на ҳамаи ҳуҷҷатҳо тасдиқ шудаанд", point_invalid: "Координатаҳо нодурустанд",
     out_of_delivery_zone: "Ин суроға берун аз минтақаи расонидан аст — худ гирифтанро ё суроғаи дигарро интихоб кунед",

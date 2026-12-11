@@ -20,6 +20,7 @@ const ru = {
   cats: { plov: "Плов", shashlik: "Шашлык", somsa: "Самса", soup: "Супы", burger: "Бургеры", pizza: "Пицца", bake: "Выпечка", dessert: "Десерты", coffee: "Кофе", iftar: "Ифтар" },
   filters: { top: "4.6+", fast: "Быстро", free: "Бесплатная доставка", cheap: "Недорого", sort: "Сортировка", rec: "Рекомендуем", rating: "По рейтингу", time: "По времени доставки", price: "Сначала недорогие" },
   store: {
+    options: { add: "В корзину", inCart: "В корзине: {{n}}", exactly: "Обязательно, выберите {{n}}", upTo: "По желанию, до {{n}}", range: "Выберите от {{min}} до {{max}}" },
     delivery: "доставка", deliveryFee: "доставка", minOrder: "мин. заказ", freeFrom: "Бесплатная доставка от {{amount}}",
     swapTitle: "Начать новую корзину?", swapText: "Заказ можно оформить только из одного заведения. В корзине уже есть товары из «{{name}}».",
     swapConfirm: "Очистить и добавить", swapKeep: "Оставить как есть", perKg: "/кг", toCart: "В корзину · {{amount}}",
@@ -102,6 +103,7 @@ const ru = {
     themes: { registan: "Регистан", emerald: "Изумруд", garnet: "Гранат" },
   },
   errors: {
+    options_invalid: "Такой выбор добавок невозможен, выберите заново", options_required: "Выберите обязательные варианты, например размер", option_unavailable: "Одна из добавок закончилась", option_group_invalid: "Проверьте «не меньше» и «не больше»: в группе должно хватать вариантов",
     application_locked: "Заявку сейчас нельзя изменить", application_incomplete: "Заполните заявку полностью", application_has_rejected: "Сначала исправьте пункты с замечаниями", application_not_sent: "Заявка ещё не отправлена на проверку", application_not_ready: "Сначала проверьте все пункты заявки", application_nothing_rejected: "Отметьте, что нужно исправить", document_expired: "Срок действия документа уже истёк", store_not_verified: "Заведение ещё не прошло проверку", tax_id_invalid: "ИНН — от 9 до 12 цифр", bank_code_invalid: "Код банка — от 5 до 11 цифр",
     courier_not_found: "Курьер не найден", amount_exceeds_balance: "Сумма больше остатка", document_not_found: "Документ не найден", courier_documents_missing: "Ещё не все документы одобрены", point_invalid: "Неверные координаты",
     out_of_delivery_zone: "Этот адрес вне зоны доставки — выберите самовывоз или другой адрес",

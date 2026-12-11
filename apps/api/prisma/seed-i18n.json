@@ -330,5 +330,14 @@
     "см": { "en": "cm", "uz": "sm", "fa": "سانتی‌متر", "tg": "см", "tr": "cm" },
     "пак.": { "en": "bags", "uz": "paket", "fa": "کیسه", "tg": "халтача", "tr": "poşet" },
     "персоны": { "en": "people", "uz": "kishilik", "fa": "نفره", "tg": "нафар", "tr": "kişilik" }
+  },
+  "options": {
+    "Добавки": { "en": "Extras", "uz": "Qo‘shimchalar", "fa": "افزودنی‌ها", "tg": "Иловаҳо", "tr": "Ekstralar" },
+    "Перепелиные яйца": { "en": "Quail eggs", "uz": "Bedana tuxumi", "fa": "تخم بلدرچین", "tg": "Тухми бедона", "tr": "Bıldırcın yumurtası" },
+    "Двойное мясо": { "en": "Double meat", "uz": "Ikki hissa go‘sht", "fa": "گوشت دوبل", "tg": "Гӯшти дучанд", "tr": "Çift et" },
+    "Салат ачичук": { "en": "Achichuk salad", "uz": "Achchiq-chuchuk salati", "fa": "سالاد آچیچوک", "tg": "Салати аччиқ-чучук", "tr": "Açıçuk salatası" },
+    "Соус": { "en": "Sauce", "uz": "Sous", "fa": "سس", "tg": "Чошнӣ", "tr": "Sos" },
+    "Томатный": { "en": "Tomato", "uz": "Pomidorli", "fa": "گوجه‌فرنگی", "tg": "Помидорӣ", "tr": "Domatesli" },
+    "Чесночный": { "en": "Garlic", "uz": "Sarimsoqli", "fa": "سیر", "tg": "Сирӣ", "tr": "Sarımsaklı" }
   }
 }

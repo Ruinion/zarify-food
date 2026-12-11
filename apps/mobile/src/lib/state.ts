@@ -1,5 +1,5 @@
 import type { Locale, LocalizedText, ThemeName } from "@zarify/shared";
-import { quantityStep } from "@zarify/shared";
+import { cartLineKey, quantityStep } from "@zarify/shared";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { api, type Address, setApiToken, setOnUnauthorized, type User } from "./api";
@@ -130,7 +130,18 @@ export interface CartItem {
   imageUrl: string;
   /** Localized portion label; a plain string in carts saved by older versions. */
   weightLabel: LocalizedText | string | null;
+  /** Chosen sizes and extras; `price` already includes theirs. Missing in carts saved by older versions. */
+  options?: CartOption[];
 }
+
+export interface CartOption {
+  id: string;
+  name: LocalizedText;
+  price: number;
+}
+
+/** A cart line's key: the same dish with other options is another line. */
+export const lineKey = (i: Pick<CartItem, "menuItemId" | "options">) => cartLineKey(i.menuItemId, (i.options ?? []).map((o) => o.id));
 
 interface Cart {
   storeId: string | null;
@@ -138,7 +149,8 @@ interface Cart {
   items: Record<string, CartItem>;
   /** Returns false when the item is from another store (the UI asks before clearing). */
   add: (store: { id: string; name: string }, item: Omit<CartItem, "quantity">, force?: boolean) => boolean;
-  dec: (menuItemId: string) => void;
+  /** Take one step off a line, by its `lineKey`. */
+  dec: (key: string) => void;
   clear: () => void;
   replaceWith: (store: { id: string; name: string }, items: CartItem[]) => void;
 }
@@ -155,8 +167,9 @@ export const useCart = create<Cart>()(
         const s = get();
         if (s.storeId && s.storeId !== store.id && Object.keys(s.items).length && !force) return false;
         const base = s.storeId === store.id ? s.items : {};
-        const q = round1((base[item.menuItemId]?.quantity ?? 0) + quantityStep(item.unit));
-        set({ storeId: store.id, storeName: store.name, items: { ...base, [item.menuItemId]: { ...item, quantity: q } } });
+        const key = lineKey(item);
+        const q = round1((base[key]?.quantity ?? 0) + quantityStep(item.unit));
+        set({ storeId: store.id, storeName: store.name, items: { ...base, [key]: { ...item, quantity: q } } });
         return true;
       },
       dec(id) {
@@ -170,7 +183,7 @@ export const useCart = create<Cart>()(
       },
       clear: () => set({ storeId: null, storeName: "", items: {} }),
       replaceWith: (store, items) =>
-        set({ storeId: store.id, storeName: store.name, items: Object.fromEntries(items.map((i) => [i.menuItemId, i])) }),
+        set({ storeId: store.id, storeName: store.name, items: Object.fromEntries(items.map((i) => [lineKey(i), i])) }),
     }),
     { name: "cart", storage: jsonStorage },
   ),

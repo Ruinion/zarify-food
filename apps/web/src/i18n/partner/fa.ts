@@ -19,6 +19,7 @@ const partner: PartnerDict = {
     cashOnHand: "همراه: {{amount}}",
   },
   menu: {
+    options: { title: "اندازه‌ها و افزودنی‌ها", edit: "افزودنی‌ها", hint: "گزینه‌های غذا: اندازه، افزودنی، سس. قیمت هر گزینه به قیمت غذا اضافه می‌شود. نام‌ها را به همهٔ زبان‌ها بنویسید؛ اگر ترجمه نباشد، روسی نمایش داده می‌شود.", group: "نام گروه", option: "گزینه", price: "هزینهٔ اضافه", min: "حداقل", max: "حداکثر", addGroup: "گروه", addOption: "گزینه", removeGroup: "حذف گروه", removeOption: "حذف گزینه", empty: "هنوز افزودنی‌ای نیست. یک گروه اضافه کنید: مثلاً اندازهٔ پرس یا افزودنی‌ها.", nameRequired: "همهٔ نام‌ها را به روسی بنویسید: وقتی ترجمه نباشد، همین‌ها نمایش داده می‌شوند.", weightNote: "کالاهای وزنی افزودنی ندارند: هنگام ذخیره حذف می‌شوند.", rule: { exactly: "اجباری، انتخاب: {{n}}", upTo: "اختیاری، حداکثر {{n}}", range: "انتخاب از {{min}} تا {{max}}" } },
     addCategory: "دسته تازه", category: "دسته", renameCategory: "تغییر نام", deleteCategory: "حذف دسته",
     deleteCategoryConfirm: "دسته «{{name}}» حذف شود؟", emptyCategory: "این دسته غذایی ندارد",
     addItem: "افزودن", newItem: "قلم تازه", editItem: "قلم", deleteItem: "حذف قلم", deleteItemConfirm: "«{{name}}» از منو حذف شود؟",

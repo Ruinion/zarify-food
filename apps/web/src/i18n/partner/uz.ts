@@ -19,6 +19,7 @@ const partner: PartnerDict = {
     cashOnHand: "Qo'lida: {{amount}}",
   },
   menu: {
+    options: { title: "O'lchamlar va qo'shimchalar", edit: "Qo'shimchalar", hint: "Taom uchun tanlovlar: o'lcham, qo'shimchalar, sous. Variant narxi taom narxiga qo'shiladi. Nomlarni har bir tilda to'ldiring; tarjima bo'lmasa, ruscha ko'rsatiladi.", group: "Guruh nomi", option: "Variant", price: "qo'shimcha to'lov", min: "Kamida", max: "Ko'pi bilan", addGroup: "Guruh", addOption: "Variant", removeGroup: "Guruhni o'chirish", removeOption: "Variantni o'chirish", empty: "Hali qo'shimchalar yo'q. Guruh qo'shing: masalan, porsiya o'lchami yoki qo'shimchalar.", nameRequired: "Barcha nomlarni rus tilida to'ldiring: tarjima bo'lmasa, ular ko'rsatiladi.", weightNote: "Vazn bo'yicha sotiladigan mahsulotlarda qo'shimchalar bo'lmaydi: saqlaganda ular o'chiriladi.", rule: { exactly: "Majburiy, tanlash: {{n}}", upTo: "Ixtiyoriy, ko'pi bilan {{n}}", range: "{{min}} dan {{max}} gacha tanlash" } },
     addCategory: "Yangi kategoriya", category: "Kategoriya", renameCategory: "Nomini o'zgartirish", deleteCategory: "Kategoriyani o'chirish",
     deleteCategoryConfirm: "«{{name}}» kategoriyasi o'chirilsinmi?", emptyCategory: "Kategoriyada taom yo'q",
     addItem: "Qo'shish", newItem: "Yangi pozitsiya", editItem: "Pozitsiya", deleteItem: "Pozitsiyani o'chirish", deleteItemConfirm: "«{{name}}» menyudan o'chirilsinmi?",

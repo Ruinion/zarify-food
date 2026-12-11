@@ -26,6 +26,12 @@ function catalog(): Record<string, L> {
     if (it.weightLabel) out[`items.${id}.weightLabel`] = portion(it.weightLabel) ?? {};
     out[`categories.${it.category}`] = text(it.category, (i18n.menuCategories as Record<string, L>)[it.category]);
   }
+  for (const [tag, groups] of Object.entries(data.options)) {
+    for (const g of groups) {
+      out[`options.${tag}.${g.name}`] = text(g.name, (i18n.options as Record<string, L>)[g.name]);
+      for (const o of g.options) out[`options.${tag}.${g.name}.${o.name}`] = text(o.name, (i18n.options as Record<string, L>)[o.name]);
+    }
+  }
   return out;
 }
 

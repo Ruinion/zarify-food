@@ -69,6 +69,23 @@ function position(i: number, km: number) {
 }
 
 const categoryName = (ru: string) => text(ru, (i18n.menuCategories as Record<string, L>)[ru]);
+const optionText = (ru: string) => text(ru, (i18n.options as Record<string, L>)[ru]);
+
+/** Demo sizes and extras (seed-data.json `options`, by dish tag), on the venue's dishes that have none yet. All optional, so any dish can be ordered as it is. */
+async function seedOptions(prisma: PrismaClient, storeId: string, priceMultiplier: number) {
+  const byTag = data.options as Record<string, { name: string; min: number; max: number; options: { name: string; price: number }[] }[]>;
+  const dishes = await prisma.menuItem.findMany({ where: { storeId, unit: "pcs", tag: { in: Object.keys(byTag) }, optionGroups: { none: {} } } });
+  for (const dish of dishes) {
+    for (const [sort, g] of byTag[dish.tag]!.entries()) {
+      await prisma.menuOptionGroup.create({
+        data: {
+          itemId: dish.id, name: optionText(g.name), min: g.min, max: g.max, sort,
+          options: { create: g.options.map((o, i) => ({ name: optionText(o.name), price: Math.round(o.price * priceMultiplier), sort: i })) },
+        },
+      });
+    }
+  }
+}
 
 function itemTexts(id: string) {
   const it = items[id]!;
@@ -118,6 +135,7 @@ export async function seed(prisma: PrismaClient) {
       // Already seeded: refresh the texts only, so older databases get the translations.
       await prisma.store.update({ where: { id: existing.id }, data: localized });
       await refreshMenuTexts(prisma, existing.id);
+      await seedOptions(prisma, existing.id, v.priceMultiplier);
       continue;
     }
     const partner = await prisma.partner.create({ data: { name: localized.name, type: v.type as "restaurant" | "shop" } });
@@ -146,6 +164,7 @@ export async function seed(prisma: PrismaClient) {
         });
       await prisma.menuItem.createMany({ data: rows });
     }
+    await seedOptions(prisma, store.id, v.priceMultiplier);
   }
 
   const store = (slug: string) => prisma.store.findUniqueOrThrow({ where: { slug } });

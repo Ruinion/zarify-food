@@ -1,12 +1,12 @@
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { intlTag, type CurrencyCode } from "@zarify/shared";
-import type { MenuItem, StoreCard as StoreCardT } from "../lib/api";
+import { checkOptions, defaultOptions, intlTag, toggleOption, type CurrencyCode } from "@zarify/shared";
+import type { MenuItem, MenuOptionGroup, StoreCard as StoreCardT } from "../lib/api";
 import { useFavorites, useToggleFavorite } from "../lib/favorites";
 import { useT } from "../lib/i18n";
-import { cartCount, cartSubtotal, useCart } from "../lib/state";
+import { cartCount, cartSubtotal, lineKey, useCart, type CartOption } from "../lib/state";
 import { Btn, Icon, type IconName, Photo, Row, Sheet, Stepper, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 
 /** A quantity in the UI language: "1,5 кг" or "2". */
@@ -106,26 +106,38 @@ export function CartBar({ currency, aboveTabs }: { currency: CurrencyCode; above
 /** Add/remove control bound to the cart; asks before switching store. */
 export function useCartControls(store: { id: string; name: string }) {
   const cart = useCart();
-  const [pending, setPending] = useState<MenuItem | null>(null);
-  const line = (it: MenuItem) => ({ menuItemId: it.id, unit: it.unit, price: it.price, name: it.name, emoji: it.emoji, imageUrl: it.imageUrl, weightLabel: it.weightLabel });
-  const add = (it: MenuItem) => {
-    const ok = cart.add(store, line(it));
-    if (!ok) setPending(it);
+  const [pending, setPending] = useState<{ item: MenuItem; options: CartOption[] } | null>(null);
+  const line = (it: MenuItem, options: CartOption[]) => ({
+    menuItemId: it.id, unit: it.unit, price: it.price + options.reduce((a, o) => a + o.price, 0),
+    name: it.name, emoji: it.emoji, imageUrl: it.imageUrl, weightLabel: it.weightLabel, options,
+  });
+  const add = (it: MenuItem, options: CartOption[] = []) => {
+    const ok = cart.add(store, line(it, options));
+    if (!ok) setPending({ item: it, options });
   };
-  const qty = (id: string) => (cart.storeId === store.id ? cart.items[id]?.quantity ?? 0 : 0);
+  const here = cart.storeId === store.id ? Object.entries(cart.items) : [];
+  /** How much of a dish is in the cart, with any options. */
+  const qty = (id: string) => here.reduce((a, [, l]) => a + (l.menuItemId === id ? l.quantity : 0), 0);
   return {
     add,
-    dec: cart.dec,
+    /** Take one step off the dish: off its latest line when it is in the cart with several choices of options. */
+    dec: (id: string) => {
+      const last = here.filter(([, l]) => l.menuItemId === id).pop();
+      if (last) cart.dec(last[0]);
+    },
     qty,
-    swapPrompt: pending,
+    swapPrompt: pending?.item ?? null,
     confirmSwap: () => {
-      if (pending) cart.add(store, line(pending), true);
+      if (pending) cart.add(store, line(pending.item, pending.options), true);
       setPending(null);
     },
     cancelSwap: () => setPending(null),
     otherStoreName: cart.storeName,
   };
 }
+
+/** Whether a dish has sizes or extras to choose: it opens its card instead of going straight to the cart. */
+export const hasOptions = (it: MenuItem) => !!it.optionGroups?.length;
 
 export function SwapSheet({ ctl }: { ctl: ReturnType<typeof useCartControls> }) {
   const { t } = useT();
@@ -147,8 +159,14 @@ export function ItemSheet({ item, currency, ctl, onClose }: { item: MenuItem | n
   const { t, tr } = useT();
   const qtyLabel = useQtyLabel();
   const items = useCart((s) => s.items);
+  const groups = item?.optionGroups ?? [];
+  const [chosen, setChosen] = useState<string[]>([]);
+  // Each dish opens on its defaults: the first option of every group that needs one.
+  useEffect(() => setChosen(defaultOptions(item?.optionGroups ?? [])), [item]);
   if (!item) return null;
   const q = ctl.qty(item.id);
+  const picked = checkOptions(groups, chosen);
+  const options: CartOption[] = picked.ok ? picked.chosen.map(({ option }) => ({ id: option.id, name: option.name, price: option.price })) : [];
   return (
     <Sheet visible={!!item} onClose={onClose}>
       <ScrollView>
@@ -161,22 +179,75 @@ export function ItemSheet({ item, currency, ctl, onClose }: { item: MenuItem | n
             <Tag icon="seal-check" text={t("common.halal")} bg={th.tint} fg={th.primaryDark} />
             <Tag text={t("common.noAlcohol")} bg={th.background} fg={th.muted} />
           </Row>
-          <Row style={{ marginTop: 16 }}>
-            <T bold size={24} style={{ flex: 1 }}>
-              {money(item.price, currency)}
-              {item.unit === "kg" ? <Text style={{ fontSize: 14, color: th.muted }}> {t("store.perKg")}</Text> : null}
-            </T>
-            <View style={{ width: 150 }}>
-              {item.available ? (
-                <Stepper qty={q} label={q ? qtyLabel(q, item.unit) : t("common.add")} onInc={() => ctl.add(item)} onDec={() => ctl.dec(item.id)} />
-              ) : (
-                <T muted bold>{t("common.outOfStock")}</T>
-              )}
-            </View>
-          </Row>
-          {q ? <Btn style={{ marginTop: 14 }} title={t("store.toCart", { amount: money(cartSubtotal(items), currency) })} onPress={() => { onClose(); router.push("/cart"); }} /> : null}
+          {item.available && groups.length ? (
+            <>
+              {groups.map((g) => (
+                <OptionGroupPicker key={g.id} group={g} chosen={chosen} currency={currency} onToggle={(id) => setChosen((c) => toggleOption(groups, c, id))} />
+              ))}
+              <Btn
+                style={{ marginTop: 16 }}
+                icon="shopping-cart"
+                title={t("store.options.add")}
+                right={money(item.price + (picked.ok ? picked.price : 0), currency)}
+                disabled={!picked.ok}
+                onPress={() => ctl.add(item, options)}
+              />
+              {q ? <T muted style={{ marginTop: 6, textAlign: "center" }}>{t("store.options.inCart", { n: qtyLabel(q, item.unit) })}</T> : null}
+            </>
+          ) : (
+            <Row style={{ marginTop: 16 }}>
+              <T bold size={24} style={{ flex: 1 }}>
+                {money(item.price, currency)}
+                {item.unit === "kg" ? <Text style={{ fontSize: 14, color: th.muted }}> {t("store.perKg")}</Text> : null}
+              </T>
+              <View style={{ width: 150 }}>
+                {item.available ? (
+                  <Stepper qty={q} label={q ? qtyLabel(q, item.unit) : t("common.add")} onInc={() => ctl.add(item)} onDec={() => ctl.dec(item.id)} />
+                ) : (
+                  <T muted bold>{t("common.outOfStock")}</T>
+                )}
+              </View>
+            </Row>
+          )}
+          {q ? <Btn style={{ marginTop: 14 }} kind={groups.length ? "secondary" : undefined} title={t("store.toCart", { amount: money(cartSubtotal(items), currency) })} onPress={() => { onClose(); router.push("/cart"); }} /> : null}
         </View>
       </ScrollView>
     </Sheet>
+  );
+}
+
+/** One group of a dish's options: a single choice (radio buttons) or several (check boxes). */
+function OptionGroupPicker({ group, chosen, currency, onToggle }: { group: MenuOptionGroup; chosen: string[]; currency: CurrencyCode; onToggle: (id: string) => void }) {
+  const th = useTheme();
+  const money = useMoney();
+  const { t, tr } = useT();
+  const single = group.max === 1;
+  const rule = group.min === group.max ? t("store.options.exactly", { n: group.min }) : group.min === 0 ? t("store.options.upTo", { n: group.max }) : t("store.options.range", { min: group.min, max: group.max });
+  return (
+    <View style={{ marginTop: 14 }} accessibilityRole={single ? "radiogroup" : undefined} accessibilityLabel={tr(group.name)}>
+      <Row style={{ justifyContent: "space-between", marginBottom: 4 }}>
+        <T bold size={17}>{tr(group.name)}</T>
+        <T muted size={13}>{rule}</T>
+      </Row>
+      {group.options.map((o) => {
+        const on = chosen.includes(o.id);
+        return (
+          <Pressable
+            key={o.id}
+            disabled={!o.available}
+            onPress={() => onToggle(o.id)}
+            accessibilityRole={single ? "radio" : "checkbox"}
+            accessibilityState={{ checked: on, disabled: !o.available }}
+            style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: th.line, opacity: o.available ? 1 : 0.45 }}
+          >
+            <View style={{ width: 22, height: 22, borderRadius: single ? 11 : 6, borderWidth: 2, borderColor: on ? th.primary : th.line, backgroundColor: on ? th.primary : "transparent", alignItems: "center", justifyContent: "center" }}>
+              {on ? <Icon name="check" size={14} color="#fff" /> : null}
+            </View>
+            <T style={{ flex: 1 }}>{tr(o.name)}</T>
+            <T muted>{o.available ? (o.price ? `+${money(o.price, currency)}` : "") : t("common.outOfStock")}</T>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }

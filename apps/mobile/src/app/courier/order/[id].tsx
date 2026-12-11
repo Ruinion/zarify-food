@@ -225,7 +225,7 @@ function Items({ o }: { o: CourierOrder }) {
     <Card>
       <T bold size={17} style={{ marginBottom: 4 }}>{t("courier.order.items")}</T>
       {o.items.map((i) => (
-        <SumRow key={i.id} label={tr(i.name)} value={i.unit === "kg" ? `${i.quantity} kg` : `× ${i.quantity}`} />
+        <SumRow key={i.id} label={i.options?.length ? `${tr(i.name)} (${i.options.map((x) => tr(x.name)).join(", ")})` : tr(i.name)} value={i.unit === "kg" ? `${i.quantity} kg` : `× ${i.quantity}`} />
       ))}
     </Card>
   );

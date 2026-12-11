@@ -45,7 +45,7 @@ export interface AdminOrder extends AdminOrderRow {
   scheduledFor: string | null;
   distanceKm: number;
   address: { street: string; entrance?: string; floor?: string; flat?: string; intercom?: string; comment?: string } | null;
-  items: { id: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; unitPrice: number; lineTotal: number }[];
+  items: { id: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; unitPrice: number; lineTotal: number; options?: OrderItemOption[] }[];
   events: { id: string; from: OrderStatus | null; to: OrderStatus; actor: string; createdAt: string }[];
   ledger: { id: string; fromParty: string; toParty: string; amount: number; reason: string; currency: CurrencyCode }[];
   rating: { food: number; courier: number | null; tags: string[]; comment: string } | null;
@@ -233,7 +233,7 @@ export interface PartnerOrder {
   cancelReason: string | null;
   courierArrivedAt: string | null;
   createdAt: string;
-  items: { id: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; lineTotal: number }[];
+  items: { id: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; lineTotal: number; options?: OrderItemOption[] }[];
   customer: Person;
   courier: { userId: string; user: Person } | null;
 }
@@ -257,6 +257,32 @@ export interface MenuItem {
   emoji: string;
   available: boolean;
   sort: number;
+  /** Sizes and extras; only dishes sold by the piece have them. */
+  optionGroups?: MenuOptionGroup[];
+}
+
+export interface MenuOption {
+  id: string;
+  name: LocalizedText;
+  price: number;
+  available: boolean;
+}
+
+export interface MenuOptionGroup {
+  id: string;
+  name: LocalizedText;
+  min: number;
+  max: number;
+  options: MenuOption[];
+}
+
+/** An option as it was chosen, kept on the order. */
+export interface OrderItemOption {
+  groupId: string;
+  group: LocalizedText;
+  id: string;
+  name: LocalizedText;
+  price: number;
 }
 
 export interface MenuCategory {

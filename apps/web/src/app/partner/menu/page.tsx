@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Icon } from "@zarify/icons/web";
 import { emptyDraft, fromDraft, LocalizedFields, toDraft, type LocalizedDraft } from "@/components/localized";
+import { OptionsDialog } from "@/components/menu-options";
 import { Button, Card, Dialog, Empty, ErrorBox, Field, Loading, MoneyInput, Switch } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -21,6 +22,7 @@ export default function MenuPage() {
   const [q, setQ] = useState("");
   const [itemDialog, setItemDialog] = useState<{ item: MenuItem | null; categoryId: string } | null>(null);
   const [catDialog, setCatDialog] = useState<MenuCategory | "new" | null>(null);
+  const [optionsDialog, setOptionsDialog] = useState<MenuItem | null>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: key });
 
   // Stop-list switch: every staff member, updated on screen at once.
@@ -113,6 +115,11 @@ export default function MenuPage() {
                         <div className="small muted">
                           {[loc(i.weightLabel), i.unit === "kg" ? t("partner.menu.units.kg") : ""].filter(Boolean).join(" · ")}
                         </div>
+                        {!!i.optionGroups?.length && (
+                          <div className="small muted">
+                            {t("partner.menu.options.title")}: {i.optionGroups.map((g) => loc(g.name)).join(", ")}
+                          </div>
+                        )}
                       </div>
                       <PriceCell item={i} />
                       <Switch label={`${loc(i.name)}: ${t("partner.menu.available")}`} checked={i.available} onChange={() => toggle.mutate(i)} />
@@ -125,6 +132,11 @@ export default function MenuPage() {
                             <Icon name="arrow-down" />
                           </button>
                         </>
+                      )}
+                      {canManage && i.unit === "pcs" && (
+                        <Button variant="ghost" aria-label={`${loc(i.name)}: ${t("partner.menu.options.edit")}`} onClick={() => setOptionsDialog(i)}>
+                          {t("partner.menu.options.edit")}
+                        </Button>
                       )}
                       {canManage && (
                         <Button variant="ghost" aria-label={`${loc(i.name)}: ${t("app.edit")}`} onClick={() => setItemDialog({ item: i, categoryId: c.id })}>
@@ -149,6 +161,17 @@ export default function MenuPage() {
             refresh();
             toast(msg);
             setItemDialog(null);
+          }}
+        />
+      )}
+      {optionsDialog && (
+        <OptionsDialog
+          item={optionsDialog}
+          onClose={() => setOptionsDialog(null)}
+          onDone={(msg) => {
+            refresh();
+            toast(msg);
+            setOptionsDialog(null);
           }}
         />
       )}
@@ -236,6 +259,7 @@ function ItemDialog({ item, categoryId, categories, onClose, onDone }: { item: M
               <option value="pcs">{t("partner.menu.units.pcs")}</option>
               <option value="kg">{t("partner.menu.units.kg")}</option>
             </select>
+            {f.unit === "kg" && !!item?.optionGroups?.length && <span className="field-hint">{t("partner.menu.options.weightNote")}</span>}
           </Field>
         </div>
         <div className="form-row">

@@ -69,7 +69,7 @@ export class StoreController {
     return this.prisma.menuCategory.findMany({
       where: { storeId },
       orderBy: { sort: "asc" },
-      include: { items: { orderBy: { sort: "asc" } } },
+      include: { items: { orderBy: { sort: "asc" }, include: { optionGroups: { orderBy: { sort: "asc" }, include: { options: { orderBy: { sort: "asc" } } } } } } },
     });
   }
 

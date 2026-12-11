@@ -23,6 +23,7 @@ const tr: Dict = {
   cats: { plov: "Pilav", shashlik: "Şiş kebap", somsa: "Samsa", soup: "Çorbalar", burger: "Burgerler", pizza: "Pizza", bake: "Fırın", dessert: "Tatlılar", coffee: "Kahve", iftar: "İftar" },
   filters: { top: "4.6+", fast: "Hızlı", free: "Ücretsiz teslimat", cheap: "Uygun fiyatlı", sort: "Sıralama", rec: "Önerilen", rating: "Puana göre", time: "Teslimat süresine göre", price: "Önce uygun fiyatlılar" },
   store: {
+    options: { add: "Sepete ekle", inCart: "Sepette: {{n}}", exactly: "Zorunlu, {{n}} tane seçin", upTo: "İsteğe bağlı, en fazla {{n}}", range: "{{min}} ile {{max}} arası seçin" },
     delivery: "teslimat", deliveryFee: "teslimat", minOrder: "min. sipariş", freeFrom: "{{amount}} üzeri ücretsiz teslimat",
     swapTitle: "Yeni sepet başlatılsın mı?", swapText: "Sipariş yalnızca tek bir işletmeden verilebilir. Sepette zaten «{{name}}» ürünleri var.",
     swapConfirm: "Temizle ve ekle", swapKeep: "Olduğu gibi kalsın", perKg: "/kg", toCart: "Sepete · {{amount}}",
@@ -105,6 +106,7 @@ const tr: Dict = {
     themes: { registan: "Registan", emerald: "Zümrüt", garnet: "Lal" },
   },
   errors: {
+    options_invalid: "Bu ekstra seçimi mümkün değil, yeniden seçin", options_required: "Zorunlu seçenekleri seçin, örneğin boyutu", option_unavailable: "Ekstralardan biri tükendi", option_group_invalid: "“En az” ve “en fazla” değerlerini kontrol edin: grupta yeterli seçenek olmalı",
     application_locked: "Başvuru şu anda değiştirilemez", application_incomplete: "Başvuruyu eksiksiz doldurun", application_has_rejected: "Önce notlu maddeleri düzeltin", application_not_sent: "Başvuru henüz incelemeye gönderilmedi", application_not_ready: "Önce başvurunun tüm maddelerini kontrol edin", application_nothing_rejected: "Neyin düzeltilmesi gerektiğini işaretleyin", document_expired: "Belgenin süresi zaten dolmuş", store_not_verified: "İşletme henüz incelemeden geçmedi", tax_id_invalid: "Vergi numarası 9 ila 12 haneli olmalı", bank_code_invalid: "Banka kodu 5 ila 11 haneli olmalı",
     courier_not_found: "Kurye bulunamadı", amount_exceeds_balance: "Tutar bakiyeden fazla", document_not_found: "Belge bulunamadı", courier_documents_missing: "Henüz tüm belgeler onaylanmadı", point_invalid: "Geçersiz koordinatlar",
     out_of_delivery_zone: "Bu adres teslimat bölgesinin dışında; gel al'ı veya başka bir adresi seçin",

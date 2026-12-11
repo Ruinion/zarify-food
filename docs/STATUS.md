@@ -32,12 +32,13 @@ Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
 - Push notifications through Expo: new orders for venue staff, offers and assignments for couriers, progress and cancellation for customers, in each user's language; tapping one opens the order.
 - Scheduled orders wait in the venue's "Pre-orders" list and move to "New" (with a sound and a push) in time to cook and deliver: delivery estimate + 15 minutes before the chosen time, 30 minutes for pickup; venues can accept them earlier.
 - Rate limits per IP (sign-in codes 5 per 15 minutes, code checks 20, everything else 600 a minute), shared by all servers through Redis, and at most 10 codes per phone a day.
+- Menu add-ons: a dish sold by the piece can have groups of options, such as a size to pick or extras, each group with how many options the customer picks (at least, at most) and each option with an extra charge. Checkout checks the choice and adds the options' prices; the order keeps a copy of the options as chosen, so later menu changes leave it as it was. The demo menu has optional extras on plov and a sauce on shashlik.
 - Venue sign-up: a restaurant or shop applies on the partner web (`/join`), fills in its details, cover and photos, documents (with expiry dates for the sanitary and halal certificates), legal and bank details and a menu of at least 3 items, and sends it; an admin checks each document and section, then approves it, sends it back with notes, or rejects it, and the owner gets a push. The venue stays hidden from customers until approved; every step is in the application's history. Venues created by admins go live as before.
 - Courier sign-up: customers apply in the app (name, vehicle), wait for review (and can withdraw), admins approve in the admin web and the courier gets a push.
 - Chat: customer ↔ courier about an order (open while a courier is assigned, then read-only), and support chat for every user, answered from the admin web; live updates, pushes and unread counts.
 - Favourite venues per user.
 - Picture uploads for venues (JPEG, PNG, WebP up to 10 MB, type checked from the file itself; re-encoded on the server: turned upright, scaled to 1600 px at most, metadata such as GPS location removed), stored on the server's disk and served by the API.
-- 47 end-to-end API tests (two of them run two API servers on one database, Redis and a fake S3 bucket), 48 unit tests (38 shared, 4 API, 1 maps, 5 icons).
+- 49 end-to-end API tests (two of them run two API servers on one database, Redis and a fake S3 bucket), 53 unit tests (43 shared, 4 API, 1 maps, 5 icons).
 
 **Admin web (Next.js, `apps/web` → `/admin`)**
 - Phone sign-in for admins; Russian, Farsi (right-to-left), Uzbek, Tajik, Turkish, English.
@@ -60,12 +61,13 @@ Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
 - Same sign-in page; staff go to their venue, admins can open any venue. A link from it to `/join`, where a restaurant or shop signs up.
 - A venue being checked opens on its application: what is left to fill in, uploads, the admin's notes, the history and the button to send it; orders and the open switch come once it is approved.
 - Live order board (new, preparing, ready), pre-orders with accept/reject, assign own courier, ready, hand over, cancel; new-order sound and count in the tab title; history.
-- Menu: categories and items in 6 languages, price, weight, unit (piece or kg), photo (upload or link), emoji, order, stop-list.
+- Menu: categories and items in 6 languages, price, weight, unit (piece or kg), photo (upload or link), emoji, order, stop-list; sizes and extras per dish (groups of options with how many to pick and an extra charge each, in 6 languages, with their own stop-list switch).
 - Opening hours per day, several intervals, Friday prayer break, 24/7.
 - Staff: add, change role, remove (owner only). Own couriers and their cash. Reports by day with commission and payout, best sellers, balance with Zarify and its entries.
 
 **Mobile app (one Expo app for all roles; iOS, Android, web)**
 - Opens the section for the user's role; couriers and venue staff can switch to ordering food and back.
+- Customer add-ons: a dish with sizes or extras opens its card, with a single choice or check boxes per group and the price as chosen; the same dish with other options is another cart line; options show in the cart, the order and repeat orders (dropping choices no longer on the menu).
 - Customer: favourite venues (♡ on cards and venue page, list in the profile), become a courier (application), home, search, venue menu, cart, checkout (cash, change, tip, promo, delivery or pickup, time slot), sign-in, address on an OpenStreetMap map (drag the pin, the street fills in; search by street or place), order tracking with the venue, the address and the courier on a map, cancel, rating, repeat, orders, profile.
 - Courier: documents to photograph and their review, online switch, running bonuses, offers (with a countdown and "skip" for offers made to them alone, and the bonus), active order (the road to the venue and on to the customer on a map, call, route, cash and change, delivered or problem), cash to hand in, earnings with bonuses, what Zarify owes and payouts, profile.
 - Customer profile: "Add your venue" opens the sign-up page on the partner web (`EXPO_PUBLIC_WEB_URL`). Venue staff of a venue still being checked see where its application stands, with a link to it on the web.
@@ -76,7 +78,7 @@ Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
 **Languages**
 - Russian (the source text and the fallback), Farsi (right-to-left, Persian digits), Uzbek (Latin), Tajik (Cyrillic), Turkish and English, everywhere: the phone app for all roles, the admin and venue web, push notifications, API error messages, address lookups (Yandex answers Tajik readers in Russian: it has no Tajik), the demo catalog, the app's name (iOS and Android) and its iOS permission prompts.
 - Static checks (`packages/i18n-check`, 34 tests in `pnpm test`): every text in every language with the same placeholders; no letters of another script or of a neighbouring language (e.g. Uzbek o‘/g‘ in Turkish, Russian щ/ы in Tajik); no text left as a copy of the Russian or English; every API error code, push text and admin audit action translated; money in every currency shown in the language; the demo catalog complete; no hardcoded text in the apps' source; no emoji or symbol characters standing in for icons, in the code or the dictionaries, and no icon bundled that nothing uses.
-- End-to-end translation coverage (`e2e/`, Playwright, also on CI): 64 screens (31 in the phone app for customers, couriers and venue staff, 33 in the web panel) × 6 languages = 384 checks, each opening the screen with real data and failing on any text out of its language or any request the API rejects; prints a coverage table.
+- End-to-end translation coverage (`e2e/`, Playwright, also on CI): 66 screens (32 in the phone app for customers, couriers and venue staff, 34 in the web panel) × 6 languages = 396 checks, each opening the screen with real data and failing on any text out of its language or any request the API rejects; prints a coverage table.
 
 ## Left
 

@@ -56,6 +56,17 @@ const SCREENS: Screen<Role>[] = [
   { name: "Venue: application", role: "venue", path: () => "/partner/application", shows: "partner.application.docsHint" },
   { name: "Venue: orders", role: "partner", path: () => "/partner", shows: "partner.nav.orders" },
   { name: "Venue: menu", role: "partner", path: () => "/partner/menu", shows: "partner.menu.addCategory" },
+  {
+    name: "Venue: dish add-ons",
+    role: "partner",
+    path: () => "/partner/menu",
+    shows: "partner.menu.options.addGroup",
+    act: async (page, t) => {
+      // A demo dish that has add-ons: its row lists them.
+      const row = page.locator(".menu-item", { hasText: t("partner.menu.options.title") }).first();
+      await row.getByRole("button", { name: t("partner.menu.options.edit") }).click();
+    },
+  },
   { name: "Venue: opening hours", role: "partner", path: () => "/partner/hours", shows: "partner.hours.title" },
   { name: "Venue: staff", role: "partner", path: () => "/partner/staff", shows: "partner.nav.staff" },
   { name: "Venue: couriers", role: "partner", path: () => "/partner/couriers", shows: "partner.couriers.hint" },

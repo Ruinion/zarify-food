@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test as setup } from "@playwright/test";
+import { cartLineKey } from "@zarify/shared";
 import { API } from "../support/env";
 import { FIXTURES, type Fixtures } from "../support/fixtures";
 
@@ -77,7 +78,8 @@ async function upload<T = unknown>(path: string, token: string, fields: Record<s
   return (await res.json()) as T;
 }
 
-type Item = { id: string; name: Record<string, string>; price: number; unit: "pcs" | "kg"; emoji: string; imageUrl: string; weightLabel: unknown; available: boolean };
+type Option = { id: string; name: Record<string, string>; price: number; available: boolean };
+type Item = { id: string; name: Record<string, string>; price: number; unit: "pcs" | "kg"; emoji: string; imageUrl: string; weightLabel: unknown; available: boolean; optionGroups?: { options: Option[] }[] };
 type Store = { id: string; name: string; lat: number; lng: number; categories: { name: Record<string, string>; items: Item[] }[] };
 
 setup("demo data for every screen", async () => {
@@ -86,6 +88,15 @@ setup("demo data for every screen", async () => {
   const platan = await call<Store>("/stores/platan");
   const kyzyl = await call<Store>("/stores/kyzyl");
   const items = (s: Store) => s.categories.flatMap((c) => c.items).filter((i) => i.available && i.unit === "pcs");
+  /** Two dishes, the second with an extra from the demo add-ons, so screens show chosen options too. */
+  const lines = (s: Store) => {
+    const extra = items(s).find((i) => i.optionGroups?.length);
+    if (!extra) return items(s).slice(0, 2).map((item) => ({ item, options: [] as Option[] }));
+    return [
+      { item: items(s).find((i) => i.id !== extra.id)!, options: [] as Option[] },
+      { item: extra, options: [extra.optionGroups![0]!.options.find((o) => o.available)!] },
+    ];
+  };
 
   // Both venues of the partner open around the clock, so orders can be placed at any hour.
   for (const s of [platan, kyzyl]) {
@@ -98,7 +109,7 @@ setup("demo data for every screen", async () => {
   await call(`/me/favorites/${platan.id}`, t.customer, {}, "PUT");
 
   const order = (token: string, store: Store, extra: object = {}) =>
-    call<{ id: string }>("/orders", token, { storeId: store.id, items: items(store).slice(0, 2).map((i) => ({ menuItemId: i.id, quantity: 3 })), address: ADDRESS, ...extra });
+    call<{ id: string }>("/orders", token, { storeId: store.id, items: lines(store).map((l) => ({ menuItemId: l.item.id, quantity: 3, options: l.options.map((o) => o.id) })), address: ADDRESS, ...extra });
   const deliverUpTo = async (id: string, last: "pickup" | "deliver") => {
     await call(`/partner/orders/${id}/accept`, t.partner, {});
     await call(`/courier/orders/${id}/accept`, t.courier, {});
@@ -187,7 +198,21 @@ setup("demo data for every screen", async () => {
     applicantId,
     venueAppId,
     address: ADDRESS,
-    cart: { storeId: platan.id, storeName: platan.name, items: items(platan).slice(0, 2).map((i) => ({ menuItemId: i.id, quantity: 1, unit: i.unit, price: i.price, name: i.name, emoji: i.emoji, imageUrl: i.imageUrl, weightLabel: i.weightLabel })) },
+    cart: {
+      storeId: platan.id,
+      storeName: platan.name,
+      // Keyed by cart line, as the app keeps it: a dish with other options is another line.
+      items: Object.fromEntries(
+        lines(platan).map(({ item: i, options }) => [
+          cartLineKey(i.id, options.map((o) => o.id)),
+          {
+            menuItemId: i.id, quantity: 1, unit: i.unit, price: i.price + options.reduce((a, o) => a + o.price, 0), name: i.name, emoji: i.emoji,
+            imageUrl: i.imageUrl, weightLabel: i.weightLabel, options: options.map((o) => ({ id: o.id, name: o.name, price: o.price })),
+          },
+        ]),
+      ),
+    },
+    optionDish: lines(platan)[1]!.item.name,
     people: [...new Set([...people, ...Object.values(NAMES), ...Object.values(APPLICATION)])],
     cities: MORE_CITIES.map(({ id, timezone, name }) => ({ id, timezone, name })),
   };

@@ -43,7 +43,7 @@ export interface CourierOrder {
   courierArrivedAt: string | null;
   createdAt: string;
   store: StoreRef;
-  items: { id: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg" }[];
+  items: { id: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; options?: { name: LocalizedText }[] }[];
   customer?: { name: string; phone: string };
   /** Offers only: straight-line distance from the courier to the venue. */
   distanceToStoreKm?: number | null;

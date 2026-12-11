@@ -23,6 +23,7 @@ const fa: Dict = {
   cats: { plov: "پلو", shashlik: "کباب", somsa: "سمبوسه", soup: "سوپ", burger: "برگر", pizza: "پیتزا", bake: "نان و شیرینی", dessert: "دسر", coffee: "قهوه", iftar: "افطار" },
   filters: { top: "4.6+", fast: "سریع", free: "ارسال رایگان", cheap: "ارزان", sort: "مرتب‌سازی", rec: "پیشنهادی", rating: "بر اساس امتیاز", time: "بر اساس زمان تحویل", price: "ارزان‌ترین‌ها" },
   store: {
+    options: { add: "افزودن به سبد", inCart: "در سبد: {{n}}", exactly: "اجباری، {{n}} مورد انتخاب کنید", upTo: "اختیاری، تا {{n}} مورد", range: "از {{min}} تا {{max}} مورد انتخاب کنید" },
     delivery: "تحویل", deliveryFee: "هزینه ارسال", minOrder: "حداقل سفارش", freeFrom: "ارسال رایگان از {{amount}}",
     swapTitle: "سبد جدید شروع شود؟", swapText: "هر بار فقط از یک مکان می‌توان سفارش داد. سبد شما اقلامی از «{{name}}» دارد.",
     swapConfirm: "خالی کن و اضافه کن", swapKeep: "نگه دار", perKg: "/کیلو", toCart: "رفتن به سبد · {{amount}}",
@@ -105,6 +106,7 @@ const fa: Dict = {
     themes: { registan: "ریگستان", emerald: "زمرد", garnet: "انار" },
   },
   errors: {
+    options_invalid: "این انتخاب افزودنی‌ها ممکن نیست، دوباره انتخاب کنید", options_required: "گزینه‌های اجباری را انتخاب کنید، مثلاً اندازه", option_unavailable: "یکی از افزودنی‌ها تمام شده است", option_group_invalid: "«حداقل» و «حداکثر» را بررسی کنید: گروه باید گزینهٔ کافی داشته باشد",
     application_locked: "اکنون نمی‌توان درخواست را تغییر داد", application_incomplete: "درخواست را کامل پر کنید", application_has_rejected: "اول موارد دارای ایراد را اصلاح کنید", application_not_sent: "درخواست هنوز برای بررسی ارسال نشده است", application_not_ready: "اول همه موارد درخواست را بررسی کنید", application_nothing_rejected: "مشخص کنید چه چیزی باید اصلاح شود", document_expired: "اعتبار مدرک تمام شده است", store_not_verified: "مکان هنوز بررسی نشده است", tax_id_invalid: "شماره مالیاتی ۹ تا ۱۲ رقم است", bank_code_invalid: "کد بانک ۵ تا ۱۱ رقم است",
     courier_not_found: "پیک پیدا نشد", amount_exceeds_balance: "مبلغ بیشتر از مانده است", document_not_found: "مدرک پیدا نشد", courier_documents_missing: "هنوز همه مدارک تأیید نشده‌اند", point_invalid: "مختصات نامعتبر است",
     out_of_delivery_zone: "این نشانی بیرون از محدودهٔ ارسال است؛ تحویل حضوری یا نشانی دیگری را انتخاب کنید",
