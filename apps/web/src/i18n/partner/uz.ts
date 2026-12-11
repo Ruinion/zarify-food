@@ -1,0 +1,50 @@
+import type { PartnerDict } from "../ru";
+
+// Draft translation: to be reviewed by a native speaker.
+const partner: PartnerDict = {
+  nav: { orders: "Buyurtmalar", menu: "Menyu", hours: "Ish vaqti", staff: "Xodimlar", couriers: "Kuryerlar", reports: "Hisobotlar va to'lovlar" },
+  store: { choose: "Muassasa", open: "Ochiq", closed: "Yopiq", closedHint: "Mijozlar buyurtma bera olmaydi", none: "Siz hech qaysi muassasaga bog'lanmagansiz", noneHint: "Egasidan sizni xodim sifatida qo'shishni so'rang." },
+  roles: { owner: "Egasi", manager: "Menejer", cashier: "Kassir" },
+  readOnly: "O'zgartirishni faqat egasi yoki menejer qila oladi.",
+  orders: {
+    columns: { new: "Yangi", work: "Tayyorlanmoqda", workShop: "Yig'ilmoqda", ready: "Tayyor" }, history: "Tarix", preorders: "Oldindan buyurtmalar", preordersHint: "Vaqtga belgilangan buyurtmalar. Tayyorlash vaqti kelganda ular ovoz bilan «Yangi»ga o'tadi; oldinroq ham qabul qilish mumkin.", releaseAt: "{{time}} da «Yangi»ga o'tadi", board: "Joriy",
+    empty: "Bo'sh", newAlert: "Yangi buyurtma №{{n}}", soundOn: "Ovoz yoqilgan", soundOff: "Ovozni yoqish",
+    accept: "Qabul qilish", reject: "Rad etish", ready: "Tayyor — kuryer chaqirish", readyPickup: "Berishga tayyor", readyOwn: "Tayyor",
+    handover: "Mijozga berildi", cancel: "Bekor qilish", assign: "Kuryer tayinlash", reassign: "Kuryer: {{name}}",
+    courierWaiting: "Kuryer qidirilmoqda", courierOnWay: "Kuryer {{name}} yo'lda", courierArrived: "Kuryer {{name}} yetib keldi",
+    pickup: "Olib ketish", delivery: "Yetkazish", ownDelivery: "O'z kuryeri", cash: "Naqd", changeFrom: "{{amount}} dan qaytim",
+    scheduled: "Belgilangan vaqt: {{time}}", rejectTitle: "№{{n}} buyurtmani nega rad etasiz?", cancelTitle: "№{{n}} buyurtmani nega bekor qilasiz?",
+    reasons: { busy: "Vaqtida tayyorlay olmaymiz", closing: "Tez orada yopilamiz", noItems: "Mahsulot tugadi", other: "Boshqa sabab" },
+    assignTitle: "№{{n}} buyurtma uchun kuryer", noCouriers: "Muassasaning o'z kuryerlari yo'q", online: "Liniyada", offline: "Liniyada emas",
+    cashOnHand: "Qo'lida: {{amount}}",
+  },
+  menu: {
+    addCategory: "Yangi kategoriya", category: "Kategoriya", renameCategory: "Nomini o'zgartirish", deleteCategory: "Kategoriyani o'chirish",
+    deleteCategoryConfirm: "«{{name}}» kategoriyasi o'chirilsinmi?", emptyCategory: "Kategoriyada taom yo'q",
+    addItem: "Qo'shish", newItem: "Yangi pozitsiya", editItem: "Pozitsiya", deleteItem: "Pozitsiyani o'chirish", deleteItemConfirm: "«{{name}}» menyudan o'chirilsinmi?",
+    name: "Nomi", description: "Tavsif", weight: "Og'irligi yoki hajmi", weightHint: "Masalan: 450 g, 0,5 l", price: "Narxi", unit: "Sotiladi",
+    units: { pcs: "donalab", kg: "tortib (narx 1 kg uchun)" }, image: "Rasm", upload: "Rasm yuklash", uploading: "Yuklanmoqda…", imageHint: "10 MB gacha JPEG, PNG yoki WebP yuklang yoki https://… havolani qo'ying",
+    emoji: "Emoji", available: "Mavjud", inStock: "Bor", outOfStock: "Yo'q", moveUp: "Yuqoriga", moveDown: "Pastga", search: "Menyudan qidirish",
+    required: "majburiy", optional: "ixtiyoriy", empty: "Menyu bo'sh: kategoriya qo'shing",
+    saved: "Saqlandi", deleted: "O'chirildi",
+  },
+  hours: {
+    title: "Ish vaqti", alwaysOpen: "Kecha-kunduz", hint: "Mahalliy vaqt ({{tz}}). Bu vaqtdan tashqari mijozlar buyurtma bera olmaydi. Tanaffus uchun bir kunda ikkita oraliq qo'ying.",
+    days: { mon: "Dushanba", tue: "Seshanba", wed: "Chorshanba", thu: "Payshanba", fri: "Juma", sat: "Shanba", sun: "Yakshanba" },
+    opens: "{{day}}, {{n}}-oraliq, boshlanishi", closes: "{{day}}, {{n}}-oraliq, tugashi", removeInterval: "Oraliqni o'chirish",
+    closed: "Dam olish", addInterval: "+ oraliq", copyToAll: "Hamma kunlarga dushanbadagidek", fridayBreak: "Juma namozi tanaffusi 12:30–13:30", saved: "Ish vaqti saqlandi",
+  },
+  staff: { add: "Xodim qo'shish", phone: "Telefon", name: "Ism", role: "Roli", remove: "Olib tashlash", removeConfirm: "{{name}} xodimlardan olib tashlansinmi?", you: "siz", onlyOwner: "Xodimlarni faqat egasi qo'sha va olib tashlay oladi.", added: "Xodim qo'shildi" },
+  couriers: {
+    hint: "O'z kuryerlaringiz mijozlardan olgan naqd pulni sizga topshiradi. Olingan summani tasdiqlang.", platform: "Bu muassasa buyurtmalarini Zarify kuryerlari yetkazadi.",
+    none: "Muassasaning o'z kuryerlari yo'q. Zarifydan qo'shishni so'rang.", openCash: "Topshirish kerak: {{amount}}", noCash: "Topshiriladigan naqd pul yo'q",
+    accept: "Naqd pulni qabul qilish", confirmTitle: "{{amount}} qabul qilinsinmi?", confirmText: "{{name}} bu summani sizga naqd berganini tasdiqlang.", done: "{{name}}dan {{amount}} qabul qilindi",
+  },
+  reports: {
+    today: "Bugun", week: "7 kun", month: "30 kun", from: "Dan", to: "Gacha", orders: "Buyurtmalar", delivered: "Yetkazildi", cancelled: "Bekor qilingan",
+    revenue: "Tushum", commission: "Zarify komissiyasi ({{p}}%)", payout: "To'lanadi", avg: "O'rtacha chek", byDay: "Kunlar bo'yicha", date: "Sana",
+    topItems: "Ommabop", quantity: "Soni", balance: "Zarify bilan hisob-kitob", owesYou: "Zarify sizga qarzdor", youOwe: "Siz Zarifyga qarzdorsiz", settled: "Hisob yopilgan",
+    ledger: "Yozuvlar", noLedger: "Yozuvlar yo'q", order: "Buyurtma", noData: "Bu davrda buyurtma yo'q", revenueHint: "Tushum — yetkazilgan buyurtmalardagi taomlar summasi.",
+  },
+};
+export default partner;

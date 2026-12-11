@@ -1,0 +1,98 @@
+# @zarify/api
+
+NestJS + Prisma + PostgreSQL backend for all Zarify Food apps. Business rules (order flow, pricing,
+cash settlement) live in `@zarify/shared` and are enforced here.
+
+## Run locally
+
+Needs PostgreSQL 16.
+
+```bash
+cp .env.example .env          # edit DATABASE_URL if needed
+pnpm -F @zarify/shared build
+pnpm -F @zarify/api db:deploy # apply migrations
+pnpm -F @zarify/api db:seed   # Samarkand demo catalog from the prototype + demo accounts
+pnpm -F @zarify/api dev       # http://localhost:3000/v1
+```
+
+The demo catalog is in all six languages (Russian, Farsi, Uzbek, Tajik, Turkish, English): `prisma/seed-data.json` holds the Russian source and `prisma/seed-i18n.json` the translations (all but English are drafts for native speakers to review). Venue names stay as they are, in Latin letters. Running the seed again refreshes the texts of stores that are already in the database.
+
+Sign in: `POST /v1/auth/otp/request {phone}` then `POST /v1/auth/otp/verify {phone, code}`.
+In development the code is `OTP_DEV_CODE` (1234). Demo accounts from the seed:
+
+| Phone | Role |
+|---|---|
+| +998111111111 | admin |
+| +998222222222 | platform courier |
+| +998333333333 | staff of `platan` (platform delivery) and `kyzyl` (own couriers) |
+| +998444444444 | `kyzyl`'s own courier |
+| any other | customer |
+
+## Tests
+
+End-to-end tests run against a separate database (`TEST_DATABASE_URL`, default `zarify_test`), which
+they migrate and truncate. They refuse to run against a database whose name doesn't end in `_test`.
+
+```bash
+pnpm -F @zarify/api test
+```
+
+## Endpoints (v1)
+
+| Area | Endpoints |
+|---|---|
+| Auth | `POST auth/otp/request`, `POST auth/otp/verify`, `GET/PATCH me` (name, `locale`: `ru`/`fa`/`uz`/`tg`/`tr`/`en`), `POST/DELETE me/push-token {token, platform}`, `GET/POST/DELETE me/courier-application` (customers apply as Zarify couriers: `{name, vehicle: foot\|bike\|scooter\|car}`; admins approve with `PATCH admin/couriers/:userId {status: "active"}`) |
+| Catalog | `GET cities`, `GET stores?city&type&tag&q&sort&lat&lng`, `GET stores/:idOrSlug`, `GET promos`, `GET/POST/DELETE me/addresses`, `GET me/favorites`, `PUT/DELETE me/favorites/:storeId` |
+| Maps | `GET geo/reverse?lat&lng&lang` (the address at a point: `{street, label, lat, lng}`), `GET geo/search?q&city&lang` (addresses near the city), open to everyone, 30 a minute per IP. The city's map provider answers (`reverse` without `city` uses the nearest active city): **osm** asks a Nominatim server (`NOMINATIM_URL`, default the public one; `GEOCODER_URL` is still read) at most once a second (`NOMINATIM_MIN_GAP_MS`), cached for a week; **yandex** asks the Yandex Geocoder (`YANDEX_GEOCODER_KEY`; Persian is answered in English), cached for an hour. `GET cities` gives each city's `mapProvider` and `map {provider, tiles {url, attribution, maxZoom}, yandex? {apiKey}}`: what the apps draw with (`yandex` only when `YANDEX_MAPS_JS_KEY` is set; tiles from `OSM_TILE_URL` are always there as the fallback). Map code for both apps is in `packages/maps` |
+| Customer orders | `POST orders/quote`, `POST orders`, `GET orders`, `GET orders/:id`, `POST orders/:id/cancel`, `POST orders/:id/rating` |
+| Partner | `GET partner/stores`, `GET partner/stores/:id/summary` (tab counters, today, rating, balance), `GET partner/stores/:id/menu`, `GET partner/stores/:id/orders?tab=new\|work\|ready\|done\|scheduled` (pre-orders not yet released), `POST partner/stores/:id/open`, `PATCH partner/stores/:id/items/:itemId` (stop-list), `POST partner/orders/:id/accept\|reject\|ready\|handover\|cancel\|assign`, `GET partner/stores/:id/couriers`, `POST partner/stores/:id/couriers/:courierId/hand-in`, `GET partner/stores/:id/balance` |
+| Partner web (owners/managers) | `GET partner/stores/:id/profile` (incl. your role), `PUT partner/stores/:id/hours`, `POST partner/stores/:id/categories`, `PATCH/DELETE partner/stores/:id/categories/:catId`, `POST partner/stores/:id/items`, `PUT/DELETE partner/stores/:id/items/:itemId`, `GET/POST partner/stores/:id/staff`, `PATCH/DELETE partner/stores/:id/staff/:userId` (owner only), `GET partner/stores/:id/report?from&to`, `GET partner/stores/:id/ledger`, `POST partner/stores/:id/uploads` (multipart `file`: JPEG/PNG/WebP up to 10 MB → `{url}`), `GET files/:name` |
+| Courier | `GET courier/me`, `POST courier/online`, `POST courier/location`, `GET courier/offers` (Zarify couriers: the one order offered to them, with `offerExpiresAt`; venue couriers: the venue's list), `POST courier/orders/:id/accept\|decline\|arrived\|pickup\|deliver\|fail`, `GET courier/cash`, `GET courier/earnings` |
+| Chat | `GET/POST orders/:id/chat` (customer and courier of the order; admins answer as support; writable while a courier is assigned and the order is in progress), `GET/POST me/support`, `POST chat/uploads` (a photo: multipart `file`, answers `{name, url}`; send `{body?, image: name}`), `GET me/chats/unread`, `GET admin/support`, `GET/POST admin/support/:threadId` (threads carry `assignee`; replying to an unassigned thread takes it), `PATCH admin/support/:threadId` (`{assigneeId}`: an admin's id or `null`), saved replies `GET/POST admin/support/replies` (`{title, body}`) and `DELETE admin/support/replies/:id` |
+| Delivery zones | `GET/POST admin/cities/:id/zones` (`{name, polygon: [{lat,lng}…] (3+), tariff: Tariff \| null, active, sort}`), `PATCH/DELETE admin/zones/:id`. A city with an active zone delivers only inside its zones: `orders/quote` and `orders` answer `out_of_delivery_zone` elsewhere; `stores?lat&lng` and `stores/:id?lat&lng` give `delivers` and the zone's tariff |
+| Admin | `GET admin/map?city` (live map: online couriers with position and current order number, venues, delivery orders in progress), `GET admin/summary`, `GET admin/orders?status\|active&storeId&q&page`, `GET admin/orders/:id`, `POST admin/orders/:id/cancel`, `POST admin/orders/:id/assign` (courier or `null`), `GET/POST admin/couriers`, `PATCH admin/couriers/:userId` (incl. `cityId`: where a Zarify courier works; venue couriers take their venue's city), `GET admin/couriers/:id/cash`, `POST admin/couriers/:id/hand-in`, `GET admin/stores`, `PATCH admin/stores/:id`, `GET/POST admin/stores/:id/staff`, `DELETE admin/stores/:id/staff/:userId`, `POST admin/stores/:id/settlements` (`to_store`/`from_store`), `GET admin/stores/:id/ledger`, `GET/POST admin/promos`, `PATCH admin/promos/:code`, `PATCH admin/users/:id` (role, blocked; not on yourself), `GET admin/users?q&role&blocked&page`, `GET/POST admin/cities` (`currency`: `RUB`, `USD`, `UZS`, `AFN`, `TJS`, `TRY`; fixed once the city has orders), `PATCH admin/cities/:id` (incl. `mapProvider` `osm`/`yandex`; `GET admin/map-providers` says which have their keys set; `tariff {baseDeliveryFee, includedKm, perKmFee, freeDeliveryFrom, serviceFee}` in the city's currency, minor units; `courierBasePay, courierPerKm` = a Zarify courier's pay, fixed on the order at delivery; `freeDeliveryFrom: 0` = never free by order size), `GET/POST admin/partners`, `PATCH admin/partners/:id`, `POST admin/stores` (new venue, closed; existing `partnerId` or new `partner`, optional `owner {phone, name}`), `PATCH admin/stores/:id/profile` (name, texts, location, photo, price level, discount, halal), `GET admin/audit?entityId&page` |
+
+Errors are `{ code, ... }` with a stable `code` (e.g. `store_closed`, `below_minimum_order`,
+`courier_cash_limit_reached`) that the apps translate into ru/fa/uz/tg/tr/en; validation errors carry a code too
+(e.g. `phone_invalid`). `packages/i18n-check` fails the tests when a code in the API has no text in an app.
+
+## Live updates
+
+`ws://<host>/v1/live`: send `{"type":"auth","token":"<jwt>"}` first; the server answers `{"type":"ready"}`
+and then sends `{"type":"changed","scope":"order|cash|location|store","id"?}` whenever something the user
+can see changes (own orders, the venue's orders, offers for couriers, everything for admins). Events
+carry no data: clients refetch. Bad tokens close with code 4003.
+
+## Dispatch
+
+Orders of venues that use Zarify couriers are offered to one courier at a time: the nearest free online courier of
+the order's city (couriers with no city get any city's orders; position under 10 minutes old; others come last) whose cash limit allows the order, starting when
+the venue accepts. The offer lasts `OFFER_SECONDS` (40); on decline or timeout it goes to the next courier,
+and couriers who already passed get it again after 2 minutes. A background tick every 5 s handles
+timeouts and couriers coming online; `BACKGROUND_TICKS=off` turns this and the scheduled-order tick off (tests do).
+
+## Rate limits
+
+Per client IP, in memory: `POST auth/otp/request` 5 per 15 minutes, `POST auth/otp/verify` 20 per 15 minutes,
+everything else 600 per minute; over the limit the API answers 429 `{ code: "rate_limited", retryAfterSec }`.
+A phone number gets at most 10 codes a day (`otp_daily_limit`; not with the development code). Behind a proxy set `TRUST_PROXY` (number
+of hops) so the real client IP is used; `RATE_LIMITS=off` turns them off (tests).
+
+## Push notifications
+
+The app registers its Expo push token with `POST me/push-token`; the API sends notifications through
+Expo's push service (`EXPO_ACCESS_TOKEN` if the Expo account requires one) in the user's `locale` (texts in
+`src/push/messages.ts`), with
+`data.path` set to the app screen to open. Tokens of uninstalled apps are dropped. `PUSH=off` sends
+nothing; tests use `PUSH=log`.
+
+## Audit log
+
+Every successful non-GET request an admin makes to `admin/*` is written to `AuditEntry`: who, when,
+`METHOD /route/:param`, the record's id (from the URL, else the id of the record created) and the
+request body. Reads and refused requests are not logged.
+
+## Not done yet
+
+A real SMS provider, PostGIS and OSRM road
+distance (straight-line distance for now), delivery zones (polygons), S3-compatible storage for uploads (now on local disk, `UPLOAD_DIR`), courier documents. Uploaded files are public to anyone who has their (random, 128-bit) name; chat photos would need signed links to be private.

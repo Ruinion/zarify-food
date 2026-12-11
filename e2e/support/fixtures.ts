@@ -1,0 +1,23 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+/** Written by tests/fixtures.setup.ts, read by the screen tests. */
+export const FIXTURES = join(__dirname, "../.cache/fixtures.json");
+
+export interface Fixtures {
+  tokens: { admin: string; partner: string; courier: string; customer: string };
+  platanId: string;
+  activeOrderId: string;
+  deliveredOrderId: string;
+  supportThreadId: string;
+  address: { street: string; lat: number; lng: number };
+  /** The phone app's saved cart (zustand state). */
+  cart: { storeId: string; storeName: string; items: object[] };
+  /** Names of the people in the database: data, the same in every language. */
+  people: string[];
+  /** Cities added by the fixtures: code and time zone are identifiers; the name is per language. */
+  cities: { id: string; timezone: string; name: Record<string, string> }[];
+}
+
+let cached: Fixtures | undefined;
+export const fixtures = (): Fixtures => (cached ??= JSON.parse(readFileSync(FIXTURES, "utf8")) as Fixtures);

@@ -1,0 +1,527 @@
+// Zarify Food database schema.
+// Money: integer minor units in the order's/zone's currency. Localized text: JSON { ru, fa?, uz?, en? }.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  customer
+  courier
+  store_staff
+  admin
+}
+
+enum Currency {
+  RUB
+  USD
+  UZS
+  AFN
+  TJS
+  TRY
+}
+
+enum PartnerType {
+  restaurant
+  shop
+}
+
+enum DeliveryMode {
+  platform
+  own
+}
+
+enum FulfillmentMode {
+  delivery
+  pickup
+}
+
+enum PaymentMethod {
+  cash
+  card
+}
+
+enum OrderStatus {
+  awaiting_payment
+  placed
+  cooking
+  ready
+  picked_up
+  delivered
+  failed_delivery
+  rejected
+  cancelled
+}
+
+enum Unit {
+  pcs
+  kg
+}
+
+enum CourierKind {
+  platform
+  store
+}
+
+enum CourierStatus {
+  pending
+  active
+  blocked
+}
+
+enum Party {
+  courier
+  store
+  platform
+}
+
+enum ReplacePolicy {
+  call
+  replace
+  remove
+}
+
+model City {
+  id          String         @id
+  name        Json
+  currency    Currency
+  timezone    String
+  phoneCode   String // e.g. "+998"
+  tariff      Json? // Tariff (packages/shared/src/pricing.ts) in the city's currency; null = DEFAULT_TARIFF
+  lat         Float
+  lng         Float
+  active      Boolean        @default(true)
+  stores      Store[]
+  orders      Order[]
+  zones       DeliveryZone[]
+  /// Who draws this city's maps and looks up its addresses.
+  mapProvider MapProvider    @default(osm)
+  couriers    Courier[]
+}
+
+model User {
+  id              String        @id @default(cuid())
+  phone           String        @unique
+  name            String        @default("")
+  role            Role          @default(customer)
+  locale          String        @default("ru")
+  blocked         Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  addresses       Address[]
+  orders          Order[]       @relation("CustomerOrders")
+  courier         Courier?
+  staff           StoreStaff[]
+  pushTokens      PushToken[]
+  supportThread   ChatThread?   @relation("SupportThread")
+  supportAssigned ChatThread[]  @relation("SupportAssignee")
+  chatMessages    ChatMessage[]
+  chatReads       ChatRead[]
+  favorites       Favorite[]
+  auditEntries    AuditEntry[]
+}
+
+/// An Expo push token of one device. A token moves to whoever signs in on that device last.
+model PushToken {
+  token     String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model OtpCode {
+  id         String    @id @default(cuid())
+  phone      String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, createdAt])
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String   @default("")
+  street    String
+  lat       Float
+  lng       Float
+  entrance  String   @default("")
+  floor     String   @default("")
+  flat      String   @default("")
+  intercom  String   @default("")
+  comment   String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model Partner {
+  id                String      @id @default(cuid())
+  name              String
+  type              PartnerType
+  commissionPercent Int         @default(15)
+  createdAt         DateTime    @default(now())
+  stores            Store[]
+}
+
+model Store {
+  id               String         @id @default(cuid())
+  slug             String         @unique
+  partnerId        String
+  partner          Partner        @relation(fields: [partnerId], references: [id])
+  cityId           String
+  city             City           @relation(fields: [cityId], references: [id])
+  name             String
+  cuisine          Json
+  address          Json // localized street address
+  lat              Float
+  lng              Float
+  imageUrl         String         @default("")
+  rating           Float          @default(0)
+  ratingCount      Int            @default(0)
+  priceLevel       Int            @default(2)
+  minOrder         Int            @default(0)
+  freeDelivery     Boolean        @default(false)
+  discountPercent  Int            @default(0)
+  promoText        Json?
+  halal            Boolean        @default(true)
+  halalCertUntil   DateTime?
+  deliveryMode     DeliveryMode   @default(platform)
+  platformFallback Boolean        @default(true)
+  isOpen           Boolean        @default(true)
+  hours            Json? // { mon: [["08:00","23:00"]], fri: [["08:00","12:30"],["13:30","23:00"]], ... }
+  createdAt        DateTime       @default(now())
+  categories       MenuCategory[]
+  items            MenuItem[]
+  orders           Order[]
+  staff            StoreStaff[]
+  couriers         Courier[]
+  favoritedBy      Favorite[]
+}
+
+model StoreStaff {
+  userId  String
+  storeId String
+  role    String @default("manager") // owner | manager | cashier
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  store   Store  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, storeId])
+}
+
+model MenuCategory {
+  id      String     @id @default(cuid())
+  storeId String
+  store   Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name    Json
+  sort    Int        @default(0)
+  items   MenuItem[]
+}
+
+model MenuItem {
+  id          String       @id @default(cuid())
+  storeId     String
+  store       Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  categoryId  String
+  category    MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name        Json
+  description Json?
+  weightLabel Json? // localized portion, e.g. { ru: "450 г", en: "450 g" }
+  unit        Unit         @default(pcs)
+  price       Int
+  imageUrl    String       @default("")
+  emoji       String       @default("")
+  tag         String       @default("") // home-screen category (plov, shashlik, ...)
+  available   Boolean      @default(true) // false = on stop-list
+  sort        Int          @default(0)
+}
+
+model Courier {
+  userId     String         @id
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind       CourierKind    @default(platform)
+  storeId    String? // set for store-employed couriers
+  store      Store?         @relation(fields: [storeId], references: [id])
+  /// Where they work: offers come from this city, money is in its currency. Null: any city (older accounts).
+  cityId     String?
+  city       City?          @relation(fields: [cityId], references: [id])
+  status     CourierStatus  @default(pending)
+  vehicle    String         @default("")
+  online     Boolean        @default(false)
+  lat        Float?
+  lng        Float?
+  locationAt DateTime?
+  cashLimit  Int            @default(10000)
+  orders     Order[]
+  handIns    CashHandIn[]
+  offers     CourierOffer[]
+}
+
+model Order {
+  id               String          @id @default(cuid())
+  chat             ChatThread?
+  number           Int             @unique @default(autoincrement())
+  customerId       String
+  customer         User            @relation("CustomerOrders", fields: [customerId], references: [id])
+  storeId          String
+  store            Store           @relation(fields: [storeId], references: [id])
+  cityId           String
+  city             City            @relation(fields: [cityId], references: [id])
+  currency         Currency
+  status           OrderStatus
+  fulfillment      FulfillmentMode
+  deliveryMode     DeliveryMode
+  payment          PaymentMethod
+  scheduledFor     DateTime?
+  /// Scheduled orders: when the venue gets it as a new order. Null once released (or for orders placed for now).
+  releaseAt        DateTime?
+  address          Json? // snapshot of the delivery address
+  leaveAtDoor      Boolean         @default(false)
+  replacePolicy    ReplacePolicy   @default(call)
+  comment          String          @default("")
+  changeFrom       Int?
+  promoCode        String?
+  subtotal         Int
+  deliveryFee      Int
+  serviceFee       Int
+  discount         Int
+  tip              Int
+  total            Int
+  distanceKm       Float           @default(0)
+  courierPay       Int             @default(0) // fixed at delivery from the city tariff; 0 for venue couriers
+  tariff           Json? // the delivery tariff the order was priced with (its zone's or its city's)
+  zoneId           String? // the delivery zone of the address, if the city has zones
+  courierId        String?
+  courier          Courier?        @relation(fields: [courierId], references: [userId])
+  courierArrivedAt DateTime?
+  cancelReason     String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  items            OrderItem[]
+  events           OrderEvent[]
+  ledger           LedgerEntry[]
+  rating           Rating?
+  offers           CourierOffer[]
+
+  @@index([storeId, status])
+  @@index([status, releaseAt])
+  @@index([customerId, createdAt])
+  @@index([courierId, status])
+}
+
+model OrderItem {
+  id         String @id @default(cuid())
+  orderId    String
+  order      Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId String
+  name       Json
+  unit       Unit
+  unitPrice  Int
+  quantity   Float
+  lineTotal  Int
+}
+
+model OrderEvent {
+  id          String       @id @default(cuid())
+  orderId     String
+  order       Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  from        OrderStatus?
+  to          OrderStatus
+  actor       String
+  actorUserId String?
+  createdAt   DateTime     @default(now())
+}
+
+model LedgerEntry {
+  id        String      @id @default(cuid())
+  orderId   String?
+  order     Order?      @relation(fields: [orderId], references: [id])
+  currency  Currency
+  fromParty Party
+  fromId    String? // courier userId / store id; null for platform
+  toParty   Party
+  toId      String?
+  amount    Int
+  reason    String
+  handInId  String?
+  handIn    CashHandIn? @relation(fields: [handInId], references: [id])
+  createdAt DateTime    @default(now())
+
+  @@index([fromParty, fromId])
+  @@index([toParty, toId])
+}
+
+/// Cash physically handed in by a courier: to the platform (hub/admin) or to a store (own couriers).
+model CashHandIn {
+  id            String        @id @default(cuid())
+  courierId     String
+  courier       Courier       @relation(fields: [courierId], references: [userId])
+  toParty       Party
+  toId          String?
+  currency      Currency
+  amount        Int
+  confirmedById String
+  createdAt     DateTime      @default(now())
+  entries       LedgerEntry[]
+}
+
+model Promo {
+  code        String  @id
+  title       Json
+  kind        String // percent | free_delivery
+  percent     Int     @default(0)
+  maxDiscount Int     @default(0)
+  weekday     Int? // 0-6 (Sun-Sat), e.g. 5 = Friday
+  active      Boolean @default(true)
+}
+
+model Rating {
+  orderId   String   @id
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  food      Int
+  courier   Int?
+  tags      String[]
+  comment   String   @default("")
+  createdAt DateTime @default(now())
+}
+
+enum OfferStatus {
+  offered
+  accepted
+  declined
+  expired
+  cancelled
+}
+
+/**
+ * Automatic dispatch: one platform order offered to one courier at a time, with a countdown.
+ */
+model CourierOffer {
+  id        String      @id @default(cuid())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  courierId String
+  courier   Courier     @relation(fields: [courierId], references: [userId], onDelete: Cascade)
+  status    OfferStatus @default(offered)
+  createdAt DateTime    @default(now())
+  expiresAt DateTime
+
+  @@index([courierId, status])
+  @@index([orderId, status])
+}
+
+enum ChatKind {
+  order // customer ↔ courier of one order
+  support // one user ↔ Zarify support
+}
+
+/// A conversation: about one order, or a user's support thread.
+model ChatThread {
+  id            String        @id @default(cuid())
+  kind          ChatKind
+  orderId       String?       @unique
+  order         Order?        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId        String?       @unique // support: whose thread
+  user          User?         @relation("SupportThread", fields: [userId], references: [id], onDelete: Cascade)
+  assigneeId    String? // support: the admin handling it
+  assignee      User?         @relation("SupportAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  lastMessageAt DateTime      @default(now())
+  createdAt     DateTime      @default(now())
+  messages      ChatMessage[]
+  reads         ChatRead[]
+
+  @@index([kind, lastMessageAt])
+}
+
+model ChatMessage {
+  id        String     @id @default(cuid())
+  threadId  String
+  thread    ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User       @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  /// The side that wrote it: customer, courier or support (any admin).
+  side      String
+  body      String // may be empty when the message is a photo
+  /// A photo: an uploaded file's name (served at /v1/files/:name).
+  image     String?
+  createdAt DateTime   @default(now())
+
+  @@index([threadId, createdAt])
+}
+
+/// Up to when one participant has read a thread. Support's admins share the "support" side marker via userId of the reader.
+model ChatRead {
+  threadId String
+  thread   ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  readAt   DateTime
+
+  @@id([threadId, userId])
+}
+
+/// A venue a customer saved to find it again quickly.
+model Favorite {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, storeId])
+}
+
+/// Every change made in the admin web: who, what (method and route), on which record, with what input.
+model AuditEntry {
+  id        String   @id @default(cuid())
+  actorId   String
+  actor     User     @relation(fields: [actorId], references: [id], onDelete: Cascade)
+  action    String // e.g. "PATCH /admin/stores/:id"
+  entityId  String?
+  data      Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entityId])
+}
+
+/// Saved answers support agents insert into a reply (admin web), shared by all admins.
+model CannedReply {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+}
+
+/// An area of a city that gets deliveries. Once a city has an active zone, addresses outside all of them are refused.
+model DeliveryZone {
+  id        String   @id @default(cuid())
+  cityId    String
+  city      City     @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  name      Json // localized
+  /// Corners [{lat, lng}], in order.
+  polygon   Json
+  /// Own tariff (a full Tariff); null: the city's.
+  tariff    Json?
+  active    Boolean  @default(true)
+  /// Where zones overlap, the lowest sort wins.
+  sort      Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([cityId])
+}
+
+enum MapProvider {
+  osm // OpenStreetMap: raster tiles (OSM_TILE_URL) and Nominatim (NOMINATIM_URL), public or self-hosted
+  yandex // Yandex Maps JS API v3 and Yandex Geocoder (YANDEX_MAPS_JS_KEY, YANDEX_GEOCODER_KEY); needs Yandex's commercial licence for courier tracking
+}
