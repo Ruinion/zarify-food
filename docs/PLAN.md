@@ -134,9 +134,10 @@ Decided:
 - **Currencies**: RUB, USD, UZS, AFN. Each city/zone has one currency; a store and its orders use the zone's currency; amounts are integer minor units, UZS and AFN display without fractions (`packages/shared/src/currency.ts`).
 - **Card payments**: deferred. Cash only at launch; the `PaymentProvider` interface stays so a provider can be added later without schema changes.
 - **Maps**: OpenStreetMap. Mobile: MapLibre React Native; web: Leaflet/MapLibre GL. For production, use a hosted OSM tile provider or self-hosted tiles, plus self-hosted geocoding (Nominatim/Photon) and routing (OSRM/Valhalla); the public `tile.openstreetmap.org` and Nominatim servers forbid heavy app traffic.
+- **Sign-in codes** (2026-12-11): one provider, [Prelude](https://prelude.so), for every country but Russia. It sends the code over Telegram, WhatsApp, Viber or SMS and falls back to SMS by itself: SMS to Uzbekistan, Tajikistan and Afghanistan costs about $0.45 on international routes, a Telegram code about $0.01. Russia gets its own SMS provider (WhatsApp is blocked there, and law 41-FZ keeps aggregators from sending codes through foreign messengers).
 - **Own-courier cash**: the cash counts on the courier's account; the courier hands it in to the store (store confirms in Partner app/web); then the platform and the store settle (store owes commission + service fee; store keeps the delivery fee). See `packages/shared/src/settlement.ts`.
 
 Open:
-1. SMS/OTP provider per country.
+1. SMS provider for Russia (if Russia is in the launch); a local Uzbek SMS company (e.g. Eskiz) could make Uzbek SMS cheaper once there is an Uzbek legal entity.
 2. Scheduled orders: how far ahead (prototype: next 8 hours)?
 3. Which cities beyond Samarkand, and in which order (drives currency and language defaults per zone)?

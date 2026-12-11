@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-10. See [PLAN.md](PLAN.md) for the full plan.
+Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
 
 ## Done
 
@@ -11,7 +11,7 @@ Updated 2026-12-10. See [PLAN.md](PLAN.md) for the full plan.
 - `packages/icons`: one icon set for both apps, [Phosphor](https://phosphoricons.com) (MIT): tab bars (outline, filled when open), lists, buttons, hints, empty screens, food categories (with our own shashlik and somsa in the same style), map markers and the address pin, the web panel's menus. Arrows and chevrons mirror in Farsi. No emoji are left in the interface; a dish's own emoji, typed by the venue, still shows.
 
 **API (NestJS + Prisma + PostgreSQL)**
-- Phone sign-in with SMS code (test code in development; no real SMS provider yet).
+- Phone sign-in with a code: every country but Russia through Prelude, which sends it over Telegram, WhatsApp, Viber or SMS (picking the channel and falling back to SMS) and checks it; the apps say where the code went. Russian numbers are refused in production until Russia has its own provider. Test code 1234 in development.
 - Maps: a provider per city, chosen in the admin: OpenStreetMap (raster tiles and Nominatim, which can be self-hosted) or Yandex (JS API v3 and the Yandex Geocoder). Both apps draw maps through one engine (`packages/maps`) and fall back to OSM tiles when Yandex has no key or fails to load. Address lookup by point and by text goes through the API, with the city's provider (Nominatim: cached a week, one request a second; Yandex: cached an hour). Customers see their courier's position only while the order is under way and the position is under 10 minutes old; the rest of the courier's record stays private.
 - Catalog: cities, venues with ETA and delivery fee, menus, promo codes, saved addresses; search in any of the 6 languages.
 - Orders: quote and create (cash; card returns "not available yet"), full status flow for delivery and pickup, cancel rules, rating.
@@ -31,7 +31,7 @@ Updated 2026-12-10. See [PLAN.md](PLAN.md) for the full plan.
 - Chat: customer ↔ courier about an order (open while a courier is assigned, then read-only), and support chat for every user, answered from the admin web; live updates, pushes and unread counts.
 - Favourite venues per user.
 - Picture uploads for venues (JPEG, PNG, WebP up to 10 MB, type checked from the file itself; re-encoded on the server: turned upright, scaled to 1600 px at most, metadata such as GPS location removed), stored on the server's disk and served by the API.
-- 26 end-to-end API tests, 38 unit tests (29 shared, 3 API, 1 maps, 5 icons).
+- 34 end-to-end API tests, 41 unit tests (29 shared, 6 API, 1 maps, 5 icons).
 
 **Admin web (Next.js, `apps/web` → `/admin`)**
 - Phone sign-in for admins; Russian, Farsi (right-to-left), Uzbek, Tajik, Turkish, English.
@@ -74,7 +74,7 @@ Updated 2026-12-10. See [PLAN.md](PLAN.md) for the full plan.
 - Object storage (S3-compatible) for uploads once there is more than one API server.
 
 **Server**
-- Real SMS provider; shared rate limits (Redis) once there is more than one API server.
+- Sign-in codes: a Prelude account (key, Telegram/WhatsApp/Viber/SMS allowed for the launch countries, message template in each language), the sender name "ZarifyFood" registered for SMS in Uzbekistan (Ucell), Turkey and Afghanistan (MTN), about 2–3 weeks each; Prelude's delivery webhooks are not handled. Russia: an SMS provider (a Russian SMS company needs a Russian legal entity). Shared rate limits (Redis) once there is more than one API server.
 - Card payments (provider not chosen).
 - Courier documents upload and checks in the admin web; paying couriers out (pay is recorded per delivery, payouts are not tracked yet); bonuses (peak hours, bad weather).
 
@@ -87,6 +87,6 @@ Updated 2026-12-10. See [PLAN.md](PLAN.md) for the full plan.
 - Real venues, menus and photos; production hosting, monitoring, backups; store listings.
 
 **Open questions**
-- SMS provider; card payment provider.
+- SMS provider for Russia, if Russia is in the launch; card payment provider.
 - Which cities and currencies at launch.
 - How far ahead customers can schedule orders.

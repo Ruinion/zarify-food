@@ -62,8 +62,8 @@ const uz: Dict = {
     deliverHere: "Shu yerga yetkazish", myLocation: "Mening joylashuvim", home: "Uy", work: "Ish", saved: "Manzillarim", locationDenied: "Joylashuvga ruxsat yo'q",
   },
   login: {
-    title: "Telefon raqami orqali kirish", subtitle: "Tasdiqlash kodini SMS orqali yuboramiz", getCode: "Kodni olish", terms: "Davom etib, xizmat shartlarini qabul qilasiz",
-    codeTitle: "Kodni kiriting", codeSent: "{{phone}} raqamiga SMS yuborildi", resend: "Kodni qayta yuborish", resendIn: "{{s}} soniyadan so'ng qayta yuborish",
+    title: "Telefon raqami orqali kirish", subtitle: "Tasdiqlash kodini yuboramiz", getCode: "Kodni olish", terms: "Davom etib, xizmat shartlarini qabul qilasiz",
+    codeTitle: "Kodni kiriting", codeSent: "{{phone}} raqamiga kod yuborildi", viaTelegram: "Kod Telegram'ga yuborildi", viaWhatsapp: "Kod WhatsApp'ga yuborildi", viaViber: "Kod Viber'ga yuborildi", viaSms: "Kod SMS orqali yuborildi", resend: "Kodni qayta yuborish", resendIn: "{{s}} soniyadan so'ng qayta yuborish",
     nameTitle: "Sizga qanday murojaat qilaylik?", nameHint: "Ismingizni kuryer ko'radi", name: "Ism", continue: "Davom etish", devHint: "Test rejimi: kod 1234",
   },
   apply: {
@@ -106,7 +106,7 @@ const uz: Dict = {
   errors: {
     out_of_delivery_zone: "Bu manzil yetkazish hududidan tashqarida — olib ketishni yoki boshqa manzilni tanlang",
     generic: "Xatolik yuz berdi. Qayta urinib ko'ring.", network: "Server bilan aloqa yo'q", otp_invalid: "Noto'g'ri kod", otp_expired: "Kod eskirgan, yangisini so'rang",
-    rate_limited: "So'rovlar juda ko'p. Bir necha daqiqadan keyin urinib ko'ring", otp_daily_limit: "Bugungi kodlar limiti tugadi. Ertaga urinib ko'ring", already_has_role: "Sizda Zarify'da boshqa rol bor", no_pending_application: "Ko'rib chiqilayotgan ariza yo'q", chat_closed: "Chat yopiq: kuryer yo'q yoki buyurtma yakunlangan", chat_not_found: "Chat topilmadi", otp_too_soon: "Qayta yuborishdan oldin bir daqiqa kuting", store_closed: "Joy hozir yopiq", item_unavailable: "Ba'zi mahsulotlar mavjud emas",
+    rate_limited: "So'rovlar juda ko'p. Bir necha daqiqadan keyin urinib ko'ring", otp_daily_limit: "Bugungi kodlar limiti tugadi. Ertaga urinib ko'ring", otp_unavailable: "Bu raqam bilan kirish hozircha mavjud emas", otp_blocked: "Bu raqamga kod yuborib bo'lmadi. Raqamni tekshiring yoki boshqasini kiriting", otp_provider_error: "Kod xizmati hozir ishlamayapti. Bir daqiqadan keyin urinib ko'ring", already_has_role: "Sizda Zarify'da boshqa rol bor", no_pending_application: "Ko'rib chiqilayotgan ariza yo'q", chat_closed: "Chat yopiq: kuryer yo'q yoki buyurtma yakunlangan", chat_not_found: "Chat topilmadi", otp_too_soon: "Qayta yuborishdan oldin bir daqiqa kuting", store_closed: "Joy hozir yopiq", item_unavailable: "Ba'zi mahsulotlar mavjud emas",
     below_minimum_order: "Summa minimal buyurtmadan kam", promo_not_found: "Promokod topilmadi", promo_not_today: "Promokod bugun amal qilmaydi",
     address_required: "Yetkazish manzilini kiriting", change_from_less_than_total: "Qaytim summasi buyurtmadan kam", invalid_transition: "Bu amal hozir mavjud emas",
     card_payments_not_available: "Karta orqali to'lov tez orada",

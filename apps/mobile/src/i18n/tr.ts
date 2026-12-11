@@ -62,8 +62,8 @@ const tr: Dict = {
     deliverHere: "Buraya teslim et", myLocation: "Konumum", home: "Ev", work: "İş", saved: "Adreslerim", locationDenied: "Konum erişimi yok",
   },
   login: {
-    title: "Telefon numarasıyla giriş", subtitle: "Doğrulama kodunu SMS ile göndereceğiz", getCode: "Kod al", terms: "Düğmeye basarak hizmet koşullarını kabul etmiş olursunuz",
-    codeTitle: "Kodu girin", codeSent: "{{phone}} numarasına SMS gönderildi", resend: "Kodu tekrar gönder", resendIn: "{{s}} sn sonra kodu tekrar gönderebilirsiniz",
+    title: "Telefon numarasıyla giriş", subtitle: "Doğrulama kodu göndereceğiz", getCode: "Kod al", terms: "Düğmeye basarak hizmet koşullarını kabul etmiş olursunuz",
+    codeTitle: "Kodu girin", codeSent: "{{phone}} numarasına kod gönderildi", viaTelegram: "Kod Telegram'a gönderildi", viaWhatsapp: "Kod WhatsApp'a gönderildi", viaViber: "Kod Viber'a gönderildi", viaSms: "Kod SMS ile gönderildi", resend: "Kodu tekrar gönder", resendIn: "{{s}} sn sonra kodu tekrar gönderebilirsiniz",
     nameTitle: "Size nasıl hitap edelim?", nameHint: "Adınızı kurye görecek", name: "Ad", continue: "Devam", devHint: "Test modu: kod 1234",
   },
   apply: {
@@ -106,7 +106,7 @@ const tr: Dict = {
   errors: {
     out_of_delivery_zone: "Bu adres teslimat bölgesinin dışında; gel al'ı veya başka bir adresi seçin",
     generic: "Bir şeyler ters gitti. Tekrar deneyin.", network: "Sunucuyla bağlantı yok", otp_invalid: "Kod yanlış", otp_expired: "Kodun süresi doldu, yeni kod isteyin",
-    rate_limited: "Çok fazla istek. Birkaç dakika sonra deneyin", otp_daily_limit: "Bugünkü kod sınırı doldu. Yarın deneyin", already_has_role: "Zarify'da zaten başka bir rolünüz var", no_pending_application: "İncelemede başvuru yok", chat_closed: "Sohbet kapalı: siparişin kuryesi yok veya sipariş tamamlandı", chat_not_found: "Sohbet bulunamadı", otp_too_soon: "Tekrar göndermeden önce bir dakika bekleyin", store_closed: "İşletme şu an kapalı", item_unavailable: "Bazı ürünler stokta yok",
+    rate_limited: "Çok fazla istek. Birkaç dakika sonra deneyin", otp_daily_limit: "Bugünkü kod sınırı doldu. Yarın deneyin", otp_unavailable: "Bu numarayla giriş henüz kullanılamıyor", otp_blocked: "Bu numaraya kod gönderilemedi. Numarayı kontrol edin veya başka bir numara deneyin", otp_provider_error: "Kod hizmeti şu anda kullanılamıyor. Bir dakika sonra tekrar deneyin", already_has_role: "Zarify'da zaten başka bir rolünüz var", no_pending_application: "İncelemede başvuru yok", chat_closed: "Sohbet kapalı: siparişin kuryesi yok veya sipariş tamamlandı", chat_not_found: "Sohbet bulunamadı", otp_too_soon: "Tekrar göndermeden önce bir dakika bekleyin", store_closed: "İşletme şu an kapalı", item_unavailable: "Bazı ürünler stokta yok",
     below_minimum_order: "Tutar minimum siparişin altında", promo_not_found: "Promosyon kodu bulunamadı", promo_not_today: "Promosyon kodu bugün geçerli değil",
     address_required: "Teslimat adresini belirtin", change_from_less_than_total: "Para üstü tutarı sipariş tutarından az", invalid_transition: "Bu işlem şu an yapılamıyor",
     card_payments_not_available: "Kartla ödeme yakında gelecek",

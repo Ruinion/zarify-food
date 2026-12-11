@@ -9,6 +9,9 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import type { User } from "@/lib/types";
 
+/** Where the code went, as the API says (the provider picks Telegram, WhatsApp, Viber or SMS). */
+const VIA = { telegram: "login.viaTelegram", whatsapp: "login.viaWhatsapp", viber: "login.viaViber", sms: "login.viaSms", rcs: "login.viaSms" } as const;
+
 export default function LoginPage() {
   const { t, error, locale, setLocale } = useI18n();
   const { user, signIn, signOut } = useAuth();
@@ -18,6 +21,7 @@ export default function LoginPage() {
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [channel, setChannel] = useState<string | undefined>();
 
   useEffect(() => {
     if (user?.role === "admin") router.replace("/admin");
@@ -30,7 +34,8 @@ export default function LoginPage() {
     setBusy(true);
     try {
       if (step === "phone") {
-        await api("/auth/otp/request", { body: { phone: phone.replace(/[\s()-]/g, "") } });
+        const r = await api<{ channel?: string }>("/auth/otp/request", { body: { phone: phone.replace(/[\s()-]/g, ""), locale, platform: "web" } });
+        setChannel(r.channel);
         setStep("code");
       } else {
         const r = await api<{ token: string; user: User }>("/auth/otp/verify", { body: { phone: phone.replace(/[\s()-]/g, ""), code } });
@@ -75,6 +80,7 @@ export default function LoginPage() {
             <p className="muted" style={{ margin: 0 }}>
               {t("login.codeSent", { phone: "⁦" + phone + "⁩" })}
             </p>
+            {channel && channel in VIA && <p style={{ margin: 0 }}>{t(VIA[channel as keyof typeof VIA])}</p>}
             <Field label={t("login.code")}>
               <input inputMode="numeric" dir="ltr" autoComplete="one-time-code" autoFocus required maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
             </Field>

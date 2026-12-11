@@ -1,4 +1,5 @@
-import { Body, Controller, Get, HttpCode, Patch, Post } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Patch, Post, Req } from "@nestjs/common";
+import type { Request } from "express";
 import type { User } from "@prisma/client";
 import { LOCALES } from "@zarify/shared";
 import { z } from "zod";
@@ -19,8 +20,10 @@ export class AuthController {
 
   @Post("auth/otp/request")
   @HttpCode(200)
-  request(@Body() body: unknown) {
-    return this.auth.requestCode(parse(z.object({ phone }), body).phone);
+  request(@Body() body: unknown, @Req() req: Request) {
+    // The app's language and platform pick the message text and help the provider's anti-fraud checks.
+    const b = parse(z.object({ phone, locale: z.enum(LOCALES).optional(), platform: z.enum(["ios", "android", "web"]).optional() }), body);
+    return this.auth.requestCode(b.phone, { locale: b.locale, platform: b.platform, ip: req.ip, userAgent: req.get("user-agent") });
   }
 
   @Post("auth/otp/verify")

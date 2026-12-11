@@ -3,7 +3,7 @@ import { JwtModule } from "@nestjs/jwt";
 import { AuthController } from "./auth.controller";
 import { AuthGuard } from "./auth.guard";
 import { AuthService } from "./auth.service";
-import { LogSmsSender, SmsSender } from "./sms";
+import { PreludeClient } from "./otp";
 
 @Global()
 @Module({
@@ -17,7 +17,7 @@ import { LogSmsSender, SmsSender } from "./sms";
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, AuthGuard, { provide: SmsSender, useClass: LogSmsSender }],
+  providers: [AuthService, AuthGuard, PreludeClient],
   exports: [JwtModule, AuthGuard],
 })
 export class AuthModule {}

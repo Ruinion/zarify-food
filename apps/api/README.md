@@ -17,8 +17,8 @@ pnpm -F @zarify/api dev       # http://localhost:3000/v1
 
 The demo catalog is in all six languages (Russian, Farsi, Uzbek, Tajik, Turkish, English): `prisma/seed-data.json` holds the Russian source and `prisma/seed-i18n.json` the translations (all but English are drafts for native speakers to review). Venue names stay as they are, in Latin letters. Running the seed again refreshes the texts of stores that are already in the database.
 
-Sign in: `POST /v1/auth/otp/request {phone}` then `POST /v1/auth/otp/verify {phone, code}`.
-In development the code is `OTP_DEV_CODE` (1234). Demo accounts from the seed:
+Sign in: `POST /v1/auth/otp/request {phone, locale?, platform?}` then `POST /v1/auth/otp/verify {phone, code}`.
+In development the code is `OTP_DEV_CODE` (1234); see [Sign-in codes](#sign-in-codes) for production. Demo accounts from the seed:
 
 | Phone | Role |
 |---|---|
@@ -71,6 +71,34 @@ the venue accepts. The offer lasts `OFFER_SECONDS` (40); on decline or timeout i
 and couriers who already passed get it again after 2 minutes. A background tick every 5 s handles
 timeouts and couriers coming online; `BACKGROUND_TICKS=off` turns this and the scheduled-order tick off (tests do).
 
+## Sign-in codes
+
+Codes are 4 digits and live 5 minutes; 5 wrong tries use one up, a new one can be asked for after a minute.
+Where they go depends on the number (`src/auth/otp.ts`):
+
+- **Every country but Russia: [Prelude](https://prelude.so)** (`OTP_PROVIDER`, `prelude` by default once
+  `PRELUDE_API_KEY` is set). Prelude makes the code, sends it over Telegram, WhatsApp, Viber or SMS (it picks
+  the channel per number and falls back to SMS on its own) and checks it; the API stores no code, only that one
+  was sent, Prelude's verification id and the channel. `POST auth/otp/request` answers
+  `{ resendAfterSec, channel }` and the apps say where the code went ("The code was sent to Telegram").
+  The request passes Prelude's anti-fraud checks the client IP, user agent, platform, whether the number
+  already has an account, and the app's language for the message text (`locale`).
+- **Russia (+7, except Kazakhstan's +7 6xx/7xx): off** (`OTP_PROVIDER_RU`): WhatsApp is blocked there and
+  law 41-FZ keeps aggregators from sending codes through foreign messengers, so Russia needs its own SMS
+  provider, not chosen yet. Until then Russian numbers get `503 otp_unavailable` in production.
+- **Development: `log`.** With `OTP_DEV_CODE` set (never in production) every number gets that code and
+  nothing is sent. Without it and without a Prelude key, codes are written to the API log. `log` is refused in
+  production.
+
+Errors: `phone_invalid` (Prelude says the number can't get messages), `otp_blocked` (its anti-fraud
+refused it), `rate_limited` (too many tries for the number), `otp_provider_error` (503: Prelude did not
+answer; nothing counts, the user can try again at once), `otp_unavailable` (503: no provider for the country).
+
+Prelude account settings: allow Telegram, WhatsApp, Viber and SMS for these countries; register the sender
+name "ZarifyFood" where SMS needs it (Uzbekistan on Ucell, Turkey, Afghanistan on MTN; about 2–3 weeks each
+with company documents); `PRELUDE_TEMPLATE_ID` picks a message template made in the dashboard (languages
+Prelude has no text for get English), `PRELUDE_CALLBACK_URL` would receive delivery webhooks (not handled yet).
+
 ## Rate limits
 
 Per client IP, in memory: `POST auth/otp/request` 5 per 15 minutes, `POST auth/otp/verify` 20 per 15 minutes,
@@ -94,5 +122,5 @@ request body. Reads and refused requests are not logged.
 
 ## Not done yet
 
-A real SMS provider, PostGIS and OSRM road
+A sign-in code provider for Russia, PostGIS and OSRM road
 distance (straight-line distance for now), delivery zones (polygons), S3-compatible storage for uploads (now on local disk, `UPLOAD_DIR`), courier documents. Uploaded files are public to anyone who has their (random, 128-bit) name; chat photos would need signed links to be private.

@@ -61,8 +61,8 @@ const en: Dict = {
     deliverHere: "Deliver here", myLocation: "My location", home: "Home", work: "Work", saved: "My addresses", locationDenied: "No access to location",
   },
   login: {
-    title: "Sign in with your phone", subtitle: "We'll text you a confirmation code", getCode: "Get code", terms: "By continuing you accept the terms of service",
-    codeTitle: "Enter the code", codeSent: "Sent an SMS to {{phone}}", resend: "Send the code again", resendIn: "Resend in {{s}} s",
+    title: "Sign in with your phone", subtitle: "We'll send you a confirmation code", getCode: "Get code", terms: "By continuing you accept the terms of service",
+    codeTitle: "Enter the code", codeSent: "Sent a code to {{phone}}", viaTelegram: "The code was sent to Telegram", viaWhatsapp: "The code was sent to WhatsApp", viaViber: "The code was sent to Viber", viaSms: "The code was sent by SMS", resend: "Send the code again", resendIn: "Resend in {{s}} s",
     nameTitle: "What's your name?", nameHint: "The courier will see it", name: "Name", continue: "Continue", devHint: "Test mode: code 1234",
   },
   apply: {
@@ -105,7 +105,7 @@ const en: Dict = {
   errors: {
     out_of_delivery_zone: "This address is outside the delivery area: choose pickup or another address",
     generic: "Something went wrong. Please try again.", network: "Can't reach the server", otp_invalid: "Wrong code", otp_expired: "The code has expired, request a new one",
-    rate_limited: "Too many requests. Try again in a few minutes", otp_daily_limit: "Too many codes today. Try again tomorrow", already_has_role: "You already have another role in Zarify", no_pending_application: "No application is waiting for review", chat_closed: "The chat is closed: no courier yet or the order is finished", chat_not_found: "Chat not found", otp_too_soon: "Wait a minute before requesting again", store_closed: "The venue is closed now", item_unavailable: "Some items are out of stock",
+    rate_limited: "Too many requests. Try again in a few minutes", otp_daily_limit: "Too many codes today. Try again tomorrow", otp_unavailable: "Sign-in with this number isn't available yet", otp_blocked: "We couldn't send a code to this number. Check it or try another one", otp_provider_error: "The code service is unavailable right now. Try again in a minute", already_has_role: "You already have another role in Zarify", no_pending_application: "No application is waiting for review", chat_closed: "The chat is closed: no courier yet or the order is finished", chat_not_found: "Chat not found", otp_too_soon: "Wait a minute before requesting again", store_closed: "The venue is closed now", item_unavailable: "Some items are out of stock",
     below_minimum_order: "Below the minimum order", promo_not_found: "Promo code not found", promo_not_today: "This promo code isn't valid today",
     address_required: "Add a delivery address", change_from_less_than_total: "Change amount is less than the total", invalid_transition: "This action isn't available now",
     card_payments_not_available: "Card payments are coming soon",

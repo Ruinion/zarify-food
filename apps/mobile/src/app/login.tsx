@@ -1,18 +1,22 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, TextInput, type TextInputInstance, View } from "react-native";
+import { Platform, Pressable, TextInput, type TextInputInstance, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, ApiError, type User } from "../lib/api";
 import { errorText, useT } from "../lib/i18n";
 import { homeFor, useAuth, useSettings } from "../lib/state";
 import { Bar, Btn, Hint, Logo, Opt, Row, T, useTheme } from "@zarify/app-kit";
 
-/** Country codes offered at sign-in: Uzbekistan, Russia, Afghanistan, Tajikistan. */
-const CODES = ["+998", "+7", "+93", "+992"];
+/** Country codes offered at sign-in: Uzbekistan, Russia and Kazakhstan, Afghanistan, Tajikistan, Turkey. */
+const CODES = ["+998", "+7", "+93", "+992", "+90"];
+
+/** Where the code went, as the API says (the provider picks Telegram, WhatsApp, Viber or SMS). */
+const VIA = { telegram: "login.viaTelegram", whatsapp: "login.viaWhatsapp", viber: "login.viaViber", sms: "login.viaSms", rcs: "login.viaSms" } as const;
+const PLATFORM = Platform.OS === "ios" || Platform.OS === "android" ? Platform.OS : "web";
 
 export default function Login() {
   const th = useTheme();
-  const { t, start } = useT();
+  const { t, start, locale } = useT();
   const insets = useSafeAreaInsets();
   const { next } = useLocalSearchParams<{ next?: string }>();
   const signIn = useAuth((s) => s.signIn);
@@ -25,6 +29,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [wait, setWait] = useState(0);
+  const [channel, setChannel] = useState<string | undefined>();
   const codeInput = useRef<TextInputInstance>(null);
   const phone = `${cc}${digits}`;
 
@@ -47,8 +52,9 @@ export default function Login() {
     setBusy(true);
     setErr(null);
     try {
-      const r = await api<{ resendAfterSec: number }>("/auth/otp/request", { body: { phone } });
+      const r = await api<{ resendAfterSec: number; channel?: string }>("/auth/otp/request", { body: { phone, locale, platform: PLATFORM } });
       setWait(r.resendAfterSec);
+      setChannel(r.channel);
       setStep("code");
       setTimeout(() => codeInput.current?.focus(), 300);
     } catch (e) {
@@ -124,6 +130,7 @@ export default function Login() {
           <>
             <T bold size={26} style={{ marginTop: 10, marginBottom: 6 }}>{t("login.codeTitle")}</T>
             <T muted>{t("login.codeSent", { phone })}</T>
+            {channel && channel in VIA ? <Hint icon="chat-circle-dots" style={{ marginTop: 12 }}>{t(VIA[channel as keyof typeof VIA])}</Hint> : null}
             <Pressable onPress={() => codeInput.current?.focus()} style={{ flexDirection: "row", gap: 12, justifyContent: "center", marginVertical: 24, direction: "ltr" }}>
               {[0, 1, 2, 3].map((i) => (
                 <View key={i} style={{ width: 56, height: 64, borderRadius: 16, backgroundColor: th.card, borderWidth: 2, borderColor: code.length === i ? th.primary : th.line, alignItems: "center", justifyContent: "center" }}>

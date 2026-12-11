@@ -137,10 +137,16 @@ model PushToken {
   @@index([userId])
 }
 
+/// A sign-in code. `provider` says who made it: "local" codes are hashed here (development and tests);
+/// "prelude" codes are generated, sent and checked by Prelude, which also reports the channel it used.
 model OtpCode {
   id         String    @id @default(cuid())
   phone      String
-  codeHash   String
+  provider   String    @default("local")
+  codeHash   String?
+  /// Prelude's verification id and the first channel it tried (telegram, whatsapp, sms…).
+  externalId String?
+  channel    String?
   expiresAt  DateTime
   attempts   Int       @default(0)
   consumedAt DateTime?
