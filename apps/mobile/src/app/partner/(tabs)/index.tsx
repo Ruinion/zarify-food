@@ -2,8 +2,9 @@ import { formatDate, pollMs } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiError, Btn, Card, Empty, Hint, Icon, type IconName, IconText, Li, Loading, PatternBg, Row, Sheet, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { useState } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { FlatList, Linking, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { WEB_URL } from "../../../lib/api";
 import { errorText, useT } from "../../../lib/i18n";
 import { call } from "../../../lib/links";
 import { type OrderTab, type PartnerOrder, type PartnerStore, type StoreCourier, usePartnerStores, usePartnerSummary } from "../../../lib/partner";
@@ -34,6 +35,7 @@ export default function PartnerOrders() {
   if (isLoading) return <Loading />;
   if (!store) return <View style={{ flex: 1, paddingTop: insets.top }}><Empty icon="storefront" title={t("partner.stores.none")} text={t("partner.stores.noneHint")} /></View>;
 
+  if (store.verification !== "approved") return <NotVerified store={store} />;
   const isOpen = summary.data?.isOpen ?? store.isOpen;
   const counts = summary.data?.counts;
   const label = (k: OrderTab) => (k === "work" && store.type === "shop" ? t("partner.orders.tabs.workShop") : t(`partner.orders.tabs.${k}`));
@@ -225,6 +227,23 @@ function Tag({ text, icon, strong }: { text: string; icon?: IconName; strong?: b
     <View style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: strong ? th.newOrderBg : th.background, borderRadius: 10, paddingVertical: 4, paddingHorizontal: 9 }}>
       {icon ? <Icon name={icon} size={14} color={strong ? th.newOrderText : th.muted} /> : null}
       <T size={13} style={strong ? { color: th.newOrderText, fontWeight: "700" } : undefined}>{text}</T>
+    </View>
+  );
+}
+
+/** A venue still being checked: its application is filled in on the partner web; orders come once it is approved. */
+function NotVerified({ store }: { store: PartnerStore }) {
+  const { t } = useT();
+  const insets = useSafeAreaInsets();
+  const v = store.verification as Exclude<PartnerStore["verification"], "approved">;
+  return (
+    <View style={{ flex: 1, paddingTop: insets.top }}>
+      <Empty
+        icon={v === "rejected" ? "prohibit" : "seal-check"}
+        title={t(`partner.venue.state.${v}`)}
+        text={t(`partner.venue.hint.${v}`)}
+        action={<Btn kind="secondary" icon="globe" title={t("partner.venue.open")} onPress={() => void Linking.openURL(`${WEB_URL}/partner/application`)} />}
+      />
     </View>
   );
 }

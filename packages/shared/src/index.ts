@@ -10,3 +10,4 @@ export * from "./hours.js";
 export * from "./live.js";
 export * from "./map.js";
 export * from "./courier.js";
+export * from "./venue.js";

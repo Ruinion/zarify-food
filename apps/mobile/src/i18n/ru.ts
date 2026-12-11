@@ -63,6 +63,7 @@ const ru = {
     codeTitle: "Введите код", codeSent: "Отправили код на {{phone}}", viaTelegram: "Код отправлен в Telegram", viaWhatsapp: "Код отправлен в WhatsApp", viaViber: "Код отправлен в Viber", viaSms: "Код отправлен по SMS", resend: "Отправить код повторно", resendIn: "Отправить код повторно через {{s}} с",
     nameTitle: "Как к вам обращаться?", nameHint: "Имя увидит курьер", name: "Имя", continue: "Продолжить", devHint: "Тестовый режим: код 1234",
   },
+  venue: { entry: "Подключить заведение", entrySub: "Ресторан или магазин в Zarify: заявка на сайте" },
   apply: {
     entry: "Стать курьером", entrySub: "Доставляйте заказы и зарабатывайте",
     title: "Курьер Zarify", lead: "Работайте, когда удобно: выходите на линию в приложении и берите заказы рядом.",
@@ -101,6 +102,7 @@ const ru = {
     themes: { registan: "Регистан", emerald: "Изумруд", garnet: "Гранат" },
   },
   errors: {
+    application_locked: "Заявку сейчас нельзя изменить", application_incomplete: "Заполните заявку полностью", application_has_rejected: "Сначала исправьте пункты с замечаниями", application_not_sent: "Заявка ещё не отправлена на проверку", application_not_ready: "Сначала проверьте все пункты заявки", application_nothing_rejected: "Отметьте, что нужно исправить", document_expired: "Срок действия документа уже истёк", store_not_verified: "Заведение ещё не прошло проверку", tax_id_invalid: "ИНН — от 9 до 12 цифр", bank_code_invalid: "Код банка — от 5 до 11 цифр",
     courier_not_found: "Курьер не найден", amount_exceeds_balance: "Сумма больше остатка", document_not_found: "Документ не найден", courier_documents_missing: "Ещё не все документы одобрены", point_invalid: "Неверные координаты",
     out_of_delivery_zone: "Этот адрес вне зоны доставки — выберите самовывоз или другой адрес",
     generic: "Что-то пошло не так. Попробуйте ещё раз.", network: "Нет связи с сервером", otp_invalid: "Неверный код", otp_expired: "Код устарел, запросите новый",

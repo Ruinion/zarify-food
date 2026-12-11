@@ -5,12 +5,14 @@ import { API } from "../support/env";
 import { FIXTURES, type Fixtures } from "../support/fixtures";
 
 /** Demo accounts of the seed (apps/api/prisma/seed.ts) and customers of this suite. */
-const PHONES = { admin: "+998111111111", courier: "+998222222222", partner: "+998333333333", customer: "+998901110001", other: "+998901110002", applicant: "+998901110003" };
+const PHONES = { admin: "+998111111111", courier: "+998222222222", partner: "+998333333333", customer: "+998901110001", other: "+998901110002", applicant: "+998901110003", venue: "+998901110004" };
 /**
  * People's names, in Latin letters and not words of any dictionary, so they read the same in every language
  * and the text checks can tell them from the app's own words.
  */
-const NAMES = { customer: "Laylo", other: "Nodira", applicant: "Jasur" };
+const NAMES = { customer: "Laylo", other: "Nodira", applicant: "Jasur", venue: "Dilshod" };
+/** A venue that signed up by itself: its names are data, the same in every language. */
+const APPLICATION = { name: "Bahor", legalName: "Bahor", bankName: "Kapitalbank" };
 const ADDRESS = { street: "Registan 1", lat: 39.6548, lng: 66.9757, entrance: "2", floor: "4", flat: "17" };
 
 /** Cities in the newer currencies, switched off so customers don't see them: the admin's list shows their tariffs. */
@@ -66,15 +68,17 @@ async function login(phone: string): Promise<string> {
 /** A small PNG (a 4×4 grey square), standing in for a photo of a document. */
 const PHOTO = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAAAAACMmsGiAAAADklEQVR4nGNoAAIGVAIAUBQIAXAlrj8AAAAASUVORK5CYII=", "base64");
 
-async function upload(path: string, token: string) {
+async function upload<T = unknown>(path: string, token: string, fields: Record<string, string> = {}): Promise<T> {
   const form = new FormData();
   form.append("file", new Blob([PHOTO], { type: "image/png" }), "photo.png");
+  for (const [k, v] of Object.entries(fields)) form.append(k, v);
   const res = await fetch(API + path, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form });
   if (!res.ok) throw new Error(`POST ${path}: ${res.status} ${await res.text()}`);
+  return (await res.json()) as T;
 }
 
 type Item = { id: string; name: Record<string, string>; price: number; unit: "pcs" | "kg"; emoji: string; imageUrl: string; weightLabel: unknown; available: boolean };
-type Store = { id: string; name: string; lat: number; lng: number; categories: { items: Item[] }[] };
+type Store = { id: string; name: string; lat: number; lng: number; categories: { name: Record<string, string>; items: Item[] }[] };
 
 setup("demo data for every screen", async () => {
   setup.setTimeout(240_000);
@@ -144,6 +148,29 @@ setup("demo data for every screen", async () => {
   await upload("/courier/documents/id_card", t.applicant);
   const applicantId = (await call<{ id: string }>("/me", t.applicant)).id;
 
+  // A restaurant that signed up by itself: filled in and sent; an admin has checked two of its items.
+  const { id: venueAppId } = await call<{ id: string }>("/partner/applications", t.venue, { type: "restaurant", name: APPLICATION.name, cityId: "samarkand", ownerName: NAMES.venue });
+  const app = await call<{ verification: string; menuItems: number }>(`/partner/stores/${venueAppId}/application`, t.venue);
+  if (app.verification === "draft") {
+    const { url } = await upload<{ url: string }>(`/partner/stores/${venueAppId}/uploads`, t.venue);
+    const cuisine = { ru: "Узбекская", en: "Uzbek", uz: "O'zbek", tg: "Ӯзбекӣ", fa: "ازبکی", tr: "Özbek" };
+    await call(`/partner/stores/${venueAppId}/application`, t.venue, {
+      info: { name: APPLICATION.name, cuisine, address: { ru: ADDRESS.street }, lat: ADDRESS.lat, lng: ADDRESS.lng, phone: PHONES.venue, imageUrl: url, halal: true },
+      legal: { legalForm: "llc", legalName: APPLICATION.legalName, taxId: "301234567", bankName: APPLICATION.bankName, bankCode: "01088", bankAccount: "20208000905123456001" },
+    }, "PATCH");
+    const nextYear = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10);
+    for (const kind of ["registration", "tax_certificate", "owner_id", "photo_facade", "photo_hall", "photo_kitchen"]) await upload(`/partner/stores/${venueAppId}/application/documents/${kind}`, t.venue);
+    for (const kind of ["sanitary", "halal"]) await upload(`/partner/stores/${venueAppId}/application/documents/${kind}`, t.venue, { expiresAt: nextYear });
+    if (app.menuItems < 3) {
+      // Dishes copied from Platan, whose names are translated.
+      const category = await call<{ id: string }>(`/partner/stores/${venueAppId}/categories`, t.venue, { name: platan.categories[0]!.name });
+      for (const i of items(platan).slice(0, 3)) await call(`/partner/stores/${venueAppId}/items`, t.venue, { categoryId: category.id, name: i.name, price: i.price, imageUrl: i.imageUrl, emoji: i.emoji });
+    }
+    await call(`/partner/stores/${venueAppId}/application/submit`, t.venue, {});
+  }
+  await call(`/admin/applications/${venueAppId}/documents/registration/review`, t.admin, { status: "approved" }).catch(() => undefined);
+  await call(`/admin/applications/${venueAppId}/sections/info/review`, t.admin, { status: "ok" }).catch(() => undefined);
+
   // Courier bonuses in Samarkand: lunchtime peak hours on weekdays, and bad weather today.
   const bonuses = await call<{ bonuses: { kind: string; live: boolean }[] }>("/admin/cities/samarkand/bonuses", t.admin);
   if (!bonuses.bonuses.some((b) => b.kind === "peak")) await call("/admin/cities/samarkand/bonuses", t.admin, { kind: "peak", amount: 300000, weekdays: [1, 2, 3, 4, 5], fromMin: 660, toMin: 840 });
@@ -151,16 +178,17 @@ setup("demo data for every screen", async () => {
 
   const people = (await call<{ rows: { name: string | null }[] }>("/admin/users", t.admin)).rows.map((u) => u.name ?? "").filter(Boolean);
   const fixtures: Fixtures = {
-    tokens: { admin: t.admin, partner: t.partner, courier: t.courier, customer: t.customer },
+    tokens: { admin: t.admin, partner: t.partner, courier: t.courier, customer: t.customer, venue: t.venue },
     platanId: platan.id,
     activeOrderId: active.id,
     deliveredOrderId: delivered.id,
     supportThreadId: thread.id,
     courierId: before.userId,
     applicantId,
+    venueAppId,
     address: ADDRESS,
     cart: { storeId: platan.id, storeName: platan.name, items: items(platan).slice(0, 2).map((i) => ({ menuItemId: i.id, quantity: 1, unit: i.unit, price: i.price, name: i.name, emoji: i.emoji, imageUrl: i.imageUrl, weightLabel: i.weightLabel })) },
-    people: [...new Set([...people, ...Object.values(NAMES)])],
+    people: [...new Set([...people, ...Object.values(NAMES), ...Object.values(APPLICATION)])],
     cities: MORE_CITIES.map(({ id, timezone, name }) => ({ id, timezone, name })),
   };
   mkdirSync(dirname(FIXTURES), { recursive: true });

@@ -66,6 +66,7 @@ const uz: Dict = {
     codeTitle: "Kodni kiriting", codeSent: "{{phone}} raqamiga kod yuborildi", viaTelegram: "Kod Telegram'ga yuborildi", viaWhatsapp: "Kod WhatsApp'ga yuborildi", viaViber: "Kod Viber'ga yuborildi", viaSms: "Kod SMS orqali yuborildi", resend: "Kodni qayta yuborish", resendIn: "{{s}} soniyadan so'ng qayta yuborish",
     nameTitle: "Sizga qanday murojaat qilaylik?", nameHint: "Ismingizni kuryer ko'radi", name: "Ism", continue: "Davom etish", devHint: "Test rejimi: kod 1234",
   },
+  venue: { entry: "Muassasani ulash", entrySub: "Zarify'da restoran yoki do'kon: ariza saytda" },
   apply: {
     entry: "Kuryer bo'lish", entrySub: "Buyurtmalarni yetkazing va pul ishlang",
     title: "Zarify kuryeri", lead: "Qulay paytda ishlang: ilovada liniyaga chiqing va yaqin atrofdagi buyurtmalarni oling.",
@@ -104,6 +105,7 @@ const uz: Dict = {
     themes: { registan: "Registon", emerald: "Zumrad", garnet: "Anor" },
   },
   errors: {
+    application_locked: "Arizani hozir o'zgartirib bo'lmaydi", application_incomplete: "Arizani to'liq to'ldiring", application_has_rejected: "Avval izohli bandlarni tuzating", application_not_sent: "Ariza hali tekshiruvga yuborilmagan", application_not_ready: "Avval arizaning barcha bandlarini tekshiring", application_nothing_rejected: "Nimani tuzatish kerakligini belgilang", document_expired: "Hujjatning amal qilish muddati o'tib ketgan", store_not_verified: "Muassasa hali tekshiruvdan o'tmagan", tax_id_invalid: "STIR 9 tadan 12 tagacha raqamdan iborat", bank_code_invalid: "Bank kodi 5 tadan 11 tagacha raqamdan iborat",
     courier_not_found: "Kuryer topilmadi", amount_exceeds_balance: "Summa qoldiqdan ko'p", document_not_found: "Hujjat topilmadi", courier_documents_missing: "Hali hamma hujjatlar tasdiqlanmagan", point_invalid: "Koordinatalar noto'g'ri",
     out_of_delivery_zone: "Bu manzil yetkazish hududidan tashqarida — olib ketishni yoki boshqa manzilni tanlang",
     generic: "Xatolik yuz berdi. Qayta urinib ko'ring.", network: "Server bilan aloqa yo'q", otp_invalid: "Noto'g'ri kod", otp_expired: "Kod eskirgan, yangisini so'rang",

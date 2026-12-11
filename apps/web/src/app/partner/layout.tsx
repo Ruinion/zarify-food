@@ -33,6 +33,10 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
         <div className="card">
           <h1>{t("partner.store.none")}</h1>
           <p className="muted">{t("partner.store.noneHint")}</p>
+          <Link className="btn btn-secondary" href="/join">
+            <Icon name="storefront" />
+            {t("join.cta")}
+          </Link>
         </div>
       </main>
     );
@@ -52,6 +56,13 @@ function Shell({ children }: { children: ReactNode }) {
   const toast = useToast();
   const summary = usePartnerSummary(store.id);
   const isOpen = summary.data?.isOpen ?? store.isOpen;
+  const approved = store.verification === "approved";
+  const router = useRouter();
+
+  // A venue still being checked has no orders yet: its application comes first.
+  useEffect(() => {
+    if (!approved && path === "/partner") router.replace("/partner/application");
+  }, [approved, path, router]);
 
   // New order: sound (if allowed), a toast and the count in the tab title.
   const lastNew = useRef<number | null>(null);
@@ -74,14 +85,21 @@ function Shell({ children }: { children: ReactNode }) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["partner"] }),
   });
 
-  const nav: { href: string; label: string; icon: IconName; count?: number }[] = [
-    { href: "/partner", label: t("partner.nav.orders"), icon: "receipt", count: summary.data ? summary.data.counts.new : 0 },
-    { href: "/partner/menu", label: t("partner.nav.menu"), icon: "fork-knife" },
-    { href: "/partner/hours", label: t("partner.nav.hours"), icon: "clock" },
-    { href: "/partner/staff", label: t("partner.nav.staff"), icon: "users-three" },
-    ...(store.deliveryMode === "own" ? [{ href: "/partner/couriers", label: t("partner.nav.couriers"), icon: "moped" as const }] : []),
-    ...(canManage ? [{ href: "/partner/reports", label: t("partner.nav.reports"), icon: "chart-bar" as const }] : []),
-  ];
+  const nav: { href: string; label: string; icon: IconName; count?: number }[] = approved
+    ? [
+        { href: "/partner", label: t("partner.nav.orders"), icon: "receipt", count: summary.data ? summary.data.counts.new : 0 },
+        { href: "/partner/menu", label: t("partner.nav.menu"), icon: "fork-knife" },
+        { href: "/partner/hours", label: t("partner.nav.hours"), icon: "clock" },
+        { href: "/partner/staff", label: t("partner.nav.staff"), icon: "users-three" },
+        ...(store.deliveryMode === "own" ? [{ href: "/partner/couriers", label: t("partner.nav.couriers"), icon: "moped" as const }] : []),
+        ...(canManage ? [{ href: "/partner/reports", label: t("partner.nav.reports"), icon: "chart-bar" as const }] : []),
+      ]
+    : [
+        { href: "/partner/application", label: t("partner.nav.application"), icon: "seal-check" },
+        { href: "/partner/menu", label: t("partner.nav.menu"), icon: "fork-knife" },
+        { href: "/partner/hours", label: t("partner.nav.hours"), icon: "clock" },
+        { href: "/partner/staff", label: t("partner.nav.staff"), icon: "users-three" },
+      ];
 
   return (
     <div className="shell">
@@ -100,13 +118,22 @@ function Shell({ children }: { children: ReactNode }) {
         ) : (
           <div className="side-store">{store.name}</div>
         )}
-        <div className={`side-open ${isOpen ? "" : "closed"}`}>
-          <span className="grow">
-            {isOpen ? t("partner.store.open") : t("partner.store.closed")}
-            {!isOpen && <div className="small">{t("partner.store.closedHint")}</div>}
-          </span>
-          <Switch label={t("partner.store.open")} checked={isOpen} disabled={setOpen.isPending} onChange={(v) => setOpen.mutate(v)} />
-        </div>
+        {approved ? (
+          <div className={`side-open ${isOpen ? "" : "closed"}`}>
+            <span className="grow">
+              {isOpen ? t("partner.store.open") : t("partner.store.closed")}
+              {!isOpen && <div className="small">{t("partner.store.closedHint")}</div>}
+            </span>
+            <Switch label={t("partner.store.open")} checked={isOpen} disabled={setOpen.isPending} onChange={(v) => setOpen.mutate(v)} />
+          </div>
+        ) : (
+          <div className="side-open checking">
+            <span className="grow">
+              {t(`venue.status.${store.verification}`)}
+              <div className="small">{t("partner.store.notVerified")}</div>
+            </span>
+          </div>
+        )}
         {nav.map((n) => {
           const current = n.href === "/partner" ? path === "/partner" : path.startsWith(n.href);
           return (

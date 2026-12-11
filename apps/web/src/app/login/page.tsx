@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { LOCALES, LOCALE_NAMES, type Locale } from "@zarify/shared";
@@ -107,6 +108,9 @@ export default function LoginPage() {
             {t("login.changePhone")}
           </Button>
         )}
+        <p className="small muted" style={{ margin: 0, textAlign: "center" }}>
+          {t("login.partnerQ")} <Link href="/join">{t("join.cta")}</Link>
+        </p>
       </form>
     </main>
   );

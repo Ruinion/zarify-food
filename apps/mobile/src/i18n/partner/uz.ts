@@ -5,6 +5,7 @@ const uz: PartnerDict = {
   tabs: { orders: "Buyurtmalar", menu: "Stop-list", couriers: "Kuryerlar", profile: "Muassasa" },
   common: { call: "Qo‘ng‘iroq", cancel: "Bekor qilish", retry: "Qayta urinish", items: "Mahsulotlar: {{n}}", minAgo: "{{n}} daqiqa oldin" },
   stores: { title: "Muassasani tanlang", none: "Siz hech qaysi muassasaga biriktirilmagansiz", noneHint: "Egasidan sizni xodim sifatida qo‘shishni so‘rang." },
+  venue: { state: { draft: "Arizani to'ldiring", pending: "Ariza tekshiruvda", changes: "Ba'zi narsalarni tuzatish kerak", rejected: "Ariza rad etildi" }, hint: { draft: "Ma'lumotlar, rasmlar, hujjatlar, rekvizitlar va menyu saytdagi hamkor kabinetida to'ldiriladi. Buyurtmalar tasdiqlangandan keyin shu yerda chiqadi.", pending: "Tekshiruv odatda 1–2 ish kuni davom etadi. Xabar yuboramiz.", changes: "Izohlarni saytdagi hamkor kabinetida ko'ring va arizani qayta yuboring.", rejected: "Sababi saytdagi hamkor kabinetida. Rozi bo'lmasangiz, qo'llab-quvvatlash xizmatiga yozing." }, open: "Arizani saytda ochish" },
   orders: {
     open: "Ochiq", closed: "Yopiq", closedHint: "Muassasa yopiq: mijozlar buyurtma bera olmaydi",
     tabs: { new: "Yangi", work: "Tayyorlanmoqda", workShop: "Yig‘ilmoqda", ready: "Tayyor", done: "Tarix" },

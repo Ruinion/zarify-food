@@ -4,7 +4,7 @@ import type { Fixtures } from "../support/fixtures";
 import { phoneFor, type Screen, screenTests } from "../support/screens";
 import { dictText } from "../support/texts";
 
-type Role = "guest" | "customer" | "courier" | "partner";
+type Role = "guest" | "customer" | "courier" | "partner" | "venue";
 
 /** Every screen of the phone app (apps/mobile/src/app), for the role that sees it. */
 const SCREENS: Screen<Role>[] = [
@@ -62,6 +62,7 @@ const SCREENS: Screen<Role>[] = [
   { name: "Courier: order", role: "courier", path: (f) => `/courier/order/${f.activeOrderId}`, shows: "courier.order.stepCustomer" },
   { name: "Courier: chat with the customer", role: "courier", path: (f) => `/chat/${f.activeOrderId}`, shows: "chat.withCustomer" },
   { name: "Venue staff: orders", role: "partner", path: () => "/partner", shows: "partner.tabs.orders" },
+  { name: "Venue staff: venue being checked", role: "venue", path: () => "/partner", shows: "partner.venue.state.pending" },
   { name: "Venue staff: stop-list", role: "partner", path: () => "/partner/menu", shows: "partner.menu.hint" },
   { name: "Venue staff: couriers", role: "partner", path: () => "/partner/couriers", shows: "partner.couriers.hint" },
   { name: "Venue staff: venue", role: "partner", path: () => "/partner/profile", shows: "partner.profile.today" },

@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from "@nes
 import type { OrderStatus, User } from "@prisma/client";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
-import { notFound, parse } from "../common/http";
+import { bad, notFound, parse } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
 import { CashService } from "../orders/cash.service";
 import { OrdersService } from "../orders/orders.service";
@@ -99,6 +99,7 @@ export class StoreController {
   async setOpen(@CurrentUser() user: User, @Param("storeId") storeId: string, @Body() body: unknown) {
     await this.orders.assertStaff(user, storeId);
     const { isOpen } = parse(z.object({ isOpen: z.boolean() }), body);
+    if (isOpen && (await this.prisma.store.count({ where: { id: storeId, verification: { not: "approved" } } }))) throw bad("store_not_verified");
     const s = await this.prisma.store.update({ where: { id: storeId }, data: { isOpen } });
     this.live.publish([`store:${storeId}`], { type: "changed", scope: "store", id: storeId });
     return s;

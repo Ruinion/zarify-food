@@ -65,6 +65,7 @@ const en: Dict = {
     codeTitle: "Enter the code", codeSent: "Sent a code to {{phone}}", viaTelegram: "The code was sent to Telegram", viaWhatsapp: "The code was sent to WhatsApp", viaViber: "The code was sent to Viber", viaSms: "The code was sent by SMS", resend: "Send the code again", resendIn: "Resend in {{s}} s",
     nameTitle: "What's your name?", nameHint: "The courier will see it", name: "Name", continue: "Continue", devHint: "Test mode: code 1234",
   },
+  venue: { entry: "Add your venue", entrySub: "A restaurant or shop on Zarify: apply on the website" },
   apply: {
     entry: "Become a courier", entrySub: "Deliver orders and earn",
     title: "Zarify courier", lead: "Work when it suits you: go online in the app and take orders nearby.",
@@ -103,6 +104,7 @@ const en: Dict = {
     themes: { registan: "Registan", emerald: "Emerald", garnet: "Garnet" },
   },
   errors: {
+    application_locked: "The application can't be changed now", application_incomplete: "Fill in the whole application", application_has_rejected: "Fix the items with notes first", application_not_sent: "The application hasn't been sent for checking yet", application_not_ready: "Check every item of the application first", application_nothing_rejected: "Mark what needs fixing", document_expired: "The document has already expired", store_not_verified: "The venue hasn't passed the check yet", tax_id_invalid: "Tax number: 9 to 12 digits", bank_code_invalid: "Bank code: 5 to 11 digits",
     courier_not_found: "Courier not found", amount_exceeds_balance: "The amount is more than the balance", document_not_found: "Document not found", courier_documents_missing: "Not all documents are approved yet", point_invalid: "Invalid coordinates",
     out_of_delivery_zone: "This address is outside the delivery area: choose pickup or another address",
     generic: "Something went wrong. Please try again.", network: "Can't reach the server", otp_invalid: "Wrong code", otp_expired: "The code has expired, request a new one",

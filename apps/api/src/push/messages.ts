@@ -19,7 +19,10 @@ export type PushKind =
   | "courier_weather_bonus"
   | "chat_from_courier"
   | "chat_from_customer"
-  | "chat_from_support";
+  | "chat_from_support"
+  | "venue_approved"
+  | "venue_changes"
+  | "venue_rejected";
 
 export type Text = Record<Locale, string>;
 const TEXT: Text = { ru: "{{text}}", en: "{{text}}", uz: "{{text}}", fa: "{{text}}", tg: "{{text}}", tr: "{{text}}" };
@@ -74,5 +77,17 @@ export const MESSAGES: Record<PushKind, { title: Text; body: Text }> = {
   order_cancelled: {
     title: { ru: "Заказ №{{n}} отменён", en: "Order #{{n}} cancelled", uz: "№{{n}} buyurtma bekor qilindi", fa: "سفارش شماره {{n}} لغو شد", tg: "Фармоиши №{{n}} бекор шуд", tr: "Sipariş №{{n}} iptal edildi" },
     body: { ru: "{{store}}", en: "{{store}}", uz: "{{store}}", fa: "{{store}}", tg: "{{store}}", tr: "{{store}}" },
+  },
+  venue_approved: {
+    title: { ru: "Заведение одобрено", en: "Your venue is approved", uz: "Muassasa tasdiqlandi", fa: "مکان شما تأیید شد", tg: "Муассиса тасдиқ шуд", tr: "İşletmeniz onaylandı" },
+    body: { ru: "«{{store}}» прошло проверку. Включите приём заказов в кабинете партнёра", en: "{{store}} passed the check. Turn on orders in the partner dashboard", uz: "«{{store}}» tekshiruvdan o'tdi. Hamkor kabinetida buyurtma qabul qilishni yoqing", fa: "«{{store}}» بررسی را گذراند. پذیرش سفارش را در پنل شریک روشن کنید", tg: "«{{store}}» аз санҷиш гузашт. Қабули фармоишҳоро дар кабинети шарик фаъол кунед", tr: "{{store}} incelemeyi geçti. Sipariş almayı iş ortağı panelinden açın" },
+  },
+  venue_changes: {
+    title: { ru: "Нужны исправления", en: "Changes needed", uz: "Tuzatishlar kerak", fa: "اصلاحات لازم است", tg: "Ислоҳ лозим аст", tr: "Düzeltme gerekiyor" },
+    body: { ru: "Посмотрите замечания к заявке «{{store}}» и отправьте её снова", en: "See the notes on the application for {{store}} and send it again", uz: "«{{store}}» arizasiga izohlarni ko'ring va uni qayta yuboring", fa: "یادداشت‌های درخواست «{{store}}» را ببینید و دوباره ارسال کنید", tg: "Эзоҳҳоро ба аризаи «{{store}}» бинед ва онро аз нав фиристед", tr: "{{store}} başvurusundaki notlara bakın ve yeniden gönderin" },
+  },
+  venue_rejected: {
+    title: { ru: "Заявка отклонена", en: "Application declined", uz: "Ariza rad etildi", fa: "درخواست رد شد", tg: "Ариза рад шуд", tr: "Başvuru reddedildi" },
+    body: { ru: "Заявка «{{store}}» не прошла проверку. Причина — в кабинете партнёра", en: "The application for {{store}} didn't pass the check. The reason is in the partner dashboard", uz: "«{{store}}» arizasi tekshiruvdan o'tmadi. Sababi hamkor kabinetida", fa: "درخواست «{{store}}» بررسی را نگذراند. دلیل در پنل شریک است", tg: "Аризаи «{{store}}» аз санҷиш нагузашт. Сабаб дар кабинети шарик аст", tr: "{{store}} başvurusu incelemeyi geçemedi. Nedeni iş ortağı panelinde" },
   },
 };

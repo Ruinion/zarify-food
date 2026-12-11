@@ -15,6 +15,8 @@ export interface PartnerStore {
   isOpen: boolean;
   deliveryMode: "platform" | "own";
   address: LocalizedText;
+  /** A venue that signed up by itself takes orders once an admin approves its application (on the partner web). */
+  verification: "draft" | "pending" | "changes" | "approved" | "rejected";
 }
 
 export interface PartnerOrder {

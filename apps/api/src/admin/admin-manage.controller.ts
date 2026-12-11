@@ -272,7 +272,7 @@ export class AdminManageController {
         where: { online: true, lat: { not: null }, lng: { not: null }, OR: [{ cityId: city.id }, { cityId: null, store: { cityId: city.id } }] },
         select: { userId: true, kind: true, lat: true, lng: true, locationAt: true, user: { select: { name: true, phone: true } }, store: { select: { name: true } } },
       }),
-      this.prisma.store.findMany({ where: { cityId: city.id }, select: { id: true, name: true, lat: true, lng: true, isOpen: true } }),
+      this.prisma.store.findMany({ where: { cityId: city.id, verification: "approved" }, select: { id: true, name: true, lat: true, lng: true, isOpen: true } }),
       this.prisma.order.findMany({
         where: { cityId: city.id, fulfillment: "delivery", status: { in: [...ACTIVE_STATUSES] } },
         orderBy: { createdAt: "asc" },

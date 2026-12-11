@@ -14,6 +14,7 @@ const NAV = [
   { href: "/admin", key: "dashboard", icon: "squares-four" },
   { href: "/admin/orders", key: "orders", icon: "receipt" },
   { href: "/admin/couriers", key: "couriers", icon: "moped" },
+  { href: "/admin/applications", key: "applications", icon: "seal-check" },
   { href: "/admin/map", key: "map", icon: "map-trifold" },
   { href: "/admin/stores", key: "stores", icon: "storefront" },
   { href: "/admin/partners", key: "partners", icon: "handshake" },
@@ -39,7 +40,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   if (!isAdmin) return <Loading />;
 
   const activeCount = Object.values(summary.data?.active ?? {}).reduce((a, b) => a + (b ?? 0), 0);
-  const counts: Partial<Record<(typeof NAV)[number]["key"], number>> = { orders: activeCount, couriers: summary.data?.couriers.pending, support: inbox.data?.reduce((a, x) => a + x.unread, 0) };
+  const counts: Partial<Record<(typeof NAV)[number]["key"], number>> = { orders: activeCount, couriers: summary.data?.couriers.pending, applications: summary.data?.stores.applications, support: inbox.data?.reduce((a, x) => a + x.unread, 0) };
 
   return (
     <div className="shell">

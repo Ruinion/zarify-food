@@ -177,43 +177,118 @@ model Partner {
   name              String
   type              PartnerType
   commissionPercent Int         @default(15)
+  /// Legal details and the bank account Zarify pays to, filled in by the partner when they sign up.
+  legalForm         String      @default("") // llc | sole
+  legalName         String      @default("")
+  taxId             String      @default("")
+  bankName          String      @default("")
+  bankCode          String      @default("")
+  bankAccount       String      @default("")
   createdAt         DateTime    @default(now())
   stores            Store[]
 }
 
+/// Where a venue that signed up by itself stands: customers see it only once approved.
+enum StoreVerification {
+  draft // being filled in
+  pending // sent, waiting for an admin
+  changes // sent back: some items need fixing
+  approved
+  rejected
+}
+
+enum StoreDocKind {
+  registration // state registration certificate
+  tax_certificate // tax registration, with the tax number
+  owner_id // the manager's passport or ID card
+  sanitary // sanitary certificate for the premises (expires)
+  halal // halal certificate (expires); only if the venue says it is halal
+  lease // lease or ownership: optional, speeds up the address check
+  photo_facade // the entrance and the sign
+  photo_hall // the hall, or the shop floor
+  photo_kitchen // the kitchen, or the storeroom
+}
+
+/// A document or a photo a venue sends with its application, checked by an admin. Private: signed links only.
+model StoreDocument {
+  id           String       @id @default(cuid())
+  storeId      String
+  store        Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  kind         StoreDocKind
+  file         String
+  status       DocStatus    @default(pending)
+  rejectReason String?
+  /// For documents that expire: given by the partner, corrected by the admin who approves it.
+  expiresAt    DateTime?
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@unique([storeId, kind])
+}
+
+/// The history of a venue's application, shown to the partner and admins.
+model StoreLog {
+  id        String   @id @default(cuid())
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  /// partner | admin
+  actor     String
+  /// created | submitted | resubmitted | updated | approved | changes | rejected
+  action    String
+  /// What was updated (a section or a document kind), or the reason given.
+  detail    String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([storeId, createdAt])
+}
+
 model Store {
-  id               String         @id @default(cuid())
-  slug             String         @unique
+  id               String            @id @default(cuid())
+  slug             String            @unique
   partnerId        String
-  partner          Partner        @relation(fields: [partnerId], references: [id])
+  partner          Partner           @relation(fields: [partnerId], references: [id])
   cityId           String
-  city             City           @relation(fields: [cityId], references: [id])
+  city             City              @relation(fields: [cityId], references: [id])
   name             String
   cuisine          Json
   address          Json // localized street address
   lat              Float
   lng              Float
-  imageUrl         String         @default("")
-  rating           Float          @default(0)
-  ratingCount      Int            @default(0)
-  priceLevel       Int            @default(2)
-  minOrder         Int            @default(0)
-  freeDelivery     Boolean        @default(false)
-  discountPercent  Int            @default(0)
+  imageUrl         String            @default("")
+  rating           Float             @default(0)
+  ratingCount      Int               @default(0)
+  priceLevel       Int               @default(2)
+  minOrder         Int               @default(0)
+  freeDelivery     Boolean           @default(false)
+  discountPercent  Int               @default(0)
   promoText        Json?
-  halal            Boolean        @default(true)
+  halal            Boolean           @default(true)
   halalCertUntil   DateTime?
-  deliveryMode     DeliveryMode   @default(platform)
-  platformFallback Boolean        @default(true)
-  isOpen           Boolean        @default(true)
+  deliveryMode     DeliveryMode      @default(platform)
+  platformFallback Boolean           @default(true)
+  isOpen           Boolean           @default(true)
   hours            Json? // { mon: [["08:00","23:00"]], fri: [["08:00","12:30"],["13:30","23:00"]], ... }
-  createdAt        DateTime       @default(now())
+  /// The venue's own phone, for support and couriers.
+  phone            String            @default("")
+  /// Venues created by admins are approved at once; venues that sign up wait for an admin.
+  verification     StoreVerification @default(approved)
+  submittedAt      DateTime?
+  verifiedAt       DateTime?
+  /// Why the application was rejected.
+  verificationNote String            @default("")
+  /// Admins' checks of the application's sections: { info?: {status: "ok"|"bad", reason?}, legal?: ..., menu?: ... }.
+  review           Json?
+  createdAt        DateTime          @default(now())
   categories       MenuCategory[]
   items            MenuItem[]
   orders           Order[]
   staff            StoreStaff[]
   couriers         Courier[]
   favoritedBy      Favorite[]
+  documents        StoreDocument[]
+  log              StoreLog[]
 }
 
 model StoreStaff {

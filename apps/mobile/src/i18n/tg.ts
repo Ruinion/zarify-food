@@ -66,6 +66,7 @@ const tg: Dict = {
     codeTitle: "Рамзро ворид кунед", codeSent: "Рамз ба {{phone}} фиристода шуд", viaTelegram: "Рамз ба Telegram фиристода шуд", viaWhatsapp: "Рамз ба WhatsApp фиристода шуд", viaViber: "Рамз ба Viber фиристода шуд", viaSms: "Рамз тавассути SMS фиристода шуд", resend: "Рамзро боз фиристодан", resendIn: "Рамзро пас аз {{s}} сония боз фиристодан мумкин",
     nameTitle: "Шуморо чӣ тавр номем?", nameHint: "Номро курер мебинад", name: "Ном", continue: "Идома", devHint: "Реҷаи санҷишӣ: рамз 1234",
   },
+  venue: { entry: "Пайваст кардани муассиса", entrySub: "Тарабхона ё мағоза дар Zarify: ариза дар сомона" },
   apply: {
     entry: "Курер шудан", entrySub: "Фармоиш расонед ва даромад гиред",
     title: "Курери Zarify", lead: "Ҳар вақте ки қулай аст кор кунед: дар барнома ба хат бароед ва фармоишҳои наздикро гиред.",
@@ -104,6 +105,7 @@ const tg: Dict = {
     themes: { registan: "Регистон", emerald: "Зумуррад", garnet: "Ёқут" },
   },
   errors: {
+    application_locked: "Аризаро ҳозир тағйир додан мумкин нест", application_incomplete: "Аризаро пурра пур кунед", application_has_rejected: "Аввал бандҳои бо эзоҳро ислоҳ кунед", application_not_sent: "Ариза ҳанӯз ба санҷиш фиристода нашудааст", application_not_ready: "Аввал ҳамаи бандҳои аризаро санҷед", application_nothing_rejected: "Қайд кунед, ки чиро ислоҳ кардан лозим", document_expired: "Мӯҳлати эътибори ҳуҷҷат аллакай гузаштааст", store_not_verified: "Муассиса ҳанӯз аз санҷиш нагузаштааст", tax_id_invalid: "РМА аз 9 то 12 рақам дорад", bank_code_invalid: "Рамзи бонк аз 5 то 11 рақам дорад",
     courier_not_found: "Курер ёфт нашуд", amount_exceeds_balance: "Маблағ аз бақия зиёд аст", document_not_found: "Ҳуҷҷат ёфт нашуд", courier_documents_missing: "Ҳоло на ҳамаи ҳуҷҷатҳо тасдиқ шудаанд", point_invalid: "Координатаҳо нодурустанд",
     out_of_delivery_zone: "Ин суроға берун аз минтақаи расонидан аст — худ гирифтанро ё суроғаи дигарро интихоб кунед",
     generic: "Хатое рух дод. Бори дигар кӯшиш кунед.", network: "Бо сервер алоқа нест", otp_invalid: "Рамзи нодуруст", otp_expired: "Мӯҳлати рамз гузашт, рамзи нав дархост кунед",

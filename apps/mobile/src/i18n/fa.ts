@@ -66,6 +66,7 @@ const fa: Dict = {
     codeTitle: "کد را وارد کنید", codeSent: "کد به {{phone}} ارسال شد", viaTelegram: "کد به تلگرام فرستاده شد", viaWhatsapp: "کد به واتس‌اپ فرستاده شد", viaViber: "کد به وایبر فرستاده شد", viaSms: "کد با پیامک فرستاده شد", resend: "ارسال دوباره کد", resendIn: "ارسال دوباره تا {{s}} ثانیه دیگر",
     nameTitle: "شما را چه صدا کنیم؟", nameHint: "پیک نام شما را می‌بیند", name: "نام", continue: "ادامه", devHint: "حالت آزمایشی: کد 1234",
   },
+  venue: { entry: "افزودن مکان شما", entrySub: "رستوران یا فروشگاه در زریفای: درخواست در وب‌سایت" },
   apply: {
     entry: "پیک شوید", entrySub: "سفارش برسانید و درآمد داشته باشید",
     title: "پیک زریفای", lead: "هر وقت خواستید کار کنید: در برنامه آنلاین شوید و سفارش‌های نزدیک را بگیرید.",
@@ -104,6 +105,7 @@ const fa: Dict = {
     themes: { registan: "ریگستان", emerald: "زمرد", garnet: "انار" },
   },
   errors: {
+    application_locked: "اکنون نمی‌توان درخواست را تغییر داد", application_incomplete: "درخواست را کامل پر کنید", application_has_rejected: "اول موارد دارای ایراد را اصلاح کنید", application_not_sent: "درخواست هنوز برای بررسی ارسال نشده است", application_not_ready: "اول همه موارد درخواست را بررسی کنید", application_nothing_rejected: "مشخص کنید چه چیزی باید اصلاح شود", document_expired: "اعتبار مدرک تمام شده است", store_not_verified: "مکان هنوز بررسی نشده است", tax_id_invalid: "شماره مالیاتی ۹ تا ۱۲ رقم است", bank_code_invalid: "کد بانک ۵ تا ۱۱ رقم است",
     courier_not_found: "پیک پیدا نشد", amount_exceeds_balance: "مبلغ بیشتر از مانده است", document_not_found: "مدرک پیدا نشد", courier_documents_missing: "هنوز همه مدارک تأیید نشده‌اند", point_invalid: "مختصات نامعتبر است",
     out_of_delivery_zone: "این نشانی بیرون از محدودهٔ ارسال است؛ تحویل حضوری یا نشانی دیگری را انتخاب کنید",
     generic: "مشکلی پیش آمد. دوباره تلاش کنید.", network: "اتصال به سرور برقرار نیست", otp_invalid: "کد نادرست است", otp_expired: "کد منقضی شده، کد جدید بگیرید",

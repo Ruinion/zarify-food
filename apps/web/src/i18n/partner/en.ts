@@ -1,8 +1,8 @@
 import type { PartnerDict } from "../ru";
 
 const partner: PartnerDict = {
-  nav: { orders: "Orders", menu: "Menu", hours: "Opening hours", staff: "Staff", couriers: "Couriers", reports: "Reports and payouts" },
-  store: { choose: "Venue", open: "Open", closed: "Closed", closedHint: "Customers can't order", none: "You're not linked to any venue", noneHint: "Ask the owner to add you as staff." },
+  nav: { application: "Application", orders: "Orders", menu: "Menu", hours: "Opening hours", staff: "Staff", couriers: "Couriers", reports: "Reports and payouts" },
+  store: { notVerified: "Customers see the venue after the check", choose: "Venue", open: "Open", closed: "Closed", closedHint: "Customers can't order", none: "You're not linked to any venue", noneHint: "Ask the owner to add you as staff." },
   roles: { owner: "Owner", manager: "Manager", cashier: "Cashier" },
   readOnly: "Only the owner or a manager can make changes.",
   orders: {
@@ -45,5 +45,6 @@ const partner: PartnerDict = {
     topItems: "Best sellers", quantity: "Qty", balance: "Settlement with Zarify", owesYou: "Zarify owes you", youOwe: "You owe Zarify", settled: "Settled",
     ledger: "Entries", noLedger: "No entries", order: "Order", noData: "No orders in this period", revenueHint: "Revenue is the item total of delivered orders.",
   },
+  application: { title: "Application to join", ownerOnly: "Only the owner can change the application.", sentToast: "Application sent for checking", state: { draft: "Fill in the application", pending: "Being checked", changes: "A few things to fix", approved: "Your venue is approved", rejected: "Application declined" }, stateHint: { draft: "Send the application once every section is filled in. Customers can't see the venue yet.", pending: "A check usually takes 1–2 working days. You can keep adding to the menu.", changes: "Fix the items with notes and send the application again.", approved: "Customers can see the venue. Turn on orders when you are ready.", rejected: "If you disagree, write to Zarify support." }, fixN: "Items with notes: {{n}}", send: "Send for checking", resend: "Send again", fillIn: "Still to fill in: {{list}}", name: "Name", cuisine: "Cuisine", goods: "What you sell", address: "Address", point: "Point on the map", pointSet: "Point chosen. To change it, search for the address again", pointHint: "Find the address so couriers know where to go", pointSearch: "Street and number", notFound: "Nothing found; try a more exact address", phone: "Venue phone", phoneHint: "For couriers and support", cover: "Cover picture", coverHint: "Customers see it in the list of venues. JPEG, PNG or WebP up to 10 MB", halal: "Halal", photosHint: "Photos help us see that the venue is open. Customers don't see them.", docsHint: "Photograph or scan each whole document so the text is readable. Only Zarify staff see them.", dateFirst: "Give the expiry date first", legalNameHint: "As on the registration certificate", taxIdHint: "9 to 12 digits", bankCodeHint: "Not needed for an IBAN", accountHint: "Zarify pays your takings into this account", menuCount: "Items with a price: {{n}}, at least {{min}} needed", menuHint: "Add at least 3 items with a price and a photo. You can add more after approval.", openMenu: "Open the menu" },
 };
 export default partner;

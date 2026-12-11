@@ -2,8 +2,8 @@ import type { PartnerDict } from "../ru";
 
 // Draft translation: to be reviewed by a native speaker.
 const partner: PartnerDict = {
-  nav: { orders: "Siparişler", menu: "Menü", hours: "Çalışma saatleri", staff: "Çalışanlar", couriers: "Kuryeler", reports: "Raporlar ve ödemeler" },
-  store: { choose: "İşletme", open: "Açık", closed: "Kapalı", closedHint: "Müşteriler sipariş veremez", none: "Hiçbir işletmeye bağlı değilsiniz", noneHint: "Sahibinden sizi çalışan olarak eklemesini isteyin." },
+  nav: { application: "Başvuru", orders: "Siparişler", menu: "Menü", hours: "Çalışma saatleri", staff: "Çalışanlar", couriers: "Kuryeler", reports: "Raporlar ve ödemeler" },
+  store: { notVerified: "Müşteriler işletmeyi incelemeden sonra görür", choose: "İşletme", open: "Açık", closed: "Kapalı", closedHint: "Müşteriler sipariş veremez", none: "Hiçbir işletmeye bağlı değilsiniz", noneHint: "Sahibinden sizi çalışan olarak eklemesini isteyin." },
   roles: { owner: "Sahip", manager: "Müdür", cashier: "Kasiyer" },
   readOnly: "Değişiklikleri sahip veya müdür yapabilir.",
   orders: {
@@ -46,5 +46,6 @@ const partner: PartnerDict = {
     topItems: "Popüler", quantity: "Adet", balance: "Zarify ile hesap", owesYou: "Zarify'ın size borcu", youOwe: "Zarify'a borcunuz", settled: "Hesap kapandı",
     ledger: "Hareketler", noLedger: "Hareket yok", order: "Sipariş", noData: "Bu dönemde sipariş yok", revenueHint: "Ciro, teslim edilen siparişlerdeki yemeklerin toplamıdır.",
   },
+  application: { title: "Katılım başvurusu", ownerOnly: "Başvuruyu yalnızca işletme sahibi değiştirebilir.", sentToast: "Başvuru incelemeye gönderildi", state: { draft: "Başvuruyu doldurun", pending: "Başvuru inceleniyor", changes: "Birkaç şeyin düzeltilmesi gerekiyor", approved: "İşletmeniz onaylandı", rejected: "Başvuru reddedildi" }, stateHint: { draft: "Tüm bölümler dolunca başvuruyu gönderin. Müşteriler işletmeyi henüz görmüyor.", pending: "İnceleme genellikle 1–2 iş günü sürer. Bu arada menüye ekleme yapabilirsiniz.", changes: "Notlu maddeleri düzeltin ve başvuruyu yeniden gönderin.", approved: "Müşteriler işletmeyi görüyor. Hazır olduğunuzda sipariş almayı açın.", rejected: "Katılmıyorsanız Zarify desteğine yazın." }, fixN: "Notlu madde: {{n}}", send: "İncelemeye gönder", resend: "Yeniden gönder", fillIn: "Doldurulacak: {{list}}", name: "Ad", cuisine: "Mutfak", goods: "Ne satıyorsunuz", address: "Adres", point: "Haritadaki nokta", pointSet: "Nokta seçildi. Değiştirmek için adresi yeniden arayın", pointHint: "Kuryelerin nereye gideceğini bilmesi için adresi bulun", pointSearch: "Sokak ve bina no", notFound: "Bir şey bulunamadı, adresi netleştirin", phone: "İşletme telefonu", phoneHint: "Kuryeler ve destek için", cover: "Kapak fotoğrafı", coverHint: "Müşteriler bunu işletme listesinde görür. 10 MB'a kadar JPEG, PNG veya WebP", halal: "Helal", photosHint: "Fotoğraflar işletmenin çalıştığından emin olmamıza yardım eder. Müşteriler bunları görmez.", docsHint: "Metin okunabilsin diye her belgenin tamamını çekin veya tarayın. Bunları yalnızca Zarify çalışanları görür.", dateFirst: "Önce geçerlilik tarihini girin", legalNameHint: "Kayıt belgesindeki gibi", taxIdHint: "9–12 hane", bankCodeHint: "IBAN için gerekmez", accountHint: "Zarify kazancınızı bu hesaba aktarır", menuCount: "Fiyatlı ürün: {{n}}, en az {{min}} gerekli", menuHint: "Fiyatı ve fotoğrafı olan en az 3 ürün ekleyin. Onaydan sonra da menüye ekleme yapabilirsiniz.", openMenu: "Menüyü aç" },
 };
 export default partner;

@@ -6,6 +6,7 @@ import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, forbidden, notFound, parse } from "../common/http";
 import { clean, localized } from "../common/localized";
 import { PrismaService } from "../common/prisma.service";
+import { ApplicationService } from "./application.service";
 
 type StaffRole = "owner" | "manager" | "cashier";
 const phone = z.string().regex(/^\+\d{7,15}$/, "phone_invalid");
@@ -34,7 +35,10 @@ const itemFields = {
 @Controller("partner/stores/:storeId")
 @Auth("store_staff")
 export class PartnerManageController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly applications: ApplicationService,
+  ) {}
 
   /** The caller's role at the venue ("owner" for admins). */
   private async role(user: User, storeId: string): Promise<StaffRole> {
@@ -62,7 +66,7 @@ export class PartnerManageController {
     return {
       id: s.id, name: s.name, slug: s.slug, type: s.partner.type, commissionPercent: s.partner.commissionPercent,
       currency: s.city.currency, timezone: s.city.timezone, address: s.address, cuisine: s.cuisine, isOpen: s.isOpen,
-      deliveryMode: s.deliveryMode, minOrder: s.minOrder, hours: normalizeHours(s.hours), role,
+      deliveryMode: s.deliveryMode, minOrder: s.minOrder, hours: normalizeHours(s.hours), role, verification: s.verification,
     };
   }
 
@@ -122,12 +126,14 @@ export class PartnerManageController {
     );
     await this.assertCategory(storeId, b.categoryId);
     const last = await this.prisma.menuItem.aggregate({ where: { categoryId: b.categoryId }, _max: { sort: true } });
-    return this.prisma.menuItem.create({
+    const item = await this.prisma.menuItem.create({
       data: {
         ...b, storeId, sort: b.sort ?? (last._max.sort ?? -1) + 1, name: clean(b.name),
         description: b.description ? clean(b.description) : Prisma.DbNull, weightLabel: b.weightLabel ? clean(b.weightLabel) : Prisma.DbNull,
       },
     });
+    await this.applications.menuChanged(storeId);
+    return item;
   }
 
   /** Full item edit (owners and managers). The stop-list toggle for all staff stays at PATCH items/:id in StoreController. */
@@ -146,6 +152,7 @@ export class PartnerManageController {
       },
     });
     if (!count) throw notFound("item_not_found");
+    await this.applications.menuChanged(storeId);
     return this.prisma.menuItem.findUniqueOrThrow({ where: { id } });
   }
 
@@ -155,6 +162,7 @@ export class PartnerManageController {
     await this.require(user, storeId, "owner", "manager");
     const { count } = await this.prisma.menuItem.deleteMany({ where: { id, storeId } });
     if (!count) throw notFound("item_not_found");
+    await this.applications.menuChanged(storeId);
     return { ok: true };
   }
 

@@ -39,13 +39,14 @@ export class AdminController {
   async summary() {
     const dayStart = new Date();
     dayStart.setHours(0, 0, 0, 0);
-    const [today, active, onlineCouriers, pendingCouriers, openStores, stores, platformCash] = await Promise.all([
+    const [today, active, onlineCouriers, pendingCouriers, openStores, stores, applications, platformCash] = await Promise.all([
       this.prisma.order.groupBy({ by: ["currency", "status"], where: { createdAt: { gte: dayStart } }, _count: true, _sum: { total: true } }),
       this.prisma.order.groupBy({ by: ["status"], where: { status: { in: [...ACTIVE_STATUSES] as OrderStatus[] } }, _count: true }),
       this.prisma.courier.count({ where: { online: true, status: "active" } }),
       this.prisma.courier.count({ where: { status: "pending" } }),
-      this.prisma.store.count({ where: { isOpen: true } }),
-      this.prisma.store.count(),
+      this.prisma.store.count({ where: { isOpen: true, verification: "approved" } }),
+      this.prisma.store.count({ where: { verification: "approved" } }),
+      this.prisma.store.count({ where: { verification: "pending" } }),
       // Cash platform couriers hold for Zarify and have not handed in yet.
       this.prisma.ledgerEntry.groupBy({ by: ["currency"], where: { fromParty: "courier", toParty: "platform", reason: "cash_collected", handInId: null }, _sum: { amount: true } }),
     ]);
@@ -62,7 +63,7 @@ export class AdminController {
       today: byCurrency,
       active: Object.fromEntries(active.map((r) => [r.status, r._count])),
       couriers: { online: onlineCouriers, pending: pendingCouriers },
-      stores: { open: openStores, total: stores },
+      stores: { open: openStores, total: stores, applications },
       courierCash: Object.fromEntries(platformCash.map((r) => [r.currency, r._sum.amount ?? 0])),
     };
   }
@@ -257,6 +258,7 @@ export class AdminController {
   @Get("stores")
   async stores() {
     const list = await this.prisma.store.findMany({
+      where: { verification: "approved" },
       include: { partner: true, city: { select: { currency: true } }, _count: { select: { staff: true, couriers: true } } },
       orderBy: { name: "asc" },
     });

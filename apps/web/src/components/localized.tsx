@@ -42,7 +42,8 @@ export function LocalizedFields({ fields, values, onChange }: { fields: FieldDef
           dir: isRtl(lang) ? "rtl" : "ltr",
           value: v[lang],
           required: f.required && lang === "ru",
-          placeholder: lang !== "ru" && v.ru ? v.ru : undefined,
+          // The Russian text is a hint for an empty field only: it is never shown over a filled one.
+          placeholder: lang !== "ru" && v.ru && !v[lang] ? v.ru : undefined,
           onChange: (e: { target: { value: string } }) => onChange(f.key, { ...v, [lang]: e.target.value }),
         } as const;
         return (

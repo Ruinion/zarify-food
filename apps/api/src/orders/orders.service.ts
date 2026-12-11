@@ -90,7 +90,8 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
 
   async quote(user: User, input: OrderInput) {
     const store = await this.prisma.store.findUnique({ where: { id: input.storeId }, include: { city: true, partner: true } });
-    if (!store) throw notFound("store_not_found");
+    // A venue still being checked takes no orders (customers cannot see it either).
+    if (!store || store.verification !== "approved") throw notFound("store_not_found");
     if (!store.isOpen) throw bad("store_closed");
     // Opening hours in the venue's time zone; a scheduled order is checked at its delivery time.
     if (!isOpenNow(normalizeHours(store.hours), store.city.timezone, input.scheduledFor ?? new Date())) throw bad("store_closed", { reason: "hours" });

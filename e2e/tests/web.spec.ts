@@ -4,7 +4,7 @@ import type { Fixtures } from "../support/fixtures";
 import { phoneFor, type Screen, screenTests } from "../support/screens";
 import { dictText } from "../support/texts";
 
-type Role = "guest" | "admin" | "partner";
+type Role = "guest" | "admin" | "partner" | "venue";
 
 /** Every page of the web admin and venue panel (apps/web/src/app), with its forms. */
 const SCREENS: Screen<Role>[] = [
@@ -19,6 +19,18 @@ const SCREENS: Screen<Role>[] = [
       await page.getByRole("button", { name: t("login.getCode") }).click();
     },
   },
+  { name: "Join: the venue", role: "guest", path: () => "/join", shows: "join.form" },
+  {
+    name: "Join: phone",
+    role: "guest",
+    path: () => "/join",
+    shows: "join.phoneTitle",
+    act: async (page, t) => {
+      await page.getByLabel(t("join.name"), { exact: true }).fill("Bahor");
+      await page.getByLabel(t("join.owner"), { exact: true }).fill("Dilshod");
+      await page.getByRole("button", { name: t("join.next") }).click();
+    },
+  },
   { name: "Admin: summary", role: "admin", path: () => "/admin", shows: "nav.dashboard" },
   { name: "Admin: live map", role: "admin", path: () => "/admin/map", shows: "map.title" },
   { name: "Admin: orders", role: "admin", path: () => "/admin/orders", shows: "orders.title" },
@@ -26,6 +38,8 @@ const SCREENS: Screen<Role>[] = [
   { name: "Admin: couriers", role: "admin", path: () => "/admin/couriers", shows: "couriers.title" },
   { name: "Admin: courier applicant", role: "admin", path: (f) => `/admin/couriers/${f.applicantId}`, shows: "couriers.docs.validUntil" },
   { name: "Admin: courier pay", role: "admin", path: (f) => `/admin/couriers/${f.courierId}`, shows: "couriers.pay.hint" },
+  { name: "Admin: venue applications", role: "admin", path: () => "/admin/applications", shows: "applications.hint" },
+  { name: "Admin: venue application", role: "admin", path: (f) => `/admin/applications/${f.venueAppId}`, shows: "venue.legal.taxId" },
   { name: "Admin: venues", role: "admin", path: () => "/admin/stores", shows: "stores.title" },
   { name: "Admin: new venue", role: "admin", path: () => "/admin/stores", shows: "stores.create", act: async (page, t) => page.getByRole("button", { name: t("stores.add") }).click() },
   { name: "Admin: venue", role: "admin", path: (f) => `/admin/stores/${f.platanId}`, shows: "stores.profile" },
@@ -39,6 +53,7 @@ const SCREENS: Screen<Role>[] = [
   { name: "Admin: cities", role: "admin", path: () => "/admin/cities", shows: "cities.title" },
   { name: "Admin: delivery zones", role: "admin", path: () => "/admin/cities/samarkand/zones", shows: "zones.add" },
   { name: "Admin: courier bonuses", role: "admin", path: () => "/admin/cities/samarkand/bonuses", shows: "bonuses.addPeak" },
+  { name: "Venue: application", role: "venue", path: () => "/partner/application", shows: "partner.application.docsHint" },
   { name: "Venue: orders", role: "partner", path: () => "/partner", shows: "partner.nav.orders" },
   { name: "Venue: menu", role: "partner", path: () => "/partner/menu", shows: "partner.menu.addCategory" },
   { name: "Venue: opening hours", role: "partner", path: () => "/partner/hours", shows: "partner.hours.title" },

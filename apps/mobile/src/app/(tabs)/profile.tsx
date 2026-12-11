@@ -1,8 +1,9 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Linking, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LOCALE_NAMES } from "@zarify/shared";
+import { WEB_URL } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { SupportBadge } from "../../ui/chat";
 import { useAuth, useSettings } from "../../lib/state";
@@ -48,7 +49,8 @@ export default function Profile() {
         </Card>
         {!user || user.role === "customer" ? (
           <Card>
-            <Li icon="moped" title={t("apply.entry")} sub={t("apply.entrySub")} onPress={() => router.push(user ? "/courier-apply" : "/login")} last />
+            <Li icon="moped" title={t("apply.entry")} sub={t("apply.entrySub")} onPress={() => router.push(user ? "/courier-apply" : "/login")} />
+            <Li icon="storefront" title={t("venue.entry")} sub={t("venue.entrySub")} onPress={() => void Linking.openURL(`${WEB_URL}/join`)} last />
           </Card>
         ) : null}
         {user?.role === "courier" || user?.role === "store_staff" ? (

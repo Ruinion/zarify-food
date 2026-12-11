@@ -5,6 +5,8 @@ import { configureApi } from "@zarify/app-kit";
 export { api, ApiError, setApiToken, setOnUnauthorized } from "@zarify/app-kit";
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000/v1";
+/** The partner web, where venues sign up and fill in their application. */
+export const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "http://localhost:3001";
 configureApi(API_URL);
 
 // ---- API types (what the customer app uses) ----

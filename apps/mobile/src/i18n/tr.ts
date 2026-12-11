@@ -66,6 +66,7 @@ const tr: Dict = {
     codeTitle: "Kodu girin", codeSent: "{{phone}} numarasına kod gönderildi", viaTelegram: "Kod Telegram'a gönderildi", viaWhatsapp: "Kod WhatsApp'a gönderildi", viaViber: "Kod Viber'a gönderildi", viaSms: "Kod SMS ile gönderildi", resend: "Kodu tekrar gönder", resendIn: "{{s}} sn sonra kodu tekrar gönderebilirsiniz",
     nameTitle: "Size nasıl hitap edelim?", nameHint: "Adınızı kurye görecek", name: "Ad", continue: "Devam", devHint: "Test modu: kod 1234",
   },
+  venue: { entry: "İşletmenizi ekleyin", entrySub: "Zarify'da restoran veya mağaza: başvuru web sitesinde" },
   apply: {
     entry: "Kurye ol", entrySub: "Sipariş teslim edin, kazanın",
     title: "Zarify kuryesi", lead: "İstediğiniz zaman çalışın: uygulamada çevrimiçi olun ve yakındaki siparişleri alın.",
@@ -104,6 +105,7 @@ const tr: Dict = {
     themes: { registan: "Registan", emerald: "Zümrüt", garnet: "Lal" },
   },
   errors: {
+    application_locked: "Başvuru şu anda değiştirilemez", application_incomplete: "Başvuruyu eksiksiz doldurun", application_has_rejected: "Önce notlu maddeleri düzeltin", application_not_sent: "Başvuru henüz incelemeye gönderilmedi", application_not_ready: "Önce başvurunun tüm maddelerini kontrol edin", application_nothing_rejected: "Neyin düzeltilmesi gerektiğini işaretleyin", document_expired: "Belgenin süresi zaten dolmuş", store_not_verified: "İşletme henüz incelemeden geçmedi", tax_id_invalid: "Vergi numarası 9 ila 12 haneli olmalı", bank_code_invalid: "Banka kodu 5 ila 11 haneli olmalı",
     courier_not_found: "Kurye bulunamadı", amount_exceeds_balance: "Tutar bakiyeden fazla", document_not_found: "Belge bulunamadı", courier_documents_missing: "Henüz tüm belgeler onaylanmadı", point_invalid: "Geçersiz koordinatlar",
     out_of_delivery_zone: "Bu adres teslimat bölgesinin dışında; gel al'ı veya başka bir adresi seçin",
     generic: "Bir şeyler ters gitti. Tekrar deneyin.", network: "Sunucuyla bağlantı yok", otp_invalid: "Kod yanlış", otp_expired: "Kodun süresi doldu, yeni kod isteyin",

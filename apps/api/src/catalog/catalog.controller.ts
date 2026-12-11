@@ -56,6 +56,7 @@ export class CatalogController {
     const stores = await this.prisma.store.findMany({
       where: {
         cityId: city.id,
+        verification: "approved",
         partner: q.type ? { type: q.type } : undefined,
         items: q.tag ? { some: { tag: q.tag } } : undefined,
         freeDelivery: q.freeDelivery || undefined,
@@ -89,7 +90,7 @@ export class CatalogController {
   async store(@Param("idOrSlug") idOrSlug: string, @Query() query: unknown) {
     const at = parse(z.object({ lat: z.coerce.number().min(-90).max(90).optional(), lng: z.coerce.number().min(-180).max(180).optional() }), query);
     const store = await this.prisma.store.findFirst({
-      where: { OR: [{ id: idOrSlug }, { slug: idOrSlug }] },
+      where: { OR: [{ id: idOrSlug }, { slug: idOrSlug }], verification: "approved" },
       include: {
         city: true,
         partner: { select: { type: true } },
@@ -119,7 +120,7 @@ export class CatalogController {
   @Put("me/favorites/:storeId")
   @Auth()
   async addFavorite(@CurrentUser() user: User, @Param("storeId") storeId: string) {
-    if (!(await this.prisma.store.count({ where: { id: storeId } }))) throw notFound("store_not_found");
+    if (!(await this.prisma.store.count({ where: { id: storeId, verification: "approved" } }))) throw notFound("store_not_found");
     await this.prisma.favorite.upsert({ where: { userId_storeId: { userId: user.id, storeId } }, create: { userId: user.id, storeId }, update: {} });
     return { ok: true };
   }

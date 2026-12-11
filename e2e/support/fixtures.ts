@@ -5,7 +5,7 @@ import { join } from "node:path";
 export const FIXTURES = join(__dirname, "../.cache/fixtures.json");
 
 export interface Fixtures {
-  tokens: { admin: string; partner: string; courier: string; customer: string };
+  tokens: { admin: string; partner: string; courier: string; customer: string; venue: string };
   platanId: string;
   activeOrderId: string;
   deliveredOrderId: string;
@@ -13,6 +13,8 @@ export interface Fixtures {
   /** The demo Zarify courier, and a courier applicant waiting for review. */
   courierId: string;
   applicantId: string;
+  /** A venue that signed up by itself, its application sent and partly checked; `tokens.venue` is its owner. */
+  venueAppId: string;
   address: { street: string; lat: number; lng: number };
   /** The phone app's saved cart (zustand state). */
   cart: { storeId: string; storeName: string; items: object[] };

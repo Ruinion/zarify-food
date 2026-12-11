@@ -5,6 +5,7 @@ const tr: PartnerDict = {
   tabs: { orders: "Siparişler", menu: "Stok dışı", couriers: "Kuryeler", profile: "İşletme" },
   common: { call: "Ara", cancel: "İptal", retry: "Tekrar dene", items: "Ürün: {{n}}", minAgo: "{{n}} dk önce" },
   stores: { title: "İşletme seçin", none: "Hiçbir işletmeye bağlı değilsiniz", noneHint: "Sahibinden sizi çalışan olarak eklemesini isteyin." },
+  venue: { state: { draft: "Başvuruyu doldurun", pending: "Başvuru inceleniyor", changes: "Birkaç şeyin düzeltilmesi gerekiyor", rejected: "Başvuru reddedildi" }, hint: { draft: "Bilgiler, fotoğraflar, belgeler, banka bilgileri ve menü web sitesindeki iş ortağı panelinde doldurulur. Siparişler onaydan sonra burada görünür.", pending: "İnceleme genellikle 1–2 iş günü sürer. Size bildirim göndereceğiz.", changes: "Notları web sitesindeki iş ortağı panelinde görün ve başvuruyu yeniden gönderin.", rejected: "Nedeni web sitesindeki iş ortağı panelinde. Katılmıyorsanız desteğe yazın." }, open: "Başvuruyu web sitesinde aç" },
   orders: {
     open: "Açık", closed: "Kapalı", closedHint: "İşletme kapalı: müşteriler sipariş veremez",
     tabs: { new: "Yeni", work: "Hazırlanıyor", workShop: "Toplanıyor", ready: "Hazır", done: "Geçmiş" },

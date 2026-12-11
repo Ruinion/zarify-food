@@ -1,4 +1,4 @@
-import type { CurrencyCode, LocalizedText, MapClientConfig, MapProviderId, OrderStatus, Tariff, WeeklyHours } from "@zarify/shared";
+import type { CurrencyCode, Locale, LocalizedText, MapClientConfig, MapProviderId, OrderStatus, Tariff, WeeklyHours } from "@zarify/shared";
 
 export interface User {
   id: string;
@@ -13,7 +13,7 @@ export interface AdminSummary {
   today: Partial<Record<CurrencyCode, { orders: number; delivered: number; revenue: number }>>;
   active: Partial<Record<OrderStatus, number>>;
   couriers: { online: number; pending: number };
-  stores: { open: number; total: number };
+  stores: { open: number; total: number; applications: number };
   courierCash: Partial<Record<CurrencyCode, number>>;
 }
 
@@ -202,6 +202,7 @@ export interface PartnerStore {
   currency: CurrencyCode;
   isOpen: boolean;
   deliveryMode: "platform" | "own";
+  verification: VenueVerification;
 }
 
 export interface StoreProfile extends PartnerStore {
@@ -361,3 +362,62 @@ export interface CannedReply {
 
 /** A road route, [[lat, lng], ...], as the API stores it on an order. */
 export type RoutePoints = [number, number][];
+
+// ---------- venue applications ----------
+
+export type VenueVerification = "draft" | "pending" | "changes" | "approved" | "rejected";
+export type VenueFileKind = "registration" | "tax_certificate" | "owner_id" | "sanitary" | "halal" | "lease" | "photo_facade" | "photo_hall" | "photo_kitchen";
+export type VenueSectionName = "info" | "photos" | "docs" | "legal" | "menu";
+export type VenueReviewSectionName = "info" | "legal" | "menu";
+export interface VenueSectionReview {
+  status: "ok" | "bad";
+  reason?: string;
+}
+
+export interface VenueDocument {
+  kind: VenueFileKind;
+  status: "pending" | "approved" | "rejected";
+  rejectReason: string | null;
+  expiresAt: string | null;
+  reviewedAt: string | null;
+  updatedAt: string;
+  url: string;
+}
+
+export interface VenueApplication {
+  id: string;
+  type: "restaurant" | "shop";
+  city: { id: string; name: LocalizedText; lat: number; lng: number; currency: CurrencyCode };
+  verification: VenueVerification;
+  submittedAt: string | null;
+  verifiedAt: string | null;
+  verificationNote: string;
+  info: { name: string; cuisine: Partial<Record<Locale, string>>; address: Partial<Record<Locale, string>>; lat: number; lng: number; phone: string; imageUrl: string; halal: boolean };
+  legal: { legalForm: "" | "llc" | "sole"; legalName: string; taxId: string; bankName: string; bankCode: string; bankAccount: string };
+  review: Partial<Record<VenueReviewSectionName, VenueSectionReview>>;
+  owners: { id: string; name: string | null; phone: string }[];
+  documents: VenueDocument[];
+  required: VenueFileKind[];
+  menuItems: number;
+  menu: { id: string; name: LocalizedText; items: { id: string; name: LocalizedText; description: LocalizedText | null; price: number; unit: "pcs" | "kg"; imageUrl: string }[] }[];
+  sections: Record<VenueSectionName, { done: number; of: number }>;
+  complete: boolean;
+  rejected: string[];
+  unchecked: string[];
+  approvable: boolean;
+  log: { id: string; actor: "partner" | "admin"; action: string; detail: string; createdAt: string }[];
+}
+
+export interface VenueApplicationRow {
+  id: string;
+  name: string;
+  type: "restaurant" | "shop";
+  city: LocalizedText;
+  verification: VenueVerification;
+  submittedAt: string | null;
+  verifiedAt: string | null;
+  createdAt: string;
+  owner: { name: string | null; phone: string } | null;
+  unchecked: number;
+  rejected: number;
+}
