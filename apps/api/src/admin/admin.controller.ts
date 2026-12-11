@@ -11,6 +11,9 @@ import { localized } from "../common/localized";
 import { PushService } from "../push/push.service";
 import { AuditInterceptor } from "./audit.interceptor";
 import { RealtimeService } from "../realtime/realtime.service";
+import { DocumentsService } from "../courier/documents.service";
+import { PayoutsService } from "../courier/payouts.service";
+import { missingCourierDocs } from "@zarify/shared";
 
 const phone = z.string().regex(/^\+\d{7,15}$/, "phone_invalid");
 const ORDER_STATUSES = ["awaiting_payment", "placed", "cooking", "ready", "picked_up", "delivered", "failed_delivery", "rejected", "cancelled"] as const;
@@ -26,6 +29,8 @@ export class AdminController {
     private readonly orders: OrdersService,
     private readonly push: PushService,
     private readonly live: RealtimeService,
+    private readonly documents: DocumentsService,
+    private readonly payouts: PayoutsService,
   ) {}
 
   // ---------- dashboard ----------
@@ -136,17 +141,30 @@ export class AdminController {
   @Get("couriers")
   async couriers() {
     const list = await this.prisma.courier.findMany({
-      include: { user: { select: { name: true, phone: true, blocked: true } }, store: { select: { id: true, name: true } }, city: { select: { id: true, name: true, currency: true } } },
+      include: {
+        user: { select: { name: true, phone: true, blocked: true } },
+        store: { select: { id: true, name: true } },
+        city: { select: { id: true, name: true, currency: true } },
+        documents: { select: { kind: true, status: true, expiresAt: true } },
+      },
       orderBy: [{ status: "asc" }, { user: { name: "asc" } }],
     });
+    const owed = await this.payouts.balances(list.map((c) => c.userId));
+    const now = new Date();
     const [open, active] = await Promise.all([
       this.prisma.ledgerEntry.groupBy({ by: ["fromId", "currency"], where: { fromParty: "courier", reason: "cash_collected", handInId: null }, _sum: { amount: true } }),
       this.prisma.order.groupBy({ by: ["courierId"], where: { courierId: { not: null }, status: { in: ["placed", "cooking", "ready", "picked_up"] } }, _count: true }),
     ]);
-    return list.map((c) => ({
+    return list.map(({ documents, ...c }) => ({
       ...c,
       openCash: open.filter((r) => r.fromId === c.userId).map((r) => ({ currency: r.currency, amount: r._sum.amount ?? 0 })),
       activeOrders: active.find((r) => r.courierId === c.userId)?._count ?? 0,
+      // Zarify couriers: documents still to approve (missing, waiting, sent back or expired), and what Zarify owes them.
+      documents:
+        c.kind === "platform"
+          ? { missing: missingCourierDocs(c.vehicle, documents, now).length, pending: documents.filter((d) => d.status === "pending").length, expired: documents.filter((d) => d.status === "approved" && d.expiresAt && d.expiresAt <= now).length }
+          : null,
+      owed: Object.entries(owed.get(c.userId) ?? {}).filter(([, n]) => n).map(([currency, amount]) => ({ currency, amount })),
     }));
   }
 
@@ -197,6 +215,8 @@ export class AdminController {
     const before = await this.prisma.courier.findUnique({ where: { userId } });
     if (!before) throw notFound("courier_not_found");
     const kind = data.kind ?? before.kind;
+    // A Zarify courier starts work only once an admin has checked all their documents.
+    if (before.status === "pending" && data.status === "active" && kind === "platform") await this.documents.assertComplete(userId);
     if (data.cityId !== undefined || data.kind || data.storeId) data.cityId = await this.courierCity(kind, data.storeId ?? before.storeId, data.cityId === undefined ? before.cityId : data.cityId);
     const c = await this.prisma.courier.update({ where: { userId }, data: { ...data, online: data.status && data.status !== "active" ? false : undefined } });
     if (name) await this.prisma.user.update({ where: { id: userId }, data: { name } });
@@ -221,10 +241,14 @@ export class AdminController {
     return this.cash.openCash(courierId, "platform", null);
   }
 
-  /** Platform courier hands cash in at the hub. */
+  /**
+   * Platform courier hands cash in at the hub. With `payout`, they keep that much of it as their pay
+   * (it may not exceed what Zarify owes them): both are recorded together.
+   */
   @Post("couriers/:courierId/hand-in")
   handIn(@CurrentUser() user: User, @Param("courierId") courierId: string, @Body() body: unknown) {
-    const { amount } = parse(z.object({ amount: z.number().int().positive() }), body);
+    const { amount, payout } = parse(z.object({ amount: z.number().int().positive(), payout: z.number().int().positive().optional() }), body);
+    if (payout) return this.payouts.handInKeepingPay(user, courierId, amount, payout);
     return this.cash.handIn(user, courierId, "platform", null, amount);
   }
 

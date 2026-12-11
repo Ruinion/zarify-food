@@ -131,7 +131,7 @@ export function createYandexEngine(el: HTMLElement, ym: Ymaps3, opts: EngineOpti
         next.push(new YMapFeature({ geometry: { type: "Polygon", coordinates: [p.points.map(ll)] }, style: { fill: color, fillOpacity: p.muted ? 0.05 : 0.15, stroke: [{ color, width: 2, ...(p.muted ? { dash: [4, 6] } : {}) }] } }));
       }
       for (const l of lines) {
-        next.push(new YMapFeature({ geometry: { type: "LineString", coordinates: l.points.map(ll) }, style: { stroke: [{ color: l.color ?? "#0E7490", width: 3, opacity: 0.7, dash: [6, 6] }] } }));
+        next.push(new YMapFeature({ geometry: { type: "LineString", coordinates: l.points.map(ll) }, style: { stroke: [{ color: l.color ?? "#0E7490", ...(l.road ? { width: 4, opacity: 0.8 } : { width: 3, opacity: 0.7, dash: [6, 6] }) }] } }));
       }
       for (const m of markers) {
         const node = markerElement(m);

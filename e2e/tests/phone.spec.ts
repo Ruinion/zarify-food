@@ -58,6 +58,7 @@ const SCREENS: Screen<Role>[] = [
   { name: "Courier: cash", role: "courier", path: () => "/courier/cash", shows: "courier.cash.onHand" },
   { name: "Courier: earnings", role: "courier", path: () => "/courier/earnings", shows: "courier.earnings.deliveries" },
   { name: "Courier: profile", role: "courier", path: () => "/courier/profile", shows: "courier.profile.logout" },
+  { name: "Courier: documents", role: "courier", path: () => "/courier/documents", shows: "courier.docs.privacy" },
   { name: "Courier: order", role: "courier", path: (f) => `/courier/order/${f.activeOrderId}`, shows: "courier.order.stepCustomer" },
   { name: "Courier: chat with the customer", role: "courier", path: (f) => `/chat/${f.activeOrderId}`, shows: "chat.withCustomer" },
   { name: "Venue staff: orders", role: "partner", path: () => "/partner", shows: "partner.tabs.orders" },

@@ -1,4 +1,5 @@
 import { Controller, Get, Query } from "@nestjs/common";
+import { Auth } from "../auth/auth.guard";
 import type { MapProvider } from "@prisma/client";
 import { LOCALES } from "@zarify/shared";
 import { z } from "zod";
@@ -6,6 +7,17 @@ import { distanceKm } from "../common/geo";
 import { parse } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
 import { GeocoderService } from "./geocoder.service";
+import { profileFor, RouterService } from "./router.service";
+
+/** "lat,lng" */
+const point = z
+  .string()
+  .regex(/^-?\d{1,2}(\.\d+)?,-?\d{1,3}(\.\d+)?$/, "point_invalid")
+  .transform((s) => {
+    const [lat, lng] = s.split(",").map(Number) as [number, number];
+    return { lat, lng };
+  })
+  .refine((p) => Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180, "point_invalid");
 
 const lang = z.enum(LOCALES).default("ru");
 
@@ -15,7 +27,21 @@ export class GeoController {
   constructor(
     private readonly geo: GeocoderService,
     private readonly prisma: PrismaService,
+    private readonly router: RouterService,
   ) {}
+
+  /**
+   * The road from `from` to `to` for the way `vehicle` travels (couriers' maps: their way to the venue or to
+   * the customer). `road: false` when the router is off or not answering: the app draws a straight line.
+   */
+  @Get("route")
+  @Auth()
+  async route(@Query() q: unknown) {
+    const p = parse(z.object({ from: point, to: point, vehicle: z.enum(["foot", "bike", "scooter", "car"]).optional() }), q);
+    const r = await this.router.route([p.from, p.to], profileFor(p.vehicle));
+    if (r) return { road: true, ...r };
+    return { road: false, points: [[p.from.lat, p.from.lng], [p.to.lat, p.to.lng]], distanceKm: Math.round(distanceKm(p.from, p.to) * 100) / 100, minutes: null };
+  }
 
   /** The address at a point: `{street, label, lat, lng}` (street empty when nothing is there). */
   @Get("reverse")

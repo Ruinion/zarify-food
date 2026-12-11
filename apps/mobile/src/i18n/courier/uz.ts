@@ -44,9 +44,12 @@ const uz: CourierDict = {
     order: "Buyurtma №{{n}}",
   },
   earnings: {
+    bonus: "Ustama", owed: "Zarify sizga qarzdor", owedHint: "Hali to'lanmagan yetkazish haqi, ustamalar va karta orqali choychaqalar. Ofisda yoki o'tkazma orqali olish mumkin.", methods: { cash: "naqd", transfer: "o'tkazma", from_cash: "topshirilgan naqd puldan" },
     title: "Daromad", today: "Bugun", week: "7 kun", all: "Jami", deliveries: "Yetkazishlar", pay: "Yetkazish uchun", tip: "Choychaqa",
     empty: "Bajarilgan yetkazishlar shu yerda chiqadi", order: "№{{n}} · {{store}}",
   },
+  docs: { title: "Hujjatlar", hint: "Har bir hujjatni matni o'qiladigan va hech narsasi kesilmagan holda suratga oling. Administrator ularni odatda bir kun ichida tekshiradi.", waiting: "Hujjatlar tekshirilmoqda. Liniyaga chiqish mumkin bo'lganda xabar beramiz.", allApproved: "Barcha hujjatlar tasdiqlangan.", privacy: "Bu suratlarni faqat Zarify administratorlari ko'radi.", kinds: { id_card: "Pasport yoki ID-karta", selfie: "Selfi", driver_license: "Haydovchilik guvohnomasi", vehicle_registration: "Texpasport" }, how: { id_card: "Surat va ism yozilgan sahifa", selfie: "Yuzingiz, yaxshi yorug'likda, quyosh ko'zoynagisiz", driver_license: "Guvohnomaning old tomoni", vehicle_registration: "Transportni ro'yxatdan o'tkazish guvohnomasi" }, statuses: { missing: "Yuborilmagan", pending: "Tekshirilmoqda", approved: "Tasdiqlangan", rejected: "Qaytarilgan", expired: "Muddati o'tgan" }, until: "{{date}} gacha amal qiladi", reason: "Sabab: {{reason}}", take: "Suratga olish", retake: "Qayta suratga olish", choose: "Suratni tanlash", renew: "Hujjat muddati o'tdi. Yangi suratni profildagi \"Hujjatlar\" bo'limida yuboring.", pendingTodo: "Hujjatlaringiz suratlarini yuboring: ishni boshlashdan oldin ularni tekshiramiz.", pendingReview: "Hujjatlar tekshirilmoqda. Liniyaga chiqish mumkin bo'lganda xabar beramiz.", upload: "Hujjatlarni yuborish", open: "Hujjatlar", someRejected: "Ba'zilari qaytarildi: qayta suratga oling", someMissing: "Hammasi yuborilmagan" },
+  bonus: { peak: "Gavjum soatlar: har yetkazish uchun +{{amount}}", weather: "Yomon ob-havo: har yetkazish uchun +{{amount}}", until: "{{time}} gacha", hint: "Ustama u amalda bo'lganda olingan buyurtmalar uchun hisoblanadi.", onOffer: "ustama +{{amount}}" },
   profile: {
     orderFood: "O‘zingizga ovqat buyurtma qilish",
     kind: "Turi", kindPlatform: "Zarify kuryeri", kindStore: "“{{name}}” kuryeri", vehicle: "Transport",

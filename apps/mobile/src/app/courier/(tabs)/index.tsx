@@ -1,11 +1,11 @@
-import { pollMs } from "@zarify/shared";
+import { formatDate, pollMs } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiError, Btn, Card, Empty, Hint, Icon, type IconName, IconText, Loading, PatternBg, Row, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Platform, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { type CourierOrder, useCourierMe, useLocationState } from "../../../lib/courier";
+import { type CourierMe, type CourierOrder, useCourierMe, useLocationState } from "../../../lib/courier";
 import type { User } from "../../../lib/api";
 import { errorText, useT } from "../../../lib/i18n";
 import { useAuth } from "../../../lib/state";
@@ -14,7 +14,7 @@ export default function Work() {
   const th = useTheme();
   const money = useMoney();
   const num = useNum();
-  const { t, tr, start } = useT();
+  const { t, tr, start, locale } = useT();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const meQ = useCourierMe();
@@ -105,7 +105,25 @@ export default function Work() {
       {accept.error ? <Hint icon="warning-circle" tone="warn" style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (accept.error as ApiError).code)}</Hint> : null}
       {full ? <Hint icon="money" style={{ margin: 16, marginBottom: 0 }}>{t("courier.work.limitReached")}</Hint> : null}
 
-      {me.status !== "active" ? (
+      {me.status === "active" && me.documents?.missing.length ? (
+        // An approved courier whose licence (or another document) has expired: send a new one.
+        <Hint icon="identification-card" tone="warn" style={{ margin: 16, marginBottom: 0 }}>{t("courier.docs.renew")}</Hint>
+      ) : null}
+      {me.status === "active" && me.bonuses.length ? (
+        <Card style={{ marginTop: 14, backgroundColor: th.tint }}>
+          {me.bonuses.map((b) => (
+            <IconText key={b.id} icon={b.kind === "weather" ? "cloud-rain" : "lightning"} bold color={th.primary} style={{ marginVertical: 2 }}>
+              {t(`courier.bonus.${b.kind}`, { amount: money(b.amount, me.currency) })}
+              {b.until ? ` · ${t("courier.bonus.until", { time: formatDate(b.until, locale, { date: false }) })}` : ""}
+            </IconText>
+          ))}
+          <T muted size={12} style={{ marginTop: 4 }}>{t("courier.bonus.hint")}</T>
+        </Card>
+      ) : null}
+
+      {me.status === "pending" && me.documents ? (
+        <DocsChecklist docs={me.documents} />
+      ) : me.status !== "active" ? (
         <Empty
           icon="hourglass-medium"
           title={t("courier.work.pending")}
@@ -146,6 +164,7 @@ export default function Work() {
                 {o.distanceToStoreKm != null ? <Pill icon="moped" text={`${km(o.distanceToStoreKm)} ${t("courier.work.toStore")}`} /> : null}
                 <Pill icon="flag-checkered" text={km(o.distanceKm)} />
                 <Pill icon="receipt" text={t("courier.work.items", { n: num(o.items.length) })} />
+                {o.bonus ? <Pill icon="lightning" text={t("courier.bonus.onOffer", { amount: money(o.bonus, o.currency) })} /> : null}
                 {o.status === "ready" ? <Pill icon="check-circle" text={t("courier.order.ready")} /> : null}
               </Row>
               {o.address ? <IconText icon="map-pin" style={{ marginTop: 10 }}>{o.address.street}</IconText> : null}
@@ -180,6 +199,44 @@ export default function Work() {
         </>
       )}
     </ScrollView>
+  );
+}
+
+/** A Zarify courier waiting for approval: which documents are still needed, sent back or being checked. */
+function DocsChecklist({ docs }: { docs: NonNullable<CourierMe["documents"]> }) {
+  const th = useTheme();
+  const { t } = useT();
+  const qc = useQueryClient();
+  const withdraw = useMutation({
+    mutationFn: () => api<User>("/me/courier-application", { method: "DELETE" }),
+    onSuccess: (u) => {
+      useAuth.getState().setUser(u);
+      qc.removeQueries({ queryKey: ["courier"] });
+      router.replace("/");
+    },
+  });
+  const todo = docs.missing.filter((k) => !docs.pending.includes(k));
+  return (
+    <Card style={{ marginTop: 14 }}>
+      <IconText icon="hourglass-medium" bold size={17}>{t("courier.work.pending")}</IconText>
+      <T muted style={{ marginTop: 4 }}>{todo.length ? t("courier.docs.pendingTodo") : t("courier.docs.pendingReview")}</T>
+      <View style={{ marginTop: 10, gap: 6 }}>
+        {[...new Set([...docs.missing, ...docs.pending])].map((k) => {
+          const state = docs.rejected.includes(k) ? "rejected" : docs.pending.includes(k) ? "pending" : "missing";
+          return (
+            <IconText
+              key={k}
+              icon={state === "pending" ? "hourglass-medium" : state === "rejected" ? "warning-circle" : "camera"}
+              iconColor={state === "rejected" ? th.danger : state === "pending" ? th.primary : th.muted}
+            >
+              {t(`courier.docs.kinds.${k}`)} · {t(`courier.docs.statuses.${state}`)}
+            </IconText>
+          );
+        })}
+      </View>
+      <Btn icon="identification-card" title={todo.length ? t("courier.docs.upload") : t("courier.docs.open")} style={{ marginTop: 12 }} onPress={() => router.push("/courier/documents")} />
+      <Btn kind="secondary" title={t("apply.withdraw")} loading={withdraw.isPending} style={{ marginTop: 8 }} onPress={() => withdraw.mutate()} />
+    </Card>
   );
 }
 

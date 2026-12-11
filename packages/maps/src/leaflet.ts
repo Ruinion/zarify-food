@@ -76,7 +76,7 @@ export function createLeafletEngine(el: HTMLElement, cfg: MapClientConfig, opts:
         poly.addTo(layer);
       }
       for (const l of lines) {
-        L.polyline(l.points.map((x) => [x.lat, x.lng] as [number, number]), { color: l.color ?? "#0E7490", weight: 3, opacity: 0.7, dashArray: "6 6", interactive: false }).addTo(layer);
+        L.polyline(l.points.map((x) => [x.lat, x.lng] as [number, number]), { color: l.color ?? "#0E7490", weight: l.road ? 4 : 3, opacity: l.road ? 0.8 : 0.7, dashArray: l.road ? undefined : "6 6", interactive: false }).addTo(layer);
       }
       for (const mk of markers) {
         const icon = L.divIcon({ className: `zf-marker${mk.faded ? " faded" : ""}${mk.ring ? ` ring-${mk.ring}` : ""}`, html: "", iconSize: [32, 32], iconAnchor: [16, 16] });

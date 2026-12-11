@@ -104,6 +104,7 @@ const uz: Dict = {
     themes: { registan: "Registon", emerald: "Zumrad", garnet: "Anor" },
   },
   errors: {
+    courier_not_found: "Kuryer topilmadi", amount_exceeds_balance: "Summa qoldiqdan ko'p", document_not_found: "Hujjat topilmadi", courier_documents_missing: "Hali hamma hujjatlar tasdiqlanmagan", point_invalid: "Koordinatalar noto'g'ri",
     out_of_delivery_zone: "Bu manzil yetkazish hududidan tashqarida — olib ketishni yoki boshqa manzilni tanlang",
     generic: "Xatolik yuz berdi. Qayta urinib ko'ring.", network: "Server bilan aloqa yo'q", otp_invalid: "Noto'g'ri kod", otp_expired: "Kod eskirgan, yangisini so'rang",
     rate_limited: "So'rovlar juda ko'p. Bir necha daqiqadan keyin urinib ko'ring", otp_daily_limit: "Bugungi kodlar limiti tugadi. Ertaga urinib ko'ring", otp_unavailable: "Bu raqam bilan kirish hozircha mavjud emas", otp_blocked: "Bu raqamga kod yuborib bo'lmadi. Raqamni tekshiring yoki boshqasini kiriting", otp_provider_error: "Kod xizmati hozir ishlamayapti. Bir daqiqadan keyin urinib ko'ring", already_has_role: "Sizda Zarify'da boshqa rol bor", no_pending_application: "Ko'rib chiqilayotgan ariza yo'q", chat_closed: "Chat yopiq: kuryer yo'q yoki buyurtma yakunlangan", chat_not_found: "Chat topilmadi", otp_too_soon: "Qayta yuborishdan oldin bir daqiqa kuting", store_closed: "Joy hozir yopiq", item_unavailable: "Ba'zi mahsulotlar mavjud emas",

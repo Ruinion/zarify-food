@@ -2,6 +2,7 @@ import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from "@ne
 import type { Order } from "@prisma/client";
 import { distanceKm } from "../common/geo";
 import { PrismaService } from "../common/prisma.service";
+import { RedisService } from "../common/redis";
 import { PushService } from "../push/push.service";
 import { RealtimeService } from "../realtime/realtime.service";
 import { CashService } from "./cash.service";
@@ -13,24 +14,29 @@ const RETRY_SAME_COURIER_MS = 2 * 60_000;
 /** Positions older than this count as unknown (ranked after couriers with a fresh position). */
 const FRESH_LOCATION_MS = 10 * 60_000;
 const BUSY = ["placed", "cooking", "ready", "picked_up"] as const;
+const LOCK = "dispatch";
+/** A server that dies holding the dispatch lock lets it go after this long. */
+const LOCK_TTL_MS = 30_000;
 
 /**
  * Automatic dispatch for orders delivered by Zarify couriers: the order is offered to the nearest
  * free courier (online, not carrying an order, within their cash limit) for OFFER_SECONDS; if they
  * skip it or time runs out, it goes to the next one. A courier has at most one offer at a time.
  * Venues' own couriers are not dispatched: the venue assigns them.
+ * Offers are made under one lock shared by all API servers, so two servers never offer the same order
+ * twice or give one courier two offers.
  */
 @Injectable()
 export class DispatchService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger("Dispatch");
   private timer: NodeJS.Timeout | null = null;
-  private running = false;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly cash: CashService,
     private readonly live: RealtimeService,
     private readonly push: PushService,
+    private readonly redis: RedisService,
   ) {}
 
   onModuleInit() {
@@ -44,10 +50,12 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
     return o.fulfillment === "delivery" && o.deliveryMode === "platform" && !o.courierId && (o.status === "cooking" || o.status === "ready");
   }
 
-  /** Expire old offers and make sure every order waiting for a courier has a live offer. */
+  /** Expire old offers and make sure every order waiting for a courier has a live offer. Skipped while another tick runs. */
   async tick() {
-    if (this.running) return;
-    this.running = true;
+    await this.redis.withLock(LOCK, LOCK_TTL_MS, () => this.tickLocked());
+  }
+
+  private async tickLocked() {
     try {
       const expired = await this.prisma.courierOffer.findMany({ where: { status: "offered", expiresAt: { lte: new Date() } }, select: { id: true, courierId: true } });
       if (expired.length) {
@@ -60,16 +68,21 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
         orderBy: { createdAt: "asc" },
         take: 100,
       });
-      for (const o of waiting) await this.offer(o.id);
+      for (const o of waiting) await this.offerLocked(o.id);
     } catch (e) {
       this.log.error(e);
-    } finally {
-      this.running = false;
     }
   }
 
-  /** Offer this order to the best free courier, unless it already has a live offer or needs none. */
+  /**
+   * Offer this order to the best free courier, unless it already has a live offer or needs none.
+   * If dispatch stays busy for a few seconds, the next tick makes the offer instead.
+   */
   async offer(orderId: string) {
+    return (await this.redis.whenLocked(LOCK, LOCK_TTL_MS, 3000, () => this.offerLocked(orderId)))?.value ?? null;
+  }
+
+  private async offerLocked(orderId: string) {
     const o = await this.prisma.order.findUnique({ where: { id: orderId }, include: { store: { select: { lat: true, lng: true, name: true } } } });
     if (!o) return null;
     if (!this.needsCourier(o)) {

@@ -1,5 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { type Locale, LOCALES } from "@zarify/shared";
+import { type CurrencyCode, formatMoney, type Locale, LOCALES } from "@zarify/shared";
 import { PrismaService } from "../common/prisma.service";
 import { MESSAGES, type PushKind } from "./messages";
 
@@ -16,6 +16,14 @@ export interface PushMessage {
 }
 
 const EXPO_URL = "https://exp.host/--/api/v2/push/send";
+
+/** What a notification's text is filled with. */
+export interface PushVars {
+  n?: number;
+  store?: string;
+  text?: string;
+  amount?: { minor: number; currency: CurrencyCode };
+}
 
 /**
  * Notifications to phones through Expo's push service. Sending never fails the request that caused it.
@@ -37,19 +45,20 @@ export class PushService {
   }
 
   /** Tell `userIds` about order `n` of `store`. `path` is the app screen to open on tap. */
-  notify(userIds: (string | null | undefined)[], kind: PushKind, vars: { n?: number; store?: string; text?: string }, path: string) {
+  notify(userIds: (string | null | undefined)[], kind: PushKind, vars: PushVars, path: string) {
     const ids = [...new Set(userIds.filter((x): x is string => !!x))];
     if (!ids.length || process.env.PUSH === "off") return;
     void this.send(ids, kind, vars, path).catch((e) => this.log.warn(`push failed: ${(e as Error).message}`));
   }
 
-  private async send(userIds: string[], kind: PushKind, vars: { n?: number; store?: string; text?: string }, path: string) {
+  private async send(userIds: string[], kind: PushKind, vars: PushVars, path: string) {
     const tokens = await this.prisma.pushToken.findMany({ where: { userId: { in: userIds } }, include: { user: { select: { locale: true } } } });
     if (!tokens.length) return;
     const m = MESSAGES[kind];
     const messages: PushMessage[] = tokens.map((t) => {
       const locale = (LOCALES as readonly string[]).includes(t.user.locale) ? (t.user.locale as Locale) : "ru";
-      const fill = (s: string) => s.replaceAll("{{n}}", String(vars.n ?? "")).replaceAll("{{store}}", vars.store ?? "").replaceAll("{{text}}", vars.text ?? "");
+      const amount = vars.amount ? formatMoney(vars.amount.minor, vars.amount.currency, locale) : "";
+      const fill = (s: string) => s.replaceAll("{{n}}", String(vars.n ?? "")).replaceAll("{{store}}", vars.store ?? "").replaceAll("{{text}}", vars.text ?? "").replaceAll("{{amount}}", amount);
       return { to: t.token, title: fill(m.title[locale]), body: fill(m.body[locale]), data: { kind, path }, sound: "default", channelId: "orders", priority: "high" };
     });
     if (process.env.PUSH === "log") {

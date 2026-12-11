@@ -100,6 +100,9 @@ export default function CitiesPage() {
                       <Link className="btn btn-secondary" href={`/admin/cities/${c.id}/zones`}>
                         {t("zones.short")}
                       </Link>
+                      <Link className="btn btn-secondary" href={`/admin/cities/${c.id}/bonuses`}>
+                        {t("bonuses.short")}
+                      </Link>
                       <Button variant="secondary" onClick={() => setEditing(c)}>
                         {t("app.edit")}
                       </Button>

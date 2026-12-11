@@ -1,9 +1,9 @@
 import { formatDate } from "@zarify/shared";
 import { useQuery } from "@tanstack/react-query";
-import { api, Card, Empty, Loading, PatternBg, Row, T, useMoney, useNum } from "@zarify/app-kit";
+import { api, Card, Empty, IconText, Loading, PatternBg, Row, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { FlatList, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { type Earning, useCourierMe } from "../../../lib/courier";
+import { type Earning, type Payouts, useCourierMe } from "../../../lib/courier";
 import { useT } from "../../../lib/i18n";
 
 const DAY = 86_400_000;
@@ -13,8 +13,13 @@ export default function Earnings() {
   const num = useNum();
   const { t, start, locale } = useT();
   const insets = useSafeAreaInsets();
-  const currency = useCourierMe().data?.currency ?? "USD";
+  const th = useTheme();
+  const me = useCourierMe().data;
+  const currency = me?.currency ?? "USD";
   const q = useQuery({ queryKey: ["courier", "earnings"], queryFn: () => api<Earning[]>("/courier/earnings") });
+  // Zarify couriers: what Zarify owes them for deliveries, bonuses and card tips, and what it has paid out.
+  const pay = useQuery({ queryKey: ["courier", "payouts"], queryFn: () => api<Payouts>("/courier/payouts"), enabled: me?.kind === "platform" });
+  const owed = Object.entries(pay.data?.balance ?? {}).filter(([, v]) => v > 0) as [Earning["currency"], number][];
   if (q.isLoading) return <Loading />;
   const list = q.data ?? [];
   const startOfDay = new Date().setHours(0, 0, 0, 0);
@@ -34,7 +39,7 @@ export default function Earnings() {
       data={list}
       keyExtractor={(e) => e.id}
       refreshing={q.isRefetching}
-      onRefresh={() => void q.refetch()}
+      onRefresh={() => void Promise.all([q.refetch(), me?.kind === "platform" ? pay.refetch() : null])}
       contentContainerStyle={{ paddingBottom: 30 }}
       ListHeaderComponent={
         <>
@@ -52,6 +57,21 @@ export default function Earnings() {
               </View>
             ))}
           </Row>
+          {pay.data ? (
+            <Card style={{ marginTop: 12, marginBottom: 0 }}>
+              <Row style={{ justifyContent: "space-between" }}>
+                <IconText icon="wallet" bold>{t("courier.earnings.owed")}</IconText>
+                <T bold size={17} style={{ color: th.primary }}>{owed.length ? owed.map(([c, v]) => money(v, c)).join(" · ") : money(0, currency)}</T>
+              </Row>
+              <T muted size={12} style={{ marginTop: 4 }}>{t("courier.earnings.owedHint")}</T>
+              {pay.data.payouts.slice(0, 5).map((p) => (
+                <Row key={p.id} style={{ justifyContent: "space-between", marginTop: 8 }}>
+                  <T muted size={13}>{date(p.createdAt)} · {t(`courier.earnings.methods.${p.method}`)}</T>
+                  <T size={13}>{money(p.amount, p.currency)}</T>
+                </Row>
+              ))}
+            </Card>
+          ) : null}
           {!list.length ? <Empty icon="moped" title={t("courier.earnings.empty")} /> : null}
         </>
       }
@@ -64,6 +84,7 @@ export default function Earnings() {
             </View>
             <View style={{ alignItems: "flex-end" }}>
               <T bold>{money(e.total, e.currency)}</T>
+              {e.bonus ? <T muted size={12}>{t("courier.earnings.bonus")}: {money(e.bonus, e.currency)}</T> : null}
               {e.tip ? <T muted size={12}>{t("courier.earnings.tip")}: {money(e.tip, e.currency)}</T> : null}
             </View>
           </Row>

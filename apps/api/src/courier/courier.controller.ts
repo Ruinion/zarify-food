@@ -1,5 +1,8 @@
-import { Body, Controller, Get, HttpCode, Param, Post } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Param, Post, Req, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
 import type { Currency, User } from "@prisma/client";
+import type { Request } from "express";
+import { missingCourierDocs } from "@zarify/shared";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, forbidden, parse } from "../common/http";
@@ -9,6 +12,10 @@ import { OrdersService } from "../orders/orders.service";
 import { RealtimeService } from "../realtime/realtime.service";
 import { DispatchService } from "../orders/dispatch.service";
 import { distanceKm } from "../common/geo";
+import { MAX_UPLOAD_BYTES, publicBase } from "../files/files.service";
+import { BonusService } from "./bonus.service";
+import { DocumentsService, docKind } from "./documents.service";
+import { PayoutsService } from "./payouts.service";
 
 @Controller("courier")
 @Auth("courier")
@@ -19,6 +26,9 @@ export class CourierController {
     private readonly cash: CashService,
     private readonly live: RealtimeService,
     private readonly dispatch: DispatchService,
+    private readonly bonuses: BonusService,
+    private readonly documents: DocumentsService,
+    private readonly payouts: PayoutsService,
   ) {}
 
   private async me(user: User) {
@@ -50,16 +60,20 @@ export class CourierController {
   @Get("me")
   async profile(@CurrentUser() user: User) {
     await this.me(user);
-    const c = await this.prisma.courier.findUniqueOrThrow({ where: { userId: user.id }, include: { store: { include: { city: true } }, city: true } });
+    const c = await this.prisma.courier.findUniqueOrThrow({ where: { userId: user.id }, include: { store: { include: { city: true } }, city: true, documents: { select: { kind: true, status: true, expiresAt: true } } } });
     const active = await this.prisma.order.findFirst({
       where: { courierId: user.id, status: { in: ["placed", "cooking", "ready", "picked_up"] } },
       include: { store: true, items: true, customer: { select: { name: true, phone: true } } },
     });
     const { toParty, toId } = this.cashParty(c);
     const open = await this.cash.openCash(user.id, toParty, toId);
-    const { store, ...courier } = c;
+    const { store, documents, ...courier } = c;
     return {
       ...courier,
+      // What is left before an admin can approve them (Zarify couriers), and documents sent back.
+      documents: c.kind === "platform" ? { missing: missingCourierDocs(c.vehicle, documents), rejected: documents.filter((d) => d.status === "rejected").map((d) => d.kind), pending: documents.filter((d) => d.status === "pending").map((d) => d.kind) } : null,
+      // Peak-hour and bad-weather bonuses running now in their city.
+      bonuses: c.kind === "platform" ? await this.bonuses.live(c.cityId) : [],
       user: { name: user.name, phone: user.phone },
       storeName: store?.name ?? null,
       currency: await this.currency(c),
@@ -125,8 +139,44 @@ export class CourierController {
   }
 
   @Get("offers")
-  offers(@CurrentUser() user: User) {
-    return this.orders.offers(user);
+  async offers(@CurrentUser() user: User) {
+    const list = await this.orders.offers(user);
+    const c = await this.prisma.courier.findUnique({ where: { userId: user.id }, select: { kind: true } });
+    if (c?.kind !== "platform" || !list.length) return list;
+    // The bonus the courier gets if they take the order now.
+    const byCity = new Map<string, number>();
+    for (const o of list) if (!byCity.has(o.cityId)) byCity.set(o.cityId, await this.bonuses.bonusFor(o.cityId));
+    return list.map((o) => ({ ...o, bonus: byCity.get(o.cityId) ?? 0 }));
+  }
+
+  // ---------- documents ----------
+
+  /** Documents the courier must upload, and the state of each (with a 15-minute link to its photo). */
+  @Get("documents")
+  async documentList(@CurrentUser() user: User, @Req() req: Request) {
+    await this.me(user);
+    return this.documents.list(user.id, publicBase(req));
+  }
+
+  /** Upload a photo of a document (multipart field `file`); it replaces the last one and waits for review. */
+  @Post("documents/:kind")
+  @HttpCode(200)
+  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: 4 * MAX_UPLOAD_BYTES, files: 1 } }))
+  async uploadDocument(@CurrentUser() user: User, @Param("kind") kind: string, @UploadedFile() file: { buffer: Buffer } | undefined) {
+    await this.me(user);
+    const k = parse(docKind, kind);
+    if (!file) throw bad("file_required");
+    return this.documents.upload(user.id, k, file.buffer);
+  }
+
+  // ---------- money ----------
+
+  /** What Zarify owes the courier (pay, bonuses, card tips, less payouts), by currency, and their payouts. */
+  @Get("payouts")
+  async payoutList(@CurrentUser() user: User) {
+    await this.me(user);
+    const [balance, payouts] = await Promise.all([this.payouts.balance(user.id), this.payouts.list(user.id)]);
+    return { balance, payouts };
   }
 
   /** Skip an offer: it goes to the next courier at once. */
@@ -167,16 +217,16 @@ export class CourierController {
     return this.orders.courierFail(user, id, parse(z.object({ reason: z.string().min(1).max(200) }), body).reason);
   }
 
-  /** Earnings: pay fixed at delivery by the city's tariff (Zarify couriers) + tips, from delivered orders. */
+  /** Earnings: pay fixed at delivery by the city's tariff (Zarify couriers), bonuses and tips, from delivered orders. */
   @Get("earnings")
   async earnings(@CurrentUser() user: User) {
     await this.me(user);
     const delivered = await this.prisma.order.findMany({
       where: { courierId: user.id, status: "delivered" },
-      select: { id: true, number: true, tip: true, courierPay: true, distanceKm: true, currency: true, updatedAt: true, store: { select: { name: true } } },
+      select: { id: true, number: true, tip: true, courierPay: true, courierBonus: true, distanceKm: true, currency: true, updatedAt: true, store: { select: { name: true } } },
       orderBy: { updatedAt: "desc" },
       take: 200,
     });
-    return delivered.map(({ courierPay, ...o }) => ({ ...o, pay: courierPay, total: courierPay + o.tip }));
+    return delivered.map(({ courierPay, courierBonus, ...o }) => ({ ...o, pay: courierPay, bonus: courierBonus, total: courierPay + courierBonus + o.tip }));
   }
 }

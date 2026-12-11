@@ -22,7 +22,7 @@ describe("push notifications", () => {
 /** `METHOD /path` of every change an admin can make, as the audit log records it. */
 function adminChanges(): string[] {
   const out: string[] = [];
-  for (const file of ["apps/api/src/admin/admin.controller.ts", "apps/api/src/admin/admin-manage.controller.ts"]) {
+  for (const file of ["apps/api/src/admin/admin.controller.ts", "apps/api/src/admin/admin-manage.controller.ts", "apps/api/src/admin/admin-couriers.controller.ts"]) {
     const src = ts.createSourceFile(file, readFileSync(join(ROOT, file), "utf8"), ts.ScriptTarget.Latest, true);
     const arg = (d: ts.Decorator) => {
       const call = d.expression as ts.CallExpression;

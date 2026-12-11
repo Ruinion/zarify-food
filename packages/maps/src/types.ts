@@ -17,6 +17,8 @@ export interface MapLine {
   id: string;
   points: Pt[];
   color?: string;
+  /** A route along the roads: drawn solid. Otherwise the line is a dashed straight line ("as the crow flies"). */
+  road?: boolean;
 }
 export interface MapPolygon {
   id: string;

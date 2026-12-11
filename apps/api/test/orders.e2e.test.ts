@@ -110,6 +110,8 @@ describe("delivery order with a platform courier, cash", () => {
     const cash = created.body.total - 100;
     expect(ledger.map((e) => [e.fromParty, e.toParty, e.amount, e.reason])).toEqual([
       ["courier", "platform", cash, "cash_collected"],
+      // What Zarify owes its courier for the delivery.
+      ["platform", "courier", 150, "courier_pay"],
       ["platform", "store", 1300 - 195, "store_payout"],
     ]);
 
@@ -226,6 +228,13 @@ describe("admin", () => {
     const couriers = (await admin.get("/v1/admin/couriers").expect(200)).body;
     expect(couriers.find((c: { userId: string }) => c.userId === courier.user.id)).toMatchObject({ kind: "platform", activeOrders: 0 });
     const created = (await admin.post("/v1/admin/couriers", { phone: "+998907770001", name: "New", status: "pending" }).expect(201)).body;
+    // Not before an admin has checked their documents (here uploaded by the admin, as at the hub).
+    expect((await admin.patch(`/v1/admin/couriers/${created.userId}`, { status: "active" }).expect(400)).body).toMatchObject({ code: "courier_documents_missing", missing: ["id_card", "selfie"] });
+    const scan = await sharp({ create: { width: 8, height: 8, channels: 3, background: "#888" } }).jpeg().toBuffer();
+    for (const kind of ["id_card", "selfie"]) {
+      await request(app.getHttpServer()).post(`/v1/admin/couriers/${created.userId}/documents/${kind}`).set("Authorization", `Bearer ${admin.token}`).attach("file", scan, "scan.jpg").expect(200);
+      await admin.post(`/v1/admin/couriers/${created.userId}/documents/${kind}/review`, { status: "approved" }).expect(200);
+    }
     await admin.patch(`/v1/admin/couriers/${created.userId}`, { status: "active", cashLimit: 20000 }).expect(200);
     expect((await admin.post("/v1/admin/couriers", { phone: "123", name: "x" }).expect(400)).body.code).toBeTruthy();
     await admin.patch("/v1/admin/couriers/nobody", { status: "active" }).expect(404);
@@ -618,7 +627,11 @@ describe("courier sign-up", () => {
     await u.post("/v1/me/courier-application", { name: "Бобур", vehicle: "bike" }).expect(200);
 
     const list = (await admin.get("/v1/admin/couriers").expect(200)).body as { userId: string; status: string; vehicle: string }[];
-    expect(list.find((c) => c.userId === u.user.id)).toMatchObject({ status: "pending", vehicle: "bike" });
+    expect(list.find((c) => c.userId === u.user.id)).toMatchObject({ status: "pending", vehicle: "bike", documents: { missing: 2, pending: 0 } });
+    // A bike courier sends a photo of their ID and one of themselves with it; an admin checks both.
+    const photo = await sharp({ create: { width: 8, height: 8, channels: 3, background: "#888" } }).jpeg().toBuffer();
+    for (const kind of ["id_card", "selfie"]) await request(app.getHttpServer()).post(`/v1/courier/documents/${kind}`).set("Authorization", `Bearer ${u.token}`).attach("file", photo, "doc.jpg").expect(200);
+    for (const kind of ["id_card", "selfie"]) await admin.post(`/v1/admin/couriers/${u.user.id}/documents/${kind}/review`, { status: "approved" }).expect(200);
     push.outbox.length = 0;
     await admin.patch(`/v1/admin/couriers/${u.user.id}`, { status: "active" }).expect(200);
     await new Promise((r) => setTimeout(r, 100));

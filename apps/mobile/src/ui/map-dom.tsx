@@ -20,8 +20,10 @@ export type MapDomProps = {
   center: MapPoint;
   zoom?: number;
   markers?: MapMarker[];
-  /** A straight line through these points (e.g. venue → customer). */
+  /** A straight line through these points (e.g. venue → customer), drawn dashed. */
   line?: MapPoint[];
+  /** Routes along the roads, drawn solid (`dim` for a leg still to come). */
+  roads?: { id: string; points: MapPoint[]; dim?: boolean }[];
   /** Fit the view to the markers whenever their set changes. */
   fit?: boolean;
   /** A fixed pin in the middle: the user moves the map under it. */
@@ -32,8 +34,14 @@ export type MapDomProps = {
 };
 
 /** The map itself. On phones it runs in a web view; on the web, in the page itself. */
-export default function MapDom({ config, locale, labels, center, zoom = 16, markers, line, fit, picker, onCenter }: MapDomProps) {
-  const lines = useMemo(() => (line && line.length > 1 ? [{ id: "route", points: line }] : []), [line]);
+export default function MapDom({ config, locale, labels, center, zoom = 16, markers, line, roads, fit, picker, onCenter }: MapDomProps) {
+  const lines = useMemo(
+    () => [
+      ...(line && line.length > 1 ? [{ id: "route", points: line }] : []),
+      ...(roads ?? []).filter((r) => r.points.length > 1).map((r) => ({ id: r.id, points: r.points, road: true, color: r.dim ? "#64748B" : undefined })),
+    ],
+    [line, roads],
+  );
   return (
     <div dir="ltr" style={{ position: "relative", width: "100%", height: "100%" }}>
       <style>{CSS}</style>

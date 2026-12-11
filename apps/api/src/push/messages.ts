@@ -2,7 +2,7 @@ import type { Locale } from "@zarify/shared";
 
 /**
  * What a notification is about. Each kind has a title and body in every language, with `{{n}}` (order
- * number) and `{{store}}` (venue name) filled in.
+ * number), `{{store}}` (venue name) and `{{amount}}` (money, written the reader's way) filled in.
  */
 export type PushKind =
   | "store_new_order"
@@ -14,6 +14,9 @@ export type PushKind =
   | "order_delivered"
   | "order_cancelled"
   | "courier_approved"
+  | "courier_document_rejected"
+  | "courier_payout"
+  | "courier_weather_bonus"
   | "chat_from_courier"
   | "chat_from_customer"
   | "chat_from_support";
@@ -27,6 +30,18 @@ export const MESSAGES: Record<PushKind, { title: Text; body: Text }> = {
   courier_approved: {
     title: { ru: "Вы курьер Zarify!", en: "You're a Zarify courier!", uz: "Siz Zarify kuryerisiz!", fa: "شما پیک زریفای هستید!", tg: "Шумо курери Zarify ҳастед!", tr: "Artık Zarify kuryesisiniz!" },
     body: { ru: "Заявка одобрена. Выходите на линию, чтобы получать заказы", en: "Your application is approved. Go online to get orders", uz: "Ariza tasdiqlandi. Buyurtma olish uchun liniyaga chiqing", fa: "درخواست شما تأیید شد. برای گرفتن سفارش آنلاین شوید", tg: "Ариза тасдиқ шуд. Барои гирифтани фармоиш ба хат бароед", tr: "Başvurunuz onaylandı. Sipariş almak için çevrimiçi olun" },
+  },
+  courier_document_rejected: {
+    title: { ru: "Документ не принят", en: "Document not accepted", uz: "Hujjat qabul qilinmadi", fa: "مدرک پذیرفته نشد", tg: "Ҳуҷҷат қабул нашуд", tr: "Belge kabul edilmedi" },
+    body: { ru: "Причина — в приложении. Загрузите документ ещё раз", en: "Open the app to see why, and upload it again", uz: "Sababini ilovada ko'ring va hujjatni qaytadan yuklang", fa: "دلیل را در برنامه ببینید و مدرک را دوباره بارگذاری کنید", tg: "Сабабашро дар барнома бинед ва ҳуҷҷатро аз нав бор кунед", tr: "Nedenini uygulamada görün ve belgeyi yeniden yükleyin" },
+  },
+  courier_payout: {
+    title: { ru: "Выплата от Zarify", en: "Payout from Zarify", uz: "Zarify to'lovi", fa: "پرداخت از زریفای", tg: "Пардохт аз Zarify", tr: "Zarify ödemesi" },
+    body: { ru: "Вам выплачено {{amount}}", en: "You were paid {{amount}}", uz: "Sizga {{amount}} to'landi", fa: "{{amount}} به شما پرداخت شد", tg: "Ба шумо {{amount}} пардохт шуд", tr: "Size {{amount}} ödendi" },
+  },
+  courier_weather_bonus: {
+    title: { ru: "Бонус за непогоду", en: "Bad weather bonus", uz: "Yomon ob-havo bonusi", fa: "پاداش هوای بد", tg: "Мукофот барои ҳавои бад", tr: "Kötü hava primi" },
+    body: { ru: "+{{amount}} за каждую доставку. Выходите на линию", en: "+{{amount}} for every delivery. Go online", uz: "Har bir yetkazish uchun +{{amount}}. Liniyaga chiqing", fa: "+{{amount}} برای هر تحویل. آنلاین شوید", tg: "+{{amount}} барои ҳар як расонидан. Ба хат бароед", tr: "Her teslimat için +{{amount}}. Çevrimiçi olun" },
   },
   store_new_order: {
     title: { ru: "Новый заказ №{{n}}", en: "New order #{{n}}", uz: "Yangi buyurtma №{{n}}", fa: "سفارش جدید شماره {{n}}", tg: "Фармоиши нав №{{n}}", tr: "Yeni sipariş №{{n}}" },

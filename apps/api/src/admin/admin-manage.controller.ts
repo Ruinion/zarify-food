@@ -276,7 +276,7 @@ export class AdminManageController {
       this.prisma.order.findMany({
         where: { cityId: city.id, fulfillment: "delivery", status: { in: [...ACTIVE_STATUSES] } },
         orderBy: { createdAt: "asc" },
-        select: { id: true, number: true, status: true, address: true, storeId: true, courierId: true, createdAt: true },
+        select: { id: true, number: true, status: true, address: true, route: true, storeId: true, courierId: true, createdAt: true },
       }),
     ]);
     const busy = new Map(orders.filter((o) => o.courierId).map((o) => [o.courierId!, o.number]));

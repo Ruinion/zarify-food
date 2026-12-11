@@ -104,6 +104,7 @@ const tr: Dict = {
     themes: { registan: "Registan", emerald: "Zümrüt", garnet: "Lal" },
   },
   errors: {
+    courier_not_found: "Kurye bulunamadı", amount_exceeds_balance: "Tutar bakiyeden fazla", document_not_found: "Belge bulunamadı", courier_documents_missing: "Henüz tüm belgeler onaylanmadı", point_invalid: "Geçersiz koordinatlar",
     out_of_delivery_zone: "Bu adres teslimat bölgesinin dışında; gel al'ı veya başka bir adresi seçin",
     generic: "Bir şeyler ters gitti. Tekrar deneyin.", network: "Sunucuyla bağlantı yok", otp_invalid: "Kod yanlış", otp_expired: "Kodun süresi doldu, yeni kod isteyin",
     rate_limited: "Çok fazla istek. Birkaç dakika sonra deneyin", otp_daily_limit: "Bugünkü kod sınırı doldu. Yarın deneyin", otp_unavailable: "Bu numarayla giriş henüz kullanılamıyor", otp_blocked: "Bu numaraya kod gönderilemedi. Numarayı kontrol edin veya başka bir numara deneyin", otp_provider_error: "Kod hizmeti şu anda kullanılamıyor. Bir dakika sonra tekrar deneyin", already_has_role: "Zarify'da zaten başka bir rolünüz var", no_pending_application: "İncelemede başvuru yok", chat_closed: "Sohbet kapalı: siparişin kuryesi yok veya sipariş tamamlandı", chat_not_found: "Sohbet bulunamadı", otp_too_soon: "Tekrar göndermeden önce bir dakika bekleyin", store_closed: "İşletme şu an kapalı", item_unavailable: "Bazı ürünler stokta yok",

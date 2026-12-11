@@ -1,10 +1,11 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import type { CurrencyCode } from "@zarify/shared";
-import { Badge, Button, Dialog, Empty, ErrorBox, Field, Loading, MoneyInput } from "@/components/ui";
+import { Badge, Button, Dialog, Empty, ErrorBox, Field, Loading, MoneyInput, Switch } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useCities, useCouriers, useStores } from "@/lib/queries";
@@ -70,6 +71,7 @@ function Couriers() {
                 <th>{t("couriers.vehicle")}</th>
                 <th className="end">{t("couriers.activeOrders")}</th>
                 <th className="end">{t("couriers.cash")}</th>
+                <th className="end">{t("couriers.owed")}</th>
                 <th className="end">{t("couriers.cashLimit")}</th>
                 <th />
               </tr>
@@ -78,7 +80,7 @@ function Couriers() {
               {rows.map((c) => (
                 <tr key={c.userId}>
                   <td>
-                    {c.user.name}
+                    <Link href={`/admin/couriers/${c.userId}`}>{c.user.name || <span className="ltr">{c.user.phone}</span>}</Link>
                     <div className="small muted ltr">{c.user.phone}</div>
                   </td>
                   <td>
@@ -89,6 +91,7 @@ function Couriers() {
                     <div className="row gap-8 wrap">
                       <Badge tone={STATUS_TONE[c.status]}>{t(`couriers.statuses.${c.status}`)}</Badge>
                       {c.status === "active" && <Badge tone={c.online ? "info" : "neutral"}>{c.online ? t("couriers.online") : t("couriers.offline")}</Badge>}
+                      <DocBadges docs={c.documents} />
                     </div>
                   </td>
                   <td>{c.vehicle ? (VEHICLES.includes(c.vehicle) ? t(`couriers.vehicles.${c.vehicle}`) : c.vehicle) : <span className="muted">—</span>}</td>
@@ -96,14 +99,23 @@ function Couriers() {
                   <td className="end num">
                     {c.openCash.length ? c.openCash.map((x) => <div key={x.currency}>{money(x.amount, x.currency)}</div>) : <span className="muted">—</span>}
                   </td>
+                  <td className="end num">
+                    {c.owed.some((x) => x.amount > 0) ? c.owed.filter((x) => x.amount > 0).map((x) => <div key={x.currency}>{money(x.amount, x.currency)}</div>) : <span className="muted">—</span>}
+                  </td>
                   <td className="end num muted">{c.city ? money(c.cashLimit, c.city.currency) : num(c.cashLimit / 100)}</td>
                   <td className="end">
                     <div className="row gap-8" style={{ justifyContent: "flex-end" }}>
-                      {c.status === "pending" && (
-                        <Button busy={save.isPending && save.variables?.userId === c.userId} onClick={() => save.mutate({ userId: c.userId, body: { status: "active" }, done: t("couriers.approved") })}>
-                          {t("couriers.approve")}
-                        </Button>
-                      )}
+                      {c.status === "pending" &&
+                        (c.documents && c.documents.missing + c.documents.pending + c.documents.expired > 0 ? (
+                          // A Zarify courier is approved only once their documents are: review them first.
+                          <Link className="btn btn-secondary" href={`/admin/couriers/${c.userId}`}>
+                            {t("couriers.checkDocs")}
+                          </Link>
+                        ) : (
+                          <Button busy={save.isPending && save.variables?.userId === c.userId} onClick={() => save.mutate({ userId: c.userId, body: { status: "active" }, done: t("couriers.approved") })}>
+                            {t("couriers.approve")}
+                          </Button>
+                        ))}
                       {c.kind === "platform" && c.openCash.length > 0 && (
                         <Button variant="secondary" onClick={() => setHandIn(c)}>
                           {t("couriers.handIn")}
@@ -125,6 +137,19 @@ function Couriers() {
       {editing && <CourierDialog courier={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
       {handIn && <HandInDialog courier={handIn} onClose={() => setHandIn(null)} />}
     </div>
+  );
+}
+
+/** What is left to check in a Zarify courier's documents. */
+export function DocBadges({ docs }: { docs: AdminCourier["documents"] }) {
+  const { t, num } = useI18n();
+  if (!docs) return null;
+  return (
+    <>
+      {docs.pending > 0 && <Badge tone="warn">{t("couriers.docs.toReview", { n: num(docs.pending) })}</Badge>}
+      {docs.missing > 0 && <Badge tone="neutral">{t("couriers.docs.missingN", { n: num(docs.missing) })}</Badge>}
+      {docs.expired > 0 && <Badge tone="bad">{t("couriers.docs.expiredN", { n: num(docs.expired) })}</Badge>}
+    </>
   );
 }
 
@@ -266,8 +291,13 @@ function HandInDialog({ courier, onClose }: { courier: AdminCourier; onClose: ()
   });
   const currency = cash.data?.entries[0]?.currency;
   const amount = cash.data && currency ? money(cash.data.amount, currency) : "";
+  // Zarify may pay the courier's earnings out of this cash: they keep that part and hand in the rest.
+  const owed = courier.owed.find((x) => x.currency === currency)?.amount ?? 0;
+  const canPay = Math.min(owed, cash.data?.amount ?? 0);
+  const [keep, setKeep] = useState(false);
+  const payout = keep && canPay > 0 ? canPay : 0;
   const m = useMutation({
-    mutationFn: () => api(`/admin/couriers/${courier.userId}/hand-in`, { body: { amount: cash.data!.amount } }),
+    mutationFn: () => api(`/admin/couriers/${courier.userId}/hand-in`, { body: { amount: cash.data!.amount, ...(payout ? { payout } : {}) } }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin"] });
       toast(t("couriers.handInDone", { amount }));
@@ -290,7 +320,24 @@ function HandInDialog({ courier, onClose }: { courier: AdminCourier; onClose: ()
         </>
       }
     >
-      {cash.error ? <ErrorBox error={cash.error} /> : !cash.data ? <Loading /> : <p style={{ margin: 0 }}>{t("couriers.handInText", { n: cash.data.entries.length })}</p>}
+      {cash.error ? (
+        <ErrorBox error={cash.error} />
+      ) : !cash.data ? (
+        <Loading />
+      ) : (
+        <div className="stack" style={{ gap: 12 }}>
+          <p style={{ margin: 0 }}>{t("couriers.handInText", { n: cash.data.entries.length })}</p>
+          {canPay > 0 && currency && (
+            <>
+              <span className="row gap-8">
+                <Switch label={t("couriers.payFromCash", { amount: money(canPay, currency) })} checked={keep} onChange={setKeep} />
+                <span>{t("couriers.payFromCash", { amount: money(canPay, currency) })}</span>
+              </span>
+              {keep && <p className="muted small" style={{ margin: 0 }}>{t("couriers.handsInRest", { amount: money(cash.data.amount - canPay, currency) })}</p>}
+            </>
+          )}
+        </div>
+      )}
       {m.error && <p className="form-error">{error(m.error)}</p>}
     </Dialog>
   );

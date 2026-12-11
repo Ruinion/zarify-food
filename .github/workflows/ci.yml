@@ -15,8 +15,14 @@ jobs:
           POSTGRES_DB: zarify_test
         ports: ["5432:5432"]
         options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+      # Shared rate limits, live updates and locks between API servers (apps/api/test/multi-server.e2e.test.ts).
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       TEST_DATABASE_URL: postgresql://zarify:zarify@localhost:5432/zarify_test?schema=public
+      TEST_REDIS_URL: redis://localhost:6379/15
       DATABASE_URL: postgresql://zarify:zarify@localhost:5432/zarify_test?schema=public
     steps:
       - uses: actions/checkout@v4

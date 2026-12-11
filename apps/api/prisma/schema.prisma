@@ -102,6 +102,7 @@ model City {
   /// Who draws this city's maps and looks up its addresses.
   mapProvider MapProvider    @default(osm)
   couriers    Courier[]
+  bonuses     CourierBonus[]
 }
 
 model User {
@@ -253,24 +254,108 @@ model MenuItem {
 }
 
 model Courier {
-  userId     String         @id
-  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  kind       CourierKind    @default(platform)
+  userId     String            @id
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind       CourierKind       @default(platform)
   storeId    String? // set for store-employed couriers
-  store      Store?         @relation(fields: [storeId], references: [id])
+  store      Store?            @relation(fields: [storeId], references: [id])
   /// Where they work: offers come from this city, money is in its currency. Null: any city (older accounts).
   cityId     String?
-  city       City?          @relation(fields: [cityId], references: [id])
-  status     CourierStatus  @default(pending)
-  vehicle    String         @default("")
-  online     Boolean        @default(false)
+  city       City?             @relation(fields: [cityId], references: [id])
+  status     CourierStatus     @default(pending)
+  vehicle    String            @default("")
+  online     Boolean           @default(false)
   lat        Float?
   lng        Float?
   locationAt DateTime?
-  cashLimit  Int            @default(10000)
+  cashLimit  Int               @default(10000)
   orders     Order[]
   handIns    CashHandIn[]
   offers     CourierOffer[]
+  documents  CourierDocument[]
+  payouts    CourierPayout[]
+}
+
+enum CourierDocKind {
+  id_card // passport or national ID card
+  selfie // the courier's face next to the ID
+  driver_license
+  vehicle_registration
+}
+
+enum DocStatus {
+  pending
+  approved
+  rejected
+}
+
+/// A photo of a courier's document, checked by an admin. Only the courier and admins can open it.
+model CourierDocument {
+  id           String         @id @default(cuid())
+  courierId    String
+  courier      Courier        @relation(fields: [courierId], references: [userId], onDelete: Cascade)
+  kind         CourierDocKind
+  /// Storage key (private/<name>); opened only through signed links.
+  file         String
+  status       DocStatus      @default(pending)
+  rejectReason String?
+  /// For documents that expire (a driving licence): set by the admin who approves it.
+  expiresAt    DateTime?
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@unique([courierId, kind])
+}
+
+enum PayoutMethod {
+  cash // paid at the hub
+  transfer // to a bank card or account
+  from_cash // kept from the cash the courier handed in
+}
+
+/// Money Zarify paid a courier for deliveries, bonuses and card tips (what the ledger says Zarify owes them).
+model CourierPayout {
+  id        String       @id @default(cuid())
+  courierId String
+  courier   Courier      @relation(fields: [courierId], references: [userId], onDelete: Cascade)
+  currency  Currency
+  amount    Int
+  method    PayoutMethod
+  note      String       @default("")
+  /// from_cash: the hand-in it was kept from.
+  handInId  String?
+  paidById  String
+  createdAt DateTime     @default(now())
+
+  @@index([courierId, createdAt])
+}
+
+enum BonusKind {
+  peak // every week at set hours
+  weather // switched on by an admin while the weather is bad
+}
+
+/// Extra pay per delivery for Zarify couriers of a city. Fixed on an order when a courier takes it.
+model CourierBonus {
+  id        String    @id @default(cuid())
+  cityId    String
+  city      City      @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  kind      BonusKind
+  /// Per delivery, in the city's currency (minor units).
+  amount    Int
+  /// Peak: days of the week (0 = Sunday) and minutes after midnight in the city's time zone; toMin <= fromMin runs past midnight.
+  weekdays  Int[]
+  fromMin   Int       @default(0)
+  toMin     Int       @default(0)
+  /// Weather: from when, and until when (null: until switched off).
+  startsAt  DateTime?
+  endsAt    DateTime?
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+
+  @@index([cityId])
 }
 
 model Order {
@@ -305,6 +390,10 @@ model Order {
   total            Int
   distanceKm       Float           @default(0)
   courierPay       Int             @default(0) // fixed at delivery from the city tariff; 0 for venue couriers
+  /// Peak-hour and bad-weather bonus, fixed when a Zarify courier takes the order and paid on delivery.
+  courierBonus     Int             @default(0)
+  /// Road route from the venue to the address, [[lat, lng], ...], when the router answered at checkout.
+  route            Json?
   tariff           Json? // the delivery tariff the order was priced with (its zone's or its city's)
   zoneId           String? // the delivery zone of the address, if the city has zones
   courierId        String?

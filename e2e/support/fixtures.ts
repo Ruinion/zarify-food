@@ -10,6 +10,9 @@ export interface Fixtures {
   activeOrderId: string;
   deliveredOrderId: string;
   supportThreadId: string;
+  /** The demo Zarify courier, and a courier applicant waiting for review. */
+  courierId: string;
+  applicantId: string;
   address: { street: string; lat: number; lng: number };
   /** The phone app's saved cart (zustand state). */
   cart: { storeId: string; storeName: string; items: object[] };

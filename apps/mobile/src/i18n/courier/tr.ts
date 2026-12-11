@@ -44,9 +44,12 @@ const tr: CourierDict = {
     order: "Sipariş №{{n}}",
   },
   earnings: {
+    bonus: "Prim", owed: "Zarify'nin size borcu", owedHint: "Henüz ödenmemiş teslimat ücreti, primler ve kartla gelen bahşişler. Ofisten veya havaleyle alabilirsiniz.", methods: { cash: "nakit", transfer: "havale", from_cash: "teslim edilen nakitten" },
     title: "Kazanç", today: "Bugün", week: "7 gün", all: "Toplam", deliveries: "Teslimat", pay: "Teslimat ücreti", tip: "Bahşiş",
     empty: "Tamamlanan teslimatlar burada görünecek", order: "№{{n}} · {{store}}",
   },
+  docs: { title: "Belgeler", hint: "Her belgeyi metin okunacak ve hiçbir yeri kesilmeyecek şekilde fotoğraflayın. Yönetici bunları genellikle bir gün içinde kontrol eder.", waiting: "Belgeleriniz inceleniyor. Çevrimiçi olabileceğinizde size haber vereceğiz.", allApproved: "Tüm belgeler onaylandı.", privacy: "Bu fotoğrafları yalnızca Zarify yöneticileri görür.", kinds: { id_card: "Kimlik kartı veya pasaport", selfie: "Özçekim", driver_license: "Sürücü belgesi", vehicle_registration: "Araç ruhsatı" }, how: { id_card: "Fotoğraflı ve isimli sayfa", selfie: "Yüzünüz, iyi ışıkta, güneş gözlüğü olmadan", driver_license: "Belgenin ön yüzü", vehicle_registration: "Aracın tescil belgesi" }, statuses: { missing: "Gönderilmedi", pending: "İnceleniyor", approved: "Onaylandı", rejected: "Geri gönderildi", expired: "Süresi doldu" }, until: "{{date}} tarihine kadar geçerli", reason: "Neden: {{reason}}", take: "Fotoğraf çek", retake: "Yeniden çek", choose: "Fotoğraf seç", renew: "Bir belgenin süresi doldu. Yeni fotoğrafı profilinizdeki Belgeler bölümünden gönderin.", pendingTodo: "Belgelerinizin fotoğraflarını gönderin: işe başlamadan önce kontrol ediyoruz.", pendingReview: "Belgeleriniz inceleniyor. Çevrimiçi olabileceğinizde size haber vereceğiz.", upload: "Belgeleri gönder", open: "Belgeler", someRejected: "Bazıları geri gönderildi: yeniden çekin", someMissing: "Hepsi gönderilmedi" },
+  bonus: { peak: "Yoğun saatler: teslimat başına +{{amount}}", weather: "Kötü hava: teslimat başına +{{amount}}", until: "{{time}} saatine kadar", hint: "Prim, geçerli olduğu sürede aldığınız siparişler için geçerlidir.", onOffer: "prim +{{amount}}" },
   profile: {
     orderFood: "Kendime yemek sipariş et",
     kind: "Tür", kindPlatform: "Zarify kuryesi", kindStore: "«{{name}}» işletmesinin kuryesi", vehicle: "Araç",

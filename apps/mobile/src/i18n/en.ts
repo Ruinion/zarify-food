@@ -103,6 +103,7 @@ const en: Dict = {
     themes: { registan: "Registan", emerald: "Emerald", garnet: "Garnet" },
   },
   errors: {
+    courier_not_found: "Courier not found", amount_exceeds_balance: "The amount is more than the balance", document_not_found: "Document not found", courier_documents_missing: "Not all documents are approved yet", point_invalid: "Invalid coordinates",
     out_of_delivery_zone: "This address is outside the delivery area: choose pickup or another address",
     generic: "Something went wrong. Please try again.", network: "Can't reach the server", otp_invalid: "Wrong code", otp_expired: "The code has expired, request a new one",
     rate_limited: "Too many requests. Try again in a few minutes", otp_daily_limit: "Too many codes today. Try again tomorrow", otp_unavailable: "Sign-in with this number isn't available yet", otp_blocked: "We couldn't send a code to this number. Check it or try another one", otp_provider_error: "The code service is unavailable right now. Try again in a minute", already_has_role: "You already have another role in Zarify", no_pending_application: "No application is waiting for review", chat_closed: "The chat is closed: no courier yet or the order is finished", chat_not_found: "Chat not found", otp_too_soon: "Wait a minute before requesting again", store_closed: "The venue is closed now", item_unavailable: "Some items are out of stock",

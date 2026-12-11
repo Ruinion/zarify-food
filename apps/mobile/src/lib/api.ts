@@ -140,6 +140,8 @@ export interface Order {
   rating: { food: number } | null;
   /** For the customer: the courier's position only while the order is on its way and the fix is fresh. */
   courier?: { user: { name: string }; vehicle?: string; location?: { lat: number; lng: number; at: string } | null } | null;
+  /** The road from the venue to the address, [[lat, lng], ...], when the router found one. */
+  route?: [number, number][] | null;
 }
 
 export interface OrderInput {

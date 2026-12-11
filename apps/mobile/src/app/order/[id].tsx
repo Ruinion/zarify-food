@@ -88,6 +88,7 @@ export default function Track() {
                 { id: "home", lat: o.address.lat, lng: o.address.lng, icon: "house", label: o.address.street },
                 ...(o.courier?.location ? [{ id: "courier", lat: o.courier.location.lat, lng: o.courier.location.lng, icon: "moped" as const, label: o.courier.user.name }] : []),
               ]}
+              roads={o.route ? [{ id: "route", points: o.route.map(([lat, lng]) => ({ lat, lng })) }] : undefined}
             />
           </Card>
         ) : null}

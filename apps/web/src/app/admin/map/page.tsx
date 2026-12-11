@@ -5,9 +5,10 @@ import { DEFAULT_MAP_CONFIG, pollMs, type OrderStatus } from "@zarify/shared";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { CityMap, type MapMarker, type Pt } from "@/components/city-map";
+import { CityMap, type MapLine, type MapMarker, type Pt } from "@/components/city-map";
 import { Empty, ErrorBox, Loading, StatusBadge } from "@/components/ui";
 import { api } from "@/lib/api";
+import type { RoutePoints } from "@/lib/types";
 import { useI18n } from "@/lib/i18n";
 import { useCities } from "@/lib/queries";
 
@@ -15,7 +16,7 @@ interface LiveMap {
   city: { id: string; lat: number; lng: number };
   couriers: { userId: string; kind: "platform" | "store"; lat: number; lng: number; locationAt: string | null; user: { name: string; phone: string }; store: { name: string } | null; orderNumber: number | null }[];
   stores: { id: string; name: string; lat: number; lng: number; isOpen: boolean }[];
-  orders: { id: string; number: number; status: OrderStatus; storeId: string; courierId: string | null; createdAt: string; address: { street: string; lat: number; lng: number } | null }[];
+  orders: { id: string; number: number; status: OrderStatus; storeId: string; courierId: string | null; createdAt: string; address: { street: string; lat: number; lng: number } | null; route: RoutePoints | null }[];
 }
 
 const STALE_MS = 10 * 60_000;
@@ -58,9 +59,12 @@ export default function MapPage() {
         z: 200,
       })),
     ];
-    const lines = d.orders.flatMap((o) => {
+    const lines = d.orders.flatMap((o): MapLine[] => {
       const s = stores.get(o.storeId);
-      return s && o.address ? [{ id: o.id, points: [s, o.address], color: o.courierId ? "#0E7490" : "#DC2626" }] : [];
+      const color = o.courierId ? "#0E7490" : "#DC2626";
+      // The road route when the router found one, else a straight dashed line.
+      if (o.route && o.route.length > 1) return [{ id: o.id, points: o.route.map(([lat, lng]) => ({ lat, lng })), color, road: true }];
+      return s && o.address ? [{ id: o.id, points: [s, o.address], color }] : [];
     });
     return { markers, lines };
     // eslint-disable-next-line react-hooks/exhaustive-deps

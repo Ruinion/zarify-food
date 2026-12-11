@@ -36,7 +36,16 @@ export default function CourierProfile() {
         </View>
         <Card style={{ marginTop: 12 }}>
           <Li icon="identification-card" title={t("courier.profile.kind")} sub={me.storeName ? t("courier.profile.kindStore", { name: me.storeName }) : t("courier.profile.kindPlatform")} />
-          <Li icon="moped" title={t("courier.profile.vehicle")} sub={me.vehicle ? (["foot", "bike", "scooter", "car"].includes(me.vehicle) ? t(`courier.vehicles.${me.vehicle}`) : me.vehicle) : "—"} last />
+          <Li icon="moped" title={t("courier.profile.vehicle")} sub={me.vehicle ? (["foot", "bike", "scooter", "car"].includes(me.vehicle) ? t(`courier.vehicles.${me.vehicle}`) : me.vehicle) : "—"} last={!me.documents} />
+          {me.documents ? (
+            <Li
+              icon="identification-card"
+              title={t("courier.docs.title")}
+              sub={me.documents.rejected.length ? t("courier.docs.someRejected") : me.documents.missing.length ? t("courier.docs.someMissing") : t("courier.docs.allApproved")}
+              onPress={() => router.push("/courier/documents")}
+              last
+            />
+          ) : null}
         </Card>
         <Card>
           <Li icon="globe" title={t("courier.profile.language")} sub={LOCALE_NAMES[locale]} onPress={() => setSheet("lang")} />

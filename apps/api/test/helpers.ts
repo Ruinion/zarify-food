@@ -2,6 +2,7 @@ import type { INestApplication } from "@nestjs/common";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Prisma, PrismaClient } from "@prisma/client";
+import Redis from "ioredis";
 import request from "supertest";
 import { seed } from "../prisma/seed";
 import { createApp } from "../src/main";
@@ -17,6 +18,7 @@ export async function setupApp() {
   process.env.PUSH = "log"; // keep notifications in PushService.outbox
   process.env.UPLOAD_DIR = join(tmpdir(), "zarify-test-uploads");
   process.env.BACKGROUND_TICKS = "off"; // tests call dispatch and scheduled-order ticks themselves
+  process.env.ROUTING ??= "off"; // no road routes unless a test brings its own router
   const prisma = new PrismaClient({ datasourceUrl: TEST_DB });
   const tables = await prisma.$queryRaw<{ tablename: string }[]>`SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename <> '_prisma_migrations'`;
   await prisma.$executeRawUnsafe(`TRUNCATE ${tables.map((t) => `"${t.tablename}"`).join(", ")} RESTART IDENTITY CASCADE`);
@@ -55,4 +57,21 @@ export async function login(app: INestApplication, phone: string) {
     patch: (url: string, body: object = {}) => request(server).patch(url).set("Authorization", `Bearer ${token}`).send(body),
     delete: (url: string) => request(server).delete(url).set("Authorization", `Bearer ${token}`),
   };
+}
+
+export const TEST_REDIS = process.env.TEST_REDIS_URL ?? "redis://127.0.0.1:6379/15";
+
+/** Whether the test Redis answers. On CI it must: a missing Redis fails instead of skipping its tests. */
+export async function redisUp(): Promise<boolean> {
+  const r = new Redis(TEST_REDIS, { lazyConnect: true, maxRetriesPerRequest: 0, retryStrategy: () => null });
+  r.on("error", () => undefined); // answered below
+  try {
+    await r.connect();
+    return (await r.ping()) === "PONG";
+  } catch {
+    if (process.env.CI) throw new Error(`Redis is needed at ${TEST_REDIS} (TEST_REDIS_URL)`);
+    return false;
+  } finally {
+    r.disconnect();
+  }
 }

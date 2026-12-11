@@ -65,6 +65,72 @@ export interface AdminCourier {
   city: { id: string; name: LocalizedText; currency: CurrencyCode } | null;
   openCash: { currency: CurrencyCode; amount: number }[];
   activeOrders: number;
+  /** Zarify couriers: documents still to approve (missing, waiting for review, expired). Null for venue couriers. */
+  documents: { missing: number; pending: number; expired: number } | null;
+  /** What Zarify owes them now, by currency. */
+  owed: { currency: CurrencyCode; amount: number }[];
+}
+
+export type DocKind = "id_card" | "selfie" | "driver_license" | "vehicle_registration";
+export const DOC_KINDS: DocKind[] = ["id_card", "selfie", "driver_license", "vehicle_registration"];
+
+export interface CourierDocument {
+  kind: DocKind;
+  status: "pending" | "approved" | "rejected";
+  rejectReason: string | null;
+  expiresAt: string | null;
+  reviewedAt: string | null;
+  updatedAt: string;
+  /** The photo; the link works for 15 minutes. */
+  url: string;
+}
+
+export interface Payout {
+  id: string;
+  currency: CurrencyCode;
+  amount: number;
+  method: "cash" | "transfer" | "from_cash";
+  note: string;
+  createdAt: string;
+}
+
+/** One courier, as the admin's courier page shows them. */
+export interface CourierDetail {
+  userId: string;
+  kind: "platform" | "store";
+  status: "pending" | "active" | "blocked";
+  online: boolean;
+  vehicle: string;
+  cashLimit: number;
+  user: Person & { blocked: boolean; createdAt: string };
+  store: { id: string; name: string } | null;
+  city: { id: string; name: LocalizedText; currency: CurrencyCode } | null;
+  documents: { required: DocKind[]; missing: DocKind[]; documents: CourierDocument[] };
+  balance: Partial<Record<CurrencyCode, number>>;
+  payouts: Payout[];
+  openCash: { amount: number; currency: CurrencyCode | null };
+  deliveries: { id: string; number: number; currency: CurrencyCode; courierPay: number; courierBonus: number; tip: number; payment: "cash" | "card"; updatedAt: string; store: { name: string } }[];
+}
+
+/** Extra pay per delivery for Zarify couriers of a city. */
+export interface BonusRule {
+  id: string;
+  cityId: string;
+  kind: "peak" | "weather";
+  amount: number;
+  /** Peak: days (0 = Sunday) and hours, city time. */
+  weekdays: number[];
+  fromMin: number;
+  toMin: number;
+  from: string;
+  to: string;
+  /** Weather: from when until when (null: until switched off). */
+  startsAt: string | null;
+  endsAt: string | null;
+  active: boolean;
+  /** Running now. */
+  live: boolean;
+  createdAt: string;
 }
 
 export interface AdminStore {
@@ -292,3 +358,6 @@ export interface CannedReply {
   title: string;
   body: string;
 }
+
+/** A road route, [[lat, lng], ...], as the API stores it on an order. */
+export type RoutePoints = [number, number][];

@@ -5,12 +5,14 @@ import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, parse } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
 import { RealtimeService } from "../realtime/realtime.service";
+import { DocumentsService } from "./documents.service";
 
-export const VEHICLES = ["foot", "bike", "scooter", "car"] as const;
+import { VEHICLES } from "@zarify/shared";
 
 /**
  * Anyone signed in as a customer can apply to be a Zarify courier from the app. The application is a
- * pending courier account; an admin approves (active) or declines (blocked) it in the admin web.
+ * pending courier account; the applicant uploads their documents (see DocumentsService), and an admin
+ * checks them and approves (active) or declines (blocked) the courier in the admin web.
  */
 @Controller("me/courier-application")
 @Auth()
@@ -18,6 +20,7 @@ export class CourierApplyController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly live: RealtimeService,
+    private readonly documents: DocumentsService,
   ) {}
 
   @Get()
@@ -47,6 +50,7 @@ export class CourierApplyController {
     const c = await this.prisma.courier.findUnique({ where: { userId: user.id } });
     if (!c || c.status !== "pending") throw bad("no_pending_application");
     if (await this.prisma.order.count({ where: { courierId: user.id } })) throw bad("no_pending_application");
+    await this.documents.removeAll(user.id);
     const [, updated] = await this.prisma.$transaction([
       this.prisma.courier.delete({ where: { userId: user.id } }),
       this.prisma.user.update({ where: { id: user.id }, data: { role: "customer" } }),

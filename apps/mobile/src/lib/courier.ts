@@ -49,6 +49,21 @@ export interface CourierOrder {
   distanceToStoreKm?: number | null;
   /** Offers made to this courier alone (Zarify couriers): when the offer passes to the next courier. */
   offerExpiresAt?: string | null;
+  /** Offers to Zarify couriers: the peak-hour or bad-weather bonus they get if they take it now. */
+  bonus?: number;
+  /** The road from the venue to the customer, [[lat, lng], ...], when the router found one. */
+  route?: [number, number][] | null;
+}
+
+export type DocKind = "id_card" | "selfie" | "driver_license" | "vehicle_registration";
+
+/** A bonus running now in the courier's city: extra pay per delivery. */
+export interface LiveBonus {
+  id: string;
+  kind: "peak" | "weather";
+  amount: number;
+  /** When it stops (null: until switched off). */
+  until: string | null;
 }
 
 export interface CourierMe {
@@ -67,6 +82,31 @@ export interface CourierMe {
   activeOrder: CourierOrder | null;
   cashOnHand: number;
   cashToHandIn: number;
+  /** Zarify couriers: documents still needed before approval (missing or expired), sent back, and waiting for review. */
+  documents: { missing: DocKind[]; rejected: DocKind[]; pending: DocKind[] } | null;
+  bonuses: LiveBonus[];
+}
+
+export interface CourierDocument {
+  kind: DocKind;
+  status: "pending" | "approved" | "rejected";
+  rejectReason: string | null;
+  expiresAt: string | null;
+  updatedAt: string;
+  /** The photo; the link works for 15 minutes. */
+  url: string;
+}
+
+export interface CourierDocuments {
+  required: DocKind[];
+  missing: DocKind[];
+  documents: CourierDocument[];
+}
+
+export interface Payouts {
+  /** What Zarify owes now, by currency. */
+  balance: Partial<Record<CurrencyCode, number>>;
+  payouts: { id: string; currency: CurrencyCode; amount: number; method: "cash" | "transfer" | "from_cash"; note: string; createdAt: string }[];
 }
 
 export interface CashSummary {
@@ -85,6 +125,7 @@ export interface Earning {
   number: number;
   tip: number;
   pay: number;
+  bonus: number;
   total: number;
   currency: CurrencyCode;
   updatedAt: string;

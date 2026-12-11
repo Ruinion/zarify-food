@@ -1,5 +1,5 @@
 import { Injectable, type OnModuleDestroy, type OnModuleInit } from "@nestjs/common";
-import type { Order, OrderStatus, Prisma, Promo, User } from "@prisma/client";
+import { type Order, type OrderStatus, Prisma, type Promo, type User } from "@prisma/client";
 import {
   isOpenNow,
   normalizeHours,
@@ -20,6 +20,8 @@ import { distanceKm, etaMinutes, weekdayIn } from "../common/geo";
 import { bad, forbidden, notFound } from "../common/http";
 import { deliveryTariffAt } from "../common/zones";
 import { PrismaService } from "../common/prisma.service";
+import { BonusService } from "../courier/bonus.service";
+import { RouterService } from "../geo/router.service";
 import { PushService } from "../push/push.service";
 import { RealtimeService } from "../realtime/realtime.service";
 import { CashService } from "./cash.service";
@@ -73,6 +75,8 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     private readonly cash: CashService,
     private readonly dispatch: DispatchService,
     private readonly push: PushService,
+    private readonly bonuses: BonusService,
+    private readonly router: RouterService,
   ) {}
 
   onModuleInit() {
@@ -198,7 +202,24 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     this.live.orderChanged(order);
     // Scheduled orders reach the venue's "new" list (and alert staff) at their release time.
     if (!order.releaseAt) await this.notifyStaff(order, "store_new_order");
+    // The road route for the maps comes after: the order never waits for the router.
+    if (order.address) void this.attachRoute(order.id).catch(() => undefined);
     return order;
+  }
+
+  /**
+   * Store the road route from the venue to the address on a delivery order, for the customer's, courier's
+   * and admins' maps. Without it (router off or not answering) they draw a straight line.
+   */
+  async attachRoute(id: string): Promise<[number, number][] | null> {
+    const o = await this.prisma.order.findUnique({ where: { id }, select: { route: true, address: true, store: { select: { lat: true, lng: true } } } });
+    if (!o?.address || o.route) return (o?.route as [number, number][] | null) ?? null;
+    const to = o.address as { lat: number; lng: number };
+    const r = await this.router.route([o.store, to]);
+    if (!r) return null;
+    const { count } = await this.prisma.order.updateMany({ where: { id, route: { equals: Prisma.AnyNull } }, data: { route: r.points } });
+    if (count) this.live.orderChanged(await this.load(id));
+    return r.points;
   }
 
   // ---------- reading ----------
@@ -210,6 +231,8 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
   async getVisible(user: User, id: string) {
     const order = await this.prisma.order.findUnique({ where: { id }, include: { ...orderInclude, courier: { include: { user: { select: { name: true } } } } } });
     if (!order) throw notFound("order_not_found");
+    // An order placed while the router was down gets its road route once it answers again.
+    if (order.address && !order.route && TRACKED.concat("placed").includes(order.status)) order.route = await this.attachRoute(order.id);
     const allowed =
       user.role === "admin" ||
       order.customerId === user.id ||
@@ -272,7 +295,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       });
       if (!count) throw bad("order_changed_concurrently");
       await tx.orderEvent.create({ data: { orderId: order.id, from: order.status, to, actor: as, actorUserId: user.id } });
-      if (to === "delivered") await this.writeLedger(tx, order);
+      if (to === "delivered") await this.writeLedger(tx, order, pay ?? 0);
       return tx.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
     });
     this.live.orderChanged(updated);
@@ -297,7 +320,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  private async writeLedger(tx: Prisma.TransactionClient, order: Order) {
+  private async writeLedger(tx: Prisma.TransactionClient, order: Order, courierPay: number) {
     const partner = await tx.partner.findFirstOrThrow({ where: { stores: { some: { id: order.storeId } } } });
     const entries = settle({
       payment: order.payment, fulfillment: order.fulfillment, deliveryMode: order.deliveryMode,
@@ -305,11 +328,16 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       discount: order.discount, tip: order.tip, commissionPercent: partner.commissionPercent,
     });
     const idOf = (p: "courier" | "store" | "platform") => (p === "courier" ? order.courierId : p === "store" ? order.storeId : null);
+    // What Zarify owes its courier for this delivery (venue couriers are paid by their venue: courierPay is 0).
+    const owed = courierPay > 0 ? [{ amount: courierPay, reason: "courier_pay" }, { amount: order.courierBonus, reason: "courier_bonus" }].filter((e) => e.amount > 0) : [];
     await tx.ledgerEntry.createMany({
-      data: entries.map((e) => ({
-        orderId: order.id, currency: order.currency, fromParty: e.from, fromId: idOf(e.from),
-        toParty: e.to, toId: idOf(e.to), amount: e.amount, reason: e.reason,
-      })),
+      data: [
+        ...entries.map((e) => ({
+          orderId: order.id, currency: order.currency, fromParty: e.from, fromId: idOf(e.from),
+          toParty: e.to, toId: idOf(e.to), amount: e.amount, reason: e.reason,
+        })),
+        ...owed.map((e) => ({ orderId: order.id, currency: order.currency, fromParty: "platform" as const, fromId: null, toParty: "courier" as const, toId: order.courierId, amount: e.amount, reason: e.reason })),
+      ],
     });
   }
 
@@ -380,6 +408,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     const o = await this.load(id);
     if (o.fulfillment !== "delivery") throw bad("not_delivery_order");
     if (!["placed", "cooking", "ready"].includes(o.status)) throw bad("order_not_assignable");
+    let bonus = 0;
     if (courierId) {
       const c = await this.prisma.courier.findUnique({ where: { userId: courierId } });
       if (!c || c.status !== "active") throw bad("courier_not_active");
@@ -388,10 +417,12 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       const busy = await this.prisma.order.count({ where: { courierId, status: { in: COURIER_ACTIVE }, id: { not: o.id } } });
       if (busy) throw bad("courier_has_active_order");
       await this.assertCashCapacity(c.userId, c.cashLimit, o);
+      // Handing an order to the same courier again keeps the bonus they took it with.
+      bonus = courierId === o.courierId ? o.courierBonus : c.kind === "platform" ? await this.bonuses.bonusFor(o.cityId) : 0;
     }
     const { count } = await this.prisma.order.updateMany({
       where: { id: o.id, status: { in: ["placed", "cooking", "ready"] } },
-      data: { courierId, courierArrivedAt: null },
+      data: { courierId, courierBonus: bonus, courierArrivedAt: null },
     });
     if (!count) throw bad("order_not_assignable");
     await this.dispatch.offer(o.id);
@@ -426,9 +457,11 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     // Zarify couriers take orders offered to them by dispatch; venue couriers pick from their venue's list.
     const offer = o.deliveryMode === "platform" ? await this.dispatch.liveOffer(user.id, id) : null;
     if (o.deliveryMode === "platform" && !offer) throw bad("offer_expired");
+    // A Zarify courier's peak-hour and bad-weather bonus is fixed now: what they saw on the offer is what they get.
+    const bonus = c.kind === "platform" ? await this.bonuses.bonusFor(o.cityId) : 0;
     const { count } = await this.prisma.order.updateMany({
       where: { id, courierId: null, status: { in: ["cooking", "ready"] } },
-      data: { courierId: user.id },
+      data: { courierId: user.id, courierBonus: bonus },
     });
     if (!count) throw bad("order_already_taken");
     if (offer) await this.prisma.courierOffer.update({ where: { id: offer.id }, data: { status: "accepted" } });

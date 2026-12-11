@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { Order, Party, User } from "@prisma/client";
+import type { CashHandIn, Order, Party, Prisma, User } from "@prisma/client";
 import { courierCanTakeCashOrder } from "@zarify/shared";
 import { bad } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
@@ -49,8 +49,11 @@ export class CashService {
     return { entries, amount: entries.reduce((a, e) => a + e.amount, 0) };
   }
 
-  /** Record that the receiving side got `expectedAmount` in cash; it must match the open balance. */
-  async handIn(confirmedBy: User, courierId: string, toParty: Party, toId: string | null, expectedAmount: number) {
+  /**
+   * Record that the receiving side got `expectedAmount` in cash; it must match the open balance.
+   * `also` runs in the same transaction (e.g. a payout kept from this cash).
+   */
+  async handIn(confirmedBy: User, courierId: string, toParty: Party, toId: string | null, expectedAmount: number, also?: (tx: Prisma.TransactionClient, handIn: CashHandIn) => Promise<void>) {
     const handIn = await this.prisma.$transaction(async (tx) => {
       const entries = await tx.ledgerEntry.findMany({
         where: { fromParty: "courier", fromId: courierId, reason: "cash_collected", handInId: null, toParty, toId },
@@ -68,6 +71,7 @@ export class CashService {
         data: { handInId: handIn.id },
       });
       if (count !== entries.length) throw bad("cash_changed_concurrently");
+      await also?.(tx, handIn);
       return handIn;
     });
     this.live.publish([`courier:${courierId}`, toId && `store:${toId}`], { type: "changed", scope: "cash" });

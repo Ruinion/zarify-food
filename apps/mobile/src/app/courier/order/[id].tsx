@@ -1,5 +1,5 @@
 import { formatDate } from "@zarify/shared";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiError, Btn, Card, Empty, Hint, Icon, IconText, Li, Loading, PatternBg, Row, Sheet, SumRow, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
@@ -13,6 +13,8 @@ import { Map } from "../../../ui/map";
 
 type Step = "arrived" | "pickup" | "deliver" | "fail";
 const REASONS = ["noAnswer", "wrongAddress", "refused", "other"] as const;
+/** Ways of travelling the router knows; anything else an admin typed is routed as a car. */
+const VEHICLES = ["foot", "bike", "scooter", "car"];
 
 export default function CourierOrder() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -37,6 +39,16 @@ export default function CourierOrder() {
     },
   });
   const back = () => (router.canGoBack() ? router.back() : router.replace("/courier"));
+  // The road from where the courier is to where they go next: the venue, then the customer. The position is
+  // rounded to about 100 m, so the route is asked again only once they have moved that far.
+  const here = me.data?.lat != null && me.data.lng != null ? `${me.data.lat.toFixed(3)},${me.data.lng.toFixed(3)}` : null;
+  const target = o ? (o.status === "picked_up" ? o.address : o.store) : null;
+  const leg = useQuery({
+    queryKey: ["route", here, target?.lat, target?.lng, me.data?.vehicle],
+    queryFn: () => api<{ road: boolean; points: [number, number][] }>(`/geo/route?from=${here}&to=${target!.lat},${target!.lng}${VEHICLES.includes(me.data?.vehicle ?? "") ? `&vehicle=${me.data!.vehicle}` : ""}`),
+    enabled: !!here && !!target,
+    staleTime: 5 * 60_000,
+  });
 
   if (done) {
     return (
@@ -103,7 +115,12 @@ export default function CourierOrder() {
               ...(a ? [{ id: "home", lat: a.lat, lng: a.lng, icon: "house" as const, label: a.street }] : []),
               ...(me.data?.lat != null && me.data.lng != null ? [{ id: "me", lat: me.data.lat, lng: me.data.lng, icon: "moped" as const, label: t("courier.order.you") }] : []),
             ]}
-            line={a ? [{ lat: o.store.lat, lng: o.store.lng }, { lat: a.lat, lng: a.lng }] : undefined}
+            line={a && !o.route ? [{ lat: o.store.lat, lng: o.store.lng }, { lat: a.lat, lng: a.lng }] : undefined}
+            roads={[
+              ...(leg.data?.road ? [{ id: "leg", points: leg.data.points.map(([lat, lng]) => ({ lat, lng })) }] : []),
+              // Venue → customer: what comes next before pickup, the way to go after it (unless the leg above covers it).
+              ...(o.route && !(toCustomer && leg.data?.road) ? [{ id: "route", points: o.route.map(([lat, lng]) => ({ lat, lng })), dim: !toCustomer }] : []),
+            ]}
           />
         </Card>
 

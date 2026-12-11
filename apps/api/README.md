@@ -47,7 +47,10 @@ pnpm -F @zarify/api test
 | Customer orders | `POST orders/quote`, `POST orders`, `GET orders`, `GET orders/:id`, `POST orders/:id/cancel`, `POST orders/:id/rating` |
 | Partner | `GET partner/stores`, `GET partner/stores/:id/summary` (tab counters, today, rating, balance), `GET partner/stores/:id/menu`, `GET partner/stores/:id/orders?tab=new\|work\|ready\|done\|scheduled` (pre-orders not yet released), `POST partner/stores/:id/open`, `PATCH partner/stores/:id/items/:itemId` (stop-list), `POST partner/orders/:id/accept\|reject\|ready\|handover\|cancel\|assign`, `GET partner/stores/:id/couriers`, `POST partner/stores/:id/couriers/:courierId/hand-in`, `GET partner/stores/:id/balance` |
 | Partner web (owners/managers) | `GET partner/stores/:id/profile` (incl. your role), `PUT partner/stores/:id/hours`, `POST partner/stores/:id/categories`, `PATCH/DELETE partner/stores/:id/categories/:catId`, `POST partner/stores/:id/items`, `PUT/DELETE partner/stores/:id/items/:itemId`, `GET/POST partner/stores/:id/staff`, `PATCH/DELETE partner/stores/:id/staff/:userId` (owner only), `GET partner/stores/:id/report?from&to`, `GET partner/stores/:id/ledger`, `POST partner/stores/:id/uploads` (multipart `file`: JPEG/PNG/WebP up to 10 MB → `{url}`), `GET files/:name` |
-| Courier | `GET courier/me`, `POST courier/online`, `POST courier/location`, `GET courier/offers` (Zarify couriers: the one order offered to them, with `offerExpiresAt`; venue couriers: the venue's list), `POST courier/orders/:id/accept\|decline\|arrived\|pickup\|deliver\|fail`, `GET courier/cash`, `GET courier/earnings` |
+| Courier | `GET courier/me` (incl. `documents {missing, rejected, pending}` and live `bonuses` for Zarify couriers), `POST courier/online`, `POST courier/location`, `GET courier/offers` (Zarify couriers: the one order offered to them, with `offerExpiresAt` and the `bonus` it pays now; venue couriers: the venue's list), `POST courier/orders/:id/accept\|decline\|arrived\|pickup\|deliver\|fail`, `GET courier/cash`, `GET courier/earnings` (pay, bonus, tip per delivery), `GET courier/documents` (what the vehicle needs, what is missing, each photo with a 15-minute link), `POST courier/documents/:kind` (multipart `file`; `id_card`, `selfie`, `driver_license`, `vehicle_registration`), `GET courier/payouts` (`{balance, payouts}`) |
+| Couriers (admin) | `GET admin/couriers/:userId` (documents, balance, payouts, cash, last deliveries), `POST admin/couriers/:userId/documents/:kind` (upload for the courier), `POST admin/couriers/:userId/documents/:kind/review` (`{status: "approved", expiresAt?}` or `{status: "rejected", reason}`), `POST admin/couriers/:userId/payouts` (`{currency, amount, method: cash\|transfer, note}`; at most what is owed), `POST admin/couriers/:id/hand-in {amount, payout?}` (`payout`: earnings paid out of the cash handed in). A Zarify courier is approved only once every document their vehicle needs is approved and not expired (`courier_documents_missing`) |
+| Bonuses | `GET/POST admin/cities/:cityId/bonuses` (`{kind: "peak", amount, weekdays: [0-6], fromMin, toMin}`, every week in city time, past midnight when `toMin <= fromMin`; or `{kind: "weather", amount, hours \| null}`, from now, and the city's couriers get a push), `PATCH admin/bonuses/:id` (`amount`, `active`, hours, `end: true`), `DELETE admin/bonuses/:id`. Running bonuses add up; the sum is fixed on the order when a Zarify courier takes it and paid with the delivery |
+| Routes | `GET geo/route?from=lat,lng&to=lat,lng&vehicle` (signed in): `{road: true, points: [[lat, lng]…], distanceKm, minutes}` from OSRM, or `{road: false, points: [from, to]}` when there is no router or no road. Delivery orders keep their venue → address road in `route`, for every map |
 | Chat | `GET/POST orders/:id/chat` (customer and courier of the order; admins answer as support; writable while a courier is assigned and the order is in progress), `GET/POST me/support`, `POST chat/uploads` (a photo: multipart `file`, answers `{name, url}`; send `{body?, image: name}`), `GET me/chats/unread`, `GET admin/support`, `GET/POST admin/support/:threadId` (threads carry `assignee`; replying to an unassigned thread takes it), `PATCH admin/support/:threadId` (`{assigneeId}`: an admin's id or `null`), saved replies `GET/POST admin/support/replies` (`{title, body}`) and `DELETE admin/support/replies/:id` |
 | Delivery zones | `GET/POST admin/cities/:id/zones` (`{name, polygon: [{lat,lng}…] (3+), tariff: Tariff \| null, active, sort}`), `PATCH/DELETE admin/zones/:id`. A city with an active zone delivers only inside its zones: `orders/quote` and `orders` answer `out_of_delivery_zone` elsewhere; `stores?lat&lng` and `stores/:id?lat&lng` give `delivers` and the zone's tariff |
 | Admin | `GET admin/map?city` (live map: online couriers with position and current order number, venues, delivery orders in progress), `GET admin/summary`, `GET admin/orders?status\|active&storeId&q&page`, `GET admin/orders/:id`, `POST admin/orders/:id/cancel`, `POST admin/orders/:id/assign` (courier or `null`), `GET/POST admin/couriers`, `PATCH admin/couriers/:userId` (incl. `cityId`: where a Zarify courier works; venue couriers take their venue's city), `GET admin/couriers/:id/cash`, `POST admin/couriers/:id/hand-in`, `GET admin/stores`, `PATCH admin/stores/:id`, `GET/POST admin/stores/:id/staff`, `DELETE admin/stores/:id/staff/:userId`, `POST admin/stores/:id/settlements` (`to_store`/`from_store`), `GET admin/stores/:id/ledger`, `GET/POST admin/promos`, `PATCH admin/promos/:code`, `PATCH admin/users/:id` (role, blocked; not on yourself), `GET admin/users?q&role&blocked&page`, `GET/POST admin/cities` (`currency`: `RUB`, `USD`, `UZS`, `AFN`, `TJS`, `TRY`; fixed once the city has orders), `PATCH admin/cities/:id` (incl. `mapProvider` `osm`/`yandex`; `GET admin/map-providers` says which have their keys set; `tariff {baseDeliveryFee, includedKm, perKmFee, freeDeliveryFrom, serviceFee}` in the city's currency, minor units; `courierBasePay, courierPerKm` = a Zarify courier's pay, fixed on the order at delivery; `freeDeliveryFrom: 0` = never free by order size), `GET/POST admin/partners`, `PATCH admin/partners/:id`, `POST admin/stores` (new venue, closed; existing `partnerId` or new `partner`, optional `owner {phone, name}`), `PATCH admin/stores/:id/profile` (name, texts, location, photo, price level, discount, halal), `GET admin/audit?entityId&page` |
@@ -99,9 +102,24 @@ name "ZarifyFood" where SMS needs it (Uzbekistan on Ucell, Turkey, Afghanistan o
 with company documents); `PRELUDE_TEMPLATE_ID` picks a message template made in the dashboard (languages
 Prelude has no text for get English), `PRELUDE_CALLBACK_URL` would receive delivery webhooks (not handled yet).
 
+## Files
+
+Pictures (menu photos, venue covers, chat photos) are public at `GET files/:name`; `FILES_PUBLIC_URL` can
+point upload answers at a CDN in front of it. Courier documents are private: `GET files/private/:name?exp&sig`,
+a link signed with `FILES_SIGNING_SECRET` (default `JWT_SECRET`) that works 15 minutes, given only to the
+courier and admins. Files live on disk (`UPLOAD_DIR`) or, with `STORAGE=s3`, in an S3-compatible bucket
+(`S3_BUCKET`, `S3_PREFIX`, `S3_ENDPOINT`, `S3_REGION`, `S3_FORCE_PATH_STYLE`, keys) shared by every server.
+
+## More than one server
+
+Set `REDIS_URL` (and `STORAGE=s3`) on every server. Redis then holds the rate-limit counters (fixed windows),
+carries live updates so a client connected to any server hears about changes made on another, and holds the
+dispatch lock so one server at a time offers orders. If Redis is down, each server falls back to its own
+memory and keeps working. Still per server: the geocoder cache and Nominatim's one-request-a-second spacing.
+
 ## Rate limits
 
-Per client IP, in memory: `POST auth/otp/request` 5 per 15 minutes, `POST auth/otp/verify` 20 per 15 minutes,
+Per client IP, in Redis when `REDIS_URL` is set, else in memory: `POST auth/otp/request` 5 per 15 minutes, `POST auth/otp/verify` 20 per 15 minutes,
 everything else 600 per minute; over the limit the API answers 429 `{ code: "rate_limited", retryAfterSec }`.
 A phone number gets at most 10 codes a day (`otp_daily_limit`; not with the development code). Behind a proxy set `TRUST_PROXY` (number
 of hops) so the real client IP is used; `RATE_LIMITS=off` turns them off (tests).
@@ -122,5 +140,6 @@ request body. Reads and refused requests are not logged.
 
 ## Not done yet
 
-A sign-in code provider for Russia, PostGIS and OSRM road
-distance (straight-line distance for now), delivery zones (polygons), S3-compatible storage for uploads (now on local disk, `UPLOAD_DIR`), courier documents. Uploaded files are public to anyone who has their (random, 128-bit) name; chat photos would need signed links to be private.
+A sign-in code provider for Russia; road distance in delivery prices (routes are drawn on the maps, but prices
+use straight-line distance). Public pictures, chat photos included, are open to anyone who has their (random,
+128-bit) name; only courier documents use signed links.

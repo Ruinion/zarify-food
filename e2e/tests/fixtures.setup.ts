@@ -63,6 +63,16 @@ async function login(phone: string): Promise<string> {
   return (sessions[phone] = (await call<{ token: string }>("/auth/otp/verify", undefined, { phone, code: "1234" })).token);
 }
 
+/** A small PNG (a 4×4 grey square), standing in for a photo of a document. */
+const PHOTO = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAAAAACMmsGiAAAADklEQVR4nGNoAAIGVAIAUBQIAXAlrj8AAAAASUVORK5CYII=", "base64");
+
+async function upload(path: string, token: string) {
+  const form = new FormData();
+  form.append("file", new Blob([PHOTO], { type: "image/png" }), "photo.png");
+  const res = await fetch(API + path, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form });
+  if (!res.ok) throw new Error(`POST ${path}: ${res.status} ${await res.text()}`);
+}
+
 type Item = { id: string; name: Record<string, string>; price: number; unit: "pcs" | "kg"; emoji: string; imageUrl: string; weightLabel: unknown; available: boolean };
 type Store = { id: string; name: string; lat: number; lng: number; categories: { items: Item[] }[] };
 
@@ -130,6 +140,14 @@ setup("demo data for every screen", async () => {
   await call(`/admin/support/${thread.id}`, t.admin, { body: "👌" });
   if (!(await call<{ status?: string } | null>("/me/courier-application", t.applicant))?.status)
     await call("/me/courier-application", t.applicant, { name: NAMES.applicant, vehicle: "bike" });
+  // The applicant has photographed their ID (waiting for review) but not yet taken the selfie.
+  await upload("/courier/documents/id_card", t.applicant);
+  const applicantId = (await call<{ id: string }>("/me", t.applicant)).id;
+
+  // Courier bonuses in Samarkand: lunchtime peak hours on weekdays, and bad weather today.
+  const bonuses = await call<{ bonuses: { kind: string; live: boolean }[] }>("/admin/cities/samarkand/bonuses", t.admin);
+  if (!bonuses.bonuses.some((b) => b.kind === "peak")) await call("/admin/cities/samarkand/bonuses", t.admin, { kind: "peak", amount: 300000, weekdays: [1, 2, 3, 4, 5], fromMin: 660, toMin: 840 });
+  if (!bonuses.bonuses.some((b) => b.kind === "weather" && b.live)) await call("/admin/cities/samarkand/bonuses", t.admin, { kind: "weather", amount: 500000, hours: 24 });
 
   const people = (await call<{ rows: { name: string | null }[] }>("/admin/users", t.admin)).rows.map((u) => u.name ?? "").filter(Boolean);
   const fixtures: Fixtures = {
@@ -138,6 +156,8 @@ setup("demo data for every screen", async () => {
     activeOrderId: active.id,
     deliveredOrderId: delivered.id,
     supportThreadId: thread.id,
+    courierId: before.userId,
+    applicantId,
     address: ADDRESS,
     cart: { storeId: platan.id, storeName: platan.name, items: items(platan).slice(0, 2).map((i) => ({ menuItemId: i.id, quantity: 1, unit: i.unit, price: i.price, name: i.name, emoji: i.emoji, imageUrl: i.imageUrl, weightLabel: i.weightLabel })) },
     people: [...new Set([...people, ...Object.values(NAMES)])],

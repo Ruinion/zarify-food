@@ -16,6 +16,11 @@ Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
 - Catalog: cities, venues with ETA and delivery fee, menus, promo codes, saved addresses; search in any of the 6 languages.
 - Orders: quote and create (cash; card returns "not available yet"), full status flow for delivery and pickup, cancel rules, rating.
 - Couriers: online/offline, location (in the background on phones with "always" access, until they go offline), offers, accept, arrived, picked up, delivered, failed; cash limit; cash summary; earnings.
+- Courier documents: Zarify couriers photograph the documents their vehicle needs (ID and a selfie; licence for scooters; licence and registration for cars) in the app; admins approve them (with an expiry date) or send them back with a reason (the courier gets a push). A courier is approved only once all are approved and valid. The photos are private: signed links that work 15 minutes, for the courier and admins only.
+- Courier pay: what Zarify owes each courier (delivery pay, bonuses and card tips in the ledger, less payouts), payouts in cash at the hub or by transfer, or kept from the cash they hand in; the courier sees the balance and payouts and gets a push.
+- Courier bonuses per city: peak hours every week (days and hours in city time) and bad weather (switched on for some hours or until switched off; the city's couriers get a push). Offers show the bonus; it is fixed when the courier takes the order and paid with the delivery.
+- Road routes on the maps (OSRM): venue to customer on the customer's, courier's and admin's maps, and the courier's way to the venue or customer; straight lines when the router does not answer. Prices still use straight-line distance.
+- Several API servers: uploads in an S3-compatible bucket, rate limits and live updates through Redis, one dispatcher at a time (Redis lock); each server falls back to its own memory if Redis is down.
 - Venue staff: orders by tab, summary, open/closed, stop-list, accept/reject/ready/hand over/cancel, assign own courier, accept cash from own couriers, balance with Zarify.
 - Admin: overview, order search, order details, cancel, assign or remove a courier; couriers (add, approve, block, cash limit, cash hand-in); venues (create a venue with its partner and owner, edit the venue card with photo upload, open/closed, delivery mode, minimum order, commission, staff, settlement payments and history); cities (add, edit, switch off; currency locked once a city has orders) with a delivery tariff per city (base price, included km, price per further km, free-delivery threshold, service fee, courier pay per delivery and per km) used by checkout and shown in the app; a Zarify courier's pay is fixed on the order when it is delivered and shown in their earnings; users (search, filter by role, block); promo codes; an audit log of every admin change.
 - Settlement ledger written on delivery for all cash cases (platform courier, own courier, pickup).
@@ -26,22 +31,23 @@ Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
 - Automatic dispatch for Zarify couriers: each order is offered to the nearest free online courier of the order's city who can carry its cash, for 40 seconds; on skip or timeout it goes to the next one, and after 2 minutes round again. Venue couriers still pick from their venue's list.
 - Push notifications through Expo: new orders for venue staff, offers and assignments for couriers, progress and cancellation for customers, in each user's language; tapping one opens the order.
 - Scheduled orders wait in the venue's "Pre-orders" list and move to "New" (with a sound and a push) in time to cook and deliver: delivery estimate + 15 minutes before the chosen time, 30 minutes for pickup; venues can accept them earlier.
-- Rate limits per IP (sign-in codes 5 per 15 minutes, code checks 20, everything else 600 a minute) and at most 10 codes per phone a day.
+- Rate limits per IP (sign-in codes 5 per 15 minutes, code checks 20, everything else 600 a minute), shared by all servers through Redis, and at most 10 codes per phone a day.
 - Courier sign-up: customers apply in the app (name, vehicle), wait for review (and can withdraw), admins approve in the admin web and the courier gets a push.
 - Chat: customer ↔ courier about an order (open while a courier is assigned, then read-only), and support chat for every user, answered from the admin web; live updates, pushes and unread counts.
 - Favourite venues per user.
 - Picture uploads for venues (JPEG, PNG, WebP up to 10 MB, type checked from the file itself; re-encoded on the server: turned upright, scaled to 1600 px at most, metadata such as GPS location removed), stored on the server's disk and served by the API.
-- 34 end-to-end API tests, 41 unit tests (29 shared, 6 API, 1 maps, 5 icons).
+- 44 end-to-end API tests (two of them run two API servers on one database, Redis and a fake S3 bucket), 45 unit tests (35 shared, 4 API, 1 maps, 5 icons).
 
 **Admin web (Next.js, `apps/web` → `/admin`)**
 - Phone sign-in for admins; Russian, Farsi (right-to-left), Uzbek, Tajik, Turkish, English.
 - Overview: today by currency, orders in progress, couriers online and awaiting review, open venues, cash held by Zarify couriers.
 - Orders: filters by status and venue, search by number or customer, details with history and settlement, cancel with reason, assign/change/remove courier.
-- Couriers: add, edit, approve, block, city (venue couriers take their venue's), cash limit in the city's currency, accept cash from Zarify couriers.
+- Couriers: add, edit, approve (once their documents are), block, city (venue couriers take their venue's), cash limit in the city's currency, accept cash from Zarify couriers (and pay their earnings out of it); a page per courier with documents to approve or send back (or upload for them), what Zarify owes them, payouts and recent deliveries with pay, bonus and tip.
+- Courier bonuses per city: peak hours (days, hours, amount, on/off) and bad weather (amount, for how long, end now).
 - Venues: create (with a new or existing partner and an owner), venue card with photo, open/closed, delivery mode, minimum order, commission, staff, balance with Zarify, record payments, settlement history.
 - Cities: add, edit, switch off; delivery tariff and courier pay per city.
 - Delivery zones per city, drawn on the map: once a city has an active zone, only addresses inside a zone get deliveries (pickup still works; the app says so on the home screen); a zone can have its own tariff, else the city's; where zones overlap, the one higher in the list wins. Orders keep the tariff they were priced with, and the courier is paid by it.
-- Live map per city: online couriers (free, on an order, no fresh position), venues, delivery orders in progress with a line from the venue (red until a courier takes it); refreshes every 10 seconds.
+- Live map per city: online couriers (free, on an order, no fresh position), venues, delivery orders in progress with their road from the venue (a dashed straight line when there is no route; red until a courier takes it); refreshes every 10 seconds.
 - Partners: list with their venues, search, add, rename, change type and commission.
 - Users: search by phone or name, filter by role, block.
 - Activity log: every change made by admins, with details.
@@ -58,7 +64,7 @@ Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
 **Mobile app (one Expo app for all roles; iOS, Android, web)**
 - Opens the section for the user's role; couriers and venue staff can switch to ordering food and back.
 - Customer: favourite venues (♡ on cards and venue page, list in the profile), become a courier (application), home, search, venue menu, cart, checkout (cash, change, tip, promo, delivery or pickup, time slot), sign-in, address on an OpenStreetMap map (drag the pin, the street fills in; search by street or place), order tracking with the venue, the address and the courier on a map, cancel, rating, repeat, orders, profile.
-- Courier: online switch, offers (with a countdown and "skip" for offers made to them alone), active order (venue → customer on a map, call, route, cash and change, delivered or problem), cash to hand in, earnings, profile.
+- Courier: documents to photograph and their review, online switch, running bonuses, offers (with a countdown and "skip" for offers made to them alone, and the bonus), active order (the road to the venue and on to the customer on a map, call, route, cash and change, delivered or problem), cash to hand in, earnings with bonuses, what Zarify owes and payouts, profile.
 - Partner: orders by tab with a chime, vibration and banner for new orders, accept/reject, assign own courier, ready, hand over, cancel; stop-list; own couriers and cash; today's figures and settlement; switch venue.
 - Chat with the courier or customer on an order; support screen with answers to common questions and a chat with support (all roles); photos from the camera or gallery in any chat (scaled to 1600 px and re-encoded as JPEG on the phone before upload), also from support on the web.
 - Russian, Farsi (right-to-left, no restart), Uzbek, Tajik, Turkish, English.
@@ -66,20 +72,17 @@ Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
 **Languages**
 - Russian (the source text and the fallback), Farsi (right-to-left, Persian digits), Uzbek (Latin), Tajik (Cyrillic), Turkish and English, everywhere: the phone app for all roles, the admin and venue web, push notifications, API error messages, address lookups (Yandex answers Tajik readers in Russian: it has no Tajik), the demo catalog, the app's name (iOS and Android) and its iOS permission prompts.
 - Static checks (`packages/i18n-check`, 34 tests in `pnpm test`): every text in every language with the same placeholders; no letters of another script or of a neighbouring language (e.g. Uzbek o‘/g‘ in Turkish, Russian щ/ы in Tajik); no text left as a copy of the Russian or English; every API error code, push text and admin audit action translated; money in every currency shown in the language; the demo catalog complete; no hardcoded text in the apps' source; no emoji or symbol characters standing in for icons, in the code or the dictionaries, and no icon bundled that nothing uses.
-- End-to-end translation coverage (`e2e/`, Playwright, also on CI): 54 screens (29 in the phone app for customers, couriers and venue staff, 25 in the web panel) × 6 languages = 324 checks, each opening the screen with real data and failing on any text out of its language or any request the API rejects; prints a coverage table.
+- End-to-end translation coverage (`e2e/`, Playwright, also on CI): 58 screens (30 in the phone app for customers, couriers and venue staff, 28 in the web panel) × 6 languages = 348 checks, each opening the screen with real data and failing on any text out of its language or any request the API rejects; prints a coverage table.
 
 ## Left
 
-**Next**
-- Object storage (S3-compatible) for uploads once there is more than one API server.
-
 **Server**
-- Sign-in codes: a Prelude account (key, Telegram/WhatsApp/Viber/SMS allowed for the launch countries, message template in each language), the sender name "ZarifyFood" registered for SMS in Uzbekistan (Ucell), Turkey and Afghanistan (MTN), about 2–3 weeks each; Prelude's delivery webhooks are not handled. Russia: an SMS provider (a Russian SMS company needs a Russian legal entity). Shared rate limits (Redis) once there is more than one API server.
+- Sign-in codes: a Prelude account (key, Telegram/WhatsApp/Viber/SMS allowed for the launch countries, message template in each language), the sender name "ZarifyFood" registered for SMS in Uzbekistan (Ucell), Turkey and Afghanistan (MTN), about 2–3 weeks each; Prelude's delivery webhooks are not handled. Russia: an SMS provider (a Russian SMS company needs a Russian legal entity).
 - Card payments (provider not chosen).
-- Courier documents upload and checks in the admin web; paying couriers out (pay is recorded per delivery, payouts are not tracked yet); bonuses (peak hours, bad weather).
+- Courier payouts are recorded, not sent: no bank or card payout integration. Road distance in delivery prices (OSRM is used for drawing only). A geocoder cache and Nominatim's spacing shared between servers. Production needs its own OSRM server (the public demo allows light use only).
 
 **Mobile**
-- Maps: road routes (OSRM) instead of straight lines. Production needs a paid or own OSM tile server and Nominatim (the public ones allow light use only), and for Yandex a commercial licence: its free terms forbid real-time courier tracking and storing geocoder results. Check that the Yandex JS key's referrer restriction works in the phones' map web view. Yandex draws zone names only as shapes (no hover labels yet).
+- Maps: production needs a paid or own OSM tile server and Nominatim (the public ones allow light use only), and for Yandex a commercial licence: its free terms forbid real-time courier tracking and storing geocoder results. Check that the Yandex JS key's referrer restriction works in the phones' map web view. Yandex draws zone names only as shapes (no hover labels yet).
 - Testing on real iOS/Android devices and EAS builds (only the web build was tested here; background location, camera and push need a device). Push notifications need `eas init` (an EAS project id in `app.json`) and, for Android, Firebase credentials in EAS.
 
 **Content and launch**

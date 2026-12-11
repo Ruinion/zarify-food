@@ -1,6 +1,9 @@
 import type { NextFunction, Request, Response } from "express";
+import type { RedisService } from "./redis";
 
-/** Fixed-window counters per key, kept in memory (one API process; use Redis when there are several). */
+type Hit = { ok: boolean; retryAfterSec: number };
+
+/** Fixed-window counters per key, kept in this server's memory. */
 export class RateLimiter {
   private readonly hits = new Map<string, { count: number; resetAt: number }>();
   private lastSweep = 0;
@@ -11,7 +14,7 @@ export class RateLimiter {
   ) {}
 
   /** Count one request for `key`; `ok` is false once the window's limit is passed. */
-  hit(key: string, now = Date.now()): { ok: boolean; retryAfterSec: number } {
+  hit(key: string, now = Date.now()): Hit {
     this.sweep(now);
     let h = this.hits.get(key);
     if (!h || h.resetAt <= now) {
@@ -29,6 +32,26 @@ export class RateLimiter {
   }
 }
 
+/**
+ * The same counters in Redis, shared by every API server. Windows are aligned to the clock
+ * (a key per window), so all servers count into the same one. If Redis does not answer, the
+ * server counts in its own memory until it does.
+ */
+export async function redisHit(redis: RedisService, fallback: RateLimiter, key: string, now = Date.now()): Promise<Hit> {
+  if (!redis.ready) return fallback.hit(key, now);
+  const { limit, windowMs } = fallback;
+  const window = Math.floor(now / windowMs);
+  const k = redis.key(`rl:${key}:${window}`);
+  try {
+    const res = await redis.client!.multi().incr(k).pexpire(k, windowMs).exec();
+    const count = Number(res?.[0]?.[1]);
+    if (!Number.isFinite(count)) throw new Error("no count");
+    return { ok: count <= limit, retryAfterSec: Math.max(1, Math.ceil(((window + 1) * windowMs - now) / 1000)) };
+  } catch {
+    return fallback.hit(key, now);
+  }
+}
+
 interface Rule {
   name: string;
   match: (req: Request) => boolean;
@@ -41,7 +64,7 @@ export function defaultRules(): Rule[] {
   return [
     { name: "otp_request", match: is("POST", "/v1/auth/otp/request"), limiter: new RateLimiter(5, 15 * 60_000) },
     { name: "otp_verify", match: is("POST", "/v1/auth/otp/verify"), limiter: new RateLimiter(20, 15 * 60_000) },
-    // Address lookups go on to a shared geocoder.
+    // Address lookups and routes go on to shared map servers.
     { name: "geo", match: (req) => req.method === "GET" && req.path.startsWith("/v1/geo/"), limiter: new RateLimiter(30, 60_000) },
     { name: "all", match: () => true, limiter: new RateLimiter(600, 60_000) },
   ];
@@ -49,14 +72,16 @@ export function defaultRules(): Rule[] {
 
 /**
  * Express middleware: answers 429 `{ code: "rate_limited", retryAfterSec }` with a Retry-After header.
- * The client IP is `req.ip`, so behind a proxy set TRUST_PROXY (see main.ts).
+ * The client IP is `req.ip`, so behind a proxy set TRUST_PROXY (see main.ts). With `redis` connected
+ * the counts are shared by all API servers; without it, each server counts its own.
  */
-export function rateLimit(rules: Rule[] = defaultRules()) {
-  return (req: Request, res: Response, next: NextFunction) => {
+export function rateLimit(rules: Rule[] = defaultRules(), redis?: RedisService) {
+  return async (req: Request, res: Response, next: NextFunction) => {
     const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
     for (const r of rules) {
       if (!r.match(req)) continue;
-      const { ok, retryAfterSec } = r.limiter.hit(`${r.name}:${ip}`);
+      const key = `${r.name}:${ip}`;
+      const { ok, retryAfterSec } = redis?.client ? await redisHit(redis, r.limiter, key) : r.limiter.hit(key);
       if (!ok) {
         res.setHeader("Retry-After", String(retryAfterSec));
         res.status(429).json({ code: "rate_limited", retryAfterSec });

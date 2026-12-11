@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import type { MapClientConfig } from "@zarify/shared";
 import type { MapLine, MapMarker, MapPolygon, Pt } from "@zarify/maps";
 
-export type { MapMarker, Pt };
+export type { MapLine, MapMarker, Pt };
 export type MapProps = {
   /** The city's map config (`City.map` from the API): which provider draws it. */
   config: MapClientConfig;

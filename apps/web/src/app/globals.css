@@ -208,6 +208,13 @@ select.side-store option { color: var(--text); }
 label.btn { display: inline-flex; align-items: center; white-space: nowrap; cursor: pointer; }
 .audit-data { margin: 8px 0 0; padding: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font-size: 12px; max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; text-align: left; }
 .thumb-lg { width: 96px; height: 72px; border-radius: 12px; background: var(--tint) center/cover; flex: none; }
+/* Courier documents: a photo, its status and actions per row. */
+.doc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.doc-list > li { display: flex; gap: 12px; align-items: flex-start; }
+.doc-thumb { width: 96px; height: 72px; border-radius: 12px; background: var(--tint) center/cover no-repeat; flex: none; display: grid; place-items: center; color: var(--muted); font-size: 28px; }
+.doc-thumb.empty { border: 1px dashed var(--line); }
+.bonus-days { display: flex; flex-wrap: wrap; gap: 6px; }
+.bonus-days label { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: var(--tint); cursor: pointer; }
 .fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 14px; margin: 0; display: grid; gap: 10px; }
 .fieldset legend { font-weight: 600; padding: 0 6px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
