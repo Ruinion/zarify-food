@@ -38,7 +38,7 @@ async function orderOnItsWay() {
   return { customer, courier, partner, id: order.id as string };
 }
 
-describe("calls between the customer and the courier", () => {
+describe("calls between the customer, the courier and the venue", () => {
   it("pick their route from the settings", () => {
     expect(callRoute({ NODE_ENV: "development" })).toBe("log");
     expect(callRoute({ NODE_ENV: "production" })).toBe("off");
@@ -68,7 +68,9 @@ describe("calls between the customer and the courier", () => {
     await courier.post(`/v1/orders/${id}/call`).expect(200);
     expect(calls.outbox.at(-1)).toEqual({ from: DEMO.courier, to: CUSTOMER });
     await stranger.post(`/v1/orders/${id}/call`).expect(404);
-    await partner.post(`/v1/orders/${id}/call`).expect(404);
+    // The venue calls the customer through Zarify too.
+    await partner.post(`/v1/orders/${id}/call`).expect(200);
+    expect(calls.outbox.at(-1)).toEqual({ from: DEMO.partner, to: CUSTOMER });
 
     // A few calls in a row, then a pause.
     await customer.post(`/v1/orders/${id}/call`).expect(200);
@@ -79,14 +81,52 @@ describe("calls between the customer and the courier", () => {
     // Admins see who called when.
     const admin = await login(app, DEMO.admin);
     const o = (await admin.get(`/v1/admin/orders/${id}`).expect(200)).body;
-    expect(o.calls.map((c: { fromUserId: string }) => c.fromUserId === customer.user.id)).toEqual([true, false, true, true, false]);
+    expect(o.calls.map((c: { fromUserId: string }) => c.fromUserId === customer.user.id)).toEqual([true, false, false, true, true, false]);
 
     // Once delivered there is nothing more to call about.
     await partner.post(`/v1/partner/orders/${id}/ready`).expect(200);
     await courier.post(`/v1/courier/orders/${id}/arrived`).expect(200);
     await courier.post(`/v1/courier/orders/${id}/pickup`).expect(200);
+    // The courier has it: the venue has no more reason to call.
+    expect((await partner.post(`/v1/orders/${id}/call`).expect(400)).body.code).toBe("call_not_available");
     await courier.post(`/v1/courier/orders/${id}/deliver`).expect(200);
     expect((await customer.post(`/v1/orders/${id}/call`).expect(400)).body.code).toBe("call_not_available");
+  });
+
+  it("let the venue call the customer without seeing their number", async () => {
+    const calls = app.get(CallsService);
+    const customer = await login(app, CUSTOMER);
+    const partner = await login(app, DEMO.partner);
+    const store = await prisma.store.findUniqueOrThrow({ where: { slug: DEMO.partnerStore }, include: { items: { where: { unit: "pcs" }, take: 1 } } });
+    const { id } = (await customer.post("/v1/orders", { storeId: store.id, fulfillment: "pickup", items: [{ menuItemId: store.items[0]!.id, quantity: 4 }] }).expect(201)).body;
+
+    // The new order's row has the customer's name and no number, and a way to call.
+    const row = (await partner.get(`/v1/partner/stores/${store.id}/orders?tab=new`).expect(200)).body.find((o: { id: string }) => o.id === id);
+    expect(row).toMatchObject({ canCall: true, customer: { name: expect.any(String) } });
+    expect(row.customer.phone).toBeUndefined();
+    expect((await partner.get(`/v1/orders/${id}`).expect(200)).body.canCall).toBe(true);
+    await partner.post(`/v1/orders/${id}/call`).expect(200);
+    expect(calls.outbox.at(-1)).toEqual({ from: DEMO.partner, to: CUSTOMER });
+    expect(await prisma.callLog.findFirst({ where: { orderId: id }, select: { fromUserId: true, toUserId: true } })).toEqual({ fromUserId: partner.user.id, toUserId: customer.user.id });
+
+    // Ready for pickup: the venue can still call ("your order is waiting").
+    await partner.post(`/v1/partner/orders/${id}/accept`).expect(200);
+    await partner.post(`/v1/partner/orders/${id}/ready`).expect(200);
+    await partner.post(`/v1/orders/${id}/call`).expect(200);
+
+    // Calls off: the venue sees the number again and calls it itself.
+    process.env.CALLS = "off";
+    try {
+      const shown = (await partner.get(`/v1/partner/stores/${store.id}/orders?tab=ready`).expect(200)).body.find((o: { id: string }) => o.id === id);
+      expect(shown).toMatchObject({ canCall: false, customer: { phone: CUSTOMER } });
+      expect((await partner.post(`/v1/orders/${id}/call`).expect(400)).body.code).toBe("call_not_available");
+    } finally {
+      delete process.env.CALLS;
+    }
+
+    // Handed over: nothing more to call about.
+    await partner.post(`/v1/partner/orders/${id}/handover`).expect(200);
+    expect((await partner.post(`/v1/orders/${id}/call`).expect(400)).body.code).toBe("call_not_available");
   });
 
   it("use Twilio when it is set up, and show numbers as before when calls are off", async () => {

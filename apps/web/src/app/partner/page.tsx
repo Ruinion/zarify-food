@@ -122,6 +122,8 @@ function OrderCard({ order: o }: { order: PartnerOrder }) {
       setDialog(null);
     },
   });
+  // Zarify's number rings the staff member's phone, then connects them to the customer.
+  const callCustomer = useMutation({ mutationFn: () => api<{ ok: true }>(`/orders/${o.id}/call`, { method: "POST" }) });
   const busy = (p: string) => act.isPending && act.variables?.path === p;
   const own = o.fulfillment === "delivery" && o.deliveryMode === "own";
   const pickup = o.fulfillment === "pickup";
@@ -154,6 +156,23 @@ function OrderCard({ order: o }: { order: PartnerOrder }) {
         ))}
       </ul>
       {o.comment && <div className="note"><Icon name="chat-circle-dots" /> {o.comment}</div>}
+      {(o.canCall || (pickup && o.customer.phone && o.status !== "delivered")) && (
+        <div className="row gap-8 customer-line">
+          <Icon name="user" />
+          <span className="grow">{o.customer.name || t("partner.orders.customer")}</span>
+          {o.canCall ? (
+            <Button variant="secondary" busy={callCustomer.isPending} onClick={() => callCustomer.mutate()}>
+              <Icon name="phone" /> {t("partner.orders.callCustomer")}
+            </Button>
+          ) : (
+            <a className="ltr" href={`tel:${o.customer.phone}`}>
+              {o.customer.phone}
+            </a>
+          )}
+        </div>
+      )}
+      {callCustomer.isSuccess && <p className="small muted">{t("partner.orders.calling")}</p>}
+      {callCustomer.error && <p className="form-error">{error(callCustomer.error)}</p>}
       {o.fulfillment === "delivery" && (o.status === "cooking" || o.status === "ready") && (
         <div className="courier-line">
           <Icon name="moped" />{" "}

@@ -83,7 +83,8 @@ export class StoreController {
   async list(@CurrentUser() user: User, @Param("storeId") storeId: string, @Query("tab") tab = "new") {
     await this.orders.assertStaff(user, storeId);
     const statuses = TABS[tab] ?? TABS.new!;
-    return this.prisma.order.findMany({
+    const hidden = this.orders.numbersHidden;
+    const rows = await this.prisma.order.findMany({
       where: {
         storeId,
         status: { in: statuses },
@@ -92,12 +93,14 @@ export class StoreController {
       },
       include: {
         items: true,
-        customer: { select: { name: true, phone: true } },
+        // While calls go through Zarify the venue does not get the customer's number: it calls through Zarify too.
+        customer: { select: { name: true, phone: !hidden } },
         courier: { include: { user: { select: { name: true, phone: true } } } },
       },
       orderBy: tab === "scheduled" ? { scheduledFor: "asc" } : { createdAt: tab === "done" ? "desc" : "asc" },
       take: 200,
     });
+    return rows.map((o) => ({ ...o, canCall: this.orders.canStaffCall(o) }));
   }
 
   @Post("partner/stores/:storeId/open")

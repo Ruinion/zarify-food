@@ -142,7 +142,7 @@ name "ZarifyFood" where SMS needs it (Uzbekistan on Ucell, Turkey, Afghanistan o
 with company documents); `PRELUDE_TEMPLATE_ID` picks a message template made in the dashboard (languages
 Prelude has no text for get English), `PRELUDE_CALLBACK_URL` would receive delivery webhooks (not handled yet).
 
-## Calls between customer and courier
+## Calls between customer, courier and venue
 
 While a courier has a delivery order (cooking, ready, picked up), the customer and the courier can call each other
 without seeing the other's number: `POST orders/:id/call` (customer or courier of that order) asks the provider
@@ -150,16 +150,21 @@ to ring the caller first and then connect them to the other person, both seeing 
 (`src/calls/calls.service.ts`). The customer's order has `canCall`; the courier's active order has `canCall`
 and no customer phone while calls are masked.
 
+The venue's staff call the customer the same way, from placing until the order leaves (placed, cooking, ready;
+delivery or pickup): `POST orders/:id/call` by a staff member rings them and connects them to the customer.
+While calls are masked `GET partner/stores/:storeId/orders` gives the customer's name without the phone, and
+each order (there and in `GET orders/:id`) has `canCall`.
+
 - `CALLS=twilio` (default once `TWILIO_ACCOUNT_SID` is set): a Twilio call to the caller from `CALLS_FROM` whose
   TwiML dials the other person (15 minutes at most). Needs `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and a
   number that can call the countries served.
 - `CALLS=log` (default in development): the call is only written to the API log. Refused in production.
-- `CALLS=off` (default in production without Twilio): no masked calls; couriers see the customer's number as
-  before.
+- `CALLS=off` (default in production without Twilio): no masked calls; couriers and venues see the customer's
+  number as before.
 
 Each call is kept (`CallLog`: who called, when, the provider's call id) and shown on the admin order page.
 A caller gets 3 calls per order per 5 minutes (`call_too_often`, lifted with `RATE_LIMITS=off`).
-Errors: `call_not_available` (no courier yet, pickup order or order finished), `call_failed` (503: the provider
+Errors: `call_not_available` (no courier yet, pickup order or order finished; for the venue, once the order has left), `call_failed` (503: the provider
 did not take the call). The venue still sees the customer's number.
 
 ## Cash orders

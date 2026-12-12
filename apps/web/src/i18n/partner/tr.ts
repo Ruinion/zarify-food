@@ -7,6 +7,7 @@ const partner: PartnerDict = {
   roles: { owner: "Sahip", manager: "Müdür", cashier: "Kasiyer" },
   readOnly: "Değişiklikleri sahip veya müdür yapabilir.",
   orders: {
+    customer: "Müşteri", callCustomer: "Ara", calling: "Şimdi telefonunuzu arıyoruz: açın, sizi müşteriye bağlayalım. Birbirinizin numarasını görmezsiniz.",
     noShow: "Müşteri gelmedi", noShowConfirm: "Müşteri №{{n}} siparişini hiç almadı mı? Sipariş teslim edilmedi olarak kapanacak.", noShowReason: "Müşteri siparişi almaya gelmedi",
     columns: { new: "Yeni", work: "Hazırlanıyor", workShop: "Toplanıyor", ready: "Hazır" }, history: "Geçmiş", preorders: "Ön siparişler", preordersHint: "Belirli saate siparişler. Hazırlama zamanı gelince kendiliğinden sesli olarak «Yeni»de görünürler; daha önce de kabul edilebilir.", releaseAt: "{{time}}'da «Yeni»ye", board: "Güncel",
     empty: "Boş", newAlert: "Yeni sipariş №{{n}}", soundOn: "Ses açık", soundOff: "Sesi aç",

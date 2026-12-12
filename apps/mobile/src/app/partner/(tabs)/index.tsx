@@ -4,7 +4,7 @@ import { api, type ApiError, Btn, Card, Empty, Hint, Icon, type IconName, IconTe
 import { useState } from "react";
 import { FlatList, Linking, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { WEB_URL } from "../../../lib/api";
+import { callThroughZarify, WEB_URL } from "../../../lib/api";
 import { errorText, useT } from "../../../lib/i18n";
 import { call } from "../../../lib/links";
 import { type OrderTab, type PartnerOrder, type PartnerStore, type StoreCourier, usePartnerStores, usePartnerSummary } from "../../../lib/partner";
@@ -115,6 +115,7 @@ function OrderCard({ o, store }: { o: PartnerOrder; store: PartnerStore }) {
       void qc.invalidateQueries({ queryKey: ["partner"] });
     },
   });
+  const callCustomer = useMutation({ mutationFn: () => callThroughZarify(o.id) });
   const couriers = useQuery({
     queryKey: ["partner", "couriers", store.id],
     queryFn: () => api<StoreCourier[]>(`/partner/stores/${store.id}/couriers`),
@@ -160,9 +161,25 @@ function OrderCard({ o, store }: { o: PartnerOrder; store: PartnerStore }) {
       </View>
       {o.comment ? <IconText icon="chat-circle-dots" style={{ marginTop: 8 }}>{o.comment}</IconText> : null}
       {o.cancelReason ? <T muted style={{ marginTop: 8 }}>— {o.cancelReason}</T> : null}
-      {pickup && o.status !== "delivered" ? (
-        <Li icon="user" title={o.customer.name || o.customer.phone} sub={o.customer.phone} right={<Btn kind="secondary" icon="phone" label={t("courier.common.call")} style={{ paddingVertical: 8 }} onPress={() => call(o.customer.phone)} />} last />
+      {o.canCall || (pickup && o.customer.phone && o.status !== "delivered") ? (
+        <Row gap={12} style={{ marginTop: 10, alignItems: "center" }}>
+          <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: th.tint, alignItems: "center", justifyContent: "center" }}>
+            <Icon name="user" size={20} color={th.primary} />
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <T>{o.customer.name || o.customer.phone || t("partner.orders.customer")}</T>
+            {o.customer.phone ? <T muted size={13} style={{ marginTop: 2 }}>{o.customer.phone}</T> : null}
+          </View>
+          {o.canCall ? (
+            // Zarify's number rings the venue, then connects it: neither side sees the other's number.
+            <Btn kind="secondary" icon="phone" label={t("courier.common.call")} style={{ paddingVertical: 8 }} loading={callCustomer.isPending} onPress={() => callCustomer.mutate()} />
+          ) : (
+            <Btn kind="secondary" icon="phone" label={t("courier.common.call")} style={{ paddingVertical: 8 }} onPress={() => call(o.customer.phone!)} />
+          )}
+        </Row>
       ) : null}
+      {callCustomer.isSuccess ? <Hint icon="phone" style={{ marginTop: 8 }}>{t("courier.order.calling")}</Hint> : null}
+      {callCustomer.error ? <Hint icon="warning-circle" tone="warn" style={{ marginTop: 8 }}>{errorText(t, (callCustomer.error as ApiError).code)}</Hint> : null}
       {o.fulfillment === "delivery" && (o.status === "cooking" || o.status === "ready") ? (
         <View style={{ marginTop: 10, padding: 10, borderRadius: 12, backgroundColor: th.background }}>
           <IconText icon="moped" size={14}>

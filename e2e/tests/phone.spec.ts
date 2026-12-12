@@ -92,6 +92,16 @@ const SCREENS: Screen<Role>[] = [
   { name: "Courier: chat with the customer", role: "courier", path: (f) => `/chat/${f.activeOrderId}`, shows: "chat.withCustomer" },
   { name: "Venue staff: orders", role: "partner", path: () => "/partner", shows: "partner.tabs.orders" },
   {
+    name: "Venue staff: calling a customer",
+    role: "partner",
+    path: () => "/partner",
+    shows: "courier.order.calling",
+    act: async (page, t) => {
+      await page.getByText(t("partner.orders.tabs.ready"), { exact: true }).click();
+      await page.getByLabel(t("courier.common.call"), { exact: true }).first().click();
+    },
+  },
+  {
     name: "Venue staff: customer didn't come",
     role: "partner",
     path: () => "/partner",

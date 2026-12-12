@@ -274,8 +274,11 @@ export interface PartnerOrder {
   courierArrivedAt: string | null;
   createdAt: string;
   items: { id: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; lineTotal: number; options?: OrderItemOption[] }[];
-  customer: Person;
+  /** No phone while calls go through Zarify: the venue calls with `canCall` then. */
+  customer: { name: string; phone?: string };
   courier: { userId: string; user: Person } | null;
+  /** The venue can call the customer through Zarify's number now. */
+  canCall: boolean;
 }
 
 export interface PartnerSummary {

@@ -39,8 +39,11 @@ export interface PartnerOrder {
   createdAt: string;
   updatedAt: string;
   items: { id: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; lineTotal: number; options?: { name: LocalizedText }[] }[];
-  customer: { name: string; phone: string };
+  /** No phone while calls go through Zarify: the venue calls with `canCall` then. */
+  customer: { name: string; phone?: string };
   courier: { userId: string; user: { name: string; phone: string } } | null;
+  /** The venue can call the customer through Zarify's number now. */
+  canCall: boolean;
 }
 
 export interface PartnerSummary {

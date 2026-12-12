@@ -77,6 +77,8 @@ const CALLS_PER_WINDOW = 3;
 const CALL_WINDOW_MS = 5 * 60_000;
 /** Statuses in which the customer sees the courier on the map. */
 const TRACKED: OrderStatus[] = ["cooking", "ready", "picked_up"];
+/** While the venue may need the customer (a missing dish, a pickup that is ready): from placing until it leaves. */
+const STAFF_CALL: OrderStatus[] = ["placed", "cooking", "ready"];
 /** An older position is hidden: the courier's phone has stopped reporting. */
 const LOCATION_FRESH_MS = 10 * 60_000;
 
@@ -287,33 +289,54 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       order.courierId === user.id ||
       (await this.isStaff(user.id, order.storeId));
     if (!allowed) throw notFound("order_not_found");
-    if (user.role === "admin" || order.courierId === user.id || order.customerId !== user.id) return order;
+    if (user.role === "admin" || order.courierId === user.id) return order;
+    if (order.customerId !== user.id) return { ...order, canCall: this.canStaffCall(order) };
     // The customer sees who brings the order and, only while it is on its way and the fix is fresh, where they are.
     const c = order.courier;
     const live = c && TRACKED.includes(order.status) && c.lat != null && c.lng != null && c.locationAt && Date.now() - c.locationAt.getTime() < LOCATION_FRESH_MS;
     return { ...order, courier: c ? { user: c.user, vehicle: c.vehicle, location: live ? { lat: c.lat, lng: c.lng, at: c.locationAt } : null } : null, canCall: this.canCall(order) };
   }
 
-  // ---------- calls between the customer and the courier ----------
+  // ---------- calls through Zarify's number ----------
+
+  /** Whether phone numbers are hidden: the customer, the courier and the venue call each other through Zarify. */
+  get numbersHidden(): boolean {
+    return this.calls.masked;
+  }
 
   /** Whether the customer and the courier can call each other through Zarify's number now. */
   canCall(o: Pick<Order, "courierId" | "status" | "fulfillment">): boolean {
     return this.calls.masked && !!o.courierId && o.fulfillment === "delivery" && TRACKED.includes(o.status);
   }
 
+  /** Whether the venue's staff can call the customer through Zarify's number now (they do not see it then). */
+  canStaffCall(o: Pick<Order, "status">): boolean {
+    return this.calls.masked && STAFF_CALL.includes(o.status);
+  }
+
   /**
-   * The customer calls the courier, or the courier the customer: Zarify's number rings the caller and
-   * connects them, so neither sees the other's number. At most CALLS_PER_WINDOW calls a caller per order in CALL_WINDOW_MS.
+   * The customer calls the courier, the courier the customer, or the venue's staff the customer: Zarify's number
+   * rings the caller and connects them, so neither sees the other's number. At most CALLS_PER_WINDOW calls a caller
+   * per order in CALL_WINDOW_MS.
    */
   async call(user: User, id: string) {
     const o = await this.prisma.order.findUnique({
       where: { id },
-      select: { id: true, status: true, fulfillment: true, courierId: true, customerId: true, customer: { select: { phone: true } }, courier: { select: { user: { select: { phone: true } } } } },
+      select: { id: true, status: true, fulfillment: true, storeId: true, courierId: true, customerId: true, customer: { select: { phone: true } }, courier: { select: { user: { select: { phone: true } } } } },
     });
-    if (!o || (o.customerId !== user.id && o.courierId !== user.id)) throw notFound("order_not_found");
-    if (!this.canCall(o) || !o.courier) throw bad("call_not_available");
+    if (!o) throw notFound("order_not_found");
     const fromCustomer = o.customerId === user.id;
-    const to = fromCustomer ? { id: o.courierId!, phone: o.courier.user.phone } : { id: o.customerId, phone: o.customer.phone };
+    const fromCourier = !fromCustomer && o.courierId === user.id;
+    const fromStaff = !fromCustomer && !fromCourier && (await this.isStaff(user.id, o.storeId));
+    if (!fromCustomer && !fromCourier && !fromStaff) throw notFound("order_not_found");
+    let to: { id: string; phone: string };
+    if (fromStaff) {
+      if (!this.canStaffCall(o)) throw bad("call_not_available");
+      to = { id: o.customerId, phone: o.customer.phone };
+    } else {
+      if (!this.canCall(o) || !o.courier) throw bad("call_not_available");
+      to = fromCustomer ? { id: o.courierId!, phone: o.courier.user.phone } : { id: o.customerId, phone: o.customer.phone };
+    }
     const recent = await this.prisma.callLog.count({ where: { orderId: id, fromUserId: user.id, createdAt: { gt: new Date(Date.now() - CALL_WINDOW_MS) } } });
     // RATE_LIMITS=off (screen tests that call many times) lifts this limit too.
     if (recent >= CALLS_PER_WINDOW && process.env.RATE_LIMITS !== "off") throw bad("call_too_often");

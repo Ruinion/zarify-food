@@ -80,6 +80,14 @@ const SCREENS: Screen<Role>[] = [
   { name: "Admin: courier bonuses", role: "admin", path: () => "/admin/cities/samarkand/bonuses", shows: "bonuses.addPeak" },
   { name: "Venue: application", role: "venue", path: () => "/partner/application", shows: "partner.application.docsHint" },
   { name: "Venue: orders", role: "partner", path: () => "/partner", shows: "partner.orders.noShow" },
+  {
+    // The venue does not see the customer's number: Zarify rings the staff member and connects them.
+    name: "Venue: calling a customer",
+    role: "partner",
+    path: () => "/partner",
+    shows: "partner.orders.calling",
+    act: async (page, t) => page.getByRole("button", { name: t("partner.orders.callCustomer") }).first().click(),
+  },
   { name: "Venue: documents", role: "partner", path: () => "/partner/application", shows: "partner.application.renewHint" },
   { name: "Admin: venue documents", role: "admin", path: (f) => `/admin/applications/${f.platanId}`, shows: "venue.approve" },
   { name: "Venue: menu", role: "partner", path: () => "/partner/menu", shows: "partner.menu.addCategory" },

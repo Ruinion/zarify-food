@@ -188,7 +188,10 @@ describe("partner section data", () => {
     expect(after).toMatchObject({ isOpen: true, today: expect.any(Object), balance: expect.any(Object) });
 
     const list = (await partner.get(`/v1/partner/stores/${platan.id}/orders?tab=new`).expect(200)).body;
-    expect(list.find((o: { id: string }) => o.id === order.id).customer).toMatchObject({ phone: "+998901112233" });
+    // Calls go through Zarify here (CALLS=log): the venue gets the customer's name, not their number, and a way to call.
+    const row = list.find((o: { id: string }) => o.id === order.id);
+    expect(row).toMatchObject({ canCall: true, customer: { name: expect.any(String) } });
+    expect(row.customer.phone).toBeUndefined();
 
     const menu = (await partner.get(`/v1/partner/stores/${platan.id}/menu`).expect(200)).body;
     const item = menu[0].items[0];
