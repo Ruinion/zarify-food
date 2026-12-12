@@ -78,6 +78,11 @@ export default function PartnerOrders() {
               })}
             </Row>
           </View>
+          {summary.data?.documentsDue.length ? (
+            <Hint icon="warning" tone="warn" style={{ margin: 16, marginBottom: 0 }}>
+              {t(summary.data.documentsDue.some((d) => d.expired) ? "partner.orders.docsExpired" : "partner.orders.docsSoon", { n: num(summary.data.documentsDue.length) })}
+            </Hint>
+          ) : null}
           {!isOpen ? <Hint icon="lock" style={{ margin: 16, marginBottom: 0 }}>{t("partner.orders.closedHint")}</Hint> : null}
           {tab === "scheduled" ? (
             <View style={{ margin: 16, marginBottom: 0, gap: 10 }}>

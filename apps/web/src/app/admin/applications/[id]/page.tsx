@@ -284,7 +284,8 @@ function FilesCard({ a, sent, photos }: { a: VenueApplication; sent: boolean; ph
           const doc = have.get(k) ?? null;
           return (
             <VenueDocRow key={k} kind={k} doc={doc} optional={!a.required.includes(k)}>
-              {sent && doc && <DocCheck storeId={a.id} kind={k} doc={doc} />}
+              {doc && (sent || (a.verification === "approved" && doc.status !== "approved")) && <DocCheck storeId={a.id} kind={k} doc={doc} />}
+              {a.verification === "approved" && doc?.renewal?.status === "pending" && <RenewalCheck storeId={a.id} kind={k} doc={doc} />}
             </VenueDocRow>
           );
         })}
@@ -335,6 +336,54 @@ function DocCheck({ storeId, kind, doc }: { storeId: string; kind: VenueFileKind
       )}
       {m.error && !rejecting && <p className="form-error">{error(m.error)}</p>}
       {doc.status === "rejected" && <Badge tone="neutral">{t("venue.waitingNew")}</Badge>}
+      {rejecting && (
+        <ReasonDialog
+          title={`${t("venue.reject")}: ${t(`venue.docs.${kind}`)}`}
+          label={t("applications.whatWrong")}
+          hint={t("applications.whatWrongHint")}
+          action={t("venue.reject")}
+          busy={m.isPending}
+          error={m.error ? error(m.error) : null}
+          onSubmit={(reason) => m.mutate({ status: "rejected", reason })}
+          onClose={() => setRejecting(false)}
+        />
+      )}
+    </>
+  );
+}
+
+/** A newer copy an approved venue sent: accepted, it replaces the one in effect; sent back, the old one stays. */
+function RenewalCheck({ storeId, kind, doc }: { storeId: string; kind: VenueFileKind; doc: VenueDocument }) {
+  const { t, error } = useI18n();
+  const toast = useToast();
+  const invalidate = useInvalidate();
+  const [rejecting, setRejecting] = useState(false);
+  const [expires, setExpires] = useState(doc.renewal?.expiresAt?.slice(0, 10) ?? "");
+  const m = useMutation({
+    mutationFn: (body: object) => api(`/admin/applications/${storeId}/documents/${kind}/renewal`, { body }),
+    onSuccess: (_, body) => {
+      invalidate();
+      setRejecting(false);
+      toast((body as { status: string }).status === "approved" ? t("venue.approvedToast") : t("venue.rejectedToast"));
+    },
+  });
+  return (
+    <>
+      <div className="row wrap gap-8" style={{ marginTop: 4 }}>
+        {EXPIRING.includes(kind) && (
+          <label className="row gap-8 small">
+            {t("venue.validUntil")}
+            <input type="date" value={expires} onChange={(e) => setExpires(e.target.value)} />
+          </label>
+        )}
+        <Button busy={m.isPending && !rejecting} disabled={EXPIRING.includes(kind) && !expires} onClick={() => m.mutate({ status: "approved", ...(EXPIRING.includes(kind) ? { expiresAt: expires } : {}) })}>
+          {t("venue.renewal.accept")}
+        </Button>
+        <Button variant="secondary" onClick={() => setRejecting(true)}>
+          {t("venue.reject")}
+        </Button>
+      </div>
+      {m.error && !rejecting && <p className="form-error">{error(m.error)}</p>}
       {rejecting && (
         <ReasonDialog
           title={`${t("venue.reject")}: ${t(`venue.docs.${kind}`)}`}

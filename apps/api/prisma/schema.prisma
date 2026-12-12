@@ -218,19 +218,28 @@ enum StoreDocKind {
 
 /// A document or a photo a venue sends with its application, checked by an admin. Private: signed links only.
 model StoreDocument {
-  id           String       @id @default(cuid())
-  storeId      String
-  store        Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  kind         StoreDocKind
-  file         String
-  status       DocStatus    @default(pending)
-  rejectReason String?
+  id                  String       @id @default(cuid())
+  storeId             String
+  store               Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  kind                StoreDocKind
+  file                String
+  status              DocStatus    @default(pending)
+  rejectReason        String?
   /// For documents that expire: given by the partner, corrected by the admin who approves it.
-  expiresAt    DateTime?
-  reviewedById String?
-  reviewedAt   DateTime?
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  expiresAt           DateTime?
+  reviewedById        String?
+  reviewedAt          DateTime?
+  /// An approved venue's newer copy (e.g. a renewed certificate): it waits for a check while this one stays in effect.
+  renewalFile         String?
+  renewalExpiresAt    DateTime?
+  /// pending, or rejected (with a reason); null when there is none.
+  renewalStatus       DocStatus?
+  renewalRejectReason String?
+  renewalAt           DateTime?
+  /// The expiry date owners were last reminded of (once per date).
+  remindedFor         DateTime?
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
 
   @@unique([storeId, kind])
 }

@@ -109,6 +109,7 @@ const uz: Dict = {
     themes: { registan: "Registon", emerald: "Zumrad", garnet: "Anor" },
   },
   errors: {
+    venue_not_approved: "Muassasa hali tasdiqlanmagan", document_kind_invalid: "Bu faylni bunday almashtirib bo'lmaydi", document_expiry_required: "Hujjatning amal qilish muddatini kiriting", renewal_not_pending: "Yangi hujjat allaqachon tekshirilgan",
     payout_requests_none: "To'lovni kutayotgan so'rovlar yo'q", payout_currencies_mixed: "Bank faylida faqat bitta valyuta bo'ladi", payout_batch_not_found: "To'lov fayli topilmadi", payout_request_not_found: "To'lov so'rovi topilmadi", payout_request_closed: "So'rov allaqachon yopilgan", payout_account_invalid: "Hisob raqami va bank kodini tekshiring", not_platform_courier: "Muassasa kuryerlariga muassasaning o'zi to'laydi", payout_account_required: "Avval to'lov rekvizitlarini qo'shing", payout_request_open: "Bu valyutada kutilayotgan so'rov allaqachon bor", payout_request_not_waiting: "So'rov bankka yuborilgan, uni bekor qilib bo'lmaydi",
     cash_blocked: "O'tkazib yuborilgan buyurtmalardan keyin siz uchun naqd to'lov yopilgan. Qo'llab-quvvatlash xizmatiga yozing", cash_order_limit: "Naqd buyurtma summangiz hozircha cheklangan",
     call_not_available: "Hozir qo'ng'iroq qilib bo'lmaydi: kuryer hali yo'q yoki buyurtma yakunlangan", call_too_often: "Ketma-ket juda ko'p qo'ng'iroq. Bir-ikki daqiqa kuting", call_failed: "Qo'ng'iroq amalga oshmadi. Qayta urinib ko'ring yoki chatga yozing",

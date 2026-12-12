@@ -63,6 +63,23 @@ export class ApplicationController {
     return this.applications.upload(storeId, k, file.buffer, body?.expiresAt);
   }
 
+  /** An approved venue's newer copy of a document (multipart `file`, `expiresAt` for certificates); the old one stays in effect until it is checked. */
+  @Post("stores/:storeId/documents/:kind/renew")
+  @HttpCode(200)
+  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: 4 * MAX_UPLOAD_BYTES, files: 1 } }))
+  async renew(
+    @CurrentUser() user: User,
+    @Param("storeId") storeId: string,
+    @Param("kind") kind: string,
+    @UploadedFile() file: { buffer: Buffer } | undefined,
+    @Body() body: { expiresAt?: string } | undefined,
+  ) {
+    await this.assertOwner(user, storeId);
+    const k = parse(venueDocKind, kind);
+    if (!file) throw bad("file_required");
+    return this.applications.renew(storeId, k, file.buffer, body?.expiresAt);
+  }
+
   @Post("stores/:storeId/application/submit")
   @HttpCode(200)
   async submit(@CurrentUser() user: User, @Param("storeId") storeId: string) {

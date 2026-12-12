@@ -14,6 +14,7 @@ import { RealtimeService } from "../realtime/realtime.service";
 import { DocumentsService } from "../courier/documents.service";
 import { PayoutsService } from "../courier/payouts.service";
 import { missingCourierDocs } from "@zarify/shared";
+import { DOC_TO_CHECK } from "../store/application.service";
 
 const phone = z.string().regex(/^\+\d{7,15}$/, "phone_invalid");
 const ORDER_STATUSES = ["awaiting_payment", "placed", "cooking", "ready", "picked_up", "delivered", "failed_delivery", "rejected", "cancelled"] as const;
@@ -46,7 +47,8 @@ export class AdminController {
       this.prisma.courier.count({ where: { status: "pending" } }),
       this.prisma.store.count({ where: { isOpen: true, verification: "approved" } }),
       this.prisma.store.count({ where: { verification: "approved" } }),
-      this.prisma.store.count({ where: { verification: "pending" } }),
+      // Applications waiting, and approved venues with a newer document to check.
+      this.prisma.store.count({ where: { OR: [{ verification: "pending" }, { verification: "approved", documents: { some: DOC_TO_CHECK } }] } }),
       // Cash platform couriers hold for Zarify and have not handed in yet.
       this.prisma.ledgerEntry.groupBy({ by: ["currency"], where: { fromParty: "courier", toParty: "platform", reason: "cash_collected", handInId: null }, _sum: { amount: true } }),
     ]);

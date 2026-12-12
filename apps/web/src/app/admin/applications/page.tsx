@@ -73,6 +73,8 @@ export default function ApplicationsPage() {
                   <td className="small">
                     {a.unchecked > 0 && a.verification === "pending" && <div>{t("applications.toCheck", { n: num(a.unchecked) })}</div>}
                     {a.rejected > 0 && <div>{t("applications.sentBack", { n: num(a.rejected) })}</div>}
+                    {a.renewals > 0 && <div>{t("applications.renewals", { n: num(a.renewals) })}</div>}
+                    {a.due > 0 && <div>{t("applications.due", { n: num(a.due) })}</div>}
                   </td>
                 </tr>
               ))}

@@ -283,6 +283,7 @@ export interface PartnerSummary {
   counts: { new: number; work: number; ready: number; scheduled: number };
   today: { orders: number; revenue: number; averageCheck: number };
   balance: Partial<Record<CurrencyCode, number>>;
+  documentsDue: VenueDocDue[];
 }
 
 export interface MenuItem {
@@ -454,10 +455,21 @@ export interface VenueDocument {
   reviewedAt: string | null;
   updatedAt: string;
   url: string;
+  /** An approved venue's newer copy, waiting for a check (or sent back) while this one stays in effect. */
+  renewal: { status: "pending" | "rejected"; expiresAt: string | null; rejectReason: string | null; at: string | null; url: string } | null;
+}
+
+/** An approved venue's document that expired or runs out soon. */
+export interface VenueDocDue {
+  kind: VenueFileKind;
+  expiresAt: string;
+  expired: boolean;
 }
 
 export interface VenueApplication {
   id: string;
+  /** Approved venues: documents expired or running out. */
+  due: VenueDocDue[];
   type: "restaurant" | "shop";
   city: { id: string; name: LocalizedText; lat: number; lng: number; currency: CurrencyCode };
   verification: VenueVerification;
@@ -492,4 +504,7 @@ export interface VenueApplicationRow {
   owner: { name: string | null; phone: string } | null;
   unchecked: number;
   rejected: number;
+  /** Approved venues: newer documents waiting for a check, and documents expired or running out. */
+  renewals: number;
+  due: number;
 }

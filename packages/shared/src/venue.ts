@@ -83,3 +83,22 @@ export function venueReviewState(a: Pick<VenueApplicationState, "halal" | "docum
     VENUE_REVIEW_SECTIONS.every((s) => review?.[s]?.status === "ok");
   return { rejected, unchecked, approvable };
 }
+
+/** Days before a document expires when the venue is asked to send a new one. */
+export const VENUE_DOC_RENEW_DAYS = 30;
+
+/**
+ * An approved venue's documents that have expired or expire within `days`, unless a newer copy already waits for a
+ * check. The venue stays live meanwhile; the owners are reminded and see these on the partner web and app.
+ */
+export function venueDocsDue(
+  docs: { kind: string; status: DocStatus; expiresAt?: Date | string | null; renewalStatus?: DocStatus | null }[],
+  now = new Date(),
+  days = VENUE_DOC_RENEW_DAYS,
+): { kind: VenueDocKind; expiresAt: string; expired: boolean }[] {
+  const soon = now.getTime() + days * 86_400_000;
+  return docs
+    .filter((d) => d.status === "approved" && d.expiresAt && new Date(d.expiresAt).getTime() <= soon && d.renewalStatus !== "pending")
+    .map((d) => ({ kind: d.kind as VenueDocKind, expiresAt: new Date(d.expiresAt!).toISOString(), expired: new Date(d.expiresAt!).getTime() <= now.getTime() }))
+    .sort((a, b) => a.expiresAt.localeCompare(b.expiresAt));
+}

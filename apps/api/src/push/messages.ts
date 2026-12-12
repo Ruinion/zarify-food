@@ -23,6 +23,8 @@ export type PushKind =
   | "chat_from_support"
   | "venue_approved"
   | "venue_changes"
+  | "venue_document_rejected"
+  | "venue_documents_due"
   | "venue_rejected";
 
 export type Text = Record<Locale, string>;
@@ -86,6 +88,14 @@ export const MESSAGES: Record<PushKind, { title: Text; body: Text }> = {
   venue_approved: {
     title: { ru: "Заведение одобрено", en: "Your venue is approved", uz: "Muassasa tasdiqlandi", fa: "مکان شما تأیید شد", tg: "Муассиса тасдиқ шуд", tr: "İşletmeniz onaylandı" },
     body: { ru: "«{{store}}» прошло проверку. Включите приём заказов в кабинете партнёра", en: "{{store}} passed the check. Turn on orders in the partner dashboard", uz: "«{{store}}» tekshiruvdan o'tdi. Hamkor kabinetida buyurtma qabul qilishni yoqing", fa: "«{{store}}» بررسی را گذراند. پذیرش سفارش را در پنل شریک روشن کنید", tg: "«{{store}}» аз санҷиш гузашт. Қабули фармоишҳоро дар кабинети шарик фаъол кунед", tr: "{{store}} incelemeyi geçti. Sipariş almayı iş ortağı panelinden açın" },
+  },
+  venue_document_rejected: {
+    title: { ru: "Документ не принят", en: "Document not accepted", uz: "Hujjat qabul qilinmadi", fa: "مدرک پذیرفته نشد", tg: "Ҳуҷҷат қабул нашуд", tr: "Belge kabul edilmedi" },
+    body: { ru: "{{store}}: новый документ вернули. Причина — в кабинете заведения", en: "{{store}}: the new document was sent back. See why in the venue dashboard", uz: "{{store}}: yangi hujjat qaytarildi. Sababini muassasa kabinetida ko'ring", fa: "{{store}}: مدرک جدید برگردانده شد. دلیل را در پنل رستوران ببینید", tg: "{{store}}: ҳуҷҷати нав баргардонида шуд. Сабабашро дар кабинети муассиса бинед", tr: "{{store}}: yeni belge geri gönderildi. Nedenini mekan panelinde görün" },
+  },
+  venue_documents_due: {
+    title: { ru: "Обновите документы заведения", en: "Renew your venue's documents", uz: "Muassasa hujjatlarini yangilang", fa: "مدارک رستوران را تمدید کنید", tg: "Ҳуҷҷатҳои муассисаро нав кунед", tr: "Mekan belgelerini yenileyin" },
+    body: { ru: "{{store}}: срок документа заканчивается. Загрузите новый в кабинете заведения", en: "{{store}}: a document is running out. Upload a new one in the venue dashboard", uz: "{{store}}: hujjat muddati tugayapti. Yangisini muassasa kabinetiga yuklang", fa: "{{store}}: اعتبار یک مدرک رو به پایان است. مدرک جدید را در پنل رستوران بارگذاری کنید", tg: "{{store}}: мӯҳлати ҳуҷҷат ба охир мерасад. Ҳуҷҷати навро дар кабинети муассиса бор кунед", tr: "{{store}}: bir belgenin süresi doluyor. Yenisini mekan paneline yükleyin" },
   },
   venue_changes: {
     title: { ru: "Нужны исправления", en: "Changes needed", uz: "Tuzatishlar kerak", fa: "اصلاحات لازم است", tg: "Ислоҳ лозим аст", tr: "Düzeltme gerekiyor" },

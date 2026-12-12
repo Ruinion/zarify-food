@@ -109,6 +109,7 @@ const fa: Dict = {
     themes: { registan: "ریگستان", emerald: "زمرد", garnet: "انار" },
   },
   errors: {
+    venue_not_approved: "رستوران هنوز تأیید نشده است", document_kind_invalid: "این فایل را این‌گونه نمی‌توان جایگزین کرد", document_expiry_required: "تاریخ انقضای مدرک را وارد کنید", renewal_not_pending: "مدرک جدید قبلاً بررسی شده است",
     payout_requests_none: "درخواستی در انتظار پرداخت نیست", payout_currencies_mixed: "فایل بانک فقط یک ارز می‌تواند داشته باشد", payout_batch_not_found: "فایل پرداخت پیدا نشد", payout_request_not_found: "درخواست پرداخت پیدا نشد", payout_request_closed: "این درخواست قبلاً بسته شده است", payout_account_invalid: "شماره حساب و کد بانک را بررسی کنید", not_platform_courier: "پیک‌های رستوران را خود رستوران پرداخت می‌کند", payout_account_required: "ابتدا مشخصات حساب پرداخت را وارد کنید", payout_request_open: "در این ارز درخواستی در انتظار دارید", payout_request_not_waiting: "درخواست به بانک رفته و لغو نمی‌شود",
     cash_blocked: "پس از سفارش‌های تحویل‌نگرفته، پرداخت نقدی برای شما بسته شده است. به پشتیبانی پیام دهید", cash_order_limit: "مبلغ سفارش نقدی شما فعلاً محدود است",
     call_not_available: "الان نمی‌توانید تماس بگیرید: هنوز پیکی نیست یا سفارش تمام شده است", call_too_often: "تماس‌های پشت سر هم زیاد است. چند دقیقه صبر کنید", call_failed: "تماس برقرار نشد. دوباره تلاش کنید یا در گفتگو بنویسید",

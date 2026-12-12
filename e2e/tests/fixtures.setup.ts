@@ -215,6 +215,15 @@ setup("demo data for every screen", async () => {
   if (!bonuses.bonuses.some((b) => b.kind === "peak")) await call("/admin/cities/samarkand/bonuses", t.admin, { kind: "peak", amount: 300000, weekdays: [1, 2, 3, 4, 5], fromMin: 660, toMin: 840 });
   if (!bonuses.bonuses.some((b) => b.kind === "weather" && b.live)) await call("/admin/cities/samarkand/bonuses", t.admin, { kind: "weather", amount: 500000, hours: 24 });
 
+  // Platan (approved) sent its sanitary certificate after approval and it runs out soon; its lease waits for a check.
+  type Doc = { kind: string; status: string };
+  const docs = (await call<{ documents: Doc[] }>(`/partner/stores/${platan.id}/application`, t.partner)).documents;
+  if (!docs.some((d) => d.kind === "sanitary" && d.status === "approved")) {
+    await upload(`/partner/stores/${platan.id}/documents/sanitary/renew`, t.partner, { expiresAt: new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10) });
+    await call(`/admin/applications/${platan.id}/documents/sanitary/review`, t.admin, { status: "approved", expiresAt: new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10) });
+  }
+  if (!docs.some((d) => d.kind === "lease")) await upload(`/partner/stores/${platan.id}/documents/lease/renew`, t.partner);
+
   const people = (await call<{ rows: { name: string | null }[] }>("/admin/users", t.admin)).rows.map((u) => u.name ?? "").filter(Boolean);
   const fixtures: Fixtures = {
     tokens: { admin: t.admin, partner: t.partner, courier: t.courier, customer: t.customer, venue: t.venue },

@@ -8,7 +8,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { CityMap } from "@/components/city-map";
 import { LocalizedFields, toDraft, type LocalizedDraft } from "@/components/localized";
 import { Button, Card, ErrorBox, Field, Loading, Switch } from "@/components/ui";
-import { docKinds, EXPIRING, SectionReviewNote, VenueDocRow, VenueLog, VenueProgress, VerificationBadge } from "@/components/venue";
+import { DocsDue, docKinds, EXPIRING, SectionReviewNote, VenueDocRow, VenueLog, VenueProgress, VerificationBadge } from "@/components/venue";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useCurrentStore } from "@/lib/partner";
@@ -26,18 +26,21 @@ export default function ApplicationPage() {
   if (q.error) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />;
   if (!a || !profile) return <Loading />;
   const editable = ["draft", "pending", "changes"].includes(a.verification) && profile.role === "owner";
+  // An approved venue's owners send newer copies of documents; the venue stays live while they are checked.
+  const renewable = a.verification === "approved" && profile.role === "owner";
   return (
     <div className="stack">
       <div className="page-head">
-        <h1>{t("partner.application.title")}</h1>
+        <h1>{a.verification === "approved" ? t("partner.nav.documents") : t("partner.application.title")}</h1>
         <VerificationBadge status={a.verification} />
       </div>
+      <DocsDue due={a.due} />
       <Status a={a} owner={profile.role === "owner"} />
       {profile.role !== "owner" && <p className="muted">{t("partner.application.ownerOnly")}</p>}
       <div className="grid grid-2">
         <div className="stack">
           <Info a={a} editable={editable} />
-          <Files a={a} editable={editable} photos={false} />
+          <Files a={a} editable={editable} renewable={renewable} photos={false} />
           <Files a={a} editable={editable} photos />
         </div>
         <div className="stack">
@@ -236,7 +239,7 @@ function Info({ a, editable }: { a: VenueApplication; editable: boolean }) {
   );
 }
 
-function Files({ a, editable, photos }: { a: VenueApplication; editable: boolean; photos: boolean }) {
+function Files({ a, editable, renewable = false, photos }: { a: VenueApplication; editable: boolean; renewable?: boolean; photos: boolean }) {
   const { t } = useI18n();
   const have = new Map(a.documents.map((d) => [d.kind, d]));
   const section = photos ? "photos" : "docs";
@@ -245,10 +248,12 @@ function Files({ a, editable, photos }: { a: VenueApplication; editable: boolean
       <p className="muted small" style={{ marginTop: 0 }}>
         {t(photos ? "partner.application.photosHint" : "partner.application.docsHint")}
       </p>
+      {renewable && <p className="small" style={{ marginTop: 0 }}>{t("partner.application.renewHint")}</p>}
       <ul className="doc-list">
         {docKinds(a, photos).map((k) => (
           <VenueDocRow key={k} kind={k} doc={have.get(k) ?? null} optional={!a.required.includes(k)}>
             {editable && <Upload storeId={a.id} kind={k} replace={have.has(k)} />}
+            {renewable && <Upload storeId={a.id} kind={k} replace={have.has(k)} renew />}
           </VenueDocRow>
         ))}
       </ul>
@@ -256,7 +261,7 @@ function Files({ a, editable, photos }: { a: VenueApplication; editable: boolean
   );
 }
 
-function Upload({ storeId, kind, replace }: { storeId: string; kind: VenueFileKind; replace: boolean }) {
+function Upload({ storeId, kind, replace, renew = false }: { storeId: string; kind: VenueFileKind; replace: boolean; renew?: boolean }) {
   const { t, error } = useI18n();
   const saved = useSaved();
   const [expires, setExpires] = useState("");
@@ -266,7 +271,8 @@ function Upload({ storeId, kind, replace }: { storeId: string; kind: VenueFileKi
       const body = new FormData();
       body.append("file", file);
       if (expires) body.append("expiresAt", expires);
-      return api(`/partner/stores/${storeId}/application/documents/${kind}`, { body });
+      // Approved venues: a newer copy, checked while the old one stays in effect.
+      return api(renew ? `/partner/stores/${storeId}/documents/${kind}/renew` : `/partner/stores/${storeId}/application/documents/${kind}`, { body });
     },
     onSuccess: () => {
       saved();
@@ -283,7 +289,7 @@ function Upload({ storeId, kind, replace }: { storeId: string; kind: VenueFileKi
         </label>
       )}
       <label className={`btn btn-secondary ${upload.isPending ? "is-busy" : ""} ${disabled ? "is-disabled" : ""}`} aria-busy={upload.isPending || undefined} aria-disabled={disabled || undefined}>
-        {upload.isPending ? t("partner.menu.uploading") : replace ? t("venue.replace") : t("venue.upload")}
+        {upload.isPending ? t("partner.menu.uploading") : renew && replace ? t("venue.renewal.send") : replace ? t("venue.replace") : t("venue.upload")}
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"

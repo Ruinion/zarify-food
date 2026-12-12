@@ -4,7 +4,8 @@ import { Icon, type IconName } from "@zarify/icons/web";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Badge, Button, Dialog, Field } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
-import type { VenueApplication, VenueDocument, VenueFileKind, VenueSectionReview, VenueVerification } from "@/lib/types";
+import Link from "next/link";
+import type { VenueApplication, VenueDocDue, VenueDocument, VenueFileKind, VenueSectionReview, VenueVerification } from "@/lib/types";
 
 export const VERIFICATION_TONE = { draft: "neutral", pending: "warn", changes: "bad", approved: "good", rejected: "bad" } as const;
 export const DOC_TONE = { pending: "warn", approved: "good", rejected: "bad" } as const;
@@ -70,6 +71,16 @@ export function VenueDocRow({ kind, doc, optional, children }: { kind: VenueFile
           </span>
         )}
         {doc?.status === "rejected" && doc.rejectReason && <span className="small">{t("venue.reason", { reason: doc.rejectReason })}</span>}
+        {doc?.renewal && (
+          <span className="small row wrap gap-8">
+            <a href={doc.renewal.url} target="_blank" rel="noreferrer noopener">
+              {t("venue.renewal.file")}
+            </a>
+            <Badge tone={doc.renewal.status === "pending" ? "warn" : "bad"}>{t(`venue.renewal.${doc.renewal.status}`)}</Badge>
+            {doc.renewal.expiresAt && <span className="muted">{t("venue.until", { date: doc.renewal.expiresAt.slice(0, 10) })}</span>}
+            {doc.renewal.status === "rejected" && doc.renewal.rejectReason && <span>{t("venue.reason", { reason: doc.renewal.rejectReason })}</span>}
+          </span>
+        )}
         {children}
       </div>
     </li>
@@ -105,6 +116,35 @@ export function ReasonDialog({ title, label, hint, action, busy, error, required
 }
 
 /** What happened to the application, newest first. */
+/** Documents of an approved venue that expired or run out soon: the venue stays live while new ones are checked. */
+export function DocsDue({ due, link }: { due: VenueDocDue[]; link?: boolean }) {
+  const { t } = useI18n();
+  if (!due.length) return null;
+  return (
+    <div className="docs-due" role="status">
+      <Icon name="warning" size="1.25em" />
+      <div className="stack" style={{ gap: 2 }}>
+        <strong>{t("venue.due.title")}</strong>
+        {due.map((d) => (
+          <span key={d.kind}>{t(d.expired ? "venue.due.expired" : "venue.due.soon", { doc: t(`venue.docs.${d.kind}`), date: d.expiresAt.slice(0, 10) })}</span>
+        ))}
+        <span className="small">
+          {t("venue.due.hint")}
+          {link && (
+            <>
+              {" "}
+              <Link href="/partner/application#docs">{t("venue.due.open")}</Link>
+            </>
+          )}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+type RenewalAction = "renewed" | "renewal_approved" | "renewal_rejected";
+const RENEWAL_LOG: readonly string[] = ["renewed", "renewal_approved", "renewal_rejected"] satisfies RenewalAction[];
+
 export function VenueLog({ log }: { log: VenueApplication["log"] }) {
   const { t, date } = useI18n();
   const what = (l: VenueApplication["log"][number]) => {
@@ -113,8 +153,11 @@ export function VenueLog({ log }: { log: VenueApplication["log"] }) {
       const name = ["info", "legal", "menu"].includes(d) ? t(`venue.sections.${d}`) : t(`venue.docs.${d}`);
       return t("venue.log.updated", { what: name });
     }
+    // A newer copy of an approved venue's document: "kind", or "kind: reason" when sent back.
+    if (RENEWAL_LOG.includes(l.action)) return t(`venue.log.${l.action as RenewalAction}`, { what: t(`venue.docs.${l.detail.split(": ")[0] as VenueFileKind}`) });
     return t(`venue.log.${l.action}`);
   };
+  const note = (l: VenueApplication["log"][number]) => (l.action === "updated" ? "" : RENEWAL_LOG.includes(l.action) ? l.detail.split(": ").slice(1).join(": ") : l.detail);
   if (!log.length) return <p className="muted">{t("venue.log.empty")}</p>;
   return (
     <ul className="venue-log">
@@ -124,7 +167,7 @@ export function VenueLog({ log }: { log: VenueApplication["log"] }) {
           <span>
             <strong>{l.actor === "admin" ? t("venue.log.admin") : t("venue.log.partner")}</strong> · {what(l)}
           </span>
-          {l.action !== "updated" && l.detail && <span className="small">{l.detail}</span>}
+          {note(l) && <span className="small">{note(l)}</span>}
         </li>
       ))}
     </ul>

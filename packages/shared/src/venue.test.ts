@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { requiredVenueDocs, venueComplete, venueReviewState, venueSections, type VenueApplicationState } from "./venue";
+import { requiredVenueDocs, venueComplete, venueReviewState, venueDocsDue, venueSections, type VenueApplicationState } from "./venue";
 
 const full: VenueApplicationState = {
   name: "Shirin",
@@ -40,5 +40,28 @@ describe("venue applications", () => {
     expect(venueReviewState(ok, review, new Date("2031-01-01")).approvable).toBe(false);
     const bad = { ...ok, documents: ok.documents.map((d) => (d.kind === "owner_id" ? { ...d, status: "rejected" as const } : d)) };
     expect(venueReviewState(bad, { ...review, legal: { status: "bad", reason: "x" } }).rejected).toEqual(["owner_id", "legal"]);
+  });
+});
+
+describe("venue documents due", () => {
+  it("lists approved documents expired or expiring within 30 days, unless a new copy waits for a check", () => {
+    const now = new Date("2026-12-12T12:00:00Z");
+    const day = (n: number) => new Date(now.getTime() + n * 86_400_000);
+    const due = venueDocsDue(
+      [
+        { kind: "sanitary", status: "approved", expiresAt: day(10) },
+        { kind: "halal", status: "approved", expiresAt: day(-1) },
+        { kind: "registration", status: "approved", expiresAt: null },
+        { kind: "owner_id", status: "approved", expiresAt: day(40) },
+        { kind: "lease", status: "pending", expiresAt: day(1) },
+      ],
+      now,
+    );
+    expect(due).toEqual([
+      { kind: "halal", expiresAt: day(-1).toISOString(), expired: true },
+      { kind: "sanitary", expiresAt: day(10).toISOString(), expired: false },
+    ]);
+    expect(venueDocsDue([{ kind: "halal", status: "approved", expiresAt: day(-1), renewalStatus: "pending" }], now)).toEqual([]);
+    expect(venueDocsDue([{ kind: "halal", status: "approved", expiresAt: day(-1), renewalStatus: "rejected" }], now)).toHaveLength(1);
   });
 });

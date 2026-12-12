@@ -34,6 +34,13 @@ export class AdminApplicationsController {
     return this.applications.reviewDocument(admin, storeId, parse(venueDocKind, kind), body);
   }
 
+  /** A newer copy an approved venue sent: `{ status: "approved", expiresAt? }` replaces the old one, `{ status: "rejected", reason }` keeps it. */
+  @Post(":storeId/documents/:kind/renewal")
+  @HttpCode(200)
+  reviewRenewal(@CurrentUser() admin: User, @Param("storeId") storeId: string, @Param("kind") kind: string, @Body() body: unknown) {
+    return this.applications.reviewRenewal(admin, storeId, parse(venueDocKind, kind), body);
+  }
+
   /** A section checked as a whole (info, legal, menu): `{ status: "ok" }` or `{ status: "bad", reason }`. */
   @Post(":storeId/sections/:section/review")
   @HttpCode(200)

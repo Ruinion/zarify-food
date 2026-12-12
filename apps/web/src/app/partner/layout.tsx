@@ -7,6 +7,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Icon, type IconName } from "@zarify/icons/web";
 import { LOCALES, LOCALE_NAMES, type Locale } from "@zarify/shared";
 import { ErrorBox, Loading, Switch } from "@/components/ui";
+import { DocsDue } from "@/components/venue";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { beep } from "@/lib/beep";
@@ -93,6 +94,7 @@ function Shell({ children }: { children: ReactNode }) {
         { href: "/partner/staff", label: t("partner.nav.staff"), icon: "users-three" },
         ...(store.deliveryMode === "own" ? [{ href: "/partner/couriers", label: t("partner.nav.couriers"), icon: "moped" as const }] : []),
         ...(canManage ? [{ href: "/partner/reports", label: t("partner.nav.reports"), icon: "chart-bar" as const }] : []),
+        { href: "/partner/application", label: t("partner.nav.documents"), icon: "seal-check" as const, count: summary.data?.documentsDue.length ?? 0 },
       ]
     : [
         { href: "/partner/application", label: t("partner.nav.application"), icon: "seal-check" },
@@ -164,7 +166,10 @@ function Shell({ children }: { children: ReactNode }) {
           </button>
         </div>
       </nav>
-      <main className="main">{children}</main>
+      <main className="main">
+        {approved && !path.startsWith("/partner/application") && <DocsDue due={summary.data?.documentsDue ?? []} link />}
+        {children}
+      </main>
     </div>
   );
 }

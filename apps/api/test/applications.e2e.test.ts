@@ -5,7 +5,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DEMO } from "../prisma/seed";
 import { PushService } from "../src/push/push.service";
-import { venueSlug } from "../src/store/application.service";
+import { ApplicationService, venueSlug } from "../src/store/application.service";
 import { login, setupApp } from "./helpers";
 
 /**
@@ -26,6 +26,7 @@ afterAll(async () => {
 
 const wait = (ms = 100) => new Promise((r) => setTimeout(r, ms));
 const NEXT_YEAR = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10);
+const IN_TWO_YEARS = new Date(Date.now() + 730 * 86_400_000).toISOString().slice(0, 10);
 function upload(who: { token: string }, storeId: string, kind: string, expiresAt?: string) {
   const r = request(app.getHttpServer()).post(`/v1/partner/stores/${storeId}/application/documents/${kind}`).set("Authorization", `Bearer ${who.token}`).attach("file", photo, "doc.jpg");
   return expiresAt ? r.field("expiresAt", expiresAt) : r;
@@ -130,6 +131,75 @@ describe("venue applications", () => {
     expect((await customer.get("/v1/stores?city=samarkand").expect(200)).body.map((s: { id: string }) => s.id)).toContain(id);
     const order = await customer.post("/v1/orders/quote", { storeId: id, items: [{ menuItemId: items[1].id, quantity: 1 }], address: { street: "ул. Пушкина, 5", lat: 39.6522, lng: 66.9605 } });
     expect(order.status).toBe(200);
+
+    // Later the sanitary certificate runs out: the owners see it on the summary and are reminded once per date.
+    const soon = new Date(Date.now() + 10 * 86_400_000);
+    await prisma.storeDocument.update({ where: { storeId_kind: { storeId: id, kind: "sanitary" } }, data: { expiresAt: soon } });
+    expect((await owner.get(`/v1/partner/stores/${id}/summary`).expect(200)).body.documentsDue).toEqual([{ kind: "sanitary", expiresAt: soon.toISOString(), expired: false }]);
+    const applications = app.get(ApplicationService);
+    push.outbox.length = 0;
+    expect(await applications.remindDue()).toBe(1);
+    await wait();
+    expect(push.outbox.find((m) => m.to === "ExponentPushToken[venue]")).toMatchObject({ data: { kind: "venue_documents_due", path: "/partner" } });
+    expect(await applications.remindDue()).toBe(0);
+
+    // A new copy waits for a check while the old one stays in effect: the venue keeps taking orders.
+    const renew = (kind: string, expiresAt?: string) => {
+      const r = request(app.getHttpServer()).post(`/v1/partner/stores/${id}/documents/${kind}/renew`).set("Authorization", `Bearer ${owner.token}`).attach("file", photo, "doc.jpg");
+      return expiresAt ? r.field("expiresAt", expiresAt) : r;
+    };
+    expect((await renew("photo_hall").expect(400)).body.code).toBe("document_kind_invalid");
+    expect((await renew("sanitary").expect(400)).body.code).toBe("document_expiry_required");
+    const oldUrl = (a.documents as { kind: string; url: string }[]).find((d) => d.kind === "sanitary")!.url.split("?")[0];
+    await renew("sanitary", IN_TWO_YEARS).expect(200);
+    a = (await owner.get(`/v1/partner/stores/${id}/application`).expect(200)).body;
+    const sanitary = () => (a.documents as { kind: string; status: string; expiresAt: string; url: string; renewal: { status: string; expiresAt: string; rejectReason: string | null; url: string } | null }[]).find((d) => d.kind === "sanitary")!;
+    expect(sanitary()).toMatchObject({ status: "approved", expiresAt: soon.toISOString(), renewal: { status: "pending", expiresAt: `${IN_TWO_YEARS}T00:00:00.000Z` } });
+    expect(sanitary().renewal!.url.split("?")[0]).not.toBe(oldUrl);
+    expect(a.due).toEqual([]);
+    expect((await owner.get(`/v1/partner/stores/${id}/summary`).expect(200)).body.documentsDue).toEqual([]);
+    expect((await admin.get("/v1/admin/summary").expect(200)).body.stores.applications).toBe(1);
+    expect((await admin.get("/v1/admin/applications").expect(200)).body.find((r: { id: string }) => r.id === id)).toMatchObject({ verification: "approved", renewals: 1 });
+    expect((await customer.get("/v1/stores?city=samarkand").expect(200)).body.map((s: { id: string }) => s.id)).toContain(id);
+
+    // Sent back: the old one stays, the owners hear why, and it is due again.
+    push.outbox.length = 0;
+    await admin.post(`/v1/admin/applications/${id}/documents/sanitary/renewal`, { status: "rejected", reason: "Нечитаемо" }).expect(200);
+    await wait();
+    expect(push.outbox.find((m) => m.to === "ExponentPushToken[venue]")).toMatchObject({ data: { kind: "venue_document_rejected" } });
+    a = (await owner.get(`/v1/partner/stores/${id}/application`).expect(200)).body;
+    expect(sanitary()).toMatchObject({ status: "approved", renewal: { status: "rejected", rejectReason: "Нечитаемо" } });
+    expect(a.due.map((d: { kind: string }) => d.kind)).toEqual(["sanitary"]);
+    expect((await admin.post(`/v1/admin/applications/${id}/documents/sanitary/renewal`, { status: "approved" }).expect(400)).body.code).toBe("renewal_not_pending");
+
+    // Sent again and accepted with the date the admin reads on it: it replaces the old one.
+    await renew("sanitary", IN_TWO_YEARS).expect(200);
+    await admin.post(`/v1/admin/applications/${id}/documents/sanitary/renewal`, { status: "approved", expiresAt: NEXT_YEAR }).expect(200);
+    a = (await owner.get(`/v1/partner/stores/${id}/application`).expect(200)).body;
+    expect(sanitary()).toMatchObject({ status: "approved", expiresAt: `${NEXT_YEAR}T00:00:00.000Z`, renewal: null });
+    expect(sanitary().url.split("?")[0]).not.toBe(oldUrl);
+    expect(a.log.map((l: { action: string; detail: string }) => `${l.action}:${l.detail}`).slice(0, 4)).toEqual([
+      "renewal_approved:sanitary",
+      "renewed:sanitary",
+      "renewal_rejected:sanitary: Нечитаемо",
+      "renewed:sanitary",
+    ]);
+    // A renewed halal certificate's date shows on the venue.
+    await renew("halal", IN_TWO_YEARS).expect(200);
+    await admin.post(`/v1/admin/applications/${id}/documents/halal/renewal`, { status: "approved" }).expect(200);
+    expect((await prisma.store.findUniqueOrThrow({ where: { id } })).halalCertUntil?.toISOString().slice(0, 10)).toBe(IN_TWO_YEARS);
+    expect((await admin.get("/v1/admin/summary").expect(200)).body.stores.applications).toBe(0);
+
+    // A document it never sent before (the optional lease) is checked like any new one.
+    await renew("lease").expect(200);
+    expect((await admin.get("/v1/admin/applications").expect(200)).body.find((r: { id: string }) => r.id === id)).toMatchObject({ renewals: 1 });
+    await admin.post(`/v1/admin/applications/${id}/documents/lease/review`, { status: "approved" }).expect(200);
+    a = (await owner.get(`/v1/partner/stores/${id}/application`).expect(200)).body;
+    expect(a.documents.find((d: { kind: string }) => d.kind === "lease")).toMatchObject({ status: "approved", renewal: null });
+    expect(a.log[0]).toMatchObject({ action: "renewal_approved", detail: "lease" });
+    // Approved documents of approved venues are not re-checked that way.
+    expect((await admin.post(`/v1/admin/applications/${id}/documents/lease/review`, { status: "rejected", reason: "x" }).expect(400)).body.code).toBe("application_not_sent");
+    expect((await admin.get("/v1/admin/summary").expect(200)).body.stores.applications).toBe(0);
   });
 
   it("can be rejected for good, with a reason", async () => {

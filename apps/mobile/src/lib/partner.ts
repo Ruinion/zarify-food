@@ -51,6 +51,8 @@ export interface PartnerSummary {
   ratingCount: number;
   /** Per currency: positive means Zarify owes the venue. */
   balance: Partial<Record<CurrencyCode, number>>;
+  /** Approved venues' documents expired or running out; new ones are sent on the partner web. */
+  documentsDue: { kind: string; expiresAt: string; expired: boolean }[];
 }
 
 export interface PartnerMenuItem {

@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from "@nestjs/common";
 import type { OrderStatus, User } from "@prisma/client";
 import { z } from "zod";
+import { venueDocsDue } from "@zarify/shared";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, notFound, parse } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
@@ -48,7 +49,10 @@ export class StoreController {
       this.prisma.order.groupBy({ by: ["status"], where: { storeId, status: { in: ["placed", "cooking", "ready"] }, releaseAt: null }, _count: true }),
       this.prisma.order.count({ where: { storeId, status: "placed", releaseAt: { not: null } } }),
       this.prisma.order.aggregate({ where: { storeId, status: "delivered", createdAt: { gte: dayStart } }, _count: true, _sum: { subtotal: true } }),
-      this.prisma.store.findUniqueOrThrow({ where: { id: storeId }, select: { isOpen: true, rating: true, ratingCount: true } }),
+      this.prisma.store.findUniqueOrThrow({
+        where: { id: storeId },
+        select: { isOpen: true, rating: true, ratingCount: true, verification: true, documents: { select: { kind: true, status: true, expiresAt: true, renewalStatus: true } } },
+      }),
     ]);
     const count = (st: OrderStatus) => byStatus.find((r) => r.status === st)?._count ?? 0;
     const revenue = today._sum.subtotal ?? 0;
@@ -58,6 +62,8 @@ export class StoreController {
       today: { orders: today._count, revenue, averageCheck: today._count ? Math.round(revenue / today._count) : 0 },
       rating: store.rating,
       ratingCount: store.ratingCount,
+      /** Documents expired or running out: the owners send new ones on the partner web; the venue stays live. */
+      documentsDue: store.verification === "approved" ? venueDocsDue(store.documents) : [],
       balance: await this.cash.storeBalance(storeId),
     };
   }

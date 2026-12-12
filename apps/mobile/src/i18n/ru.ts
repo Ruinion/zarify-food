@@ -106,6 +106,7 @@ const ru = {
     themes: { registan: "Регистан", emerald: "Изумруд", garnet: "Гранат" },
   },
   errors: {
+    venue_not_approved: "Заведение ещё не одобрено", document_kind_invalid: "Этот файл нельзя заменить так", document_expiry_required: "Укажите срок действия документа", renewal_not_pending: "Новый документ уже проверен",
     payout_requests_none: "Нет запросов, ожидающих выплаты", payout_currencies_mixed: "В одном файле для банка — только одна валюта", payout_batch_not_found: "Файл выплат не найден", payout_request_not_found: "Запрос выплаты не найден", payout_request_closed: "Запрос уже закрыт", payout_account_invalid: "Проверьте номер счёта и код банка", not_platform_courier: "Курьерам заведения платит заведение", payout_account_required: "Сначала добавьте реквизиты для выплат", payout_request_open: "В этой валюте уже есть запрос, ожидающий выплаты", payout_request_not_waiting: "Запрос уже отправлен в банк, отменить его нельзя",
     cash_blocked: "Оплата наличными для вас закрыта после пропущенных заказов. Напишите в поддержку", cash_order_limit: "Сумма заказа наличными для вас пока ограничена",
     call_not_available: "Позвонить сейчас нельзя: курьера ещё нет или заказ завершён", call_too_often: "Слишком много звонков подряд. Подождите пару минут", call_failed: "Не удалось позвонить. Попробуйте ещё раз или напишите в чат",

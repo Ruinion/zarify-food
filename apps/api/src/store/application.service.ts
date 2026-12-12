@@ -1,12 +1,15 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, type OnModuleDestroy, type OnModuleInit } from "@nestjs/common";
 import { Prisma, type StoreDocKind, type StoreVerification, type User } from "@prisma/client";
 import {
   BANK_ACCOUNT,
   EXPIRING_VENUE_DOCS,
   normalizeAccount,
   requiredVenueDocs,
+  VENUE_DOC_KINDS,
   VENUE_FILE_KINDS,
   VENUE_REVIEW_SECTIONS,
+  VENUE_DOC_RENEW_DAYS,
+  venueDocsDue,
   venueComplete,
   venueReviewState,
   venueSections,
@@ -71,6 +74,8 @@ export const decisionBody = z.discriminatedUnion("decision", [
 const EDITABLE: StoreVerification[] = ["draft", "pending", "changes"];
 /** Sent, so an admin is (or will be) looking at it: a change makes the changed item unchecked again. */
 const SENT: StoreVerification[] = ["pending", "changes"];
+/** An approved venue's document waiting for an admin: a newer copy, or one it sent only after approval. */
+export const DOC_TO_CHECK = { OR: [{ renewalStatus: "pending" as const }, { status: "pending" as const }] };
 
 const LATIN: Record<string, string> = {
   а: "a", б: "b", в: "v", г: "g", ғ: "g", д: "d", е: "e", ё: "yo", ж: "zh", з: "z", и: "i", ӣ: "i", й: "y", к: "k", қ: "q", л: "l", м: "m", н: "n", о: "o",
@@ -98,13 +103,24 @@ export function venueSlug(name: string): string {
  * Customers see a venue only once it is approved; venues admins create are approved from the start.
  */
 @Injectable()
-export class ApplicationService {
+export class ApplicationService implements OnModuleInit, OnModuleDestroy {
+  private timer: ReturnType<typeof setInterval> | null = null;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly files: FilesService,
     private readonly live: RealtimeService,
     private readonly push: PushService,
   ) {}
+
+  onModuleInit() {
+    // Once an hour, remind owners of documents running out (each expiry date once).
+    if (process.env.BACKGROUND_TICKS !== "off") this.timer = setInterval(() => void this.remindDue().catch(() => undefined), 3600_000);
+  }
+
+  onModuleDestroy() {
+    if (this.timer) clearInterval(this.timer);
+  }
 
   async create(user: User, body: unknown) {
     const b = parse(newApplication, body);
@@ -193,7 +209,11 @@ export class ApplicationService {
       owners: s.staff.map((x) => x.user),
       documents: s.documents.map((d) => ({
         kind: d.kind, status: d.status, rejectReason: d.rejectReason, expiresAt: d.expiresAt, reviewedAt: d.reviewedAt, updatedAt: d.updatedAt, url: this.files.signedUrl(base, d.file),
+        renewal: d.renewalStatus && d.renewalFile
+          ? { status: d.renewalStatus, expiresAt: d.renewalExpiresAt, rejectReason: d.renewalRejectReason, at: d.renewalAt, url: this.files.signedUrl(base, d.renewalFile) }
+          : null,
       })),
+      due: s.verification === "approved" ? venueDocsDue(s.documents) : [],
       required: requiredVenueDocs(s.halal),
       menuItems: state.menuItems,
       menu,
@@ -305,8 +325,12 @@ export class ApplicationService {
 
   async reviewDocument(admin: User, storeId: string, kind: StoreDocKind, body: unknown) {
     const b = parse(docReview, body);
-    await this.assertSent(storeId);
+    const s = await this.prisma.store.findUnique({ where: { id: storeId }, select: { verification: true, halal: true } });
+    if (!s) throw notFound("store_not_found");
     const doc = await this.prisma.storeDocument.findUnique({ where: { storeId_kind: { storeId, kind } } });
+    // An approved venue's document it sent only after approval is checked like any other.
+    const lateDoc = s.verification === "approved" && !!doc && doc.status !== "approved";
+    if (!SENT.includes(s.verification) && !lateDoc) throw bad("application_not_sent", { verification: s.verification });
     if (!doc) throw notFound("document_not_found");
     const updated = await this.prisma.storeDocument.update({
       where: { id: doc.id },
@@ -315,8 +339,107 @@ export class ApplicationService {
           ? { status: "approved", rejectReason: null, expiresAt: b.expiresAt === undefined ? doc.expiresAt : b.expiresAt, reviewedById: admin.id, reviewedAt: new Date() }
           : { status: "rejected", rejectReason: b.reason, reviewedById: admin.id, reviewedAt: new Date() },
     });
+    if (lateDoc) {
+      await this.prisma.storeLog.create({ data: { storeId, actor: "admin", action: b.status === "approved" ? "renewal_approved" : "renewal_rejected", detail: b.status === "approved" ? kind : `${kind}: ${b.reason}` } });
+      if (b.status === "approved" && kind === "halal" && s.halal) await this.prisma.store.update({ where: { id: storeId }, data: { halalCertUntil: updated.expiresAt } });
+      if (b.status === "rejected") {
+        const owners = (await this.prisma.storeStaff.findMany({ where: { storeId, role: "owner" }, select: { userId: true } })).map((o) => o.userId);
+        const store = await this.prisma.store.findUniqueOrThrow({ where: { id: storeId }, select: { name: true } });
+        this.push.notify(owners, "venue_document_rejected", { store: store.name }, "/partner");
+      }
+    }
     this.changed(storeId, true);
     return { kind: updated.kind, status: updated.status, rejectReason: updated.rejectReason, expiresAt: updated.expiresAt };
+  }
+
+  // ---------- documents of approved venues ----------
+
+  /**
+   * An approved venue sends a newer copy of a document (a renewed certificate, a new ID): it waits for a check while
+   * the one approved before stays in effect, so the venue keeps taking orders. A document it never had is checked
+   * like any new one.
+   */
+  async renew(storeId: string, kind: StoreDocKind, data: Buffer, expires: unknown) {
+    const s = await this.prisma.store.findUnique({ where: { id: storeId }, select: { verification: true } });
+    if (!s) throw notFound("store_not_found");
+    if (s.verification !== "approved") throw bad("venue_not_approved");
+    if (!(VENUE_DOC_KINDS as readonly string[]).includes(kind)) throw bad("document_kind_invalid");
+    const expiring = EXPIRING_VENUE_DOCS.includes(kind);
+    const expiresAt = expiring ? (parse(z.coerce.date().nullable().optional(), expires || null) ?? null) : null;
+    if (expiring && !expiresAt) throw bad("document_expiry_required");
+    if (expiresAt && expiresAt.getTime() <= Date.now()) throw bad("document_expired");
+    const file = await this.files.saveImage(data, { private: true });
+    const before = await this.prisma.storeDocument.findUnique({ where: { storeId_kind: { storeId, kind } } });
+    if (before?.status === "approved") {
+      await this.prisma.storeDocument.update({
+        where: { id: before.id },
+        data: { renewalFile: file, renewalExpiresAt: expiresAt, renewalStatus: "pending", renewalRejectReason: null, renewalAt: new Date() },
+      });
+      if (before.renewalFile) await this.files.remove(before.renewalFile);
+    } else {
+      const fresh = { file, status: "pending" as const, rejectReason: null, expiresAt, reviewedById: null, reviewedAt: null, renewalFile: null, renewalExpiresAt: null, renewalStatus: null, renewalRejectReason: null, renewalAt: null };
+      await this.prisma.storeDocument.upsert({ where: { storeId_kind: { storeId, kind } }, create: { storeId, kind, ...fresh }, update: fresh });
+      if (before) await this.files.remove(before.file);
+      if (before?.renewalFile) await this.files.remove(before.renewalFile);
+    }
+    await this.prisma.storeLog.create({ data: { storeId, actor: "partner", action: "renewed", detail: kind } });
+    this.changed(storeId, true);
+    return { kind, status: "pending" as const, expiresAt };
+  }
+
+  /**
+   * An admin checks a newer copy an approved venue sent. Accepted, it replaces the old one (and a halal
+   * certificate's date shows on the venue); sent back, the old one stays and the owners get a push.
+   */
+  async reviewRenewal(admin: User, storeId: string, kind: StoreDocKind, body: unknown) {
+    const b = parse(docReview, body);
+    const doc = await this.prisma.storeDocument.findUnique({ where: { storeId_kind: { storeId, kind } }, include: { store: { select: { name: true, halal: true } } } });
+    if (!doc) throw notFound("document_not_found");
+    if (doc.renewalStatus !== "pending" || !doc.renewalFile) throw bad("renewal_not_pending");
+    if (b.status === "approved") {
+      const expiresAt = b.expiresAt === undefined ? doc.renewalExpiresAt : b.expiresAt;
+      await this.prisma.$transaction([
+        this.prisma.storeDocument.update({
+          where: { id: doc.id },
+          data: {
+            file: doc.renewalFile, status: "approved", rejectReason: null, expiresAt, reviewedById: admin.id, reviewedAt: new Date(),
+            renewalFile: null, renewalExpiresAt: null, renewalStatus: null, renewalRejectReason: null, renewalAt: null,
+          },
+        }),
+        ...(kind === "halal" && doc.store.halal ? [this.prisma.store.update({ where: { id: storeId }, data: { halalCertUntil: expiresAt } })] : []),
+        this.prisma.storeLog.create({ data: { storeId, actor: "admin", action: "renewal_approved", detail: kind } }),
+      ]);
+      await this.files.remove(doc.file);
+    } else {
+      await this.prisma.$transaction([
+        this.prisma.storeDocument.update({ where: { id: doc.id }, data: { renewalStatus: "rejected", renewalRejectReason: b.reason } }),
+        this.prisma.storeLog.create({ data: { storeId, actor: "admin", action: "renewal_rejected", detail: `${kind}: ${b.reason}` } }),
+      ]);
+      const owners = (await this.prisma.storeStaff.findMany({ where: { storeId, role: "owner" }, select: { userId: true } })).map((o) => o.userId);
+      this.push.notify(owners, "venue_document_rejected", { store: doc.store.name }, "/partner");
+    }
+    this.changed(storeId, true);
+    const d = await this.prisma.storeDocument.findUniqueOrThrow({ where: { id: doc.id } });
+    return { kind: d.kind, status: d.status, expiresAt: d.expiresAt, renewal: d.renewalStatus ? { status: d.renewalStatus, rejectReason: d.renewalRejectReason } : null };
+  }
+
+  /**
+   * Approved venues' documents expiring within the renewal window (or expired) whose owners were not told of that
+   * date yet: one push per venue. Runs hourly; answers how many venues were told.
+   */
+  async remindDue(now = new Date()) {
+    const docs = await this.prisma.storeDocument.findMany({
+      where: { status: "approved", expiresAt: { not: null, lte: new Date(now.getTime() + VENUE_DOC_RENEW_DAYS * 86_400_000) }, OR: [{ renewalStatus: null }, { renewalStatus: { not: "pending" } }], store: { verification: "approved" } },
+      select: { id: true, storeId: true, expiresAt: true, remindedFor: true, store: { select: { name: true } } },
+    });
+    const todo = docs.filter((d) => d.remindedFor?.getTime() !== d.expiresAt!.getTime());
+    const stores = new Map(todo.map((d) => [d.storeId, d.store.name]));
+    for (const [storeId, name] of stores) {
+      const owners = (await this.prisma.storeStaff.findMany({ where: { storeId, role: "owner" }, select: { userId: true } })).map((o) => o.userId);
+      this.push.notify(owners, "venue_documents_due", { store: name }, "/partner");
+    }
+    for (const d of todo) await this.prisma.storeDocument.update({ where: { id: d.id }, data: { remindedFor: d.expiresAt } });
+    return stores.size;
   }
 
   async reviewSection(storeId: string, section: VenueReviewSection, body: unknown) {
@@ -365,26 +488,33 @@ export class ApplicationService {
   /** Applications for the admin list: the ones sent first, then drafts; approved venues only if asked for. */
   async list(status?: StoreVerification) {
     const stores = await this.prisma.store.findMany({
-      where: status ? { verification: status, OR: status === "approved" ? [{ submittedAt: { not: null } }] : undefined } : { verification: { in: ["pending", "changes", "draft", "rejected"] } },
+      where: status
+        ? { verification: status, OR: status === "approved" ? [{ submittedAt: { not: null } }] : undefined }
+        : // Not yet approved, or approved with a newer document waiting for a check.
+          { OR: [{ verification: { in: ["pending", "changes", "draft", "rejected"] } }, { verification: "approved", documents: { some: DOC_TO_CHECK } }] },
       include: {
         partner: { select: { type: true } },
         city: { select: { name: true } },
-        documents: { select: { kind: true, status: true, expiresAt: true } },
+        documents: { select: { kind: true, status: true, expiresAt: true, renewalStatus: true } },
         staff: { where: { role: "owner" }, select: { user: { select: { name: true, phone: true } } }, take: 1 },
       },
       orderBy: [{ submittedAt: { sort: "asc", nulls: "last" } }, { createdAt: "desc" }],
       take: 200,
     });
     const order: StoreVerification[] = ["pending", "changes", "draft", "rejected", "approved"];
+    const rank = (r: { verification: StoreVerification; renewals: number }) => (r.verification === "approved" && r.renewals ? 0.5 : order.indexOf(r.verification));
     return stores
       .map((s) => {
         const check = venueReviewState({ halal: s.halal, documents: s.documents }, s.review as VenueReview | null);
         return {
           id: s.id, name: s.name, type: s.partner.type, city: s.city.name, verification: s.verification, submittedAt: s.submittedAt, verifiedAt: s.verifiedAt, createdAt: s.createdAt,
           owner: s.staff[0]?.user ?? null, unchecked: check.unchecked.length, rejected: check.rejected.length,
+          renewals: s.verification === "approved" ? s.documents.filter((d) => d.renewalStatus === "pending" || d.status === "pending").length : 0,
+          due: s.verification === "approved" ? venueDocsDue(s.documents).length : 0,
         };
       })
-      .sort((a, b) => order.indexOf(a.verification) - order.indexOf(b.verification));
+      // Approved venues with a document to check come right after the applications waiting.
+      .sort((a, b) => rank(a) - rank(b));
   }
 
   private changed(storeId: string, admins: boolean) {
