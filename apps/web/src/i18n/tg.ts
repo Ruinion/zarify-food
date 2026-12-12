@@ -13,6 +13,7 @@ const tg: Dict = {
     roles: { customer: "Мизоҷ", courier: "Курер", staff: "Муассиса" },
   },
   login: {
+    undelivered: "Рамзро расондан нашуд. Рақамро санҷед ва рамзро аз нав дархост кунед.",
     partnerQ: "Тарабхона ё мағоза доред?",
     title: "Воридшавӣ ба Zarify", phone: "Телефон", phoneHint: "Дар формати байналмилалӣ, масалан +992901234567",
     getCode: "Гирифтани рамз", code: "Рамзи тасдиқ", codeSent: "Рамз ба {{phone}} фиристода шуд", viaTelegram: "Рамз ба Telegram фиристода шуд", viaWhatsapp: "Рамз ба WhatsApp фиристода шуд", viaViber: "Рамз ба Viber фиристода шуд", viaSms: "Рамз тавассути SMS фиристода шуд", signIn: "Ворид шудан", changePhone: "Рақами дигар",
@@ -47,6 +48,7 @@ const tg: Dict = {
     delivered: "Расонида шуд", failed_delivery: "Нарасонида шуд", rejected: "Рад шуд", cancelled: "Бекор шуд", active: "Фаъол",
   },
   dashboard: {
+    codes: { title: "Рамзҳои воридшавӣ, 7 рӯзи охир", channel: "Восита", sent: "Фиристода шуд", delivered: "Расид", undeliverable: "Нарасид", signedIn: "Ворид шуданд", cost: "Арзиш: {{list}}", channels: { telegram: "Telegram", whatsapp: "WhatsApp", viber: "Viber", sms: "SMS", rcs: "RCS", zalo: "Zalo", voice: "Занги овозӣ", silent: "Санҷиш бе паём", unknown: "Номаълум" } },
     today: "Имрӯз", orders: "Фармоишҳо", delivered: "Расонида шуд", revenue: "Даромад", noOrders: "Имрӯз ҳоло фармоиш нест",
     active: "Фармоишҳо дар кор", couriersOnline: "Курерҳо дар хат", couriersPending: "Санҷишро интизоранд",
     storesOpen: "Муассисаҳои кушода", courierCash: "Пули нақд дар курерҳои Zarify", noCash: "Ҳамаи пули нақд супорида шуд", open: "Кушодан",

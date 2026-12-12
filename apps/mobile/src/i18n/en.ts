@@ -65,6 +65,7 @@ const en: Dict = {
     deliverHere: "Deliver here", myLocation: "My location", home: "Home", work: "Work", saved: "My addresses", locationDenied: "No access to location",
   },
   login: {
+    undelivered: "We couldn't deliver the code. Check the number and ask for a new one.",
     title: "Sign in with your phone", subtitle: "We'll send you a confirmation code", getCode: "Get code", terms: "By continuing you accept the terms of service",
     codeTitle: "Enter the code", codeSent: "Sent a code to {{phone}}", viaTelegram: "The code was sent to Telegram", viaWhatsapp: "The code was sent to WhatsApp", viaViber: "The code was sent to Viber", viaSms: "The code was sent by SMS", resend: "Send the code again", resendIn: "Resend in {{s}} s",
     nameTitle: "What's your name?", nameHint: "The courier will see it", name: "Name", continue: "Continue", devHint: "Test mode: code 1234",

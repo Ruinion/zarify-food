@@ -7,6 +7,7 @@ import { LOCALES, LOCALE_NAMES, type Locale } from "@zarify/shared";
 import { Button, Field } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useCodeDelivery } from "@/lib/code-delivery";
 import { useI18n } from "@/lib/i18n";
 import type { User } from "@/lib/types";
 
@@ -23,6 +24,10 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [channel, setChannel] = useState<string | undefined>();
+  const [requestId, setRequestId] = useState<string | undefined>();
+  // Prelude's delivery reports: the channel it ended up on, or that the code could not be delivered.
+  const delivery = useCodeDelivery(step === "code" ? requestId : undefined);
+  const via = delivery?.channel ?? channel;
 
   useEffect(() => {
     if (user?.role === "admin") router.replace("/admin");
@@ -35,8 +40,9 @@ export default function LoginPage() {
     setBusy(true);
     try {
       if (step === "phone") {
-        const r = await api<{ channel?: string }>("/auth/otp/request", { body: { phone: phone.replace(/[\s()-]/g, ""), locale, platform: "web" } });
+        const r = await api<{ channel?: string; requestId?: string }>("/auth/otp/request", { body: { phone: phone.replace(/[\s()-]/g, ""), locale, platform: "web" } });
         setChannel(r.channel);
+        setRequestId(r.requestId);
         setStep("code");
       } else {
         const r = await api<{ token: string; user: User }>("/auth/otp/verify", { body: { phone: phone.replace(/[\s()-]/g, ""), code } });
@@ -81,7 +87,13 @@ export default function LoginPage() {
             <p className="muted" style={{ margin: 0 }}>
               {t("login.codeSent", { phone: "⁦" + phone + "⁩" })}
             </p>
-            {channel && channel in VIA && <p style={{ margin: 0 }}>{t(VIA[channel as keyof typeof VIA])}</p>}
+            {delivery?.delivery === "undeliverable" ? (
+              <p className="form-error" role="alert">
+                {t("login.undelivered")}
+              </p>
+            ) : (
+              via && via in VIA && <p style={{ margin: 0 }}>{t(VIA[via as keyof typeof VIA])}</p>
+            )}
             <Field label={t("login.code")}>
               <input inputMode="numeric" dir="ltr" autoComplete="one-time-code" autoFocus required maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
             </Field>

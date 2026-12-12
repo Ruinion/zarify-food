@@ -4,7 +4,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { isRussianNumber, otpRoute } from "../src/auth/otp";
+import { isRussianNumber, otpRoute, readHistory, verificationIdIn, type PreludeHistory } from "../src/auth/otp";
 import { setupApp } from "./helpers";
 
 describe("which provider sends a code", () => {
@@ -34,9 +34,47 @@ describe("which provider sends a code", () => {
   });
 });
 
+/** One message of a verification's history, as Prelude's history API lists it. */
+const attempt = (channel: string, delivery: string, at = "2026-12-12T10:00:05Z") => ({
+  type: "attempt",
+  attempt: { id: `att_${channel}`, created_at: "2026-12-12T10:00:00Z", channel, status: "succeeded", delivery_status: delivery, delivery_events: [{ received_at: at, status: delivery }] },
+});
+
+describe("Prelude's delivery reports", () => {
+  it("count a code delivered once any message arrived, and undeliverable only when the last did not", () => {
+    const h = (events: object[], status = "sent"): PreludeHistory => ({ id: "vrf_1", status, lifecycle: { events: [{ type: "create", create: {} }, ...events] as never, total_cost: { amount: "0.0123", currency: "EUR" } } });
+    expect(readHistory(h([attempt("telegram", "undeliverable"), attempt("sms", "delivered", "2026-12-12T10:01:00Z")], "converted"))).toEqual({
+      delivery: "delivered",
+      deliveredAt: new Date("2026-12-12T10:01:00Z"),
+      channel: "sms",
+      sends: 2,
+      outcome: "converted",
+      cost: "0.0123",
+      costCurrency: "EUR",
+    });
+    expect(readHistory(h([attempt("telegram", "undeliverable"), attempt("sms", "in_transit")]))).toMatchObject({ delivery: "pending", channel: "sms", sends: 2, deliveredAt: null });
+    expect(readHistory(h([attempt("telegram", "read"), attempt("sms", "undeliverable")]))).toMatchObject({ delivery: "delivered", channel: "telegram" });
+    expect(readHistory(h([attempt("whatsapp", "undeliverable")]))).toMatchObject({ delivery: "undeliverable", channel: "whatsapp", sends: 1 });
+    // A message that failed to go out, with no delivery report yet; the finer delivery events when the report is "unknown".
+    expect(readHistory(h([{ type: "attempt", attempt: { channel: "sms", status: "failed" } }]))).toMatchObject({ delivery: "undeliverable" });
+    expect(readHistory(h([{ type: "attempt", attempt: { channel: "sms", delivery_status: "unknown", delivery_events: [{ received_at: "2026-12-12T10:00:09Z", status: "expired" }] } }]))).toMatchObject({ delivery: "undeliverable" });
+    // Nothing sent yet: nothing to say.
+    expect(readHistory({ id: "vrf_1", status: "sent" })).toMatchObject({ delivery: null, sends: 0, channel: null, cost: null });
+  });
+
+  it("find the verification in a webhook whatever its shape", () => {
+    expect(verificationIdIn({ id: "evt_1", type: "verify.delivery_status", payload: { verification_id: "vrf_01jc0t6fwwfgfsq1md24mhyztj", status: "delivered" } })).toBe("vrf_01jc0t6fwwfgfsq1md24mhyztj");
+    expect(verificationIdIn({ data: { verification: { id: "vrf_abc" } } })).toBe("vrf_abc");
+    expect(verificationIdIn({ id: "evt_1", payload: { note: "vrf_ is a prefix" } })).toBeNull();
+    expect(verificationIdIn(null)).toBeNull();
+  });
+});
+
 /** A stand-in for Prelude's Verify API: the code for every number is 4321. */
 function fakePrelude() {
   const calls: { path: string; auth?: string; body: any }[] = [];
+  /** History by verification id; one that is not set answers 404. */
+  const history = new Map<string, object>();
   let down = false;
   const server = createServer((req, res) => {
     let raw = "";
@@ -57,11 +95,14 @@ function fakePrelude() {
         if (phone.endsWith("5555")) return send(200, { status: "expired_or_not_found" });
         return send(200, { id: `vrf_${phone}`, status: body.code === "4321" ? "success" : "failure" });
       }
+      const h = req.method === "GET" && req.url?.startsWith("/v2/verification/phone/history/") ? history.get(decodeURIComponent(req.url.slice(31))) : undefined;
+      if (h) return send(200, h);
       send(404, { code: "not_found" });
     });
   });
   return {
     calls,
+    history,
     setDown: (v: boolean) => (down = v),
     listen: () => new Promise<string>((ok) => server.listen(0, "127.0.0.1", () => ok(`http://127.0.0.1:${(server.address() as AddressInfo).port}`))),
     close: () => new Promise<void>((ok) => (server as Server).close(() => ok())),
@@ -95,7 +136,7 @@ describe("sign-in codes through Prelude", () => {
   it("sends the code through Prelude, says where it went and checks it there", async () => {
     const phone = "+998901112233";
     const r = await http().post("/v1/auth/otp/request").set("User-Agent", "ZarifyTest/1.0").send({ phone, locale: "uz", platform: "android" }).expect(200);
-    expect(r.body).toEqual({ resendAfterSec: 60, channel: "telegram" });
+    expect(r.body).toEqual({ resendAfterSec: 60, channel: "telegram", requestId: expect.any(String) });
     const start = prelude.calls[0]!;
     expect(start.path).toBe("/v2/verification");
     expect(start.auth).toBe("Bearer test-key");
@@ -163,6 +204,57 @@ describe("sign-in codes through Prelude", () => {
     const phone = "+998901115555";
     await http().post("/v1/auth/otp/request").send({ phone }).expect(200);
     expect((await http().post("/v1/auth/otp/verify").send({ phone, code: "4321" }).expect(400)).body.code).toBe("otp_expired");
+  });
+
+  it("follows the message's delivery: asked by the app, then told by Prelude's webhook", async () => {
+    const phone = "+998901113344";
+    const vrf = `vrf_${phone}`;
+    const { requestId } = (await http().post("/v1/auth/otp/request").send({ phone }).expect(200)).body;
+    const pulls = () => prelude.calls.filter((c) => c.path.startsWith("/v2/verification/phone/history/")).length;
+
+    // No webhook yet: the app's check asks Prelude itself, at most every 10 seconds.
+    prelude.history.set(vrf, { id: vrf, status: "sent", lifecycle: { events: [attempt("telegram", "in_transit")] } });
+    expect((await http().get(`/v1/auth/otp/${requestId}`).expect(200)).body).toEqual({ delivery: "pending", channel: "telegram" });
+    expect((await http().get(`/v1/auth/otp/${requestId}`).expect(200)).body.delivery).toBe("pending");
+    expect(pulls()).toBe(1);
+    await http().get("/v1/auth/otp/nope").expect(404);
+
+    // The webhook needs its token, configured.
+    const event = { id: "evt_1", type: "verify.delivery_status", payload: { verification_id: vrf, channel: "sms", status: "delivered" } };
+    await http().post("/v1/webhooks/prelude?token=t0k3n").send(event).expect(404);
+    process.env.PRELUDE_WEBHOOK_TOKEN = "t0k3n";
+    try {
+      await http().post("/v1/webhooks/prelude?token=wrong").send(event).expect(403);
+      await http().post("/v1/webhooks/prelude").send(event).expect(403);
+      // Telegram could not deliver it; Prelude moved on to SMS, which arrived. What is kept comes from Prelude's history, not the event.
+      prelude.history.set(vrf, { id: vrf, status: "pending_check", lifecycle: { events: [attempt("telegram", "undeliverable"), attempt("sms", "delivered", "2026-12-12T10:02:00Z")], total_cost: { amount: "0.031", currency: "EUR" } } });
+      expect((await http().post("/v1/webhooks/prelude?token=t0k3n").send(event).expect(200)).body).toEqual({ ok: true, matched: true });
+      expect(await prisma.otpCode.findFirstOrThrow({ where: { phone } })).toMatchObject({ delivery: "delivered", channel: "sms", sends: 2, outcome: "pending_check", cost: "0.031", costCurrency: "EUR", deliveredAt: new Date("2026-12-12T10:02:00Z") });
+      // Events about verifications that are not ours are fine and change nothing.
+      expect((await http().post("/v1/webhooks/prelude?token=t0k3n").send({ payload: { verification_id: "vrf_other" } }).expect(200)).body).toEqual({ ok: true, matched: false });
+      expect((await http().post("/v1/webhooks/prelude?token=t0k3n").send({ type: "ping" }).expect(200)).body.matched).toBe(false);
+    } finally {
+      delete process.env.PRELUDE_WEBHOOK_TOKEN;
+    }
+    const before = pulls();
+    expect((await http().get(`/v1/auth/otp/${requestId}`).expect(200)).body).toEqual({ delivery: "delivered", channel: "sms" });
+    expect(pulls()).toBe(before);
+
+    // A number whose messages all fail: the app says so.
+    const lost = "+998901113355";
+    const second = (await http().post("/v1/auth/otp/request").send({ phone: lost }).expect(200)).body.requestId;
+    prelude.history.set(`vrf_${lost}`, { id: `vrf_${lost}`, status: "sent", lifecycle: { events: [attempt("telegram", "undeliverable"), attempt("sms", "undeliverable")] } });
+    expect((await http().get(`/v1/auth/otp/${second}`).expect(200)).body).toEqual({ delivery: "undeliverable", channel: "sms" });
+
+    // Admins see how codes fare per channel.
+    const admin = "+998111111111";
+    await http().post("/v1/auth/otp/request").send({ phone: admin }).expect(200);
+    const token = (await http().post("/v1/auth/otp/verify").send({ phone: admin, code: "4321" }).expect(200)).body.token;
+    const stats = (await http().get("/v1/admin/sign-in-codes?days=1").set("Authorization", `Bearer ${token}`).expect(200)).body;
+    expect(stats.days).toBe(1);
+    expect(stats.channels.find((c: { channel: string }) => c.channel === "sms")).toEqual({ channel: "sms", sent: 2, delivered: 1, undeliverable: 1, pending: 0, signedIn: 0 });
+    expect(stats.cost).toEqual([{ currency: "EUR", amount: 0.031 }]);
+    await http().get("/v1/admin/sign-in-codes").expect(401);
   });
 
   it("rejects an unknown language or platform", async () => {

@@ -13,6 +13,7 @@ const tr: Dict = {
     roles: { customer: "Müşteri", courier: "Kurye", staff: "İşletme" },
   },
   login: {
+    undelivered: "Kod iletilemedi. Numarayı kontrol edip yeni bir kod isteyin.",
     partnerQ: "Restoranınız veya mağazanız mı var?",
     title: "Zarify'a giriş", phone: "Telefon", phoneHint: "Uluslararası biçimde, örneğin +905321234567",
     getCode: "Kod al", code: "Doğrulama kodu", codeSent: "Kod {{phone}} numarasına gönderildi", viaTelegram: "Kod Telegram'a gönderildi", viaWhatsapp: "Kod WhatsApp'a gönderildi", viaViber: "Kod Viber'a gönderildi", viaSms: "Kod SMS ile gönderildi", signIn: "Giriş yap", changePhone: "Başka numara",
@@ -47,6 +48,7 @@ const tr: Dict = {
     delivered: "Teslim edildi", failed_delivery: "Teslim edilemedi", rejected: "Reddedildi", cancelled: "İptal edildi", active: "Aktif",
   },
   dashboard: {
+    codes: { title: "Giriş kodları, son 7 gün", channel: "Kanal", sent: "Gönderildi", delivered: "Ulaştı", undeliverable: "Ulaşmadı", signedIn: "Giriş yaptı", cost: "Maliyet: {{list}}", channels: { telegram: "Telegram", whatsapp: "WhatsApp", viber: "Viber", sms: "SMS", rcs: "RCS", zalo: "Zalo", voice: "Sesli arama", silent: "Mesajsız doğrulama", unknown: "Bilinmiyor" } },
     today: "Bugün", orders: "Sipariş", delivered: "Teslim edilen", revenue: "Ciro", noOrders: "Bugün henüz sipariş yok",
     active: "Devam eden siparişler", couriersOnline: "Çevrimiçi kurye", couriersPending: "İnceleme bekleyen",
     storesOpen: "Açık işletme", courierCash: "Zarify kuryelerindeki nakit", noCash: "Tüm nakit teslim edildi", open: "Aç",

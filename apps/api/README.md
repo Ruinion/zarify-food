@@ -140,7 +140,22 @@ answer; nothing counts, the user can try again at once), `otp_unavailable` (503:
 Prelude account settings: allow Telegram, WhatsApp, Viber and SMS for these countries; register the sender
 name "ZarifyFood" where SMS needs it (Uzbekistan on Ucell, Turkey, Afghanistan on MTN; about 2–3 weeks each
 with company documents); `PRELUDE_TEMPLATE_ID` picks a message template made in the dashboard (languages
-Prelude has no text for get English), `PRELUDE_CALLBACK_URL` would receive delivery webhooks (not handled yet).
+Prelude has no text for get English).
+
+Delivery: a code request sent through Prelude answers with a `requestId`, and `GET auth/otp/:requestId` gives
+`{delivery: pending | delivered | undeliverable, channel}`: the sign-in screens ask every few seconds for two
+minutes, show the channel Prelude ended up on (it moves from Telegram to SMS on its own) and tell the person when
+the code could not be delivered. A code counts as delivered once any message reached the phone, and as
+undeliverable only when its latest one did not. What is kept on the code (delivery, when it arrived, messages
+sent, Prelude's outcome and cost) is read from Prelude's history API (`GET /v2/verification/phone/history/{id}`)
+with our key, when:
+- Prelude calls the webhook `POST webhooks/prelude?token=…`: set `PRELUDE_CALLBACK_URL` to
+  `https://<api>/v1/webhooks/prelude?token=<PRELUDE_WEBHOOK_TOKEN>` and `PRELUDE_WEBHOOK_TOKEN` to a long random
+  string (without it the webhook answers 404; a wrong token 403). Only the verification id (`vrf_…`) is taken from
+  the event, whatever its shape, so a forged event can at most make the API look again;
+- or, without webhooks, a sign-in screen asks and the last look is over 10 seconds old.
+`GET admin/sign-in-codes?days=7` sums it up per channel (sent, delivered, undeliverable, still pending, signed
+in) with the cost per currency, for the admin overview.
 
 ## Calls between customer, courier and venue
 

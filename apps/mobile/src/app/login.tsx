@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Platform, Pressable, TextInput, type TextInputInstance, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, ApiError, type User } from "../lib/api";
+import { useCodeDelivery } from "../lib/code-delivery";
 import { errorText, useT } from "../lib/i18n";
 import { homeFor, useAuth, useSettings } from "../lib/state";
 import { Bar, Btn, Hint, Logo, Opt, Row, T, useTheme } from "@zarify/app-kit";
@@ -30,6 +31,10 @@ export default function Login() {
   const [err, setErr] = useState<string | null>(null);
   const [wait, setWait] = useState(0);
   const [channel, setChannel] = useState<string | undefined>();
+  const [requestId, setRequestId] = useState<string | undefined>();
+  // Prelude's delivery reports: the channel it ended up on, or that the code could not be delivered.
+  const delivery = useCodeDelivery(step === "code" ? requestId : undefined);
+  const via = delivery?.channel ?? channel;
   const codeInput = useRef<TextInputInstance>(null);
   const phone = `${cc}${digits}`;
 
@@ -52,9 +57,10 @@ export default function Login() {
     setBusy(true);
     setErr(null);
     try {
-      const r = await api<{ resendAfterSec: number; channel?: string }>("/auth/otp/request", { body: { phone, locale, platform: PLATFORM } });
+      const r = await api<{ resendAfterSec: number; channel?: string; requestId?: string }>("/auth/otp/request", { body: { phone, locale, platform: PLATFORM } });
       setWait(r.resendAfterSec);
       setChannel(r.channel);
+      setRequestId(r.requestId);
       setStep("code");
       setTimeout(() => codeInput.current?.focus(), 300);
     } catch (e) {
@@ -130,7 +136,11 @@ export default function Login() {
           <>
             <T bold size={26} style={{ marginTop: 10, marginBottom: 6 }}>{t("login.codeTitle")}</T>
             <T muted>{t("login.codeSent", { phone })}</T>
-            {channel && channel in VIA ? <Hint icon="chat-circle-dots" style={{ marginTop: 12 }}>{t(VIA[channel as keyof typeof VIA])}</Hint> : null}
+            {delivery?.delivery === "undeliverable" ? (
+              <Hint icon="warning-circle" tone="warn" style={{ marginTop: 12 }}>{t("login.undelivered")}</Hint>
+            ) : via && via in VIA ? (
+              <Hint icon="chat-circle-dots" style={{ marginTop: 12 }}>{t(VIA[via as keyof typeof VIA])}</Hint>
+            ) : null}
             <Pressable onPress={() => codeInput.current?.focus()} style={{ flexDirection: "row", gap: 12, justifyContent: "center", marginVertical: 24, direction: "ltr" }}>
               {[0, 1, 2, 3].map((i) => (
                 <View key={i} style={{ width: 56, height: 64, borderRadius: 16, backgroundColor: th.card, borderWidth: 2, borderColor: code.length === i ? th.primary : th.line, alignItems: "center", justifyContent: "center" }}>

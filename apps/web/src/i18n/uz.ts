@@ -13,6 +13,7 @@ const uz: Dict = {
     roles: { customer: "Mijoz", courier: "Kuryer", staff: "Muassasa" },
   },
   login: {
+    undelivered: "Kodni yetkazib bo'lmadi. Raqamni tekshiring va kodni qayta so'rang.",
     partnerQ: "Restoran yoki do'koningiz bormi?",
     title: "Zarify'ga kirish", phone: "Telefon", phoneHint: "Xalqaro formatda, masalan +998901234567",
     getCode: "Kod olish", code: "Tasdiqlash kodi", codeSent: "Kod {{phone}} raqamiga yuborildi", viaTelegram: "Kod Telegram'ga yuborildi", viaWhatsapp: "Kod WhatsApp'ga yuborildi", viaViber: "Kod Viber'ga yuborildi", viaSms: "Kod SMS orqali yuborildi", signIn: "Kirish", changePhone: "Boshqa raqam",
@@ -47,6 +48,7 @@ const uz: Dict = {
     delivered: "Yetkazildi", failed_delivery: "Yetkazilmadi", rejected: "Rad etildi", cancelled: "Bekor qilindi", active: "Faol",
   },
   dashboard: {
+    codes: { title: "Kirish kodlari, so'nggi 7 kun", channel: "Kanal", sent: "Yuborildi", delivered: "Yetib bordi", undeliverable: "Yetib bormadi", signedIn: "Kirdi", cost: "Narxi: {{list}}", channels: { telegram: "Telegram", whatsapp: "WhatsApp", viber: "Viber", sms: "SMS", rcs: "RCS", zalo: "Zalo", voice: "Qo'ng'iroq", silent: "Xabarsiz tekshiruv", unknown: "Noma'lum" } },
     today: "Bugun", orders: "Buyurtmalar", delivered: "Yetkazildi", revenue: "Tushum", noOrders: "Bugun hali buyurtma yo'q",
     active: "Jarayondagi buyurtmalar", couriersOnline: "Liniyadagi kuryerlar", couriersPending: "Tekshiruvda",
     storesOpen: "Ochiq muassasalar", courierCash: "Zarify kuryerlaridagi naqd pul", noCash: "Barcha naqd pul topshirilgan", open: "Ochish",

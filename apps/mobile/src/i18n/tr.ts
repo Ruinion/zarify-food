@@ -66,6 +66,7 @@ const tr: Dict = {
     deliverHere: "Buraya teslim et", myLocation: "Konumum", home: "Ev", work: "İş", saved: "Adreslerim", locationDenied: "Konum erişimi yok",
   },
   login: {
+    undelivered: "Kod iletilemedi. Numarayı kontrol edip yeni bir kod isteyin.",
     title: "Telefon numarasıyla giriş", subtitle: "Doğrulama kodu göndereceğiz", getCode: "Kod al", terms: "Düğmeye basarak hizmet koşullarını kabul etmiş olursunuz",
     codeTitle: "Kodu girin", codeSent: "{{phone}} numarasına kod gönderildi", viaTelegram: "Kod Telegram'a gönderildi", viaWhatsapp: "Kod WhatsApp'a gönderildi", viaViber: "Kod Viber'a gönderildi", viaSms: "Kod SMS ile gönderildi", resend: "Kodu tekrar gönder", resendIn: "{{s}} sn sonra kodu tekrar gönderebilirsiniz",
     nameTitle: "Size nasıl hitap edelim?", nameHint: "Adınızı kurye görecek", name: "Ad", continue: "Devam", devHint: "Test modu: kod 1234",

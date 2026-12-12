@@ -2,9 +2,60 @@
 
 import Link from "next/link";
 import { ACTIVE_STATUSES, type CurrencyCode } from "@zarify/shared";
+import { useQuery } from "@tanstack/react-query";
 import { Card, ErrorBox, Loading } from "@/components/ui";
+import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useSummary } from "@/lib/queries";
+
+type CodeChannel = { channel: string; sent: number; delivered: number; undeliverable: number; pending: number; signedIn: number };
+type CodeStats = { days: number; channels: CodeChannel[]; cost: { currency: string; amount: number }[] };
+const CHANNELS = new Set(["telegram", "whatsapp", "viber", "sms", "rcs", "zalo", "voice", "silent"]);
+
+/** How sign-in codes sent through Prelude fared, per channel (from its delivery reports). Hidden until there are any. */
+function SignInCodes() {
+  const { t, num } = useI18n();
+  const { data } = useQuery({ queryKey: ["admin", "sign-in-codes"], queryFn: () => api<CodeStats>("/admin/sign-in-codes?days=7") });
+  if (!data?.channels.length) return null;
+  const pct = (n: number, of: number) => (of ? ` (${num(Math.round((n / of) * 100))}%)` : "");
+  return (
+    <Card title={t("dashboard.codes.title")}>
+      <table>
+        <thead>
+          <tr>
+            <th>{t("dashboard.codes.channel")}</th>
+            <th className="end">{t("dashboard.codes.sent")}</th>
+            <th className="end">{t("dashboard.codes.delivered")}</th>
+            <th className="end">{t("dashboard.codes.undeliverable")}</th>
+            <th className="end">{t("dashboard.codes.signedIn")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.channels.map((c) => (
+            <tr key={c.channel}>
+              <td>{t(`dashboard.codes.channels.${CHANNELS.has(c.channel) ? c.channel : "unknown"}`)}</td>
+              <td className="end num">{num(c.sent)}</td>
+              <td className="end num">
+                {num(c.delivered)}
+                {pct(c.delivered, c.sent)}
+              </td>
+              <td className="end num">{num(c.undeliverable)}</td>
+              <td className="end num">
+                {num(c.signedIn)}
+                {pct(c.signedIn, c.sent)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {data.cost.length > 0 && (
+        <p className="small muted" style={{ marginBottom: 0 }}>
+          {t("dashboard.codes.cost", { list: data.cost.map((c) => `${num(c.amount)} ${c.currency}`).join(", ") })}
+        </p>
+      )}
+    </Card>
+  );
+}
 
 export default function Dashboard() {
   const { t, money, num } = useI18n();
@@ -90,6 +141,8 @@ export default function Dashboard() {
           ))}
         </div>
       </Card>
+
+      <SignInCodes />
     </div>
   );
 }

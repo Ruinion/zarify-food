@@ -36,6 +36,37 @@ export class AdminController {
 
   // ---------- dashboard ----------
 
+  /**
+   * Sign-in codes sent through Prelude over the last `days` (1–90): per channel, how many went out, reached the
+   * phone, could not be delivered, are still unknown and led to a sign-in, and what Prelude charged.
+   */
+  @Get("sign-in-codes")
+  async signInCodes(@Query("days") daysParam?: string) {
+    const days = Math.min(90, Math.max(1, Math.round(Number(daysParam) || 7)));
+    const rows = await this.prisma.otpCode.findMany({
+      where: { provider: "prelude", createdAt: { gt: new Date(Date.now() - days * 86_400_000) } },
+      select: { channel: true, delivery: true, consumedAt: true, cost: true, costCurrency: true },
+    });
+    const by = new Map<string, { channel: string; sent: number; delivered: number; undeliverable: number; pending: number; signedIn: number }>();
+    const cost = new Map<string, number>();
+    for (const r of rows) {
+      const ch = r.channel ?? "unknown";
+      const c = by.get(ch) ?? by.set(ch, { channel: ch, sent: 0, delivered: 0, undeliverable: 0, pending: 0, signedIn: 0 }).get(ch)!;
+      c.sent++;
+      // A code that was typed in reached the phone, whatever the report says.
+      if (r.consumedAt || r.delivery === "delivered") c.delivered++;
+      else if (r.delivery === "undeliverable") c.undeliverable++;
+      else c.pending++;
+      if (r.consumedAt) c.signedIn++;
+      if (r.cost && r.costCurrency && Number.isFinite(Number(r.cost))) cost.set(r.costCurrency, (cost.get(r.costCurrency) ?? 0) + Number(r.cost));
+    }
+    return {
+      days,
+      channels: [...by.values()].sort((a, b) => b.sent - a.sent),
+      cost: [...cost].map(([currency, amount]) => ({ currency, amount: Math.round(amount * 10_000) / 10_000 })),
+    };
+  }
+
   @Get("summary")
   async summary() {
     const dayStart = new Date();

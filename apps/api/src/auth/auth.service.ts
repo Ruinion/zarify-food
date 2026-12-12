@@ -1,15 +1,19 @@
-import { HttpException, HttpStatus, Injectable, Logger } from "@nestjs/common";
+import { ForbiddenException, HttpException, HttpStatus, Injectable, Logger } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
-import { createHmac, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
-import { bad } from "../common/http";
+import { createHash, createHmac, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
+import { bad, notFound } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
-import { CODE_LENGTH, OtpProviderError, otpRoute, PreludeClient, type OtpSignals } from "./otp";
+import { CODE_LENGTH, OtpProviderError, otpRoute, PreludeClient, readHistory, verificationIdIn, type OtpDelivery, type OtpSignals } from "./otp";
 
 const CODE_TTL_MS = 5 * 60_000;
 const RESEND_AFTER_MS = 60_000;
 /** Codes per phone number per 24 hours. */
 const MAX_CODES_PER_DAY = 10;
 const MAX_ATTEMPTS = 5;
+/** Delivery is followed for this long after a code is sent; later reports change nothing for the user. */
+const FOLLOW_MS = 24 * 3600_000;
+/** Without a webhook, the apps' checks ask Prelude at most this often per code. */
+const PULL_EVERY_MS = 10_000;
 
 const providerDown = () => new HttpException({ code: "otp_provider_error" }, HttpStatus.SERVICE_UNAVAILABLE);
 
@@ -35,7 +39,7 @@ export class AuthService {
    * Send a sign-in code. Answers with the channel it went out on when the provider says so
    * ("telegram", "whatsapp", "viber", "sms"…), so the app can tell the user where to look.
    */
-  async requestCode(phone: string, signals: OtpSignals = {}): Promise<{ resendAfterSec: number; channel?: string }> {
+  async requestCode(phone: string, signals: OtpSignals = {}): Promise<{ resendAfterSec: number; channel?: string; requestId?: string }> {
     const last = await this.prisma.otpCode.findFirst({ where: { phone }, orderBy: { createdAt: "desc" } });
     if (last && Date.now() - last.createdAt.getTime() < RESEND_AFTER_MS) {
       throw new HttpException({ code: "otp_too_soon" }, HttpStatus.TOO_MANY_REQUESTS);
@@ -69,8 +73,9 @@ export class AuthService {
         throw bad("otp_blocked");
       }
       // Only codes that went out count towards the resend wait and the daily cap.
-      await this.prisma.otpCode.create({ data: { phone, provider: "prelude", externalId: r.id, channel: r.channel, expiresAt } });
-      return { resendAfterSec: RESEND_AFTER_MS / 1000, ...(r.channel ? { channel: r.channel } : {}) };
+      const row = await this.prisma.otpCode.create({ data: { phone, provider: "prelude", externalId: r.id, channel: r.channel, expiresAt, delivery: "pending" } });
+      // `requestId` lets the app ask whether the message arrived (GET auth/otp/:requestId).
+      return { resendAfterSec: RESEND_AFTER_MS / 1000, ...(r.channel ? { channel: r.channel } : {}), requestId: row.id };
     }
 
     // "log": the API makes the code (the fixed development code when OTP_DEV_CODE is set).
@@ -113,5 +118,81 @@ export class AuthService {
     if (user.blocked) throw bad("user_blocked");
     const token = await this.jwt.signAsync({ sub: user.id });
     return { token, user, isNew: !user.name };
+  }
+
+  // ---------- delivery reports (Prelude) ----------
+
+  private readonly syncing = new Map<string, Promise<void>>();
+  private readonly again = new Set<string>();
+
+  /**
+   * Prelude's webhook: an event about one of our verifications (created, a message sent, its delivery changed).
+   * Only the verification id is taken from it; what happened is read from Prelude's own history with our key,
+   * so a forged event can at most make us look again. The callback URL carries PRELUDE_WEBHOOK_TOKEN.
+   */
+  async preludeEvent(token: string | undefined, body: unknown): Promise<{ ok: true; matched: boolean }> {
+    const want = process.env.PRELUDE_WEBHOOK_TOKEN;
+    if (!want) throw notFound();
+    const digest = (v: string) => createHash("sha256").update(v).digest();
+    // A plain 403: the caller is Prelude, not a person reading a translated message.
+    if (!token || !timingSafeEqual(digest(token), digest(want))) throw new ForbiddenException();
+    const id = verificationIdIn(body);
+    if (!id) return { ok: true, matched: false };
+    const otp = await this.prisma.otpCode.findFirst({ where: { externalId: id, provider: "prelude", createdAt: { gt: new Date(Date.now() - FOLLOW_MS) } }, orderBy: { createdAt: "desc" }, select: { id: true } });
+    if (!otp) return { ok: true, matched: false };
+    await this.sync(otp.id, id);
+    return { ok: true, matched: true };
+  }
+
+  /** Read the verification's history from Prelude and keep its delivery. Events in a burst share one read, plus one after it. */
+  private sync(rowId: string, externalId: string): Promise<void> {
+    const running = this.syncing.get(rowId);
+    if (running) {
+      this.again.add(rowId);
+      return running;
+    }
+    const run = (async () => {
+      do {
+        this.again.delete(rowId);
+        try {
+          const info = readHistory(await this.prelude.history(externalId));
+          await this.prisma.otpCode.update({
+            where: { id: rowId },
+            data: {
+              ...(info.delivery ? { delivery: info.delivery } : {}),
+              ...(info.deliveredAt ? { deliveredAt: info.deliveredAt } : {}),
+              ...(info.channel ? { channel: info.channel } : {}),
+              sends: info.sends,
+              outcome: info.outcome,
+              cost: info.cost,
+              costCurrency: info.costCurrency,
+              syncedAt: new Date(),
+            },
+          });
+        } catch (e) {
+          // Prelude down: the next event, or the app's next check, tries again.
+          if (!(e instanceof OtpProviderError)) throw e;
+          await this.prisma.otpCode.update({ where: { id: rowId }, data: { syncedAt: new Date() } });
+        }
+      } while (this.again.has(rowId));
+    })().finally(() => this.syncing.delete(rowId));
+    this.syncing.set(rowId, run);
+    return run;
+  }
+
+  /**
+   * Whether a code sent through Prelude reached the phone, and on which channel, for the sign-in screen.
+   * Without webhooks (or before the first one) it asks Prelude itself, at most every 10 seconds per code.
+   */
+  async codeDelivery(requestId: string): Promise<{ delivery: OtpDelivery; channel?: string }> {
+    let row = await this.prisma.otpCode.findFirst({ where: { id: requestId, provider: "prelude", createdAt: { gt: new Date(Date.now() - FOLLOW_MS) } } });
+    if (!row) throw notFound();
+    const settled = row.delivery === "delivered" || row.consumedAt;
+    if (!settled && row.externalId && (!row.syncedAt || Date.now() - row.syncedAt.getTime() > PULL_EVERY_MS)) {
+      await this.sync(row.id, row.externalId);
+      row = (await this.prisma.otpCode.findUnique({ where: { id: row.id } }))!;
+    }
+    const delivery: OtpDelivery = row.delivery === "delivered" || row.consumedAt ? "delivered" : row.delivery === "undeliverable" ? "undeliverable" : "pending";
+    return { delivery, ...(row.channel ? { channel: row.channel } : {}) };
   }
 }

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Patch, Post, Req } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query, Req } from "@nestjs/common";
 import type { Request } from "express";
 import type { User } from "@prisma/client";
 import { LOCALES } from "@zarify/shared";
@@ -24,6 +24,19 @@ export class AuthController {
     // The app's language and platform pick the message text and help the provider's anti-fraud checks.
     const b = parse(z.object({ phone, locale: z.enum(LOCALES).optional(), platform: z.enum(["ios", "android", "web"]).optional() }), body);
     return this.auth.requestCode(b.phone, { locale: b.locale, platform: b.platform, ip: req.ip, userAgent: req.get("user-agent") });
+  }
+
+  /** Whether the code reached the phone (codes sent through Prelude): the sign-in screen asks every few seconds. */
+  @Get("auth/otp/:requestId")
+  delivery(@Param("requestId") requestId: string) {
+    return this.auth.codeDelivery(requestId);
+  }
+
+  /** Prelude's delivery reports. Its callback URL is `…/v1/webhooks/prelude?token=<PRELUDE_WEBHOOK_TOKEN>`. */
+  @Post("webhooks/prelude")
+  @HttpCode(200)
+  preludeWebhook(@Query("token") token: string | undefined, @Body() body: unknown) {
+    return this.auth.preludeEvent(token, body);
   }
 
   @Post("auth/otp/verify")

@@ -58,6 +58,81 @@ export class OtpProviderError extends Error {}
 /** Codes are 4 digits: both apps have four boxes and the API checks 4 digits. */
 export const CODE_LENGTH = 4;
 
+/** Where a code's message stands, as the apps are told. */
+export type OtpDelivery = "pending" | "delivered" | "undeliverable";
+
+/** The part of Prelude's verification history (GET /v2/verification/phone/history/{id}) that is read here. */
+export interface PreludeHistory {
+  id: string;
+  status?: string;
+  lifecycle?: {
+    events?: { type?: string; attempt?: PreludeAttempt | null }[];
+    total_cost?: { amount: string; currency: string } | null;
+  } | null;
+}
+interface PreludeAttempt {
+  channel?: string | null;
+  status?: string | null;
+  delivery_status?: string | null;
+  delivery_events?: { received_at: string; status: string }[] | null;
+}
+
+/** What is kept of a history: the latest message's delivery, the channel it went on, Prelude's outcome and cost. */
+export interface OtpDeliveryInfo {
+  delivery: OtpDelivery | null;
+  deliveredAt: Date | null;
+  channel: string | null;
+  sends: number;
+  outcome: string | null;
+  cost: string | null;
+  costCurrency: string | null;
+}
+
+const DELIVERED = new Set(["delivered", "read"]);
+const FAILED = new Set(["undeliverable", "expired"]);
+
+/** One message's state: its delivery report when there is one, else its latest delivery event, else whether it went out. */
+function attemptDelivery(a: PreludeAttempt): OtpDelivery {
+  const last = a.delivery_events?.at(-1)?.status;
+  const s = a.delivery_status && a.delivery_status !== "unknown" ? a.delivery_status : last;
+  if (s && DELIVERED.has(s)) return "delivered";
+  if ((s && FAILED.has(s)) || a.status === "failed") return "undeliverable";
+  return "pending";
+}
+
+/**
+ * Read a verification's history. A code counts as delivered once any message reached the phone (Prelude may
+ * have moved on to SMS after Telegram); as undeliverable only when its latest message could not be delivered.
+ */
+export function readHistory(h: PreludeHistory): OtpDeliveryInfo {
+  const attempts = (h.lifecycle?.events ?? []).filter((e) => e.type === "attempt" && e.attempt).map((e) => e.attempt!);
+  const states = attempts.map(attemptDelivery);
+  const hit = states.indexOf("delivered");
+  const shown = hit >= 0 ? attempts[hit] : attempts.at(-1);
+  const deliveredAt = hit >= 0 ? (attempts[hit]!.delivery_events ?? []).find((e) => DELIVERED.has(e.status))?.received_at : undefined;
+  const cost = h.lifecycle?.total_cost;
+  return {
+    delivery: hit >= 0 ? "delivered" : (states.at(-1) ?? null),
+    deliveredAt: deliveredAt ? new Date(deliveredAt) : null,
+    channel: shown?.channel ?? null,
+    sends: attempts.length,
+    outcome: h.status ?? null,
+    cost: cost?.amount ?? null,
+    costCurrency: cost?.currency ?? null,
+  };
+}
+
+/** The first Prelude verification id (`vrf_…`) anywhere in a webhook's body, whatever its event type. */
+export function verificationIdIn(body: unknown, depth = 0): string | null {
+  if (typeof body === "string") return /^vrf_[A-Za-z0-9_+-]{3,}$/.test(body) ? body : null;
+  if (!body || typeof body !== "object" || depth > 4) return null;
+  for (const v of Object.values(body as Record<string, unknown>)) {
+    const id = verificationIdIn(v, depth + 1);
+    if (id) return id;
+  }
+  return null;
+}
+
 /**
  * Prelude Verify API v2 (https://docs.prelude.so). Plain fetch, two calls: start a verification and check a
  * code. The API key stays on the server (PRELUDE_API_KEY); PRELUDE_API_URL is for tests.
@@ -66,16 +141,16 @@ export const CODE_LENGTH = 4;
 export class PreludeClient {
   private readonly log = new Logger("Prelude");
 
-  private async call<T>(path: string, body: object): Promise<{ status: number; json: T & { code?: string; message?: string } }> {
+  private async call<T>(path: string, body: object | null): Promise<{ status: number; json: T & { code?: string; message?: string } }> {
     const key = process.env.PRELUDE_API_KEY;
     if (!key) throw new OtpProviderError("PRELUDE_API_KEY is not set");
     const url = `${(process.env.PRELUDE_API_URL ?? "https://api.prelude.dev").replace(/\/$/, "")}${path}`;
     let res: Response;
     try {
       res = await fetch(url, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        method: body ? "POST" : "GET",
+        headers: { Authorization: `Bearer ${key}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+        ...(body ? { body: JSON.stringify(body) } : {}),
         signal: AbortSignal.timeout(Number(process.env.PRELUDE_TIMEOUT_MS) || 10_000),
       });
     } catch (e) {
@@ -133,5 +208,15 @@ export class PreludeClient {
     if (json.status === "success") return "success";
     if (json.status === "expired_or_not_found") return "expired";
     return "failure";
+  }
+
+  /** Everything Prelude recorded about one verification: its messages, their delivery, the outcome and cost. */
+  async history(id: string): Promise<PreludeHistory> {
+    const { status, json } = await this.call<PreludeHistory>(`/v2/verification/phone/history/${encodeURIComponent(id)}`, null);
+    if (status >= 400) {
+      this.log.error(`history: HTTP ${status} ${json.code ?? ""} ${json.message ?? ""}`);
+      throw new OtpProviderError(`HTTP ${status}`);
+    }
+    return json;
   }
 }

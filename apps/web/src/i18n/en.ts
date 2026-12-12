@@ -12,6 +12,7 @@ const en: Dict = {
     roles: { customer: "Customer", courier: "Courier", staff: "Venue" },
   },
   login: {
+    undelivered: "We couldn't deliver the code. Check the number and ask for a new one.",
     partnerQ: "Have a restaurant or a shop?",
     title: "Sign in to Zarify", phone: "Phone", phoneHint: "International format, e.g. +998901234567",
     getCode: "Get code", code: "Confirmation code", codeSent: "Code sent to {{phone}}", viaTelegram: "The code was sent to Telegram", viaWhatsapp: "The code was sent to WhatsApp", viaViber: "The code was sent to Viber", viaSms: "The code was sent by SMS", signIn: "Sign in", changePhone: "Different number",
@@ -46,6 +47,7 @@ const en: Dict = {
     delivered: "Delivered", failed_delivery: "Not delivered", rejected: "Rejected", cancelled: "Cancelled", active: "Active",
   },
   dashboard: {
+    codes: { title: "Sign-in codes, last 7 days", channel: "Channel", sent: "Sent", delivered: "Arrived", undeliverable: "Did not arrive", signedIn: "Signed in", cost: "Cost: {{list}}", channels: { telegram: "Telegram", whatsapp: "WhatsApp", viber: "Viber", sms: "SMS", rcs: "RCS", zalo: "Zalo", voice: "Voice call", silent: "Silent check", unknown: "Unknown" } },
     today: "Today", orders: "Orders", delivered: "Delivered", revenue: "Revenue", noOrders: "No orders yet today",
     active: "Orders in progress", couriersOnline: "Couriers online", couriersPending: "Awaiting review",
     storesOpen: "Venues open", courierCash: "Cash held by Zarify couriers", noCash: "All cash handed in", open: "Open",

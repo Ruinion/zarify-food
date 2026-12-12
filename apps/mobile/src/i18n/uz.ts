@@ -66,6 +66,7 @@ const uz: Dict = {
     deliverHere: "Shu yerga yetkazish", myLocation: "Mening joylashuvim", home: "Uy", work: "Ish", saved: "Manzillarim", locationDenied: "Joylashuvga ruxsat yo'q",
   },
   login: {
+    undelivered: "Kodni yetkazib bo'lmadi. Raqamni tekshiring va kodni qayta so'rang.",
     title: "Telefon raqami orqali kirish", subtitle: "Tasdiqlash kodini yuboramiz", getCode: "Kodni olish", terms: "Davom etib, xizmat shartlarini qabul qilasiz",
     codeTitle: "Kodni kiriting", codeSent: "{{phone}} raqamiga kod yuborildi", viaTelegram: "Kod Telegram'ga yuborildi", viaWhatsapp: "Kod WhatsApp'ga yuborildi", viaViber: "Kod Viber'ga yuborildi", viaSms: "Kod SMS orqali yuborildi", resend: "Kodni qayta yuborish", resendIn: "{{s}} soniyadan so'ng qayta yuborish",
     nameTitle: "Sizga qanday murojaat qilaylik?", nameHint: "Ismingizni kuryer ko'radi", name: "Ism", continue: "Davom etish", devHint: "Test rejimi: kod 1234",

@@ -13,6 +13,7 @@ const fa: Dict = {
     roles: { customer: "مشتری", courier: "پیک", staff: "رستوران" },
   },
   login: {
+    undelivered: "کد تحویل داده نشد. شماره را بررسی کنید و دوباره کد بخواهید.",
     partnerQ: "رستوران یا فروشگاه دارید؟",
     title: "ورود به زریفای", phone: "تلفن", phoneHint: "با پیش‌شماره بین‌المللی، مثلاً ‎+93701234567",
     getCode: "دریافت کد", code: "کد تأیید", codeSent: "کد به {{phone}} فرستاده شد", viaTelegram: "کد به تلگرام فرستاده شد", viaWhatsapp: "کد به واتس‌اپ فرستاده شد", viaViber: "کد به وایبر فرستاده شد", viaSms: "کد با پیامک فرستاده شد", signIn: "ورود", changePhone: "شماره دیگر",
@@ -47,6 +48,7 @@ const fa: Dict = {
     delivered: "تحویل شد", failed_delivery: "تحویل نشد", rejected: "رد شد", cancelled: "لغو شد", active: "فعال",
   },
   dashboard: {
+    codes: { title: "کدهای ورود، ۷ روز گذشته", channel: "کانال", sent: "ارسال‌شده", delivered: "رسید", undeliverable: "نرسید", signedIn: "وارد شدند", cost: "هزینه: {{list}}", channels: { telegram: "Telegram", whatsapp: "WhatsApp", viber: "Viber", sms: "SMS", rcs: "RCS", zalo: "Zalo", voice: "تماس صوتی", silent: "بررسی بدون پیام", unknown: "نامعلوم" } },
     today: "امروز", orders: "سفارش‌ها", delivered: "تحویل‌شده", revenue: "درآمد", noOrders: "امروز هنوز سفارشی نیست",
     active: "سفارش‌های در جریان", couriersOnline: "پیک‌های آنلاین", couriersPending: "در انتظار بررسی",
     storesOpen: "رستوران‌های باز", courierCash: "پول نقد نزد پیک‌های زریفای", noCash: "همه پول نقد تحویل شده", open: "باز کردن",

@@ -1,8 +1,15 @@
-import { expect, type BrowserContext } from "@playwright/test";
+import { expect, type BrowserContext, type Page } from "@playwright/test";
 import type { Locale } from "@zarify/shared";
 import type { Fixtures } from "../support/fixtures";
 import { phoneFor, type Screen, screenTests } from "../support/screens";
 import { dictText } from "../support/texts";
+
+/** Stand in for Prelude's delivery reports: the code request and the app's checks get these answers. */
+async function codeNotDelivered(page: Page) {
+  const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" };
+  await page.route("**/v1/auth/otp/request", (r) => r.fulfill({ json: { resendAfterSec: 60, channel: "telegram", requestId: "e2e-undelivered" }, headers: cors }));
+  await page.route("**/v1/auth/otp/e2e-undelivered", (r) => r.fulfill({ json: { delivery: "undeliverable", channel: "sms" }, headers: cors }));
+}
 
 type Role = "guest" | "admin" | "partner" | "venue";
 
@@ -16,6 +23,18 @@ const SCREENS: Screen<Role>[] = [
     shows: "login.code",
     act: async (page, t, locale) => {
       await page.locator('input[type="tel"]').fill(`+998${phoneFor("90123458", locale)}`);
+      await page.getByRole("button", { name: t("login.getCode") }).click();
+    },
+  },
+  {
+    // Prelude reported that the code could not be delivered (its answers are stood in for here).
+    name: "Sign in: code not delivered",
+    role: "guest",
+    path: () => "/login",
+    shows: "login.undelivered",
+    act: async (page, t, locale) => {
+      await codeNotDelivered(page);
+      await page.locator('input[type="tel"]').fill(`+998${phoneFor("90123459", locale)}`);
       await page.getByRole("button", { name: t("login.getCode") }).click();
     },
   },

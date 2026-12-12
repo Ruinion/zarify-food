@@ -11,6 +11,7 @@ const ru = {
     roles: { customer: "Клиент", courier: "Курьер", staff: "Заведение" },
   },
   login: {
+    undelivered: "Код не удалось доставить. Проверьте номер и запросите код ещё раз.",
     partnerQ: "Есть ресторан или магазин?",
     title: "Вход в Zarify", phone: "Телефон", phoneHint: "В международном формате, например +998901234567",
     getCode: "Получить код", code: "Код подтверждения", codeSent: "Код отправлен на {{phone}}", viaTelegram: "Код отправлен в Telegram", viaWhatsapp: "Код отправлен в WhatsApp", viaViber: "Код отправлен в Viber", viaSms: "Код отправлен по SMS", signIn: "Войти", changePhone: "Другой номер",
@@ -45,6 +46,7 @@ const ru = {
     delivered: "Доставлен", failed_delivery: "Не доставлен", rejected: "Отклонён", cancelled: "Отменён", active: "Активные",
   },
   dashboard: {
+    codes: { title: "Коды для входа за 7 дней", channel: "Канал", sent: "Отправлено", delivered: "Дошло", undeliverable: "Не дошло", signedIn: "Вошли", cost: "Стоимость: {{list}}", channels: { telegram: "Telegram", whatsapp: "WhatsApp", viber: "Viber", sms: "SMS", rcs: "RCS", zalo: "Zalo", voice: "Звонок", silent: "Проверка без сообщения", unknown: "Неизвестно" } },
     today: "Сегодня", orders: "Заказов", delivered: "Доставлено", revenue: "Выручка", noOrders: "Сегодня заказов пока нет",
     active: "Заказы в работе", couriersOnline: "Курьеров на линии", couriersPending: "Ждут проверки",
     storesOpen: "Заведений открыто", courierCash: "Наличные у курьеров Zarify", noCash: "Все наличные сданы", open: "Открыть",

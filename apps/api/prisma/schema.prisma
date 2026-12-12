@@ -148,19 +148,32 @@ model PushToken {
 /// A sign-in code. `provider` says who made it: "local" codes are hashed here (development and tests);
 /// "prelude" codes are generated, sent and checked by Prelude, which also reports the channel it used.
 model OtpCode {
-  id         String    @id @default(cuid())
-  phone      String
-  provider   String    @default("local")
-  codeHash   String?
+  id           String    @id @default(cuid())
+  phone        String
+  provider     String    @default("local")
+  codeHash     String?
   /// Prelude's verification id and the first channel it tried (telegram, whatsapp, sms…).
-  externalId String?
-  channel    String?
-  expiresAt  DateTime
-  attempts   Int       @default(0)
-  consumedAt DateTime?
-  createdAt  DateTime  @default(now())
+  externalId   String?
+  channel      String?
+  expiresAt    DateTime
+  attempts     Int       @default(0)
+  consumedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  /// From Prelude's reports (its webhook, then its history API): pending | delivered | undeliverable.
+  delivery     String?
+  deliveredAt  DateTime?
+  /// Messages Prelude sent for this code (it moves to another channel on its own).
+  sends        Int       @default(0)
+  /// Prelude's outcome: sent, pending_check, converted, not_converted, suspected_fraud…
+  outcome      String?
+  /// What Prelude charged, as its exact decimal, in `costCurrency`.
+  cost         String?
+  costCurrency String?
+  syncedAt     DateTime?
 
   @@index([phone, createdAt])
+  @@index([externalId])
+  @@index([createdAt])
 }
 
 model Address {
