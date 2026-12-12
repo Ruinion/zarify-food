@@ -92,7 +92,7 @@ Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
 - Courier transfers go out through a bank file an admin uploads to the bank by hand: no bank or payout provider is connected. Production needs its own OSRM server (the public demo allows light use only).
 
 **Mobile**
-- Maps: production needs a paid or own OSM tile server and Nominatim (the public ones allow light use only), and for Yandex a commercial licence: its free terms forbid real-time courier tracking and storing geocoder results. Check that the Yandex JS key's referrer restriction works in the phones' map web view. Yandex zone names on hover (like Leaflet's) and clicks that move a point were written from Yandex's documentation and not tried on a live Yandex map (no key here).
+- Maps: production needs a paid or own OSM tile server and Nominatim (the public ones allow light use only), and for Yandex a commercial licence: its free terms forbid real-time courier tracking and storing geocoder results. Check that the Yandex JS key's referrer restriction works in the phones' map web view. Yandex zone names on hover (like Leaflet's) and clicks that move a point were written for Yandex's JS API v3 without trying them on a live Yandex map (no key or access to Yandex here).
 - Testing on real iOS/Android devices and EAS builds (only the web build was tested here; background location, camera and push need a device). Push notifications need `eas init` (an EAS project id in `app.json`) and, for Android, Firebase credentials in EAS.
 
 **Content and launch**
