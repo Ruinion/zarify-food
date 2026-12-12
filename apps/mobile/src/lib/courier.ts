@@ -1,7 +1,7 @@
 import { pollMs } from "@zarify/shared";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@zarify/app-kit";
-import type { CurrencyCode, LocalizedText, OrderStatus } from "@zarify/shared";
+import type { CurrencyCode, LocalizedText, OrderStatus, PayoutAccount, PayoutRequestStatus } from "@zarify/shared";
 import { create } from "zustand";
 import { useAuth } from "./state";
 
@@ -110,7 +110,23 @@ export interface CourierDocuments {
 export interface Payouts {
   /** What Zarify owes now, by currency. */
   balance: Partial<Record<CurrencyCode, number>>;
+  /** The balance less open payout requests: what can still be asked for. */
+  available: Partial<Record<CurrencyCode, number>>;
+  /** Where transfers go; null until the courier adds it. */
+  account: PayoutAccount | null;
   payouts: { id: string; currency: CurrencyCode; amount: number; method: "cash" | "transfer" | "from_cash"; note: string; createdAt: string }[];
+  requests: PayoutRequest[];
+}
+
+/** A transfer the courier asked for. */
+export interface PayoutRequest {
+  id: string;
+  currency: CurrencyCode;
+  amount: number;
+  status: PayoutRequestStatus;
+  account: PayoutAccount;
+  failReason: string;
+  createdAt: string;
 }
 
 export interface CashSummary {

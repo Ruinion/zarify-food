@@ -109,6 +109,7 @@ const tr: Dict = {
     themes: { registan: "Registan", emerald: "Zümrüt", garnet: "Lal" },
   },
   errors: {
+    payout_requests_none: "Ödeme bekleyen talep yok", payout_currencies_mixed: "Banka dosyası tek para birimi içerebilir", payout_batch_not_found: "Ödeme dosyası bulunamadı", payout_request_not_found: "Ödeme talebi bulunamadı", payout_request_closed: "Talep zaten kapatıldı", payout_account_invalid: "Hesap numarasını ve banka kodunu kontrol edin", not_platform_courier: "Mekan kuryelerine ödemeyi mekan yapar", payout_account_required: "Önce ödeme bilgilerinizi ekleyin", payout_request_open: "Bu para biriminde bekleyen bir talebiniz zaten var", payout_request_not_waiting: "Talep bankaya gitti, geri çekilemez",
     cash_blocked: "Teslim alınmayan siparişlerden sonra nakit ödeme size kapatıldı. Destek ekibine yazın", cash_order_limit: "Nakit sipariş tutarınız şimdilik sınırlı",
     call_not_available: "Şu an arayamazsınız: henüz kurye yok ya da sipariş tamamlandı", call_too_often: "Arka arkaya çok fazla arama. Birkaç dakika bekleyin", call_failed: "Arama yapılamadı. Tekrar deneyin veya sohbete yazın",
     options_invalid: "Bu ekstra seçimi mümkün değil, yeniden seçin", options_required: "Zorunlu seçenekleri seçin, örneğin boyutu", option_unavailable: "Ekstralardan biri tükendi", option_group_invalid: "“En az” ve “en fazla” değerlerini kontrol edin: grupta yeterli seçenek olmalı",

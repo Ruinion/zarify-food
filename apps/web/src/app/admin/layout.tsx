@@ -14,6 +14,7 @@ const NAV = [
   { href: "/admin", key: "dashboard", icon: "squares-four" },
   { href: "/admin/orders", key: "orders", icon: "receipt" },
   { href: "/admin/couriers", key: "couriers", icon: "moped" },
+  { href: "/admin/payouts", key: "payouts", icon: "wallet" },
   { href: "/admin/applications", key: "applications", icon: "seal-check" },
   { href: "/admin/map", key: "map", icon: "map-trifold" },
   { href: "/admin/stores", key: "stores", icon: "storefront" },

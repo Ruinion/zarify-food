@@ -11,6 +11,7 @@ import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import type { CourierDetail, CourierDocument, DocKind } from "@/lib/types";
+import { AccountText, PayoutStatus } from "@/components/payout";
 
 const STATUS_TONE = { pending: "warn", active: "good", blocked: "bad" } as const;
 const DOC_TONE = { pending: "warn", approved: "good", rejected: "bad" } as const;
@@ -250,11 +251,12 @@ function Money({ courier: c }: { courier: CourierDetail }) {
   const { t, money, date } = useI18n();
   const [paying, setPaying] = useState(false);
   const owed = (Object.entries(c.balance) as [CurrencyCode, number][]).filter(([, v]) => v !== 0);
+  const open = c.requests.filter((r) => r.status === "requested" || r.status === "sending");
   return (
     <Card
       title={t("couriers.pay.title")}
       actions={
-        c.kind === "platform" && owed.some(([, v]) => v > 0) ? (
+        c.kind === "platform" && Object.values(c.available).some((v) => v > 0) ? (
           <Button variant="secondary" onClick={() => setPaying(true)}>
             {t("couriers.pay.payOut")}
           </Button>
@@ -274,6 +276,30 @@ function Money({ courier: c }: { courier: CourierDetail }) {
             <dd className="num">{c.openCash.amount && c.openCash.currency ? money(c.openCash.amount, c.openCash.currency) : "—"}</dd>
           </dl>
           <p className="muted small">{t("couriers.pay.hint")}</p>
+          <h3 className="small">{t("couriers.pay.account")}</h3>
+          {c.payoutAccount ? <AccountText account={c.payoutAccount} /> : <p className="muted small">{t("couriers.pay.noAccount")}</p>}
+          {open.length > 0 && (
+            <>
+              <h3 className="small">
+                {t("couriers.pay.requests")} · <Link href="/admin/payouts">{t("couriers.pay.toQueue")}</Link>
+              </h3>
+              <div className="table-wrap">
+                <table>
+                  <tbody>
+                    {open.map((r) => (
+                      <tr key={r.id}>
+                        <td className="small muted">{date(r.createdAt, true)}</td>
+                        <td>
+                          <PayoutStatus status={r.status} />
+                        </td>
+                        <td className="end num">{money(r.amount, r.currency)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
           <h3 className="small">{t("couriers.pay.history")}</h3>
           {c.payouts.length ? (
             <div className="table-wrap">
@@ -306,9 +332,10 @@ function PayoutDialog({ courier: c, onClose }: { courier: CourierDetail; onClose
   const { t, error, money } = useI18n();
   const toast = useToast();
   const invalidate = useInvalidate();
-  const owed = (Object.entries(c.balance) as [CurrencyCode, number][]).filter(([, v]) => v > 0);
+  // Money in open payout requests is paid through them, not here.
+  const owed = (Object.entries(c.available) as [CurrencyCode, number][]).filter(([, v]) => v > 0);
   const [currency, setCurrency] = useState<CurrencyCode>(owed[0]![0]);
-  const max = c.balance[currency] ?? 0;
+  const max = c.available[currency] ?? 0;
   const [amount, setAmount] = useState<number | "">(max);
   const [method, setMethod] = useState<"cash" | "transfer">("cash");
   const [note, setNote] = useState("");
@@ -338,7 +365,7 @@ function PayoutDialog({ courier: c, onClose }: { courier: CourierDetail; onClose
                 onChange={(e) => {
                   const cur = e.target.value as CurrencyCode;
                   setCurrency(cur);
-                  setAmount(c.balance[cur] ?? 0);
+                  setAmount(c.available[cur] ?? 0);
                 }}
               >
                 {owed.map(([cur]) => (

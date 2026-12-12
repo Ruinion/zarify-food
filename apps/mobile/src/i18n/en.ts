@@ -108,6 +108,7 @@ const en: Dict = {
     themes: { registan: "Registan", emerald: "Emerald", garnet: "Garnet" },
   },
   errors: {
+    payout_requests_none: "No requests waiting to be paid", payout_currencies_mixed: "A bank file can hold one currency only", payout_batch_not_found: "Payout file not found", payout_request_not_found: "Payout request not found", payout_request_closed: "This request is already closed", payout_account_invalid: "Check the account number and bank code", not_platform_courier: "Venue couriers are paid by their venue", payout_account_required: "Add your payout details first", payout_request_open: "You already have a request waiting in this currency", payout_request_not_waiting: "The request is already at the bank and cannot be withdrawn",
     cash_blocked: "Cash payment is closed for you after missed orders. Write to support", cash_order_limit: "Your cash order total is limited for now",
     call_not_available: "You can't call now: there's no courier yet or the order is finished", call_too_often: "Too many calls in a row. Wait a couple of minutes", call_failed: "The call didn't go through. Try again or write in the chat",
     options_invalid: "This choice of options isn't possible, choose again", options_required: "Choose the required options, such as the size", option_unavailable: "One of the options is out of stock", option_group_invalid: "Check “at least” and “at most”: the group needs enough options",

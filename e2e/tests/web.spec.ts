@@ -38,6 +38,7 @@ const SCREENS: Screen<Role>[] = [
   { name: "Admin: couriers", role: "admin", path: () => "/admin/couriers", shows: "couriers.title" },
   { name: "Admin: courier applicant", role: "admin", path: (f) => `/admin/couriers/${f.applicantId}`, shows: "couriers.docs.validUntil" },
   { name: "Admin: courier pay", role: "admin", path: (f) => `/admin/couriers/${f.courierId}`, shows: "couriers.pay.hint" },
+  { name: "Admin: payouts", role: "admin", path: () => "/admin/payouts", shows: "payouts.hint" },
   { name: "Admin: venue applications", role: "admin", path: () => "/admin/applications", shows: "applications.hint" },
   { name: "Admin: venue application", role: "admin", path: (f) => `/admin/applications/${f.venueAppId}`, shows: "venue.legal.taxId" },
   { name: "Admin: venues", role: "admin", path: () => "/admin/stores", shows: "stores.title" },

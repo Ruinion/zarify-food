@@ -238,6 +238,91 @@ describe("courier bonuses and payouts", () => {
   });
 });
 
+describe("payout requests", () => {
+  it("let couriers ask for transfers to their account, which admins send in bank files and mark paid or failed", async () => {
+    const push = app.get(PushService);
+    const admin = await login(app, DEMO.admin);
+    const courier = await login(app, DEMO.courier);
+    await courier.post("/v1/me/push-token", { token: "ExponentPushToken[courier]", platform: "android" }).expect(200);
+    const id = courier.user.id;
+    const earn = (currency: "USD" | "RUB", amount: number) =>
+      prisma.ledgerEntry.create({ data: { currency, amount, fromParty: "platform", toParty: "courier", toId: id, reason: "courier_pay" } });
+    await earn("USD", 5000);
+    const owed = (await courier.get("/v1/courier/payouts").expect(200)).body.balance.USD as number;
+    expect(owed).toBeGreaterThanOrEqual(5000);
+
+    // A payout account first; numbers lose their spaces and dashes. Venue couriers are paid by their venue.
+    expect((await courier.post("/v1/courier/payout-requests", { currency: "USD", amount: 1000 }).expect(400)).body.code).toBe("payout_account_required");
+    expect((await courier.put("/v1/courier/payout-account", { kind: "bank", holder: "Rustam", bank: "Alif", account: "12" }).expect(400)).body.code).toBe("validation_error");
+    const bank = { kind: "bank", holder: "=Rustam, Karimov", bank: "Alif Bank", account: "2020 8000-1234 5678 9012", bankCode: "35 01 01" };
+    expect((await courier.put("/v1/courier/payout-account", bank).expect(200)).body.payoutAccount).toEqual({ ...bank, account: "20208000123456789012", bankCode: "350101" });
+    expect((await (await login(app, DEMO.ownCourier)).put("/v1/courier/payout-account", bank).expect(403)).body.code).toBe("not_platform_courier");
+
+    // A request holds its money: no second one in that currency, and admins cannot pay it out another way.
+    expect((await courier.post("/v1/courier/payout-requests", { currency: "USD", amount: owed + 1 }).expect(400)).body).toMatchObject({ code: "amount_exceeds_balance", max: owed });
+    const r1 = (await courier.post("/v1/courier/payout-requests", { currency: "USD", amount: 3000 }).expect(201)).body;
+    expect(r1).toMatchObject({ status: "requested", amount: 3000, account: { account: "20208000123456789012" } });
+    expect((await courier.post("/v1/courier/payout-requests", { currency: "USD", amount: 100 }).expect(400)).body.code).toBe("payout_request_open");
+    expect((await courier.get("/v1/courier/payouts").expect(200)).body).toMatchObject({ balance: { USD: owed }, available: { USD: owed - 3000 } });
+    expect((await admin.post(`/v1/admin/couriers/${id}/payouts`, { currency: "USD", amount: owed, method: "cash" }).expect(400)).body).toMatchObject({ code: "amount_exceeds_balance", max: owed - 3000 });
+
+    // Taken back while waiting, then asked again; a later account change does not redirect it.
+    await courier.post(`/v1/courier/payout-requests/${r1.id}/cancel`).expect(200);
+    expect((await courier.post(`/v1/courier/payout-requests/${r1.id}/cancel`).expect(400)).body.code).toBe("payout_request_not_waiting");
+    const r2 = (await courier.post("/v1/courier/payout-requests", { currency: "USD", amount: 3000 }).expect(201)).body;
+    await courier.put("/v1/courier/payout-account", { kind: "phone", holder: "Rustam Karimov", bank: "Payme", phone: "+998 (90) 123-45-67" }).expect(200);
+
+    // The admin queue, then a bank file: the request can no longer be withdrawn or put into another file.
+    const queue = (await admin.get("/v1/admin/payout-requests?view=requested&currency=USD").expect(200)).body as { id: string; courier: { user: { phone: string } } }[];
+    expect(queue.find((r) => r.id === r2.id)?.courier.user.phone).toBe(DEMO.courier);
+    expect((await admin.get("/v1/admin/payout-requests?view=requested&currency=RUB").expect(200)).body).toEqual([]);
+    const file = (await admin.post("/v1/admin/payout-requests/export", { ids: [r2.id, r1.id] }).expect(200)).body;
+    expect(file).toMatchObject({ currency: "USD", count: 1, total: 3000 });
+    const lines = (file.csv as string).replace(/^\uFEFF/, "").trim().split("\r\n");
+    expect(lines[0]).toBe("batch,request,courier_phone,holder,bank,bank_code,account,phone,currency,amount,purpose");
+    expect(lines[1]).toBe(`${file.batchId},${r2.id},${DEMO.courier},"'=Rustam, Karimov",Alif Bank,350101,20208000123456789012,,USD,30.00,Zarify payout ${r2.id}`);
+    expect((await admin.get(`/v1/admin/payout-batches/${file.batchId}`).expect(200)).body.csv).toBe(file.csv);
+    expect((await courier.post(`/v1/courier/payout-requests/${r2.id}/cancel`).expect(400)).body.code).toBe("payout_request_not_waiting");
+    expect((await admin.post("/v1/admin/payout-requests/export", { ids: [r2.id] }).expect(400)).body.code).toBe("payout_requests_none");
+    expect((await admin.get("/v1/admin/payout-requests?view=sending").expect(200)).body.map((r: { batchId: string }) => r.batchId)).toEqual([file.batchId]);
+
+    // The bank paid the file: a transfer payout is recorded and the courier hears about it.
+    push.outbox.length = 0;
+    expect((await admin.post(`/v1/admin/payout-batches/${file.batchId}/paid`).expect(200)).body).toEqual({ paid: 1, failed: [] });
+    await wait();
+    expect(push.outbox.find((m) => m.to === "ExponentPushToken[courier]")).toMatchObject({ data: { kind: "courier_payout" }, body: expect.stringContaining("$30,00") });
+    let pay = (await courier.get("/v1/courier/payouts").expect(200)).body;
+    expect(pay.balance.USD).toBe(owed - 3000);
+    expect(pay.payouts[0]).toMatchObject({ amount: 3000, method: "transfer", note: `Bank file ${file.batchId}` });
+    expect(pay.requests[0]).toMatchObject({ id: r2.id, status: "paid" });
+    expect((await admin.post(`/v1/admin/payout-requests/${r2.id}/paid`).expect(400)).body.code).toBe("payout_request_closed");
+
+    // One file per currency; a returned transfer gives its money back with the reason.
+    await earn("RUB", 100000);
+    const r3 = (await courier.post("/v1/courier/payout-requests", { currency: "RUB", amount: 50000 }).expect(201)).body;
+    const r4 = (await courier.post("/v1/courier/payout-requests", { currency: "USD", amount: 1000 }).expect(201)).body;
+    expect(r4.account).toMatchObject({ kind: "phone", phone: "+998901234567" });
+    expect((await admin.post("/v1/admin/payout-requests/export", { ids: [r3.id, r4.id] }).expect(400)).body.code).toBe("payout_currencies_mixed");
+    push.outbox.length = 0;
+    await admin.post(`/v1/admin/payout-requests/${r3.id}/fail`, { reason: "Счёт закрыт" }).expect(200);
+    await wait();
+    expect(push.outbox.find((m) => m.to === "ExponentPushToken[courier]")).toMatchObject({ data: { kind: "courier_payout_failed" }, body: expect.stringContaining("Счёт закрыт") });
+    pay = (await courier.get("/v1/courier/payouts").expect(200)).body;
+    expect(pay.available.RUB).toBe(100000);
+    expect(pay.requests.find((r: { id: string }) => r.id === r3.id)).toMatchObject({ status: "failed", failReason: "Счёт закрыт" });
+    expect((await admin.post(`/v1/admin/payout-requests/${r3.id}/fail`, { reason: "again" }).expect(400)).body.code).toBe("payout_request_closed");
+
+    // A waiting request can be paid straight from the queue; admins see the account and requests on the courier's page.
+    await admin.post(`/v1/admin/payout-requests/${r4.id}/paid`).expect(200);
+    const detail = (await admin.get(`/v1/admin/couriers/${id}`).expect(200)).body;
+    expect(detail.payoutAccount).toMatchObject({ kind: "phone", bank: "Payme" });
+    expect(detail.requests.map((r: { id: string; status: string }) => [r.id, r.status]).slice(0, 2)).toEqual([[r4.id, "paid"], [r3.id, "failed"]]);
+    expect(detail.balance.USD).toBe(owed - 4000);
+    const done = (await admin.get("/v1/admin/payout-requests?view=done").expect(200)).body.map((r: { id: string }) => r.id);
+    expect(done).toEqual(expect.arrayContaining([r1.id, r2.id, r3.id, r4.id]));
+  });
+});
+
 describe("road routes", () => {
   it("price delivery by road, are stored on orders and drawn for couriers, with a straight line when the router is down", async () => {
     const { order, customer, store } = await acceptedOrder("+998906662001");

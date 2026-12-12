@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type BonusRule, bonusActive, courierBonus, missingCourierDocs, requiredCourierDocs } from "./courier.js";
+import { type BonusRule, bonusActive, courierBonus, maskPayoutAccount, missingCourierDocs, requiredCourierDocs } from "./courier.js";
 
 const TZ = "Asia/Samarkand"; // UTC+5, no daylight saving
 /** A moment given in Samarkand time. */
@@ -67,5 +67,12 @@ describe("courier bonuses", () => {
     expect(courierBonus(rules, at("2026-12-14T13:00:00"), TZ)).toBe(800);
     expect(courierBonus(rules, at("2026-12-14T15:00:00"), TZ)).toBe(500);
     expect(courierBonus(rules, at("2026-12-13T15:00:00"), TZ)).toBe(0);
+  });
+});
+
+describe("payout accounts", () => {
+  it("shows only the last four characters", () => {
+    expect(maskPayoutAccount({ kind: "bank", holder: "A", bank: "Alif", account: "20208000123456789012", bankCode: "350101" })).toBe("Alif · •••• 9012");
+    expect(maskPayoutAccount({ kind: "phone", holder: "A", bank: "Payme", phone: "+998901234567" })).toBe("Payme · •••• 4567");
   });
 });

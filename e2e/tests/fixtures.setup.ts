@@ -11,7 +11,7 @@ const PHONES = { admin: "+998111111111", courier: "+998222222222", partner: "+99
  * People's names, in Latin letters and not words of any dictionary, so they read the same in every language
  * and the text checks can tell them from the app's own words.
  */
-const NAMES = { customer: "Laylo", other: "Nodira", applicant: "Jasur", venue: "Dilshod" };
+const NAMES = { customer: "Laylo", other: "Nodira", applicant: "Jasur", venue: "Dilshod", payee: "Rustam Karimov" };
 /** A venue that signed up by itself: its names are data, the same in every language. */
 const APPLICATION = { name: "Bahor", legalName: "Bahor", bankName: "Kapitalbank" };
 const ADDRESS = { street: "Registan 1", lat: 39.6548, lng: 66.9757, entrance: "2", floor: "4", flat: "17" };
@@ -160,6 +160,11 @@ setup("demo data for every screen", async () => {
   // A masked call each way (the API logs them: no phone rings), shown on the admin order page.
   await call(`/orders/${active.id}/call`, t.customer, {});
   await call(`/orders/${active.id}/call`, t.courier, {});
+  // The courier's payout details, and a transfer they asked for waiting for an admin.
+  await call("/courier/payout-account", t.courier, { kind: "bank", holder: NAMES.payee, bank: APPLICATION.bankName, account: "20208000123456789012", bankCode: "00974" }, "PUT");
+  const pay = await call<{ available: Record<string, number>; requests: { status: string }[] }>("/courier/payouts", t.courier);
+  if (!pay.requests.some((r) => r.status === "requested") && (pay.available.USD ?? 0) > 0)
+    await call("/courier/payout-requests", t.courier, { currency: "USD", amount: Math.min(pay.available.USD!, 500) });
 
   // The venue board: a new order at Platan, one being cooked for pickup at Kyzyl.
   await order(t.other, platan);

@@ -68,3 +68,21 @@ export const minutesToTime = (m: number) => `${String(Math.floor(m / 60)).padSta
 
 /** Ledger reasons for money Zarify owes a courier (their balance for payouts). */
 export const COURIER_EARNING_REASONS = ["courier_pay", "courier_bonus", "tip"] as const;
+
+/**
+ * Where a Zarify courier's transfers go: a bank account (account number or IBAN, and the bank's code where the
+ * country uses one: BIK, MFO, SWIFT), or a phone number the bank or wallet pays to (fast payments, Payme, Alif…).
+ */
+export type PayoutAccount =
+  | { kind: "bank"; holder: string; bank: string; account: string; bankCode: string }
+  | { kind: "phone"; holder: string; bank: string; phone: string };
+
+/** A payout request's state: waiting, in a bank file, paid, returned or turned down, withdrawn. */
+export const PAYOUT_REQUEST_STATUSES = ["requested", "sending", "paid", "failed", "cancelled"] as const;
+export type PayoutRequestStatus = (typeof PAYOUT_REQUEST_STATUSES)[number];
+
+/** "Bank · •••• 1234", for lists: the account's last four characters (or the phone's). */
+export function maskPayoutAccount(a: PayoutAccount): string {
+  const v = a.kind === "bank" ? a.account : a.phone;
+  return `${a.bank} · •••• ${v.slice(-4)}`;
+}

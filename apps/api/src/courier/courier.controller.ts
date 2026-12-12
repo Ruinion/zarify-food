@@ -1,9 +1,9 @@
 import { CallsService } from "../calls/calls.service";
-import { Body, Controller, Get, HttpCode, Param, Post, Req, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Param, Post, Put, Req, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
-import type { Currency, User } from "@prisma/client";
+import { Currency, type User } from "@prisma/client";
 import type { Request } from "express";
-import { missingCourierDocs } from "@zarify/shared";
+import { missingCourierDocs, type PayoutAccount } from "@zarify/shared";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, forbidden, parse } from "../common/http";
@@ -17,6 +17,24 @@ import { MAX_UPLOAD_BYTES, publicBase } from "../files/files.service";
 import { BonusService } from "./bonus.service";
 import { DocumentsService, docKind } from "./documents.service";
 import { PayoutsService } from "./payouts.service";
+
+const text = (max: number) => z.string().trim().min(2).max(max);
+/** Where transfers go. Spaces and dashes in numbers are dropped. */
+const payoutAccount = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("bank"),
+    holder: text(100),
+    bank: text(80),
+    account: z.string().transform((v) => v.replace(/[\s-]/g, "").toUpperCase()).pipe(z.string().regex(/^[A-Z0-9]{6,34}$/, "payout_account_invalid")),
+    bankCode: z.string().transform((v) => v.replace(/[\s-]/g, "").toUpperCase()).pipe(z.string().regex(/^([A-Z0-9]{3,11})?$/, "payout_account_invalid")).default(""),
+  }),
+  z.object({
+    kind: z.literal("phone"),
+    holder: text(100),
+    bank: text(80),
+    phone: z.string().transform((v) => v.replace(/[\s()-]/g, "")).pipe(z.string().regex(/^\+[1-9]\d{7,14}$/, "phone_invalid")),
+  }),
+]);
 
 @Controller("courier")
 @Auth("courier")
@@ -36,6 +54,12 @@ export class CourierController {
   private async me(user: User) {
     const c = await this.prisma.courier.findUnique({ where: { userId: user.id } });
     if (!c) throw forbidden("not_a_courier");
+    return c;
+  }
+
+  private async platform(user: User) {
+    const c = await this.me(user);
+    if (c.kind !== "platform") throw forbidden("not_platform_courier");
     return c;
   }
 
@@ -180,9 +204,35 @@ export class CourierController {
   /** What Zarify owes the courier (pay, bonuses, card tips, less payouts), by currency, and their payouts. */
   @Get("payouts")
   async payoutList(@CurrentUser() user: User) {
-    await this.me(user);
-    const [balance, payouts] = await Promise.all([this.payouts.balance(user.id), this.payouts.list(user.id)]);
-    return { balance, payouts };
+    const c = await this.me(user);
+    const [balance, available, payouts, requests] = await Promise.all([
+      this.payouts.balance(user.id),
+      this.payouts.available(user.id),
+      this.payouts.list(user.id),
+      this.payouts.requests(user.id),
+    ]);
+    return { balance, available, account: c.payoutAccount as PayoutAccount | null, payouts, requests };
+  }
+
+  /** Save where transfers go (Zarify couriers; venue couriers are paid by their venue). */
+  @Put("payout-account")
+  async setPayoutAccount(@CurrentUser() user: User, @Body() body: unknown) {
+    await this.platform(user);
+    return this.payouts.setAccount(user.id, parse(payoutAccount, body));
+  }
+
+  /** Ask for (part of) what Zarify owes, by transfer to the saved account. */
+  @Post("payout-requests")
+  async requestPayout(@CurrentUser() user: User, @Body() body: unknown) {
+    await this.platform(user);
+    return this.payouts.request(user.id, parse(z.object({ currency: z.enum(Currency), amount: z.number().int().positive().max(1_000_000_000) }), body));
+  }
+
+  /** Take a request back while it still waits for an admin. */
+  @Post("payout-requests/:id/cancel")
+  @HttpCode(200)
+  cancelPayout(@CurrentUser() user: User, @Param("id") id: string) {
+    return this.payouts.cancel(user.id, id);
   }
 
   /** Skip an offer: it goes to the next courier at once. */

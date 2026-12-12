@@ -368,32 +368,35 @@ model MenuOption {
 }
 
 model Courier {
-  userId      String            @id
-  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  kind        CourierKind       @default(platform)
-  storeId     String? // set for store-employed couriers
-  store       Store?            @relation(fields: [storeId], references: [id])
+  userId         String            @id
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind           CourierKind       @default(platform)
+  storeId        String? // set for store-employed couriers
+  store          Store?            @relation(fields: [storeId], references: [id])
   /// Where they work: offers come from this city, money is in its currency. Null: any city (older accounts).
-  cityId      String?
-  city        City?             @relation(fields: [cityId], references: [id])
-  status      CourierStatus     @default(pending)
-  vehicle     String            @default("")
-  online      Boolean           @default(false)
-  lat         Float?
-  lng         Float?
-  locationAt  DateTime?
-  cashLimit   Int               @default(10000)
+  cityId         String?
+  city           City?             @relation(fields: [cityId], references: [id])
+  status         CourierStatus     @default(pending)
+  vehicle        String            @default("")
+  online         Boolean           @default(false)
+  lat            Float?
+  lng            Float?
+  locationAt     DateTime?
+  cashLimit      Int               @default(10000)
   /// Customers' ratings of their deliveries (1–5): average to one decimal, and how many. Dispatch weighs it.
-  rating      Float             @default(0)
-  ratingCount Int               @default(0)
+  rating         Float             @default(0)
+  ratingCount    Int               @default(0)
   /// The delivery zone admins assigned them to: dispatch offers them that zone's orders first. Null: anywhere.
-  zoneId      String?
-  zone        DeliveryZone?     @relation(fields: [zoneId], references: [id], onDelete: SetNull)
-  orders      Order[]
-  handIns     CashHandIn[]
-  offers      CourierOffer[]
-  documents   CourierDocument[]
-  payouts     CourierPayout[]
+  zoneId         String?
+  zone           DeliveryZone?     @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  orders         Order[]
+  handIns        CashHandIn[]
+  offers         CourierOffer[]
+  documents      CourierDocument[]
+  payouts        CourierPayout[]
+  /// Where transfers go (Zarify couriers): { kind: "bank", holder, bank, account, bankCode } or { kind: "phone", holder, bank, phone }.
+  payoutAccount  Json?
+  payoutRequests PayoutRequest[]
 }
 
 enum CourierDocKind {
@@ -450,6 +453,39 @@ model CourierPayout {
   createdAt DateTime     @default(now())
 
   @@index([courierId, createdAt])
+}
+
+enum PayoutRequestStatus {
+  requested // waiting for an admin
+  sending // in a bank file sent to the bank
+  paid
+  failed // returned by the bank, or turned down by an admin
+  cancelled // by the courier, before it was sent
+}
+
+/// A Zarify courier asks to be paid by transfer to their payout account. Admins put waiting requests into a
+/// bank file (CSV) for the bank, then mark them paid (a CourierPayout is recorded) or failed.
+model PayoutRequest {
+  id         String              @id @default(cuid())
+  courierId  String
+  courier    Courier             @relation(fields: [courierId], references: [userId], onDelete: Cascade)
+  currency   Currency
+  amount     Int
+  status     PayoutRequestStatus @default(requested)
+  /// The courier's payout account when they asked; later changes do not redirect money already asked for.
+  account    Json
+  /// The bank file it went out in.
+  batchId    String?
+  sentAt     DateTime?
+  payoutId   String?             @unique
+  failReason String              @default("")
+  doneById   String?
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+
+  @@index([status, currency])
+  @@index([courierId, createdAt])
+  @@index([batchId])
 }
 
 enum BonusKind {

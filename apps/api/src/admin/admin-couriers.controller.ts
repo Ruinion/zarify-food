@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Req, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, Req, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { Currency, type User } from "@prisma/client";
 import { minutesToTime } from "@zarify/shared";
@@ -50,10 +50,12 @@ export class AdminCouriersController {
       include: { user: { select: { name: true, phone: true, blocked: true, createdAt: true } }, store: { select: { id: true, name: true } }, city: { select: { id: true, name: true, currency: true } } },
     });
     if (!c) throw notFound("courier_not_found");
-    const [docs, balance, payouts, open, deliveries] = await Promise.all([
+    const [docs, balance, available, payouts, requests, open, deliveries] = await Promise.all([
       this.documents.list(userId, publicBase(req)),
       this.payouts.balance(userId),
+      this.payouts.available(userId),
       this.payouts.list(userId),
+      this.payouts.requests(userId, 10),
       this.cash.openCash(userId, c.kind === "store" ? "store" : "platform", c.kind === "store" ? c.storeId : null),
       this.prisma.order.findMany({
         where: { courierId: userId, status: "delivered" },
@@ -66,7 +68,9 @@ export class AdminCouriersController {
       ...c,
       documents: docs,
       balance,
+      available,
       payouts,
+      requests,
       openCash: { amount: open.amount, currency: open.entries[0]?.currency ?? c.city?.currency ?? null },
       deliveries,
     };
@@ -94,6 +98,51 @@ export class AdminCouriersController {
   async payout(@CurrentUser() user: User, @Param("userId") userId: string, @Body() body: unknown) {
     const b = parse(z.object({ currency: z.enum(Currency), amount: money, method: z.enum(["cash", "transfer"]), note: z.string().trim().max(200).default("") }), body);
     return this.payouts.pay(user, userId, b);
+  }
+
+  // ---------- payout requests (transfers the couriers asked for) ----------
+
+  /** Waiting requests, those in bank files, or closed ones; with the courier and the account to pay to. */
+  @Get("payout-requests")
+  async payoutRequests(@Query() q: unknown) {
+    const { view, currency } = parse(z.object({ view: z.enum(["requested", "sending", "done"]).default("requested"), currency: z.enum(Currency).optional() }), q);
+    return this.payouts.queue(view, currency);
+  }
+
+  /** Put waiting requests of one currency into a bank file for the bank's bulk payments; returns the CSV. */
+  @Post("payout-requests/export")
+  @HttpCode(200)
+  exportPayouts(@Body() body: unknown) {
+    const { ids } = parse(z.object({ ids: z.array(z.string().min(1)).min(1).max(1000) }), body);
+    return this.payouts.exportBatch(ids);
+  }
+
+  /** A bank file again. */
+  @Get("payout-batches/:batchId")
+  payoutBatch(@Param("batchId") batchId: string) {
+    return this.payouts.batch(batchId);
+  }
+
+  /** Every transfer of a bank file was paid. */
+  @Post("payout-batches/:batchId/paid")
+  @HttpCode(200)
+  batchPaid(@CurrentUser() user: User, @Param("batchId") batchId: string) {
+    return this.payouts.markBatchPaid(user, batchId);
+  }
+
+  /** One transfer was paid (from a bank file, or straight from the queue). */
+  @Post("payout-requests/:id/paid")
+  @HttpCode(200)
+  requestPaid(@CurrentUser() user: User, @Param("id") id: string) {
+    return this.payouts.markPaid(user, id);
+  }
+
+  /** The bank returned a transfer, or it is turned down; the courier sees the reason. */
+  @Post("payout-requests/:id/fail")
+  @HttpCode(200)
+  requestFailed(@CurrentUser() user: User, @Param("id") id: string, @Body() body: unknown) {
+    const { reason } = parse(z.object({ reason: z.string().trim().min(3).max(200) }), body);
+    return this.payouts.fail(user, id, reason);
   }
 
   // ---------- bonuses ----------

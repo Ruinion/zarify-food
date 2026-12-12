@@ -1,4 +1,4 @@
-import type { CurrencyCode, Locale, LocalizedText, MapClientConfig, MapProviderId, OrderStatus, Tariff, WeeklyHours } from "@zarify/shared";
+import type { CurrencyCode, Locale, LocalizedText, MapClientConfig, MapProviderId, OrderStatus, PayoutAccount, PayoutRequestStatus, Tariff, WeeklyHours } from "@zarify/shared";
 
 export interface User {
   id: string;
@@ -108,6 +108,29 @@ export interface Payout {
 }
 
 /** One courier, as the admin's courier page shows them. */
+/** A transfer a Zarify courier asked for, with the account it goes to. */
+export interface PayoutRequest {
+  id: string;
+  currency: CurrencyCode;
+  amount: number;
+  status: PayoutRequestStatus;
+  account: PayoutAccount;
+  failReason: string;
+  batchId?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  courier?: { userId: string; user: { name: string; phone: string }; city: { name: LocalizedText } | null };
+}
+
+/** A bank file: transfers of one currency for the bank's bulk payments. */
+export interface PayoutBatch {
+  batchId: string;
+  currency: CurrencyCode;
+  count: number;
+  total: number;
+  csv: string;
+}
+
 export interface CourierDetail {
   userId: string;
   kind: "platform" | "store";
@@ -120,7 +143,11 @@ export interface CourierDetail {
   city: { id: string; name: LocalizedText; currency: CurrencyCode } | null;
   documents: { required: DocKind[]; missing: DocKind[]; documents: CourierDocument[] };
   balance: Partial<Record<CurrencyCode, number>>;
+  /** The balance less what open payout requests hold: the most that can be paid out another way. */
+  available: Partial<Record<CurrencyCode, number>>;
   payouts: Payout[];
+  payoutAccount: PayoutAccount | null;
+  requests: PayoutRequest[];
   openCash: { amount: number; currency: CurrencyCode | null };
   deliveries: { id: string; number: number; currency: CurrencyCode; courierPay: number; courierBonus: number; tip: number; payment: "cash" | "card"; updatedAt: string; store: { name: string } }[];
 }

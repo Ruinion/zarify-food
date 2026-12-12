@@ -16,6 +16,7 @@ export type PushKind =
   | "courier_approved"
   | "courier_document_rejected"
   | "courier_payout"
+  | "courier_payout_failed"
   | "courier_weather_bonus"
   | "chat_from_courier"
   | "chat_from_customer"
@@ -41,6 +42,10 @@ export const MESSAGES: Record<PushKind, { title: Text; body: Text }> = {
   courier_payout: {
     title: { ru: "Выплата от Zarify", en: "Payout from Zarify", uz: "Zarify to'lovi", fa: "پرداخت از زریفای", tg: "Пардохт аз Zarify", tr: "Zarify ödemesi" },
     body: { ru: "Вам выплачено {{amount}}", en: "You were paid {{amount}}", uz: "Sizga {{amount}} to'landi", fa: "{{amount}} به شما پرداخت شد", tg: "Ба шумо {{amount}} пардохт шуд", tr: "Size {{amount}} ödendi" },
+  },
+  courier_payout_failed: {
+    title: { ru: "Выплата не прошла", en: "Payout not sent", uz: "To'lov o'tmadi", fa: "پرداخت انجام نشد", tg: "Пардохт нагузашт", tr: "Ödeme gönderilemedi" },
+    body: { ru: "{{amount}}: {{text}}. Проверьте реквизиты и запросите снова", en: "{{amount}}: {{text}}. Check your payout details and ask again", uz: "{{amount}}: {{text}}. Rekvizitlarni tekshirib, qaytadan so'rang", fa: "{{amount}}: {{text}}. مشخصات حساب را بررسی کنید و دوباره درخواست دهید", tg: "{{amount}}: {{text}}. Маълумоти ҳисобро санҷед ва аз нав дархост кунед", tr: "{{amount}}: {{text}}. Ödeme bilgilerinizi kontrol edip yeniden isteyin" },
   },
   courier_weather_bonus: {
     title: { ru: "Бонус за непогоду", en: "Bad weather bonus", uz: "Yomon ob-havo bonusi", fa: "پاداش هوای بد", tg: "Мукофот барои ҳавои бад", tr: "Kötü hava primi" },
