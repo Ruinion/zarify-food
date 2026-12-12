@@ -88,6 +88,7 @@ const en: Dict = {
     filter: { all: "All", pending: "Under review", platform: "Zarify", store: "Venues'" },
   },
   stores: {
+    point: "Point on the map", pointHint: "Move the map or click the entrance so the pin stands on it",
     title: "Venues", name: "Name", type: { restaurant: "Restaurant", shop: "Shop" }, open: "Open", closed: "Closed",
     deliveryMode: "Delivery", modes: { platform: "Zarify couriers", own: "Own couriers" }, fallback: "Call Zarify couriers if no own courier is free",
     minOrder: "Min. order", commission: "Commission, %", rating: "Rating", staff: "Staff", couriers: "Own couriers", balance: "Settlement",

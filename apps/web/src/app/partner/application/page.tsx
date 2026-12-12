@@ -6,6 +6,7 @@ import { BANK_ACCOUNT, BANK_CODE, MIN_MENU_ITEMS, normalizeAccount, TAX_ID, type
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { CityMap } from "@/components/city-map";
+import { PointPicker } from "@/components/point-picker";
 import { LocalizedFields, toDraft, type LocalizedDraft } from "@/components/localized";
 import { Button, Card, ErrorBox, Field, Loading, Switch } from "@/components/ui";
 import { DocsDue, docKinds, EXPIRING, SectionReviewNote, VenueDocRow, VenueLog, VenueProgress, VerificationBadge } from "@/components/venue";
@@ -195,7 +196,12 @@ function Info({ a, editable }: { a: VenueApplication; editable: boolean }) {
             </ul>
           )}
           {search.error && <p className="form-error">{error(search.error)}</p>}
-          {city && placed && <CityMap config={city.map} center={{ lat: f.lat, lng: f.lng }} zoom={16} markers={[{ id: "venue", lat: f.lat, lng: f.lng, icon: "storefront", label: f.name }]} height={220} />}
+          {city &&
+            (editable ? (
+              <PointPicker config={city.map} value={placed ? { lat: f.lat, lng: f.lng } : null} fallback={{ lat: city.lat, lng: city.lng }} onChange={(p) => setF((x) => ({ ...x, lat: p.lat, lng: p.lng }))} />
+            ) : (
+              placed && <CityMap config={city.map} center={{ lat: f.lat, lng: f.lng }} zoom={16} markers={[{ id: "venue", lat: f.lat, lng: f.lng, icon: "storefront", label: f.name }]} height={220} />
+            ))}
           <Field label={t("partner.application.phone")} hint={t("partner.application.phoneHint")}>
             <input type="tel" dir="ltr" required value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
           </Field>

@@ -239,6 +239,10 @@ label.btn { display: inline-flex; align-items: center; white-space: nowrap; curs
 .osm-map { position: relative; width: 100%; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #e8e4dc; z-index: 0; }
 .osm-map.loading { height: 480px; }
 .osm-map.editing { cursor: crosshair; }
+.map-picker { position: relative; }
+.map-picker-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -92%); z-index: 2; line-height: 0; color: #0d3f66; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+.point-picker { display: grid; gap: 4px; }
+.point-picker p { margin: 0; }
 .zf-marker { display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,.3); font-size: 18px; }
 .zf-marker.faded { opacity: .45; }
 .zf-marker.ring-good { box-shadow: 0 0 0 3px #16a34a, 0 2px 6px rgba(0,0,0,.3); }

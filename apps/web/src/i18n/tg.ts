@@ -89,6 +89,7 @@ const tg: Dict = {
     filter: { all: "Ҳама", pending: "Дар санҷиш", platform: "Zarify", store: "Аз муассисаҳо" },
   },
   stores: {
+    point: "Нуқта дар харита", pointHint: "Харитаро ҳаракат диҳед ё ба даромадгоҳ пахш кунед, то нишона дар он истад",
     title: "Муассисаҳо", name: "Ном", type: { restaurant: "Тарабхона", shop: "Мағоза" }, open: "Кушода", closed: "Баста",
     deliveryMode: "Расонидан", modes: { platform: "Курерҳои Zarify", own: "Курерҳои худӣ" }, fallback: "Агар курерҳои худӣ набошанд — курерҳои Zarify-ро даъват кунед",
     minOrder: "Ҳадди ақали фармоиш", commission: "Комиссия, %", rating: "Баҳо", staff: "Кормандон", couriers: "Курерҳои худӣ", balance: "Ҳисоб",

@@ -89,6 +89,7 @@ const fa: Dict = {
     filter: { all: "همه", pending: "در حال بررسی", platform: "زریفای", store: "رستوران‌ها" },
   },
   stores: {
+    point: "نقطه روی نقشه", pointHint: "نقشه را جابه‌جا کنید یا روی در ورودی کلیک کنید تا نشانگر روی آن قرار بگیرد",
     title: "رستوران‌ها و فروشگاه‌ها", name: "نام", type: { restaurant: "رستوران", shop: "فروشگاه" }, open: "باز", closed: "بسته",
     deliveryMode: "ارسال", modes: { platform: "پیک‌های زریفای", own: "پیک‌های خودی" }, fallback: "اگر پیک خودی آزاد نبود، پیک زریفای خبر شود",
     minOrder: "حداقل سفارش", commission: "کمیسیون، ٪", rating: "امتیاز", staff: "کارکنان", couriers: "پیک‌های خودی", balance: "تسویه",

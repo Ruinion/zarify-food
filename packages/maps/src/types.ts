@@ -48,6 +48,8 @@ export interface MapEngine {
   setEdit(points: Pt[] | null, onChange?: (points: Pt[]) => void): void;
   /** Called when the map stops moving, with its centre. */
   onMoveEnd(cb: (center: Pt) => void): void;
+  /** Called with the point clicked on the map itself (not on a marker), unless a polygon is being drawn. */
+  onClick(cb: ((at: Pt) => void) | null): void;
   /** Call after the container changes size. */
   resize(): void;
   /** Zoom buttons' tooltips, when the UI language changes. */

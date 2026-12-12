@@ -1,4 +1,4 @@
-import type { BrowserContext } from "@playwright/test";
+import { expect, type BrowserContext } from "@playwright/test";
 import type { Locale } from "@zarify/shared";
 import type { Fixtures } from "../support/fixtures";
 import { phoneFor, type Screen, screenTests } from "../support/screens";
@@ -43,6 +43,21 @@ const SCREENS: Screen<Role>[] = [
   { name: "Admin: venue application", role: "admin", path: (f) => `/admin/applications/${f.venueAppId}`, shows: "venue.legal.taxId" },
   { name: "Admin: venues", role: "admin", path: () => "/admin/stores", shows: "stores.title" },
   { name: "Admin: new venue", role: "admin", path: () => "/admin/stores", shows: "stores.create", act: async (page, t) => page.getByRole("button", { name: t("stores.add") }).click() },
+  {
+    // Clicking the map moves the pin there, and the point fills in the coordinates.
+    name: "Admin: venue point",
+    role: "admin",
+    path: () => "/admin/stores",
+    shows: "stores.pointHint",
+    act: async (page, t) => {
+      await page.getByRole("button", { name: t("stores.add") }).click();
+      const lat = page.getByLabel(t("cities.lat"), { exact: true });
+      await expect(lat).toHaveValue("");
+      await page.locator(".map-picker .osm-map").click({ position: { x: 120, y: 90 } });
+      await expect(lat).not.toHaveValue("");
+      await expect(page.locator(".point-picker p")).toBeVisible();
+    },
+  },
   { name: "Admin: venue", role: "admin", path: (f) => `/admin/stores/${f.platanId}`, shows: "stores.profile" },
   { name: "Admin: partners", role: "admin", path: () => "/admin/partners", shows: "partners.title" },
   { name: "Admin: promo codes", role: "admin", path: () => "/admin/promos", shows: "promos.title" },

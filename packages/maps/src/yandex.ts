@@ -59,6 +59,14 @@ export function createYandexEngine(el: HTMLElement, ym: Ymaps3, opts: EngineOpti
   let editChildren: unknown[] = [];
   let edit: { points: Pt[]; onChange?: (p: Pt[]) => void } | null = null;
   let moveCb: ((c: Pt) => void) | null = null;
+  let clickCb: ((at: Pt) => void) | null = null;
+  // Zone names follow the pointer, like Leaflet's sticky tooltips. Text only: names are typed by admins.
+  const labels = new Map<unknown, string>();
+  const tip = document.createElement("div");
+  tip.className = "zf-yandex-tip";
+  tip.hidden = true;
+  if (getComputedStyle(el).position === "static") el.style.position = "relative";
+  el.appendChild(tip);
 
   map.addChild(
     new YMapListener({
@@ -68,10 +76,27 @@ export function createYandexEngine(el: HTMLElement, ym: Ymaps3, opts: EngineOpti
         zoom = map.zoom;
         moveCb?.({ lat: round6(lat), lng: round6(lng) });
       },
+      onActionStart: () => {
+        tip.hidden = true;
+      },
+      onMouseMove: (object: { type?: string; entity?: unknown } | undefined, event: { screenCoordinates?: [number, number] } | undefined) => {
+        const label = object?.entity ? labels.get(object.entity) : undefined;
+        const at = event?.screenCoordinates;
+        if (!label || !at) {
+          tip.hidden = true;
+          return;
+        }
+        tip.textContent = label;
+        tip.style.left = `${at[0]}px`;
+        tip.style.top = `${at[1]}px`;
+        tip.hidden = false;
+      },
       onClick: (_object: unknown, event: { coordinates: LngLat }) => {
-        if (!edit?.onChange || !event?.coordinates) return;
+        if (!event?.coordinates) return;
         const [lng, lat] = event.coordinates;
-        edit.onChange([...edit.points, { lat: round6(lat), lng: round6(lng) }]);
+        const at = { lat: round6(lat), lng: round6(lng) };
+        if (edit?.onChange) edit.onChange([...edit.points, at]);
+        else if (!edit) clickCb?.(at);
       },
     }),
   );
@@ -125,10 +150,14 @@ export function createYandexEngine(el: HTMLElement, ym: Ymaps3, opts: EngineOpti
     getZoom: () => zoom,
     setLayers: ({ markers = [], lines = [], polygons = [] }: MapLayers) => {
       const next: unknown[] = [];
+      labels.clear();
+      tip.hidden = true;
       for (const p of polygons) {
         if (p.points.length < 3) continue;
         const color = p.color ?? "#0E7490";
-        next.push(new YMapFeature({ geometry: { type: "Polygon", coordinates: [p.points.map(ll)] }, style: { fill: color, fillOpacity: p.muted ? 0.05 : 0.15, stroke: [{ color, width: 2, ...(p.muted ? { dash: [4, 6] } : {}) }] } }));
+        const feature = new YMapFeature({ geometry: { type: "Polygon", coordinates: [p.points.map(ll)] }, style: { fill: color, fillOpacity: p.muted ? 0.05 : 0.15, stroke: [{ color, width: 2, ...(p.muted ? { dash: [4, 6] } : {}) }] } });
+        if (p.label) labels.set(feature, p.label);
+        next.push(feature);
       }
       for (const l of lines) {
         next.push(new YMapFeature({ geometry: { type: "LineString", coordinates: l.points.map(ll) }, style: { stroke: [{ color: l.color ?? "#0E7490", ...(l.road ? { width: 4, opacity: 0.8 } : { width: 3, opacity: 0.7, dash: [6, 6] }) }] } }));
@@ -148,7 +177,13 @@ export function createYandexEngine(el: HTMLElement, ym: Ymaps3, opts: EngineOpti
     onMoveEnd: (cb) => {
       moveCb = cb;
     },
+    onClick: (cb) => {
+      clickCb = cb;
+    },
     resize: () => undefined, // the API follows its container's size
-    destroy: () => map.destroy(),
+    destroy: () => {
+      tip.remove();
+      map.destroy();
+    },
   };
 }

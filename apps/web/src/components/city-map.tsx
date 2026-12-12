@@ -17,6 +17,10 @@ export type MapProps = {
   edit?: { points: Pt[]; onChange: (points: Pt[]) => void };
   /** Pan here (a new object each time). */
   focus?: Pt | null;
+  /** A point picker: a pin stands over the centre, and moving or clicking the map moves the point. */
+  picker?: boolean;
+  /** Where the map's centre is once it stops moving (the picker's point). */
+  onCenter?: (c: Pt) => void;
   height?: number | string;
 };
 

@@ -87,6 +87,7 @@ const ru = {
     filter: { all: "Все", pending: "На проверке", platform: "Zarify", store: "Заведений" },
   },
   stores: {
+    point: "Точка на карте", pointHint: "Двигайте карту или нажмите на вход, чтобы метка встала на него",
     title: "Заведения", name: "Название", type: { restaurant: "Ресторан", shop: "Магазин" }, open: "Открыто", closed: "Закрыто",
     deliveryMode: "Доставка", modes: { platform: "Курьеры Zarify", own: "Свои курьеры" }, fallback: "Если своих нет — звать курьеров Zarify",
     minOrder: "Мин. заказ", commission: "Комиссия, %", rating: "Рейтинг", staff: "Сотрудники", couriers: "Свои курьеры", balance: "Расчёт",

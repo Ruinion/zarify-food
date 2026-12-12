@@ -89,6 +89,7 @@ const uz: Dict = {
     filter: { all: "Hammasi", pending: "Tekshiruvda", platform: "Zarify", store: "Muassasalar" },
   },
   stores: {
+    point: "Xaritadagi nuqta", pointHint: "Belgi kirish joyida turishi uchun xaritani suring yoki kirish joyini bosing",
     title: "Muassasalar", name: "Nomi", type: { restaurant: "Restoran", shop: "Do'kon" }, open: "Ochiq", closed: "Yopiq",
     deliveryMode: "Yetkazish", modes: { platform: "Zarify kuryerlari", own: "O'z kuryerlari" }, fallback: "O'z kuryeri bo'lmasa, Zarify kuryerini chaqirish",
     minOrder: "Min. buyurtma", commission: "Komissiya, %", rating: "Reyting", staff: "Xodimlar", couriers: "O'z kuryerlari", balance: "Hisob-kitob",

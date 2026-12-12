@@ -21,6 +21,8 @@ export type MapViewProps = {
   fit?: boolean;
   /** Called when the map stops moving, with its centre (map pickers). */
   onCenter?: (c: Pt) => void;
+  /** A point picker: a click on the map moves it there, so the pin drawn over the centre lands on the clicked spot. */
+  picker?: boolean;
   zoomControl?: "bottomright" | "topleft";
   /** Zoom buttons' tooltips in the UI language. */
   labels?: { zoomIn: string; zoomOut: string };
@@ -29,7 +31,7 @@ export type MapViewProps = {
 };
 
 /** A map drawn by the city's provider, with the same props whichever it is. */
-export function MapView({ config, center, zoom = 13, locale, markers = [], lines = [], polygons = [], edit, focus, fit, onCenter, zoomControl, labels, className, style }: MapViewProps) {
+export function MapView({ config, center, zoom = 13, locale, markers = [], lines = [], polygons = [], edit, focus, fit, onCenter, picker, zoomControl, labels, className, style }: MapViewProps) {
   const box = useRef<HTMLDivElement>(null);
   const [engine, setEngine] = useState<MapEngine | null>(null);
   const reported = useRef<Pt>(center);
@@ -78,6 +80,11 @@ export function MapView({ config, center, zoom = 13, locale, markers = [], lines
   useEffect(() => {
     if (focus && engine) engine.setView(focus, Math.max(engine.getZoom(), 15));
   }, [engine, focus]);
+
+  useEffect(() => {
+    if (!engine) return;
+    engine.onClick(picker ? (at) => engine.setView(at) : null);
+  }, [engine, picker]);
 
   useEffect(() => {
     engine?.setLayers({ markers, lines, polygons });

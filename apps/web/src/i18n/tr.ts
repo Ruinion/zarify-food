@@ -89,6 +89,7 @@ const tr: Dict = {
     filter: { all: "Tümü", pending: "İncelemede", platform: "Zarify", store: "İşletmelerin" },
   },
   stores: {
+    point: "Haritadaki nokta", pointHint: "İşaretin girişte durması için haritayı kaydırın veya girişe tıklayın",
     title: "İşletmeler", name: "Ad", type: { restaurant: "Restoran", shop: "Market" }, open: "Açık", closed: "Kapalı",
     deliveryMode: "Teslimat", modes: { platform: "Zarify kuryeleri", own: "Kendi kuryeleri" }, fallback: "Kendi kuryesi yoksa Zarify kuryelerini çağır",
     minOrder: "Min. sipariş", commission: "Komisyon, %", rating: "Puan", staff: "Çalışanlar", couriers: "Kendi kuryeleri", balance: "Hesap",

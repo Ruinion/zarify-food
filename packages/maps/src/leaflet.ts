@@ -29,13 +29,16 @@ export function createLeafletEngine(el: HTMLElement, cfg: MapClientConfig, opts:
   const editLayer = L.layerGroup().addTo(m);
   let edit: { points: Pt[]; onChange?: (p: Pt[]) => void } | null = null;
   let moveCb: ((c: Pt) => void) | null = null;
+  let clickCb: ((at: Pt) => void) | null = null;
 
   m.on("moveend", () => {
     const c = m.getCenter();
     moveCb?.({ lat: round6(c.lat), lng: round6(c.lng) });
   });
   m.on("click", (e: L.LeafletMouseEvent) => {
-    if (edit?.onChange) edit.onChange([...edit.points, { lat: round6(e.latlng.lat), lng: round6(e.latlng.lng) }]);
+    const at = { lat: round6(e.latlng.lat), lng: round6(e.latlng.lng) };
+    if (edit?.onChange) edit.onChange([...edit.points, at]);
+    else if (!edit) clickCb?.(at);
   });
 
   const drawEdit = () => {
@@ -94,6 +97,9 @@ export function createLeafletEngine(el: HTMLElement, cfg: MapClientConfig, opts:
     },
     onMoveEnd: (cb) => {
       moveCb = cb;
+    },
+    onClick: (cb) => {
+      clickCb = cb;
     },
     resize: () => m.invalidateSize(),
     destroy: () => {

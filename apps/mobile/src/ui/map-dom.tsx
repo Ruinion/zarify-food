@@ -45,7 +45,7 @@ export default function MapDom({ config, locale, labels, center, zoom = 16, mark
   return (
     <div dir="ltr" style={{ position: "relative", width: "100%", height: "100%" }}>
       <style>{CSS}</style>
-      <MapView config={config} locale={locale} labels={labels} center={center} zoom={zoom} markers={markers} lines={lines} fit={fit} onCenter={onCenter} style={{ position: "absolute", inset: 0 }} />
+      <MapView config={config} locale={locale} labels={labels} center={center} zoom={zoom} markers={markers} lines={lines} fit={fit} picker={picker} onCenter={onCenter} style={{ position: "absolute", inset: 0 }} />
       {picker ? (
         <div aria-hidden style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -92%)", lineHeight: 0, color: "#0D3F66", zIndex: 500, pointerEvents: "none", filter: "drop-shadow(0 2px 2px rgba(0,0,0,.35))" }}>
           <Icon name="map-pin" weight="fill" size={44} />

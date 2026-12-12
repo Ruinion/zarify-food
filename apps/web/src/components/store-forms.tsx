@@ -4,12 +4,20 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { emptyDraft, fromDraft, LocalizedFields, toDraft } from "@/components/localized";
+import { PointPicker } from "@/components/point-picker";
 import { Button, Dialog, Field } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useCities, usePartners } from "@/lib/queries";
 import { useToast } from "@/lib/toast";
 import type { AdminStore } from "@/lib/types";
+
+/** The typed coordinates as a point, or null while they are empty or not numbers. */
+const typedPoint = (lat: string, lng: string) => {
+  const p = { lat: Number(lat.replace(",", ".")), lng: Number(lng.replace(",", ".")) };
+  return lat.trim() && lng.trim() && Number.isFinite(p.lat) && Number.isFinite(p.lng) ? p : null;
+};
+const pointText = (x: number) => String(Math.round(x * 1e6) / 1e6);
 
 const slugify = (s: string) =>
   s
@@ -42,6 +50,7 @@ export function NewStoreDialog({ onClose }: { onClose: () => void }) {
     ownerName: "",
   });
   const cityId = f.cityId || cities.data?.find((c) => c.active)?.id || "";
+  const city = cities.data?.find((c) => c.id === cityId);
   const create = useMutation({
     mutationFn: () =>
       api<{ id: string }>("/admin/stores", {
@@ -51,8 +60,8 @@ export function NewStoreDialog({ onClose }: { onClose: () => void }) {
           cityId,
           cuisine: fromDraft(texts.cuisine),
           address: fromDraft(texts.address),
-          lat: Number(f.lat),
-          lng: Number(f.lng),
+          lat: Number(f.lat.replace(",", ".")),
+          lng: Number(f.lng.replace(",", ".")),
           ...(f.partnerId ? { partnerId: f.partnerId } : { partner: { name: f.partnerName.trim() || f.name.trim(), type: f.partnerType, commissionPercent: f.commissionPercent || 0 } }),
           ...(f.ownerPhone.trim() ? { owner: { phone: f.ownerPhone.replace(/[\s()-]/g, ""), name: f.ownerName.trim() || f.name.trim() } } : {}),
         },
@@ -141,6 +150,11 @@ export function NewStoreDialog({ onClose }: { onClose: () => void }) {
             <input dir="ltr" required inputMode="decimal" value={f.lng} onChange={(e) => setF({ ...f, lng: e.target.value })} />
           </Field>
         </div>
+        {city && (
+          <Field label={t("stores.point")} hint={t("stores.pointHint")}>
+            <PointPicker config={city.map} value={typedPoint(f.lat, f.lng)} fallback={{ lat: city.lat, lng: city.lng }} height={260} onChange={(p) => setF((x) => ({ ...x, lat: pointText(p.lat), lng: pointText(p.lng) }))} />
+          </Field>
+        )}
         <p className="muted small" style={{ margin: 0 }}>
           {t("stores.ownerHint")}
         </p>
@@ -171,6 +185,7 @@ export function ProfileDialog({ store, onClose }: { store: AdminStore; onClose: 
   const { t, error } = useI18n();
   const qc = useQueryClient();
   const toast = useToast();
+  const city = useCities().data?.find((c) => c.id === store.cityId);
   const [texts, setTexts] = useState({ cuisine: toDraft(store.cuisine), address: toDraft(store.address), promoText: toDraft(store.promoText) });
   const [f, setF] = useState({
     name: store.name,
@@ -198,8 +213,8 @@ export function ProfileDialog({ store, onClose }: { store: AdminStore; onClose: 
         body: {
           name: f.name.trim(),
           imageUrl: f.imageUrl.trim(),
-          lat: Number(f.lat),
-          lng: Number(f.lng),
+          lat: Number(f.lat.replace(",", ".")),
+          lng: Number(f.lng.replace(",", ".")),
           priceLevel: f.priceLevel,
           freeDelivery: f.freeDelivery,
           discountPercent: f.discountPercent || 0,
@@ -266,6 +281,11 @@ export function ProfileDialog({ store, onClose }: { store: AdminStore; onClose: 
             <input dir="ltr" required inputMode="decimal" value={f.lng} onChange={(e) => setF({ ...f, lng: e.target.value })} />
           </Field>
         </div>
+        {city && (
+          <Field label={t("stores.point")} hint={t("stores.pointHint")}>
+            <PointPicker config={city.map} value={typedPoint(f.lat, f.lng)} fallback={{ lat: city.lat, lng: city.lng }} height={260} onChange={(p) => setF((x) => ({ ...x, lat: pointText(p.lat), lng: pointText(p.lng) }))} />
+          </Field>
+        )}
         <div className="form-row">
           <Field label={t("stores.priceLevel")}>
             <select value={f.priceLevel} onChange={(e) => setF({ ...f, priceLevel: Number(e.target.value) })}>
