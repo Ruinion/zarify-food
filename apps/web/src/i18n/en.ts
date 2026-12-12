@@ -18,6 +18,7 @@ const en: Dict = {
     notAdmin: "This number has no access: sign in as venue staff or an admin.",
   },
   errors: {
+    zone_not_in_city: "This zone isn't in the courier's city",
     cash_blocked: "Cash payment is closed for you after missed orders. Write to support", cash_order_limit: "Your cash order total is limited for now", user_not_found: "User not found",
     call_not_available: "You can't call now: there's no courier yet or the order is finished", call_too_often: "Too many calls in a row. Wait a couple of minutes", call_failed: "The call didn't go through. Try again or write in the chat",
     options_invalid: "This choice of options isn't possible, choose again", options_required: "Choose the required options, such as the size", option_unavailable: "One of the options is out of stock", option_group_invalid: "Check “at least” and “at most”: the group needs enough options",
@@ -69,6 +70,7 @@ const en: Dict = {
     commission: "Zarify commission", courier_pay: "Courier pay", tip: "Tip", payout_paid: "Payout to venue", store_payment_received: "Payment from venue",
   },
   couriers: {
+    zone: "Work zone", zoneHint: "This zone's orders are offered to the courier first; other zones' orders only when no free courier is near them", anyZone: "Any zone", zoneOff: "switched off", vehicleHint: "Couriers on foot aren't offered deliveries over 3 km, by bike over 8 km, while other couriers are free", skips: "skips {{pct}}% of offers",
     rating: "Rating", ratingHint: "Customers' average rating of their deliveries. Higher-rated couriers are offered orders a little sooner", ratings: "ratings: {{n}}",
     owed: "Owed to courier", checkDocs: "Check documents", payFromCash: "Pay their earnings, {{amount}}, out of this cash", handsInRest: "The courier keeps their earnings and hands in {{amount}}",
     docs: { title: "Documents", hint: "Check that each photo is sharp and the details match. The courier can be approved once every document is approved.", allApproved: "All documents are approved.", venueCourier: "The venue checks its own couriers' documents.", approveFirst: "Approve the documents first", toReview: "To check: {{n}}", missingN: "Missing: {{n}}", expiredN: "Expired: {{n}}", open: "Open the photo", missing: "Not sent", expired: "Expired", statuses: { pending: "To check", approved: "Approved", rejected: "Sent back" }, kinds: { id_card: "ID card or passport", selfie: "Selfie", driver_license: "Driving licence", vehicle_registration: "Vehicle registration" }, notRequired: "not needed for this vehicle", sent: "Sent {{date}}", until: "valid until {{date}}", reason: "Reason: {{reason}}", validUntil: "Valid until", approve: "Approve", reject: "Send back", uploadHint: "Upload a scan for the courier, e.g. one made at the hub", replace: "Replace", upload: "Upload", approvedToast: "Document approved", rejectedToast: "Document sent back to the courier", reasonLabel: "What is wrong", reasonHint: "The courier sees this text in the app" },

@@ -386,6 +386,9 @@ model Courier {
   /// Customers' ratings of their deliveries (1–5): average to one decimal, and how many. Dispatch weighs it.
   rating      Float             @default(0)
   ratingCount Int               @default(0)
+  /// The delivery zone admins assigned them to: dispatch offers them that zone's orders first. Null: anywhere.
+  zoneId      String?
+  zone        DeliveryZone?     @relation(fields: [zoneId], references: [id], onDelete: SetNull)
   orders      Order[]
   handIns     CashHandIn[]
   offers      CourierOffer[]
@@ -754,18 +757,19 @@ model CannedReply {
 
 /// An area of a city that gets deliveries. Once a city has an active zone, addresses outside all of them are refused.
 model DeliveryZone {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   cityId    String
-  city      City     @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  city      City      @relation(fields: [cityId], references: [id], onDelete: Cascade)
   name      Json // localized
   /// Corners [{lat, lng}], in order.
   polygon   Json
   /// Own tariff (a full Tariff); null: the city's.
   tariff    Json?
-  active    Boolean  @default(true)
+  active    Boolean   @default(true)
   /// Where zones overlap, the lowest sort wins.
-  sort      Int      @default(0)
-  createdAt DateTime @default(now())
+  sort      Int       @default(0)
+  createdAt DateTime  @default(now())
+  couriers  Courier[]
 
   @@index([cityId])
 }

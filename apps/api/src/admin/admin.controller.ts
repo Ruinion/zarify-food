@@ -147,20 +147,25 @@ export class AdminController {
         user: { select: { name: true, phone: true, blocked: true } },
         store: { select: { id: true, name: true } },
         city: { select: { id: true, name: true, currency: true } },
+        zone: { select: { id: true, name: true } },
         documents: { select: { kind: true, status: true, expiresAt: true } },
       },
       orderBy: [{ status: "asc" }, { user: { name: "asc" } }],
     });
     const owed = await this.payouts.balances(list.map((c) => c.userId));
     const now = new Date();
-    const [open, active] = await Promise.all([
+    const [open, active, offers] = await Promise.all([
       this.prisma.ledgerEntry.groupBy({ by: ["fromId", "currency"], where: { fromParty: "courier", reason: "cash_collected", handInId: null }, _sum: { amount: true } }),
       this.prisma.order.groupBy({ by: ["courierId"], where: { courierId: { not: null }, status: { in: ["placed", "cooking", "ready", "picked_up"] } }, _count: true }),
+      // Offers of the last 14 days, as dispatch weighs them.
+      this.prisma.courierOffer.groupBy({ by: ["courierId", "status"], where: { createdAt: { gte: new Date(now.getTime() - 14 * 86_400_000) }, status: { in: ["accepted", "declined", "expired"] } }, _count: true }),
     ]);
+    const offerCount = (id: string, ...st: string[]) => offers.filter((r) => r.courierId === id && st.includes(r.status)).reduce((a, r) => a + r._count, 0);
     return list.map(({ documents, ...c }) => ({
       ...c,
       openCash: open.filter((r) => r.fromId === c.userId).map((r) => ({ currency: r.currency, amount: r._sum.amount ?? 0 })),
       activeOrders: active.find((r) => r.courierId === c.userId)?._count ?? 0,
+      offers: { total: offerCount(c.userId, "accepted", "declined", "expired"), skipped: offerCount(c.userId, "declined", "expired") },
       // Zarify couriers: documents still to approve (missing, waiting, sent back or expired), and what Zarify owes them.
       documents:
         c.kind === "platform"
@@ -208,6 +213,7 @@ export class AdminController {
         kind: z.enum(["platform", "store"]).optional(),
         storeId: z.string().nullable().optional(),
         cityId: z.string().nullable().optional(),
+        zoneId: z.string().nullable().optional(),
       }),
       body,
     );
@@ -220,6 +226,14 @@ export class AdminController {
     // A Zarify courier starts work only once an admin has checked all their documents.
     if (before.status === "pending" && data.status === "active" && kind === "platform") await this.documents.assertComplete(userId);
     if (data.cityId !== undefined || data.kind || data.storeId) data.cityId = await this.courierCity(kind, data.storeId ?? before.storeId, data.cityId === undefined ? before.cityId : data.cityId);
+    // A zone of the courier's city (Zarify couriers only; one with no city takes the zone's); moving them to
+    // another city drops it.
+    const cityId = data.cityId === undefined ? before.cityId : data.cityId;
+    if (data.zoneId) {
+      const zone = await this.prisma.deliveryZone.findUnique({ where: { id: data.zoneId }, select: { cityId: true } });
+      if (!zone || kind !== "platform" || (cityId && zone.cityId !== cityId)) throw bad("zone_not_in_city");
+      data.cityId = zone.cityId;
+    } else if (data.zoneId === undefined && before.zoneId && (cityId !== before.cityId || kind !== "platform")) data.zoneId = null;
     const c = await this.prisma.courier.update({ where: { userId }, data: { ...data, online: data.status && data.status !== "active" ? false : undefined } });
     if (name) await this.prisma.user.update({ where: { id: userId }, data: { name } });
     if (before.status === "pending" && c.status === "active") this.push.notify([userId], "courier_approved", {}, "/courier");

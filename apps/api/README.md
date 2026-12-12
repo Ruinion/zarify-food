@@ -71,11 +71,23 @@ carry no data: clients refetch. Bad tokens close with code 4003.
 
 Orders of venues that use Zarify couriers are offered to one courier at a time: the best free online courier of
 the order's city (couriers with no city get any city's orders) whose cash limit allows the order, starting when
-the venue accepts. "Best" is the lowest score in kilometres (`packages/shared/src/dispatch.ts`): the distance to
-the venue (a position under 10 minutes old; couriers without one come last, the better rated first), plus 2 km
-for a courier outside the order's delivery zones (the zone it is delivered to and any the venue is in; cities
-without zones skip this), minus 1 km per star the courier's customer rating is above 4.5 (plus, below it). The
-rating is taken as if the courier had 5 more ratings of 4.5, so a new courier's first few ratings move them little;
+the venue accepts. "Best" is the lowest score in minutes (`packages/shared/src/dispatch.ts`):
+
+- **Travel time to the venue.** First estimated from the straight line, the courier's vehicle (`foot` 5 km/h,
+  `bike` 14, `scooter` 22, `car` 25) and a 1.3 road detour, then, for the 50 nearest, asked from OSRM in one
+  `/table` call per profile (walking, cycling, driving), so a courier across a river or a ring road is not taken
+  for a near one. A position under 10 minutes old is needed; couriers without one come last, the better rated first.
+- **Zones.** Admins can assign a Zarify courier to one of their city's delivery zones (the admin couriers page).
+  A courier outside the order's zones (the zone it is delivered to and any the venue is in) gets +5 min; one
+  assigned to another zone +15 min, so their own zone's orders go to them first and other zones' to them last.
+  Cities without zones skip this; deleting or switching off a zone takes it off its couriers.
+- **Rating.** 2 min less per star the courier's customer rating is above 4.5 (more below it), taken as if the
+  courier had 5 more ratings of 4.5, so a new courier's first few ratings move them little.
+- **Skips.** Up to 10 min more by the share of offers the courier declined or let run out in the last 14 days,
+  taken as if they had 10 more offers with 20% skipped. Admins see each courier's offers and skips.
+- **Vehicle.** Couriers on foot get deliveries up to 3 km and bikes up to 8 km first; longer ones go to them only
+  when nobody else is free.
+
 `Courier.rating`/`ratingCount` are updated when a customer rates a delivery (`POST orders/:id/rating`). The offer lasts `OFFER_SECONDS` (40); on decline or timeout it goes to the next courier,
 and couriers who already passed get it again after 2 minutes. A background tick every 5 s handles
 timeouts and couriers coming online; `BACKGROUND_TICKS=off` turns this and the scheduled-order tick off (tests do).

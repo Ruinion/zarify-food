@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
-import type { CurrencyCode } from "@zarify/shared";
+import type { CurrencyCode, LocalizedText } from "@zarify/shared";
 import { Badge, Button, Dialog, Empty, ErrorBox, Field, Loading, MoneyInput, Switch } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -88,7 +88,10 @@ function Couriers() {
                   </td>
                   <td>
                     {c.kind === "platform" ? t("couriers.platform") : c.store?.name}
-                    <div className="small muted">{c.city ? loc(c.city.name) : t("couriers.anyCity")}</div>
+                    <div className="small muted">
+                      {c.city ? loc(c.city.name) : t("couriers.anyCity")}
+                      {c.zone && ` · ${loc(c.zone.name)}`}
+                    </div>
                   </td>
                   <td>
                     <div className="row gap-8 wrap">
@@ -107,6 +110,7 @@ function Couriers() {
                     ) : (
                       <span className="muted">—</span>
                     )}
+                    {c.offers.total > 0 && <div className="small muted">{t("couriers.skips", { pct: num(Math.round((c.offers.skipped / c.offers.total) * 100)) })}</div>}
                   </td>
                   <td className="end num">{num(c.activeOrders)}</td>
                   <td className="end num">
@@ -190,11 +194,18 @@ function CourierDialog({ courier, onClose }: { courier: AdminCourier | null; onC
     kind: courier?.kind ?? ("platform" as "platform" | "store"),
     storeId: courier?.store?.id ?? "",
     cityId: courier?.city?.id ?? "",
+    zoneId: courier?.zone?.id ?? "",
     status: courier?.status ?? ("active" as AdminCourier["status"]),
     vehicle: courier?.vehicle ?? "",
     cashLimit: (courier?.cashLimit ?? 0) as number | "",
   });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
+  // Zones of the courier's city, to assign them one.
+  const zones = useQuery({
+    queryKey: ["admin", "zones", f.cityId],
+    queryFn: () => api<{ id: string; name: LocalizedText; active: boolean }[]>(`/admin/cities/${f.cityId}/zones`),
+    enabled: !!courier && f.kind === "platform" && !!f.cityId,
+  });
   const limitCurrency =
     f.kind === "store" ? stores.data?.find((s) => s.id === f.storeId)?.city.currency : cities.data?.find((c) => c.id === f.cityId)?.currency;
 
@@ -205,6 +216,7 @@ function CourierDialog({ courier, onClose }: { courier: AdminCourier | null; onC
       kind: f.kind,
       storeId: f.kind === "store" ? f.storeId : null,
       ...(f.kind === "platform" && f.cityId ? { cityId: f.cityId } : {}),
+      ...(courier && f.kind === "platform" ? { zoneId: f.zoneId || null } : {}),
       status: f.status,
       vehicle: f.vehicle.trim(),
       ...(f.cashLimit ? { cashLimit: f.cashLimit } : {}),
@@ -236,7 +248,7 @@ function CourierDialog({ courier, onClose }: { courier: AdminCourier | null; onC
           </Field>
           {f.kind === "platform" && (
             <Field label={t("couriers.city")} hint={t("couriers.cityHint")}>
-              <select required={!courier || !!courier.city} value={f.cityId} onChange={(e) => set("cityId", e.target.value)}>
+              <select required={!courier || !!courier.city} value={f.cityId} onChange={(e) => setF((x) => ({ ...x, cityId: e.target.value, zoneId: "" }))}>
                 <option value="" disabled={!!courier?.city || !courier}>
                   {t("couriers.anyCity")}
                 </option>
@@ -273,10 +285,31 @@ function CourierDialog({ courier, onClose }: { courier: AdminCourier | null; onC
               ))}
             </select>
           </Field>
-          <Field label={t("couriers.vehicle")}>
-            <input value={f.vehicle} onChange={(e) => set("vehicle", e.target.value)} />
+          <Field label={t("couriers.vehicle")} hint={t("couriers.vehicleHint")}>
+            <select value={f.vehicle} onChange={(e) => set("vehicle", e.target.value)}>
+              <option value="">—</option>
+              {VEHICLES.map((v) => (
+                <option key={v} value={v}>
+                  {t(`couriers.vehicles.${v}`)}
+                </option>
+              ))}
+              {f.vehicle && !VEHICLES.includes(f.vehicle) && <option value={f.vehicle}>{f.vehicle}</option>}
+            </select>
           </Field>
         </div>
+        {courier && f.kind === "platform" && !!f.cityId && !!zones.data?.length && (
+          <Field label={t("couriers.zone")} hint={t("couriers.zoneHint")}>
+            <select value={f.zoneId} onChange={(e) => set("zoneId", e.target.value)}>
+              <option value="">{t("couriers.anyZone")}</option>
+              {zones.data.map((z) => (
+                <option key={z.id} value={z.id}>
+                  {loc(z.name)}
+                  {!z.active ? ` · ${t("couriers.zoneOff")}` : ""}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
         <Field label={`${t("couriers.cashLimit")}${limitCurrency ? `, ${limitCurrency}` : ""}`}>
           <MoneyInput value={f.cashLimit} onChange={(v) => set("cashLimit", v)} />
         </Field>

@@ -19,6 +19,7 @@ const tr: Dict = {
     notAdmin: "Bu numaranın erişimi yok: işletme çalışanı veya yönetici olarak giriş yapın.",
   },
   errors: {
+    zone_not_in_city: "Bu bölge kuryenin şehrinde değil",
     cash_blocked: "Teslim alınmayan siparişlerden sonra nakit ödeme size kapatıldı. Destek ekibine yazın", cash_order_limit: "Nakit sipariş tutarınız şimdilik sınırlı", user_not_found: "Kullanıcı bulunamadı",
     call_not_available: "Şu an arayamazsınız: henüz kurye yok ya da sipariş tamamlandı", call_too_often: "Arka arkaya çok fazla arama. Birkaç dakika bekleyin", call_failed: "Arama yapılamadı. Tekrar deneyin veya sohbete yazın",
     options_invalid: "Bu ekstra seçimi mümkün değil, yeniden seçin", options_required: "Zorunlu seçenekleri seçin, örneğin boyutu", option_unavailable: "Ekstralardan biri tükendi", option_group_invalid: "“En az” ve “en fazla” değerlerini kontrol edin: grupta yeterli seçenek olmalı",
@@ -70,6 +71,7 @@ const tr: Dict = {
     commission: "Zarify komisyonu", courier_pay: "Kurye ücreti", tip: "Bahşiş", payout_paid: "İşletmeye ödeme", store_payment_received: "İşletmeden ödeme",
   },
   couriers: {
+    zone: "Çalışma bölgesi", zoneHint: "Bu bölgenin siparişleri kuryeye önce önerilir; diğer bölgelerinkiler yalnızca yakınlarında boşta kurye yoksa", anyZone: "Herhangi bir bölge", zoneOff: "kapalı", vehicleHint: "Boşta başka kurye varken yaya kuryelere 3 km'den, bisikletlilere 8 km'den uzun teslimatlar önerilmez", skips: "tekliflerin %{{pct}} kadarını geçiyor",
     rating: "Puan", ratingHint: "Müşterilerin teslimatlara verdiği ortalama puan. Puanı yüksek kuryelere siparişler biraz daha erken önerilir", ratings: "puanlar: {{n}}",
     owed: "Kuryeye borç", checkDocs: "Belgeleri kontrol et", payFromCash: "Kazancını ({{amount}}) bu nakitten öde", handsInRest: "Kurye kazancını alır ve {{amount}} teslim eder",
     docs: { title: "Belgeler", hint: "Fotoğrafın net olduğunu ve bilgilerin eşleştiğini kontrol edin. Tüm belgeler onaylanınca kurye onaylanabilir.", allApproved: "Tüm belgeler onaylandı.", venueCourier: "Kendi kuryelerinin belgelerini işletme kontrol eder.", approveFirst: "Önce belgeleri onaylayın", toReview: "İncelemede: {{n}}", missingN: "Eksik: {{n}}", expiredN: "Süresi dolmuş: {{n}}", open: "Fotoğrafı aç", missing: "Gönderilmedi", expired: "Süresi doldu", statuses: { pending: "İncelemede", approved: "Onaylandı", rejected: "Geri gönderildi" }, kinds: { id_card: "Kimlik kartı veya pasaport", selfie: "Özçekim", driver_license: "Sürücü belgesi", vehicle_registration: "Araç ruhsatı" }, notRequired: "bu araç için gerekmez", sent: "Gönderildi: {{date}}", until: "{{date}} tarihine kadar geçerli", reason: "Neden: {{reason}}", validUntil: "Geçerlilik sonu", approve: "Onayla", reject: "Geri gönder", uploadHint: "Kurye adına tarama yükleyin, örneğin ofiste çekilmiş", replace: "Değiştir", upload: "Yükle", approvedToast: "Belge onaylandı", rejectedToast: "Belge kuryeye geri gönderildi", reasonLabel: "Sorun ne", reasonHint: "Kurye bu metni uygulamada görür" },

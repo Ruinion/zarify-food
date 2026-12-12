@@ -73,6 +73,8 @@ export interface CourierMe {
   kind: "platform" | "store";
   status: "pending" | "active" | "blocked";
   vehicle: string;
+  /** The delivery zone admins assigned them to: its orders are offered to them first. */
+  zone: { name: LocalizedText } | null;
   online: boolean;
   cashLimit: number;
   /** Last reported position. */

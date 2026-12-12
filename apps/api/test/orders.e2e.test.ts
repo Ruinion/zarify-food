@@ -534,6 +534,67 @@ describe("dispatch", () => {
     for (const c of [across, inside]) await c.post("/v1/courier/online", { online: false }).expect(200);
   });
 
+  it("offers couriers their assigned zone's orders first, and weighs skipped offers and vehicles", async () => {
+    const admin = await login(app, DEMO.admin);
+    const store = await storeWithItems("platan");
+    await admin.post("/v1/admin/couriers", { phone: "+998905551021", name: "Visitor", kind: "platform", cashLimit: 10_000_000 }).expect(201);
+    await admin.post("/v1/admin/couriers", { phone: "+998905551022", name: "Local", kind: "platform", cashLimit: 10_000_000 }).expect(201);
+    const visitor = await login(app, "+998905551021");
+    const local = await login(app, "+998905551022");
+    await prisma.courier.updateMany({ where: { kind: "platform", userId: { notIn: [visitor.user.id, local.user.id] } }, data: { online: false } });
+    await prisma.courierOffer.updateMany({ where: { status: "offered" }, data: { status: "cancelled" } });
+    await prisma.order.updateMany({ where: { courierId: null, status: { in: ["placed", "cooking", "ready"] } }, data: { status: "cancelled" } });
+    // The visitor stands 0.4 km from the venue, the local courier 1.7 km.
+    for (const [c, dLat] of [[visitor, 0.004], [local, -0.015]] as const) {
+      await c.post("/v1/courier/online", { online: true }).expect(200);
+      await c.post("/v1/courier/location", { lat: store.lat + dLat, lng: store.lng }).expect(200);
+    }
+    // One zone around the venue and the address, another across town.
+    const square = (lat: number, lng: number, d: number) => [{ lat: lat - d, lng: lng - d }, { lat: lat - d, lng: lng + d }, { lat: lat + d, lng: lng + d }, { lat: lat + d, lng: lng - d }];
+    const centre = (await admin.post(`/v1/admin/cities/${store.cityId}/zones`, { name: { ru: "Центр" }, polygon: square((store.lat + ADDRESS.lat) / 2, (store.lng + ADDRESS.lng) / 2, 0.08), tariff: null }).expect(201)).body;
+    const across = (await admin.post(`/v1/admin/cities/${store.cityId}/zones`, { name: { ru: "Окраина" }, polygon: square(store.lat + 0.5, store.lng + 0.5, 0.05), tariff: null }).expect(201)).body;
+    const customer = await login(app, "+998905551023");
+    const partner = await login(app, DEMO.partner);
+    const offeredTo = async (deliveryKm?: number) => {
+      const o = (await customer.post("/v1/orders", { storeId: store.id, items: [{ menuItemId: store.items[0]!.id, quantity: 4 }], address: ADDRESS }).expect(201)).body;
+      if (deliveryKm != null) await prisma.order.update({ where: { id: o.id }, data: { distanceKm: deliveryKm } });
+      await partner.post(`/v1/partner/orders/${o.id}/accept`).expect(200);
+      const who = (await prisma.courierOffer.findFirstOrThrow({ where: { orderId: o.id, status: "offered" } })).courierId;
+      await admin.post(`/v1/admin/orders/${o.id}/cancel`, { reason: "test" }).expect(200);
+      return who;
+    };
+    try {
+      // Both stand in the centre; the visitor works across town, so the local courier comes first.
+      await admin.patch(`/v1/admin/couriers/${visitor.user.id}`, { zoneId: across.id }).expect(200);
+      await admin.patch(`/v1/admin/couriers/${local.user.id}`, { zoneId: centre.id }).expect(200);
+      expect(await offeredTo()).toBe(local.user.id);
+      const listed = (await admin.get("/v1/admin/couriers").expect(200)).body.find((x: { userId: string }) => x.userId === visitor.user.id);
+      expect(listed.zone).toMatchObject({ id: across.id, name: { ru: "Окраина" } });
+      expect((await admin.patch(`/v1/admin/couriers/${visitor.user.id}`, { zoneId: "nowhere" }).expect(400)).body.code).toBe("zone_not_in_city");
+      await admin.patch(`/v1/admin/couriers/${visitor.user.id}`, { zoneId: null }).expect(200);
+      expect(await offeredTo()).toBe(visitor.user.id);
+
+      // By bike, the visitor is still sooner at the venue, but a 9 km delivery goes to the courier with a car.
+      await admin.patch(`/v1/admin/couriers/${visitor.user.id}`, { vehicle: "bike" }).expect(200);
+      expect(await offeredTo(5)).toBe(visitor.user.id);
+      expect(await offeredTo(9)).toBe(local.user.id);
+      await admin.patch(`/v1/admin/couriers/${visitor.user.id}`, { vehicle: "" }).expect(200);
+
+      // A courier who let 30 of 30 offers pass lately comes after one who takes them.
+      const old = await prisma.order.findFirstOrThrow({ where: { storeId: store.id } });
+      await prisma.courierOffer.createMany({ data: Array.from({ length: 30 }, () => ({ orderId: old.id, courierId: visitor.user.id, status: "declined" as const, expiresAt: new Date() })) });
+      expect(await offeredTo()).toBe(local.user.id);
+      const stats = (await admin.get("/v1/admin/couriers").expect(200)).body.find((x: { userId: string }) => x.userId === visitor.user.id).offers;
+      expect(stats.skipped).toBe(30);
+      expect(stats.total).toBeGreaterThanOrEqual(30);
+    } finally {
+      for (const z of [centre, across]) await admin.delete(`/v1/admin/zones/${z.id}`).expect(200);
+    }
+    // Deleting the zone frees the courier assigned to it.
+    expect((await prisma.courier.findUniqueOrThrow({ where: { userId: local.user.id } })).zoneId).toBeNull();
+    for (const c of [visitor, local]) await c.post("/v1/courier/online", { online: false }).expect(200);
+  });
+
   it("offers orders only to couriers of the order's city", async () => {
     const admin = await login(app, DEMO.admin);
     const store = await storeWithItems("platan");

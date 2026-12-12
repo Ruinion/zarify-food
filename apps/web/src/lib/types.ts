@@ -68,6 +68,10 @@ export interface AdminCourier {
   /** Customers' average rating of their deliveries, and how many; dispatch weighs it. */
   rating: number;
   ratingCount: number;
+  /** The delivery zone admins assigned them to (dispatch offers its orders first); null: anywhere. */
+  zone: { id: string; name: LocalizedText } | null;
+  /** Offers of the last 14 days and how many they let pass; dispatch weighs it. */
+  offers: { total: number; skipped: number };
   user: Person & { blocked: boolean };
   store: { id: string; name: string } | null;
   /** Where they work; null for older accounts (offered orders from any city). */

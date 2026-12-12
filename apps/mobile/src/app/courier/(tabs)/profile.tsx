@@ -11,7 +11,7 @@ import { useAuth, useSettings } from "../../../lib/state";
 import { LanguageSheet, ThemeSheet } from "../../../ui/settings";
 
 export default function CourierProfile() {
-  const { t, start } = useT();
+  const { t, tr, start } = useT();
   const insets = useSafeAreaInsets();
   const me = useCourierMe().data;
   const signOut = useAuth((s) => s.signOut);
@@ -36,7 +36,8 @@ export default function CourierProfile() {
         </View>
         <Card style={{ marginTop: 12 }}>
           <Li icon="identification-card" title={t("courier.profile.kind")} sub={me.storeName ? t("courier.profile.kindStore", { name: me.storeName }) : t("courier.profile.kindPlatform")} />
-          <Li icon="moped" title={t("courier.profile.vehicle")} sub={me.vehicle ? (["foot", "bike", "scooter", "car"].includes(me.vehicle) ? t(`courier.vehicles.${me.vehicle}`) : me.vehicle) : "—"} last={!me.documents} />
+          <Li icon="moped" title={t("courier.profile.vehicle")} sub={me.vehicle ? (["foot", "bike", "scooter", "car"].includes(me.vehicle) ? t(`courier.vehicles.${me.vehicle}`) : me.vehicle) : "—"} last={!me.zone && !me.documents} />
+          {me.zone ? <Li icon="map-trifold" title={t("courier.profile.zone")} sub={`${tr(me.zone.name)} · ${t("courier.profile.zoneHint")}`} last={!me.documents} /> : null}
           {me.documents ? (
             <Li
               icon="identification-card"

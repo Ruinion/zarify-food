@@ -26,6 +26,12 @@ beforeAll(async () => {
   osrm = createServer((req, res) => {
     osrmCalls.push(req.url ?? "");
     if (osrmDown) return void res.writeHead(502).end();
+    // Travel times to one destination, for dispatch: 3 minutes and 1.5 km from every source.
+    const t = /\/table\/v1\/\w+\/([^?]+)\?sources=([^&]+)/.exec(req.url ?? "");
+    if (t) {
+      const n = t[2]!.split(";").length;
+      return void res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ code: "Ok", durations: Array.from({ length: n }, () => [180]), distances: Array.from({ length: n }, () => [1500]) }));
+    }
     const m = /\/route\/v1\/(\w+)\/([^?]+)/.exec(req.url ?? "");
     const pts = m![2]!.split(";").map((p) => p.split(",").map(Number) as [number, number]);
     const [a, b] = [pts[0]!, pts.at(-1)!];
@@ -246,6 +252,8 @@ describe("road routes", () => {
     expect(seen.route[0]).toEqual([expect.closeTo(seen.store.lat, 4), expect.closeTo(seen.store.lng, 4)]);
     expect(seen.route.at(-1)).toEqual([ADDRESS.lat, ADDRESS.lng]);
     expect(osrmCalls.some((u) => u.startsWith("/route/v1/driving/"))).toBe(true);
+    // Dispatch timed the free couriers to the venue by road, one request per way of travelling.
+    expect(osrmCalls.some((u) => /^\/table\/v1\/driving\/.+\?sources=0(;\d+)*&destinations=\d+&annotations=duration,distance$/.test(u))).toBe(true);
 
     // The admin's live map gets it too.
     const admin = await login(app, DEMO.admin);

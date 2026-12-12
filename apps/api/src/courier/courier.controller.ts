@@ -62,7 +62,10 @@ export class CourierController {
   @Get("me")
   async profile(@CurrentUser() user: User) {
     await this.me(user);
-    const c = await this.prisma.courier.findUniqueOrThrow({ where: { userId: user.id }, include: { store: { include: { city: true } }, city: true, documents: { select: { kind: true, status: true, expiresAt: true } } } });
+    const c = await this.prisma.courier.findUniqueOrThrow({
+      where: { userId: user.id },
+      include: { store: { include: { city: true } }, city: true, zone: { select: { name: true } }, documents: { select: { kind: true, status: true, expiresAt: true } } },
+    });
     const active = await this.prisma.order.findFirst({
       where: { courierId: user.id, status: { in: ["placed", "cooking", "ready", "picked_up"] } },
       // With masked calls the courier calls through Zarify's number and never sees the customer's.

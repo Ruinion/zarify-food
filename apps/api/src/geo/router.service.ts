@@ -75,6 +75,33 @@ export class RouterService {
       return null;
     }
   }
+
+  /**
+   * Road time and distance from each of `from` to `to` (OSRM's table service, one request), for dispatch.
+   * Null for the whole call when routing is off or the router does not answer; null entries where there is no road.
+   */
+  async table(from: Pt[], to: Pt, profile: RouteProfile = "driving"): Promise<({ km: number; minutes: number } | null)[] | null> {
+    if (!this.enabled || !from.length || Date.now() < this.pausedUntil) return null;
+    const coords = [...from, to].map((p) => `${p.lng.toFixed(5)},${p.lat.toFixed(5)}`).join(";");
+    const sources = from.map((_, i) => i).join(";");
+    try {
+      const res = await fetch(`${this.urls[profile]}/table/v1/${profile}/${coords}?sources=${sources}&destinations=${from.length}&annotations=duration,distance`, {
+        headers: { "User-Agent": process.env.GEOCODER_USER_AGENT ?? "ZarifyFood/1.0" },
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
+      const body = (await res.json().catch(() => null)) as { code?: string; durations?: (number | null)[][]; distances?: (number | null)[][] } | null;
+      if (!res.ok || body?.code !== "Ok" || !body.durations) throw new Error(`HTTP ${res.status} ${body?.code ?? ""}`.trim());
+      return from.map((_, i) => {
+        const sec = body.durations![i]?.[0];
+        const m = body.distances?.[i]?.[0];
+        return sec == null ? null : { minutes: sec / 60, km: m == null ? 0 : Math.round(m / 10) / 100 };
+      });
+    } catch (e) {
+      this.pausedUntil = Date.now() + PAUSE_AFTER_FAILURE_MS;
+      this.log.warn(`OSRM table unavailable (${(e as Error).message}); estimating for ${PAUSE_AFTER_FAILURE_MS / 1000} s`);
+      return null;
+    }
+  }
 }
 
 const round5 = (x: number) => Math.round(x * 1e5) / 1e5;
