@@ -22,7 +22,11 @@ let a: INestApplication;
 let b: INestApplication;
 let prisma: PrismaClient;
 let s3: Server;
+let nominatim: Server;
 const bucket = new Map<string, { body: Buffer; type: string }>();
+/** Requests the stand-in Nominatim got, with when they arrived. */
+const lookups: { at: number; lat: string }[] = [];
+const GAP = 150;
 const ADDRESS = { street: "ул. Пушкина, 5", lat: 39.6522, lng: 66.9605 };
 
 describe("several API servers", () => {
@@ -47,7 +51,16 @@ describe("several API servers", () => {
       });
     });
     await new Promise<void>((ok) => s3.listen(0, "127.0.0.1", ok));
+    nominatim = createServer((req, res) => {
+      const url = new URL(req.url ?? "", "http://x");
+      lookups.push({ at: Date.now(), lat: url.searchParams.get("lat") ?? "" });
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ lat: url.searchParams.get("lat"), lon: url.searchParams.get("lon"), display_name: "5, улица Пушкина, Самарканд", address: { road: "улица Пушкина", house_number: "5", city: "Самарканд" } }));
+    });
+    await new Promise<void>((ok) => nominatim.listen(0, "127.0.0.1", ok));
     Object.assign(process.env, {
+      NOMINATIM_URL: `http://127.0.0.1:${(nominatim.address() as AddressInfo).port}`,
+      NOMINATIM_MIN_GAP_MS: String(GAP),
       REDIS_URL: REDIS,
       REDIS_PREFIX: PREFIX,
       STORAGE: "s3",
@@ -71,12 +84,13 @@ describe("several API servers", () => {
     await Promise.all([a?.close(), b?.close()]);
     await prisma?.$disconnect();
     s3?.close();
+    nominatim?.close();
     if (!hasRedis) return;
     const r = new Redis(REDIS);
     const keys = await r.keys(`${PREFIX}*`);
     if (keys.length) await r.del(...keys);
     await r.quit();
-    for (const k of ["REDIS_URL", "REDIS_PREFIX", "STORAGE", "S3_BUCKET", "S3_PREFIX", "S3_ENDPOINT", "S3_FORCE_PATH_STYLE", "S3_REGION", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"]) delete process.env[k];
+    for (const k of ["NOMINATIM_URL", "NOMINATIM_MIN_GAP_MS", "REDIS_URL", "REDIS_PREFIX", "STORAGE", "S3_BUCKET", "S3_PREFIX", "S3_ENDPOINT", "S3_FORCE_PATH_STYLE", "S3_REGION", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"]) delete process.env[k];
   });
 
   it("serve a picture uploaded through the other server, from the shared bucket", async (ctx) => {
@@ -105,6 +119,22 @@ describe("several API servers", () => {
     // A chat photo sent through one server can be attached to a message on the other.
     const chat = await request(a.getHttpServer()).post("/v1/chat/uploads").set("Authorization", `Bearer ${u.token}`).attach("file", jpg, "p.jpg").expect(201);
     await request(b.getHttpServer()).post("/v1/me/support").set("Authorization", `Bearer ${u.token}`).send({ image: chat.body.name }).expect(201);
+  });
+
+  it("share address lookups and keep to Nominatim's pace together", async (ctx) => {
+    if (!hasRedis) return ctx.skip();
+    lookups.length = 0;
+    const one = "/v1/geo/reverse?lat=39.6522&lng=66.9605&lang=ru";
+    await request(a.getHttpServer()).get(one).expect(200);
+    // The other server answers the same point from Redis, without asking Nominatim again.
+    expect((await request(b.getHttpServer()).get(one).expect(200)).body.street).toBe("улица Пушкина, 5");
+    expect(lookups).toHaveLength(1);
+
+    // Four other points asked at once through both servers go out one gap apart, as from one server.
+    await Promise.all([a, b, a, b].map((s, i) => request(s.getHttpServer()).get(`/v1/geo/reverse?lat=39.66${i}&lng=66.96&lang=ru`).expect(200)));
+    const at = lookups.slice(1).map((l) => l.at).sort((x, y) => x - y);
+    expect(at).toHaveLength(4);
+    for (let i = 1; i < at.length; i++) expect(at[i]! - at[i - 1]!).toBeGreaterThanOrEqual(GAP - 20);
   });
 
   it("tell clients of one server about changes made on the other", async (ctx) => {
