@@ -147,7 +147,10 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       } else if (input.address) address = input.address;
       else throw bad("address_required");
     }
-    const km = address ? distanceKm(store, address) : 0;
+    // Priced by road: the length of the driving route from the venue. A straight line when routing is off
+    // (PRICE_BY_ROAD=off or ROUTING=off) or the router does not answer.
+    const road = address && process.env.PRICE_BY_ROAD !== "off" ? await this.router.route([store, address], "driving") : null;
+    const km = !address ? 0 : road ? road.distanceKm : distanceKm(store, address);
     // The address's delivery zone sets the tariff; outside the city's zones there is no delivery.
     const zone = address ? await deliveryTariffAt(this.prisma, store.city, address) : { tariff: cityTariff(store.city.tariff as Partial<Tariff> | null), zoneId: null };
     if (!zone) throw bad("out_of_delivery_zone");
@@ -175,7 +178,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     }
     // What this customer may pay in cash in this city: limited while new or after a missed delivery.
     const cash = input.payment === "cash" ? cashAllowance(store.city, await this.cashRecord(user.id)) : null;
-    return { store, lines, address, distanceKm: km, price, promo, tariff: zone.tariff, zoneId: zone.zoneId, cash };
+    return { store, lines, address, distanceKm: km, distanceByRoad: !!road, route: road?.points ?? null, price, promo, tariff: zone.tariff, zoneId: zone.zoneId, cash };
   }
 
   /** Orders the customer received, and missed deliveries still counting against their cash orders. */
@@ -233,7 +236,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
         replacePolicy: input.replacePolicy, comment: input.comment, changeFrom: input.changeFrom,
         promoCode: q.promo?.code, subtotal: q.price.subtotal, deliveryFee: q.price.deliveryFee,
         serviceFee: q.price.serviceFee, discount: q.price.discount, tip: q.price.tip, total: q.price.total,
-        distanceKm: q.distanceKm, tariff: input.fulfillment === "delivery" ? (q.tariff as unknown as Prisma.InputJsonValue) : undefined, zoneId: q.zoneId,
+        distanceKm: q.distanceKm, distanceByRoad: q.distanceByRoad, route: q.route ?? undefined, tariff: input.fulfillment === "delivery" ? (q.tariff as unknown as Prisma.InputJsonValue) : undefined, zoneId: q.zoneId,
         items: {
           create: q.lines.map((l) => ({
             menuItemId: l.item.id, name: l.item.name as Prisma.InputJsonValue, unit: l.item.unit,
@@ -247,8 +250,8 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     this.live.orderChanged(order);
     // Scheduled orders reach the venue's "new" list (and alert staff) at their release time.
     if (!order.releaseAt) await this.notifyStaff(order, "store_new_order");
-    // The road route for the maps comes after: the order never waits for the router.
-    if (order.address) void this.attachRoute(order.id).catch(() => undefined);
+    // Priced by road, the route is already stored; otherwise it is fetched after, for the maps.
+    if (order.address && !order.route) void this.attachRoute(order.id).catch(() => undefined);
     return order;
   }
 

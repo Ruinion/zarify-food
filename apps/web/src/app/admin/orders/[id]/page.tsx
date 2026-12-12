@@ -163,7 +163,12 @@ export default function OrderPage() {
               <dt>{o.fulfillment === "delivery" ? t("orders.delivery") : t("orders.pickup")}</dt>
               <dd>
                 {o.fulfillment === "delivery" ? t(`orders.${o.deliveryMode}`) : "—"}
-                {o.distanceKm > 0 && <span className="muted num"> · {num(Math.round(o.distanceKm * 10) / 10)} {t("app.km")}</span>}
+                {o.distanceKm > 0 && (
+                  <span className="muted num">
+                    {" "}
+                    · {num(Math.round(o.distanceKm * 10) / 10)} {t("app.km")} {o.distanceByRoad ? t("orders.byRoad") : t("orders.straightLine")}
+                  </span>
+                )}
               </dd>
               {a && (
                 <>

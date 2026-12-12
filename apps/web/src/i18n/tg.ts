@@ -49,6 +49,7 @@ const tg: Dict = {
     storesOpen: "Муассисаҳои кушода", courierCash: "Пули нақд дар курерҳои Zarify", noCash: "Ҳамаи пули нақд супорида шуд", open: "Кушодан",
   },
   orders: {
+    byRoad: "аз рӯи роҳҳо", straightLine: "бо хати рост",
     noShow: "Мизоҷ фармоишро нагирифт", noShowHint: "дар лимити нақд ҳисоб мешавад",
     calls: "Зангҳо тавассути Zarify", callBy: { customer: "Мизоҷ ба курер занг зад", courier: "Курер ба мизоҷ занг зад" },
     heading: "Фармоиши № {{n}}", title: "Фармоишҳо", searchHint: "Рақам, телефон ё номи мизоҷ", store: "Муассиса", number: "№", created: "Сохта шуд", customer: "Мизоҷ",

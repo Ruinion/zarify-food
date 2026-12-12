@@ -49,6 +49,7 @@ const uz: Dict = {
     storesOpen: "Ochiq muassasalar", courierCash: "Zarify kuryerlaridagi naqd pul", noCash: "Barcha naqd pul topshirilgan", open: "Ochish",
   },
   orders: {
+    byRoad: "yo'llar bo'yicha", straightLine: "to'g'ri chiziq bo'yicha",
     noShow: "Mijoz buyurtmani qabul qilmadi", noShowHint: "naqd limitida hisobga olinadi",
     calls: "Zarify orqali qo'ng'iroqlar", callBy: { customer: "Mijoz kuryerga qo'ng'iroq qildi", courier: "Kuryer mijozga qo'ng'iroq qildi" },
     heading: "Buyurtma № {{n}}", title: "Buyurtmalar", searchHint: "Raqam, mijoz telefoni yoki ismi", store: "Muassasa", number: "№", created: "Yaratilgan", customer: "Mijoz",

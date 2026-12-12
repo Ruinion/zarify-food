@@ -511,6 +511,8 @@ model Order {
   courierBonus     Int             @default(0)
   /// Road route from the venue to the address, [[lat, lng], ...], when the router answered at checkout.
   route            Json?
+  /// distanceKm is the road route's length (priced by road); false: a straight line (the router was off or down).
+  distanceByRoad   Boolean         @default(false)
   tariff           Json? // the delivery tariff the order was priced with (its zone's or its city's)
   zoneId           String? // the delivery zone of the address, if the city has zones
   courierId        String?

@@ -49,6 +49,7 @@ const tr: Dict = {
     storesOpen: "Açık işletme", courierCash: "Zarify kuryelerindeki nakit", noCash: "Tüm nakit teslim edildi", open: "Aç",
   },
   orders: {
+    byRoad: "yol üzerinden", straightLine: "kuş uçuşu",
     noShow: "Müşteri siparişi teslim almadı", noShowHint: "nakit sınırında sayılır",
     calls: "Zarify üzerinden aramalar", callBy: { customer: "Müşteri kuryeyi aradı", courier: "Kurye müşteriyi aradı" },
     heading: "Sipariş № {{n}}", title: "Siparişler", searchHint: "Numara, telefon veya müşteri adı", store: "İşletme", number: "№", created: "Oluşturma", customer: "Müşteri",

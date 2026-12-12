@@ -1,4 +1,4 @@
-/** Great-circle distance in km. Road distance will come from OSRM later. */
+/** Great-circle distance in km (orders are priced by road where the router answers: RouterService). */
 export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
   const R = 6371;
   const rad = (d: number) => (d * Math.PI) / 180;

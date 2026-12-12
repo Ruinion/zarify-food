@@ -15,7 +15,7 @@ export class OrdersController {
   @HttpCode(200)
   async quote(@CurrentUser() user: User, @Body() body: unknown) {
     const q = await this.orders.quote(user, parse(orderInput, body));
-    return { ...q.price, distanceKm: q.distanceKm, currency: q.store.city.currency, cash: q.cash };
+    return { ...q.price, distanceKm: q.distanceKm, distanceByRoad: q.distanceByRoad, currency: q.store.city.currency, cash: q.cash };
   }
 
   @Post()

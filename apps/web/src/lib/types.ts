@@ -46,6 +46,8 @@ export interface AdminOrder extends AdminOrderRow {
   noShowAt: string | null;
   scheduledFor: string | null;
   distanceKm: number;
+  /** distanceKm is along roads (priced by road); false: a straight line. */
+  distanceByRoad: boolean;
   address: { street: string; entrance?: string; floor?: string; flat?: string; intercom?: string; comment?: string } | null;
   items: { id: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; unitPrice: number; lineTotal: number; options?: OrderItemOption[] }[];
   events: { id: string; from: OrderStatus | null; to: OrderStatus; actor: string; createdAt: string }[];

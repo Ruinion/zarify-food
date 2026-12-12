@@ -49,6 +49,7 @@ const fa: Dict = {
     storesOpen: "رستوران‌های باز", courierCash: "پول نقد نزد پیک‌های زریفای", noCash: "همه پول نقد تحویل شده", open: "باز کردن",
   },
   orders: {
+    byRoad: "از راه جاده", straightLine: "در خط مستقیم",
     noShow: "مشتری سفارش را تحویل نگرفت", noShowHint: "در سقف پرداخت نقدی شمرده می‌شود",
     calls: "تماس‌ها از طریق زریفای", callBy: { customer: "مشتری با پیک تماس گرفت", courier: "پیک با مشتری تماس گرفت" },
     heading: "سفارش شماره {{n}}", title: "سفارش‌ها", searchHint: "شماره، تلفن یا نام مشتری", store: "رستوران", number: "شماره", created: "ثبت", customer: "مشتری",

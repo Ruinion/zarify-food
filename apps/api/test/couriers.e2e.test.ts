@@ -233,10 +233,14 @@ describe("courier bonuses and payouts", () => {
 });
 
 describe("road routes", () => {
-  it("are stored on delivery orders and drawn for couriers, with a straight line when the router is down", async () => {
-    const { order, customer } = await acceptedOrder("+998906662001");
-    // The route is fetched after the order is placed.
-    for (let i = 0; i < 20 && !(await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).route; i++) await wait(50);
+  it("price delivery by road, are stored on orders and drawn for couriers, with a straight line when the router is down", async () => {
+    const { order, customer, store } = await acceptedOrder("+998906662001");
+    // Priced by the road route's length (the fake router's roads are all 2.345 km), which the order keeps.
+    expect(order).toMatchObject({ distanceKm: 2.35, distanceByRoad: true });
+    expect(order.route).toHaveLength(3);
+    const item = store.items.find((i) => i.available && i.unit === "pcs")!;
+    const quote = (await customer.post("/v1/orders/quote", { storeId: store.id, items: [{ menuItemId: item.id, quantity: 2 }], address: ADDRESS }).expect(200)).body;
+    expect(quote).toMatchObject({ distanceKm: 2.35, distanceByRoad: true, deliveryFee: order.deliveryFee });
     const seen = (await customer.get(`/v1/orders/${order.id}`).expect(200)).body;
     expect(seen.route).toHaveLength(3);
     expect(seen.route[0]).toEqual([expect.closeTo(seen.store.lat, 4), expect.closeTo(seen.store.lng, 4)]);
@@ -266,7 +270,9 @@ describe("road routes", () => {
     expect(osrmCalls.length).toBe(calls + 1);
     const { order: later } = await acceptedOrder("+998906662002");
     await wait(200);
-    expect((await prisma.order.findUniqueOrThrow({ where: { id: later.id } })).route).toBeNull();
+    const straight = await prisma.order.findUniqueOrThrow({ where: { id: later.id } });
+    expect(straight).toMatchObject({ route: null, distanceByRoad: false });
+    expect(straight.distanceKm).not.toBe(2.35);
     osrmDown = false;
   });
 });

@@ -101,7 +101,8 @@ export default function Checkout() {
         : q.total > q.cash.limit
           ? { stop: true, text: t("checkout.cashOverLimit", { amount: money(q.cash.limit, cur) }) }
           : { stop: false, text: t(q.cash.reason === "no_show" ? "checkout.cashLimitNoShow" : "checkout.cashLimitNew", { amount: money(q.cash.limit, cur) }) };
-  const [etaA] = etaWindow(address ? distanceKm(address, s) : 1.5);
+  // The quote's distance is by road where the router answers.
+  const [etaA] = etaWindow(quote.data?.distanceKm ?? (address ? distanceKm(address, s) : 1.5));
   const isShop = s.partner.type === "shop";
 
   return (

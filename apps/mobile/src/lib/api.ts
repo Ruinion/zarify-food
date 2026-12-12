@@ -139,6 +139,8 @@ export interface Quote {
   belowMinimumBy: number;
   toFreeDelivery: number;
   distanceKm: number;
+  /** distanceKm is along roads (else a straight line: the router was not available). */
+  distanceByRoad: boolean;
   currency: CurrencyCode;
   /** What this customer may pay in cash (null when paying by card). */
   cash: CashAllowance | null;

@@ -48,6 +48,7 @@ const en: Dict = {
     storesOpen: "Venues open", courierCash: "Cash held by Zarify couriers", noCash: "All cash handed in", open: "Open",
   },
   orders: {
+    byRoad: "by road", straightLine: "in a straight line",
     noShow: "The customer didn't take the order", noShowHint: "counts toward the cash limit",
     calls: "Calls through Zarify", callBy: { customer: "The customer called the courier", courier: "The courier called the customer" },
     heading: "Order No. {{n}}", title: "Orders", searchHint: "Number, customer phone or name", store: "Venue", number: "No.", created: "Created", customer: "Customer",

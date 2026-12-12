@@ -47,6 +47,7 @@ const ru = {
     storesOpen: "Заведений открыто", courierCash: "Наличные у курьеров Zarify", noCash: "Все наличные сданы", open: "Открыть",
   },
   orders: {
+    byRoad: "по дорогам", straightLine: "по прямой",
     noShow: "Клиент не принял заказ", noShowHint: "учитывается в лимите наличных",
     calls: "Звонки через Zarify", callBy: { customer: "Клиент позвонил курьеру", courier: "Курьер позвонил клиенту" },
     heading: "Заказ № {{n}}", title: "Заказы", searchHint: "Номер, телефон или имя клиента", store: "Заведение", number: "№", created: "Создан", customer: "Клиент",
