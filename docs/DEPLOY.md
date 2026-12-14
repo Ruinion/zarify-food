@@ -83,7 +83,7 @@ Optional, any time later (then run Deploy again):
 | `EXPO_ACCESS_TOKEN` | secret | only if push security is on in Expo |
 | `OSM_TILE_URL`, `NOMINATIM_URL`, `OSRM_URL` | variables | your own map, address and route servers |
 | `APP_ENV` | secret | any other API setting, one `KEY=value` per line (see `apps/api/.env.example`) |
-| `S3_ENDPOINT`, `S3_REGION` | variables | only if the workflows cannot find the bucket's pool themselves |
+| `S3_ENDPOINT`, `S3_REGION` | variables | only if the workflows cannot find the bucket themselves: Endpoint (with `https://`) and Region from the bucket's Connection tab |
 | `SELECTEL_SEGMENT` | variable | availability zone, default `<pool>a` |
 
 To approve every run yourself, add yourself under **Required reviewers** in the environment.
