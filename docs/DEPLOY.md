@@ -57,7 +57,7 @@ Repository → Settings → Environments → New environment → `production`.
 | `S3_ACCESS_KEY` | Access key from step 1.5 |
 | `S3_SECRET_KEY` | Secret key from step 1.5 |
 | `DEPLOY_SSH_KEY` | the whole private file `zarify-deploy`, with its `BEGIN`/`END` lines |
-| `PRELUDE_API_KEY` | Prelude API key. Without it production sends no sign-in codes and **nobody can sign in** |
+| `PRELUDE_API_KEY` | Prelude API key. Without it production sends no sign-in codes: only `ADMIN_PHONE` can sign in, with its code read from the server's log (below) |
 
 **Environment variables**
 
@@ -69,7 +69,7 @@ Repository → Settings → Environments → New environment → `production`.
 | `SELECTEL_POOL` | `uz-1` (or the pool you chose) |
 | `OPS_BUCKET` | the bucket's name |
 | `DEPLOY_SSH_PUBLIC_KEY` | the one line from `zarify-deploy.pub` |
-| `ADMIN_PHONE` | your phone with `+`, e.g. `+998901234567`: made an admin on every deploy |
+| `ADMIN_PHONE` | your phone with `+`, e.g. `+998901234567`: made an admin on every deploy. Unset: the placeholder `+998000000000` |
 
 Optional, any time later (then run Deploy again):
 
@@ -96,7 +96,13 @@ The workflows show up under Actions once this is merged into `main`. Then:
 2. Actions → **Deploy** → Run workflow (branch `main`). The first run takes 10–15 minutes: the server
    finishes its setup, downloads the packages and builds. The summary has the links.
 3. Open `https://<web>/login`, sign in with `ADMIN_PHONE`, and create the cities in `/admin`. The demo seed
-   is not loaded in production.
+   is not loaded in production. Until `PRELUDE_API_KEY` is set no code is sent; read it on the server:
+
+   ```bash
+   ssh -i zarify-deploy deploy@<IP> 'sudo docker logs zarify-api-1 2>&1 | grep "Zarify Food:" | tail -n 1'
+   ```
+
+   This stops by itself once the Prelude key is set and Deploy has run.
 
 The mobile app is built separately: set `EXPO_PUBLIC_API_URL=https://<api>/v1` and
 `EXPO_PUBLIC_WEB_URL=https://<web>` for its production build.

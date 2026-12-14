@@ -131,7 +131,8 @@ Where they go depends on the number (`src/auth/otp.ts`):
   provider, not chosen yet. Until then Russian numbers get `503 otp_unavailable` in production.
 - **Development: `log`.** With `OTP_DEV_CODE` set (never in production) every number gets that code and
   nothing is sent. Without it and without a Prelude key, codes are written to the API log. `log` is refused in
-  production.
+  production, except for the numbers in `OTP_LOG_PHONES` while there is no Prelude key yet: whoever runs the
+  server reads their code in the API log to sign in as the first admin.
 
 Errors: `phone_invalid` (Prelude says the number can't get messages), `otp_blocked` (its anti-fraud
 refused it), `rate_limited` (too many tries for the number), `otp_provider_error` (503: Prelude did not

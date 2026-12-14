@@ -26,7 +26,8 @@ jobs:
       AWS_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_KEY }}
       DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-      ADMIN_PHONE: ${{ vars.ADMIN_PHONE }}
+      # Until a real number is set, a placeholder no phone can have becomes the first admin.
+      ADMIN_PHONE: ${{ vars.ADMIN_PHONE || '+998000000000' }}
       API_DOMAIN: ${{ vars.API_DOMAIN }}
       WEB_DOMAIN: ${{ vars.WEB_DOMAIN }}
       CHECKPOINT_DISABLE: "1"
@@ -129,7 +130,9 @@ jobs:
           done
           if [ -n "$APP_ENV" ]; then printf '%s\n' "$APP_ENV" >> "$app"; fi
           if [ -z "$PRELUDE_API_KEY" ]; then
-            echo "::warning::PRELUDE_API_KEY is not set: nobody can sign in (production sends no codes without it)"
+            # No codes go out without Prelude: the admin's codes are written to the API log instead.
+            printf 'OTP_LOG_PHONES=%s\n' "$ADMIN_PHONE" >> "$app"
+            echo "::warning::PRELUDE_API_KEY is not set: only $ADMIN_PHONE can sign in, with the code from the server's API log"
           fi
           backup=$RUNNER_TEMP/backup.env
           cat > "$backup" <<EOF
@@ -160,6 +163,8 @@ jobs:
         env:
           API_HOST: ${{ steps.hosts.outputs.api }}
           WEB_HOST: ${{ steps.hosts.outputs.web }}
+          IP: ${{ steps.hosts.outputs.ip }}
+          PRELUDE_API_KEY: ${{ secrets.PRELUDE_API_KEY }}
         run: |
           # The first deploy waits for its TLS certificates.
           for _ in $(seq 1 30); do
@@ -172,5 +177,9 @@ jobs:
             echo "### Deployed \`${GITHUB_SHA::7}\`"
             echo "- Web panel and admin: https://$WEB_HOST (admin: https://$WEB_HOST/admin)"
             echo "- API: https://$API_HOST/v1"
-            echo "- Server: \`ssh deploy@${{ steps.hosts.outputs.ip }}\`"
+            echo "- Server: \`ssh deploy@$IP\`"
+            if [ -z "$PRELUDE_API_KEY" ]; then
+              echo "- No Prelude key yet: sign in as \`$ADMIN_PHONE\` and read the code with"
+              echo "  \`ssh -i zarify-deploy deploy@$IP 'sudo docker logs zarify-api-1 2>&1 | grep \"Zarify Food:\" | tail -n 1'\`"
+            fi
           } >> "$GITHUB_STEP_SUMMARY"

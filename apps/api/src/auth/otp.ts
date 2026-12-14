@@ -4,7 +4,8 @@ import { Injectable, Logger } from "@nestjs/common";
  * Where a sign-in code goes.
  * - `prelude`: Prelude (prelude.so) makes the code, delivers it over Telegram, WhatsApp, Viber or SMS (it picks
  *   the channel and falls back on its own) and checks it.
- * - `log`: the API makes the code and writes it to the log. Development only: never in production.
+ * - `log`: the API makes the code and writes it to the log. Development only, except for the numbers in
+ *   OTP_LOG_PHONES while production has no Prelude key yet (see otpRoute).
  * - `off`: no code is sent; sign-in answers `otp_unavailable`.
  */
 export type OtpRoute = "prelude" | "log" | "off";
@@ -22,10 +23,15 @@ export function isRussianNumber(phone: string): boolean {
 /**
  * The route for a phone number. Every country except Russia goes through OTP_PROVIDER (default: `prelude`
  * once PRELUDE_API_KEY is set); Russia through OTP_PROVIDER_RU (default: `off` in production). `log` is
- * refused in production, since it would put codes in the logs.
+ * refused in production, since it would put codes in the logs, with one exception: until PRELUDE_API_KEY is
+ * set, the numbers in OTP_LOG_PHONES (comma separated) get their codes in the log, so whoever runs the server
+ * can sign in as the first admin. The exception ends by itself once Prelude has its key.
  */
 export function otpRoute(phone: string, env: NodeJS.ProcessEnv = process.env): OtpRoute {
   const production = env.NODE_ENV === "production";
+  if (production && !env.PRELUDE_API_KEY && (env.OTP_LOG_PHONES ?? "").split(",").some((p) => p.trim() === phone)) {
+    return "log";
+  }
   const pick = (value: string | undefined, fallback: OtpRoute): OtpRoute => {
     const v = (value ?? "").trim().toLowerCase();
     const route = (ROUTES as readonly string[]).includes(v) ? (v as OtpRoute) : fallback;

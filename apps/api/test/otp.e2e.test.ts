@@ -32,6 +32,15 @@ describe("which provider sends a code", () => {
     expect(otpRoute("+79161234567", {})).toBe("log");
     expect(otpRoute("+998901234567", { OTP_PROVIDER: "off" })).toBe("off");
   });
+
+  it("logs codes in production for OTP_LOG_PHONES only, and only until Prelude has a key", () => {
+    const env = { NODE_ENV: "production", OTP_LOG_PHONES: "+998000000000, +79160000000" };
+    expect(otpRoute("+998000000000", env)).toBe("log");
+    expect(otpRoute("+79160000000", env)).toBe("log");
+    expect(otpRoute("+998901234567", env)).toBe("off");
+    expect(otpRoute("+99800000000", env)).toBe("off");
+    expect(otpRoute("+998000000000", { ...env, PRELUDE_API_KEY: "k" })).toBe("prelude");
+  });
 });
 
 /** One message of a verification's history, as Prelude's history API lists it. */

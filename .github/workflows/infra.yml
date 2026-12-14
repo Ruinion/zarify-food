@@ -1,7 +1,13 @@
 # Creates and changes the production server on Selectel (infra/terraform). Run by hand: plan first, then apply.
+# Pull requests that touch the infrastructure get a plan only.
 name: Infrastructure
 
 on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - ".github/workflows/infra.yml"
+      - ".github/actions/terraform-init/**"
   workflow_dispatch:
     inputs:
       action:
