@@ -30,8 +30,9 @@ Until the domain is ready the site runs on `sslip.io` names made from the IP (fo
    project cannot create cloud servers there, use a Russian pool such as `ru-9`.
 3. **Service user.** IAM → Service users → Add service user. Name e.g. `zarify-terraform`, a long password.
    Role **member**, scope **Project** → `zarify-prod` (not the whole account).
-4. **Bucket.** In the project: Object Storage → create a bucket, pool `ru-1`, type **private**, any free
-   name, e.g. `zarify-ops-7f3k`. It holds the infrastructure state and the backups.
+4. **Bucket.** In the project: Products → S3 → Buckets → Create bucket, type **private**, **virtual-hosted**
+   addressing, any free name, e.g. `zarify-ops-7f3k`. Pool: preferably the server's country (`uz-2` for
+   Tashkent). It holds the infrastructure state and the backups; the workflows find its pool themselves.
 5. **S3 keys.** IAM → Service users → `zarify-terraform` → S3 keys → add a key for `zarify-prod`. Copy
    the Access key and the Secret key (the secret is shown once).
 6. Make sure the account has money on its balance.
@@ -82,7 +83,7 @@ Optional, any time later (then run Deploy again):
 | `EXPO_ACCESS_TOKEN` | secret | only if push security is on in Expo |
 | `OSM_TILE_URL`, `NOMINATIM_URL`, `OSRM_URL` | variables | your own map, address and route servers |
 | `APP_ENV` | secret | any other API setting, one `KEY=value` per line (see `apps/api/.env.example`) |
-| `S3_ENDPOINT`, `S3_REGION` | variables | only if the bucket is not in `ru-1` |
+| `S3_ENDPOINT`, `S3_REGION` | variables | only if the workflows cannot find the bucket's pool themselves |
 | `SELECTEL_SEGMENT` | variable | availability zone, default `<pool>a` |
 
 To approve every run yourself, add yourself under **Required reviewers** in the environment.

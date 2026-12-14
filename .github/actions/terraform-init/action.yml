@@ -1,11 +1,36 @@
 name: Terraform init
-description: Installs Terraform and connects it to the state in the ops bucket (OPS_BUCKET, S3_REGION, S3_ENDPOINT, AWS_* keys).
+description: >
+  Installs Terraform and connects it to the state in the ops bucket (OPS_BUCKET and AWS_* keys). Exports
+  S3_ENDPOINT and S3_REGION for the later steps: S3_ENDPOINT_SETTING / S3_REGION_SETTING when given, else
+  the pool the bucket is found in.
 runs:
   using: composite
   steps:
     - uses: hashicorp/setup-terraform@v3
       with:
         terraform_wrapper: false
+    - name: Find the bucket
+      shell: bash
+      run: |
+        S3_ENDPOINT=$S3_ENDPOINT_SETTING
+        S3_REGION=$S3_REGION_SETTING
+        if [ -z "$S3_ENDPOINT" ]; then
+          # Selectel's S3 pools; a bucket's virtual-hosted name exists only in its own pool.
+          for pool in ru-1 ru-3 ru-7 uz-2; do
+            if getent hosts "$OPS_BUCKET.s3.$pool.storage.selcloud.ru" >/dev/null; then
+              S3_ENDPOINT=https://s3.$pool.storage.selcloud.ru
+              S3_REGION=$pool
+              break
+            fi
+          done
+          if [ -z "$S3_ENDPOINT" ]; then
+            echo "::error::Bucket $OPS_BUCKET not found in pools ru-1, ru-3, ru-7, uz-2 (looked for <bucket>.s3.<pool>.storage.selcloud.ru). Check OPS_BUCKET, that the bucket uses virtual-hosted addressing, or set S3_ENDPOINT and S3_REGION."
+            exit 1
+          fi
+          echo "Bucket $OPS_BUCKET is in pool $S3_REGION"
+        fi
+        echo "S3_ENDPOINT=$S3_ENDPOINT" >> "$GITHUB_ENV"
+        echo "S3_REGION=${S3_REGION:-ru-1}" >> "$GITHUB_ENV"
     - shell: bash
       working-directory: infra/terraform
       run: |
