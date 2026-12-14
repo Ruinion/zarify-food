@@ -24,6 +24,10 @@ runs:
             fi
           done
           if [ -z "$S3_ENDPOINT" ]; then
+            for host in s3.ru-1.storage.selcloud.ru s3.ru-3.storage.selcloud.ru s3.ru-7.storage.selcloud.ru \
+              s3.uz-2.storage.selcloud.ru s3.storage.selcloud.ru "$OPS_BUCKET.s3.storage.selcloud.ru"; do
+              echo "$host: $(getent hosts "$host" | awk '{print $1}' | head -n 1)"
+            done
             echo "::error::Bucket $OPS_BUCKET not found in pools ru-1, ru-3, ru-7, uz-2 (looked for <bucket>.s3.<pool>.storage.selcloud.ru). Check OPS_BUCKET, that the bucket uses virtual-hosted addressing, or set S3_ENDPOINT and S3_REGION."
             exit 1
           fi
