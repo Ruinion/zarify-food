@@ -35,25 +35,28 @@ variable "ssh_public_key" {
   type        = string
 }
 
+# The smallest size that still builds the images on the server (with swap). Raise for real traffic:
+# CPU and memory change in place, disks grow online.
 variable "vcpus" {
   type    = number
-  default = 4
+  default = 2
 }
 
 variable "ram_mb" {
   type    = number
-  default = 8192
+  default = 4096
 }
 
 variable "boot_disk_gb" {
-  type    = number
-  default = 40
+  description = "System disk: Ubuntu, Docker images and build cache, swap."
+  type        = number
+  default     = 30
 }
 
 variable "data_disk_gb" {
   description = "Database, uploads, secrets and certificates live on this disk; it outlives the server."
   type        = number
-  default     = 60
+  default     = 20
 }
 
 variable "boot_disk_type" {
@@ -64,7 +67,7 @@ variable "boot_disk_type" {
 
 variable "data_disk_type" {
   type    = string
-  default = "fast"
+  default = "universal"
 }
 
 variable "image_name" {

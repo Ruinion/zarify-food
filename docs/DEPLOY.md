@@ -113,8 +113,10 @@ The mobile app is built separately: set `EXPO_PUBLIC_API_URL=https://<api>/v1` a
 - **Deploy a change:** run Deploy on the branch. Migrations run before the new version starts.
 - **Roll back:** run Deploy on an older branch or tag. Migrations are not undone, so roll back only to a
   version that works with the current database.
-- **Bigger server:** change `vcpus` / `ram_mb` / disk sizes in `infra/terraform/variables.tf`, run
-  Infrastructure `apply`. CPU and memory change in place (a short restart); disks grow online.
+- **Bigger server:** it starts at the smallest working size (2 CPU, 4 GB, 30 GB system and 20 GB data
+  disks). Change `vcpus` / `ram_mb` / disk sizes in `infra/terraform/variables.tf`, run Infrastructure
+  `apply`. CPU and memory change in place (a short restart); disks grow online but never shrink. With more
+  memory, raise Postgres's `shared_buffers` in `deploy/compose.yml` to about a quarter of it.
 - **Logs:** `ssh deploy@<IP>`, then `sudo docker logs -f zarify-api-1` (or `zarify-web-1`, `zarify-postgres`,
   `zarify-caddy`).
 - **Backups:** `sudo systemctl start zarify-backup` runs one now; `journalctl -u zarify-backup` shows how

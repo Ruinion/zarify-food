@@ -13,10 +13,10 @@ services:
     env_file: /srv/zarify/env/postgres.env
     command: >
       postgres
-      -c shared_buffers=1GB
-      -c effective_cache_size=3GB
-      -c work_mem=16MB
-      -c maintenance_work_mem=256MB
+      -c shared_buffers=256MB
+      -c effective_cache_size=1GB
+      -c work_mem=8MB
+      -c maintenance_work_mem=128MB
     shm_size: 256m
     volumes:
       - /srv/zarify/data/postgres:/var/lib/postgresql/data
@@ -30,7 +30,7 @@ services:
     <<: *restart
     image: redis:7
     container_name: zarify-redis
-    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "512mb", "--maxmemory-policy", "volatile-lru"]
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
     volumes:
       - /srv/zarify/data/redis:/data
     healthcheck:
