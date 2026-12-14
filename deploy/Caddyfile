@@ -1,0 +1,10 @@
+# TLS certificates come from Let's Encrypt automatically and are kept in /data (on the data volume).
+{$WEB_HOST} {
+	encode zstd gzip
+	reverse_proxy web:3001
+}
+
+{$API_HOST} {
+	encode zstd gzip
+	reverse_proxy api:3000
+}

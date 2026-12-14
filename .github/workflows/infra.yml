@@ -1,0 +1,94 @@
+# Creates and changes the production server on Selectel (infra/terraform). Run by hand: plan first, then apply.
+name: Infrastructure
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "plan: show what would change. apply: make the changes."
+        type: choice
+        options: [plan, apply]
+        default: plan
+      allow_destroy:
+        description: "Let apply delete or replace resources (normal changes never need this)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: production-infra
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    env:
+      OPS_BUCKET: ${{ vars.OPS_BUCKET }}
+      S3_ENDPOINT: ${{ vars.S3_ENDPOINT || 'https://s3.ru-1.storage.selcloud.ru' }}
+      S3_REGION: ${{ vars.S3_REGION || 'ru-1' }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_KEY }}
+      TF_VAR_selectel_account_id: ${{ vars.SELECTEL_ACCOUNT_ID }}
+      TF_VAR_selectel_project_id: ${{ vars.SELECTEL_PROJECT_ID }}
+      TF_VAR_selectel_username: ${{ vars.SELECTEL_USERNAME }}
+      TF_VAR_selectel_password: ${{ secrets.SELECTEL_PASSWORD }}
+      TF_VAR_pool: ${{ vars.SELECTEL_POOL }}
+      TF_VAR_segment: ${{ vars.SELECTEL_SEGMENT }}
+      TF_VAR_ssh_public_key: ${{ vars.DEPLOY_SSH_PUBLIC_KEY }}
+      TF_IN_AUTOMATION: "1"
+      CHECKPOINT_DISABLE: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check settings
+        run: |
+          missing=()
+          need() { [ -n "${!1}" ] || missing+=("$2"); }
+          need TF_VAR_selectel_account_id "variable SELECTEL_ACCOUNT_ID"
+          need TF_VAR_selectel_project_id "variable SELECTEL_PROJECT_ID"
+          need TF_VAR_selectel_username "variable SELECTEL_USERNAME"
+          need TF_VAR_selectel_password "secret SELECTEL_PASSWORD"
+          need TF_VAR_pool "variable SELECTEL_POOL"
+          need TF_VAR_ssh_public_key "variable DEPLOY_SSH_PUBLIC_KEY"
+          need OPS_BUCKET "variable OPS_BUCKET"
+          need AWS_ACCESS_KEY_ID "secret S3_ACCESS_KEY"
+          need AWS_SECRET_ACCESS_KEY "secret S3_SECRET_KEY"
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Missing in the production environment (Settings → Environments → production): ${missing[*]}"
+            exit 1
+          fi
+
+      - uses: ./.github/actions/terraform-init
+
+      - name: Plan
+        id: plan
+        working-directory: infra/terraform
+        run: |
+          terraform plan -input=false -no-color -out=tfplan | tee plan.txt
+          terraform show -json tfplan > plan.json
+          destroys=$(jq '[(.resource_changes // [])[] | select(.change.actions | index("delete"))] | length' plan.json)
+          echo "destroys=$destroys" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Terraform plan"
+            echo '```'
+            grep -E '^(Plan:|No changes|  # )' plan.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Apply
+        if: inputs.action == 'apply'
+        working-directory: infra/terraform
+        env:
+          DESTROYS: ${{ steps.plan.outputs.destroys }}
+          ALLOW_DESTROY: ${{ inputs.allow_destroy }}
+        run: |
+          if [ "$DESTROYS" != "0" ] && [ "$ALLOW_DESTROY" != "true" ]; then
+            echo "::error::The plan deletes or replaces $DESTROYS resource(s). Nothing was changed. Run again with allow_destroy only if that is really meant."
+            exit 1
+          fi
+          terraform apply -input=false -no-color tfplan
+          echo "Server IP: \`$(terraform output -raw server_ip)\`" >> "$GITHUB_STEP_SUMMARY"

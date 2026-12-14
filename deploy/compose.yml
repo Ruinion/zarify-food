@@ -1,0 +1,98 @@
+# Production stack on one server. Run through deploy/server/deploy.sh, which sets API_HOST and WEB_HOST.
+# Everything stateful is under /srv/zarify on the data volume.
+name: zarify
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  postgres:
+    <<: *restart
+    image: postgres:16
+    container_name: zarify-postgres
+    env_file: /srv/zarify/env/postgres.env
+    command: >
+      postgres
+      -c shared_buffers=1GB
+      -c effective_cache_size=3GB
+      -c work_mem=16MB
+      -c maintenance_work_mem=256MB
+    shm_size: 256m
+    volumes:
+      - /srv/zarify/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zarify -d zarify"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    <<: *restart
+    image: redis:7
+    container_name: zarify-redis
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "512mb", "--maxmemory-policy", "volatile-lru"]
+    volumes:
+      - /srv/zarify/data/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    <<: *restart
+    image: zarify-api:${RELEASE:-latest}
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: api
+      args:
+        NEXT_PUBLIC_API_URL: https://${API_HOST}/v1
+    env_file:
+      - /srv/zarify/env/secrets.env
+      - /srv/zarify/env/app.env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      TRUST_PROXY: "1"
+      UPLOAD_DIR: /data/uploads
+      REDIS_URL: redis://redis:6379/0
+      PUBLIC_API_URL: https://${API_HOST}
+    volumes:
+      - /srv/zarify/data/uploads:/data/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    <<: *restart
+    image: zarify-web:${RELEASE:-latest}
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: web
+      args:
+        NEXT_PUBLIC_API_URL: https://${API_HOST}/v1
+    environment:
+      NODE_ENV: production
+
+  caddy:
+    <<: *restart
+    image: caddy:2
+    container_name: zarify-caddy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      API_HOST: ${API_HOST}
+      WEB_HOST: ${WEB_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - /srv/zarify/data/caddy/data:/data
+      - /srv/zarify/data/caddy/config:/config
+    depends_on:
+      - api
+      - web

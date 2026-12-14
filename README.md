@@ -12,7 +12,7 @@ Food & grocery delivery platform: one mobile app (iOS/Android) with a section pe
 - `packages/i18n-check`: static translation checks (run with `pnpm test`)
 - `e2e`: every screen in every language in a real browser (see its README)
 
-See [docs/PLAN.md](docs/PLAN.md).
+See [docs/PLAN.md](docs/PLAN.md). Production on Selectel: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 The apps speak Russian, Farsi, Uzbek, Tajik, Turkish and English.
 

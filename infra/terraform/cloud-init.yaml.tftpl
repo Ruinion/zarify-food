@@ -1,0 +1,85 @@
+#cloud-config
+# First boot of the production server. Runs once; later changes go through deploy/server/deploy.sh.
+package_update: true
+package_upgrade: true
+packages:
+  - ca-certificates
+  - curl
+  - ufw
+  - fail2ban
+  - unattended-upgrades
+  # Docker from Ubuntu's own archive: download.docker.com is not reachable from every country.
+  - docker.io
+  - docker-compose-v2
+  - docker-buildx
+
+ssh_pwauth: false
+disable_root: true
+
+users:
+  - name: deploy
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: true
+    ssh_authorized_keys:
+      - "${ssh_public_key}"
+
+write_files:
+  - path: /etc/docker/daemon.json
+    permissions: "0644"
+    content: |
+      {
+        "registry-mirrors": ["https://mirror.gcr.io"],
+        "log-driver": "json-file",
+        "log-opts": { "max-size": "20m", "max-file": "5" }
+      }
+  - path: /usr/local/sbin/zarify-mount-data
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      # Mounts the data volume at /srv/zarify. Formats it only when it has no filesystem yet (first boot).
+      set -euo pipefail
+      serial="${data_serial}"
+      dev=""
+      for _ in $(seq 1 60); do
+        dev=$(lsblk -dpno NAME,SERIAL | awk -v s="$serial" 'index($2, s) == 1 { print $1; exit }')
+        [ -n "$dev" ] && break
+        dev=$(blkid -L zarify-data || true)
+        [ -n "$dev" ] && break
+        sleep 5
+      done
+      if [ -z "$dev" ]; then echo "data volume $serial not found" >&2; exit 1; fi
+      if ! blkid "$dev" >/dev/null 2>&1; then mkfs.ext4 -L zarify-data "$dev"; fi
+      uuid=$(blkid -s UUID -o value "$dev")
+      mkdir -p /srv/zarify
+      grep -q "UUID=$uuid" /etc/fstab || echo "UUID=$uuid /srv/zarify ext4 defaults,nofail 0 2" >> /etc/fstab
+      mountpoint -q /srv/zarify || mount /srv/zarify
+  - path: /etc/fail2ban/jail.d/sshd.local
+    permissions: "0644"
+    content: |
+      [sshd]
+      enabled = true
+      maxretry = 5
+      bantime = 1h
+
+runcmd:
+  - /usr/local/sbin/zarify-mount-data
+  - mkdir -p /srv/zarify/releases /srv/zarify/env /srv/zarify/data
+  - chown deploy:deploy /srv/zarify/releases
+  - chmod 700 /srv/zarify/env
+  # Swap for image builds on top of the running apps.
+  - "[ -f /swapfile ] || { fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile; }"
+  - "grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab"
+  - swapon -a
+  - usermod -aG docker deploy
+  - systemctl enable --now docker
+  - systemctl restart docker
+  - systemctl enable --now fail2ban
+  - ufw default deny incoming
+  - ufw default allow outgoing
+  - ufw allow 22/tcp
+  - ufw allow 80/tcp
+  - ufw allow 443/tcp
+  - ufw allow 443/udp
+  - ufw --force enable
+  - touch /var/lib/zarify-ready

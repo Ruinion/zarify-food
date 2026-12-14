@@ -1,0 +1,96 @@
+#!/bin/bash
+# Runs on the production server as root, called by .github/workflows/deploy.yml after it has unpacked a
+# release into /srv/zarify/releases/<sha> and written /srv/zarify/env/app.env (and backup.env).
+# Needs RELEASE, API_HOST and WEB_HOST; ADMIN_PHONE (optional) is made an admin.
+set -euo pipefail
+: "${RELEASE:?}" "${API_HOST:?}" "${WEB_HOST:?}"
+export RELEASE API_HOST WEB_HOST
+
+ROOT=/srv/zarify
+ENV_DIR=$ROOT/env
+REL_DIR=$(cd "$(dirname "$0")/../.." && pwd)
+log() { echo "== $*"; }
+
+mountpoint -q "$ROOT" || { echo "$ROOT is not mounted: the data volume is missing" >&2; exit 1; }
+mkdir -p "$ENV_DIR" "$ROOT/backups" "$ROOT/data/postgres" "$ROOT/data/redis" "$ROOT/data/uploads" \
+  "$ROOT/data/caddy/data" "$ROOT/data/caddy/config"
+chmod 700 "$ENV_DIR"
+chown 1000:1000 "$ROOT/data/uploads"   # the API runs as "node" (uid 1000)
+
+# Secrets are made here once and never leave the server.
+rand() { openssl rand -hex 32; }
+umask 077
+if [ ! -f "$ENV_DIR/postgres.env" ]; then
+  log "generating database password"
+  printf 'POSTGRES_USER=zarify\nPOSTGRES_DB=zarify\nPOSTGRES_PASSWORD=%s\n' "$(rand)" > "$ENV_DIR/postgres.env"
+fi
+if [ ! -f "$ENV_DIR/secrets.env" ]; then
+  log "generating API secrets"
+  pw=$(sed -n 's/^POSTGRES_PASSWORD=//p' "$ENV_DIR/postgres.env")
+  {
+    echo "DATABASE_URL=postgresql://zarify:$pw@postgres:5432/zarify?schema=public"
+    echo "JWT_SECRET=$(rand)"
+    echo "FILES_SIGNING_SECRET=$(rand)"
+    echo "PRELUDE_WEBHOOK_TOKEN=$(rand)"
+  } > "$ENV_DIR/secrets.env"
+fi
+[ -f "$ENV_DIR/app.env" ] || { echo "$ENV_DIR/app.env is missing" >&2; exit 1; }
+if grep -q '^PRELUDE_API_KEY=.' "$ENV_DIR/app.env" && ! grep -q '^PRELUDE_CALLBACK_URL=' "$ENV_DIR/app.env"; then
+  token=$(sed -n 's/^PRELUDE_WEBHOOK_TOKEN=//p' "$ENV_DIR/secrets.env")
+  echo "PRELUDE_CALLBACK_URL=https://$API_HOST/v1/webhooks/prelude?token=$token" >> "$ENV_DIR/app.env"
+fi
+umask 022
+
+dc() { docker compose -f "$REL_DIR/deploy/compose.yml" "$@"; }
+
+log "building $RELEASE"
+dc build api web
+
+log "starting database and redis"
+dc up -d --wait postgres redis
+
+log "applying migrations"
+dc run --rm api node_modules/.bin/prisma migrate deploy
+
+if [ -n "${ADMIN_PHONE:-}" ]; then
+  if [[ ! "$ADMIN_PHONE" =~ ^\+[1-9][0-9]{7,14}$ ]]; then
+    echo "ADMIN_PHONE must be a full number with +, e.g. +998901234567" >&2
+    exit 1
+  fi
+  log "making $ADMIN_PHONE an admin"
+  docker exec -i zarify-postgres psql -q -U zarify -d zarify -v ON_ERROR_STOP=1 -v phone="$ADMIN_PHONE" <<'SQL'
+INSERT INTO "User" (id, phone, role) VALUES ('adm' || md5(random()::text), :'phone', 'admin')
+ON CONFLICT (phone) DO UPDATE SET role = 'admin';
+SQL
+fi
+
+log "starting $RELEASE"
+dc up -d --remove-orphans
+
+log "waiting for the API"
+ok=""
+for _ in $(seq 1 60); do
+  if dc exec -T api node -e "fetch('http://localhost:3000/v1/cities').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"; then
+    ok=1
+    break
+  fi
+  sleep 2
+done
+[ -n "$ok" ] || { dc logs --tail 100 api >&2; echo "the API did not come up" >&2; exit 1; }
+
+ln -sfn "$REL_DIR" "$ROOT/current"
+
+if [ -f "$ENV_DIR/backup.env" ]; then
+  install -m 0755 "$REL_DIR/deploy/server/backup.sh" /usr/local/sbin/zarify-backup
+  install -m 0644 "$REL_DIR/deploy/server/zarify-backup.service" "$REL_DIR/deploy/server/zarify-backup.timer" /etc/systemd/system/
+  systemctl daemon-reload
+  systemctl enable --now zarify-backup.timer >/dev/null
+fi
+
+log "cleaning up"
+find "$ROOT/releases" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' | sort -rn | tail -n +6 | cut -d' ' -f2- |
+  while read -r old; do [ "$old" = "$REL_DIR" ] || rm -rf "$old"; done
+docker image prune -af --filter "until=168h" >/dev/null || true
+docker builder prune -af --filter "until=168h" >/dev/null || true
+
+log "done: https://$WEB_HOST and https://$API_HOST/v1"

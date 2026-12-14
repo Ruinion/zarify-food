@@ -1,0 +1,115 @@
+# Production on Selectel
+
+One cloud server runs everything: the API, the web panel (`/admin`, `/partner`), PostgreSQL, Redis and Caddy
+(HTTPS with automatic Let's Encrypt certificates). GitHub Actions creates the server and deploys to it:
+
+- **Infrastructure** (`.github/workflows/infra.yml`, `infra/terraform`): network, public IP, server, disks.
+  Run by hand: `plan` shows what would change, `apply` makes it. A change that would delete or replace
+  something stops unless `allow_destroy` is ticked; the data disk and the IP refuse to be deleted at all.
+- **Deploy** (`.github/workflows/deploy.yml`, `deploy/`): sends the chosen branch to the server, builds the
+  images there, applies database migrations, restarts, and checks the site from outside.
+
+Credentials live only in GitHub (environment `production`). The database password, `JWT_SECRET` and the other
+internal secrets are generated on the server on the first deploy and never leave it (`/srv/zarify/env`).
+
+Everything that must survive is on a separate data disk mounted at `/srv/zarify`: database, Redis, uploaded
+files, generated secrets, TLS certificates. The server itself can be rebuilt without losing data. Every night
+the database and new uploads are copied to the ops bucket (`backups/`, database dumps kept 30 days).
+
+Until the domain is ready the site runs on `sslip.io` names made from the IP (for IP `1.2.3.4`:
+`https://1-2-3-4.sslip.io` and `https://api.1-2-3-4.sslip.io`), with real certificates.
+
+## Setup
+
+### 1. Selectel control panel
+
+1. **Project.** Create a cloud project, e.g. `zarify-prod`. Note its **project ID** and your **account
+   number** (top right of the panel).
+2. **Pool** (where the server runs). Recommended: `uz-1` (Tashkent). It is the closest to Uzbekistan,
+   Tajikistan and Afghanistan, and Uzbek law wants Uzbek users' personal data stored in Uzbekistan. If the
+   project cannot create cloud servers there, use a Russian pool such as `ru-9`.
+3. **Service user.** IAM → Service users → Add service user. Name e.g. `zarify-terraform`, a long password.
+   Role **member**, scope **Project** → `zarify-prod` (not the whole account).
+4. **Bucket.** In the project: Object Storage → create a bucket, pool `ru-1`, type **private**, any free
+   name, e.g. `zarify-ops-7f3k`. It holds the infrastructure state and the backups.
+5. **S3 keys.** IAM → Service users → `zarify-terraform` → S3 keys → add a key for `zarify-prod`. Copy
+   the Access key and the Secret key (the secret is shown once).
+6. Make sure the account has money on its balance.
+
+### 2. Deploy key (on your computer)
+
+```bash
+ssh-keygen -t ed25519 -C zarify-deploy -f zarify-deploy
+```
+
+Press Enter twice (no passphrase). This makes `zarify-deploy` (private) and `zarify-deploy.pub` (public).
+Keep the private file safe: with it you can also log in yourself (`ssh -i zarify-deploy deploy@<IP>`).
+
+### 3. GitHub
+
+Repository → Settings → Environments → New environment → `production`.
+
+**Environment secrets**
+
+| Name | Value |
+|---|---|
+| `SELECTEL_PASSWORD` | the service user's password |
+| `S3_ACCESS_KEY` | Access key from step 1.5 |
+| `S3_SECRET_KEY` | Secret key from step 1.5 |
+| `DEPLOY_SSH_KEY` | the whole private file `zarify-deploy`, with its `BEGIN`/`END` lines |
+| `PRELUDE_API_KEY` | Prelude API key. Without it production sends no sign-in codes and **nobody can sign in** |
+
+**Environment variables**
+
+| Name | Value |
+|---|---|
+| `SELECTEL_ACCOUNT_ID` | account number |
+| `SELECTEL_PROJECT_ID` | project ID |
+| `SELECTEL_USERNAME` | `zarify-terraform` |
+| `SELECTEL_POOL` | `uz-1` (or the pool you chose) |
+| `OPS_BUCKET` | the bucket's name |
+| `DEPLOY_SSH_PUBLIC_KEY` | the one line from `zarify-deploy.pub` |
+| `ADMIN_PHONE` | your phone with `+`, e.g. `+998901234567`: made an admin on every deploy |
+
+Optional, any time later (then run Deploy again):
+
+| Name | Kind | What |
+|---|---|---|
+| `API_DOMAIN`, `WEB_DOMAIN` | variables | e.g. `api.zarify.uz` and `zarify.uz`, once their DNS A records point at the server IP |
+| `PRELUDE_TEMPLATE_ID` | variable | Prelude template |
+| `YANDEX_MAPS_JS_KEY`, `YANDEX_GEOCODER_KEY` | secrets | Yandex maps for cities set to Yandex |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` + `CALLS_FROM` | secrets + variable | masked calls |
+| `EXPO_ACCESS_TOKEN` | secret | only if push security is on in Expo |
+| `OSM_TILE_URL`, `NOMINATIM_URL`, `OSRM_URL` | variables | your own map, address and route servers |
+| `APP_ENV` | secret | any other API setting, one `KEY=value` per line (see `apps/api/.env.example`) |
+| `S3_ENDPOINT`, `S3_REGION` | variables | only if the bucket is not in `ru-1` |
+| `SELECTEL_SEGMENT` | variable | availability zone, default `<pool>a` |
+
+To approve every run yourself, add yourself under **Required reviewers** in the environment.
+
+### 4. Run
+
+The workflows show up under Actions once this is merged into `main`. Then:
+
+1. Actions → **Infrastructure** → Run workflow → `plan`. Check the plan, then run again with `apply`. The
+   summary shows the server's IP.
+2. Actions → **Deploy** → Run workflow (branch `main`). The first run takes 10–15 minutes: the server
+   finishes its setup, downloads the packages and builds. The summary has the links.
+3. Open `https://<web>/login`, sign in with `ADMIN_PHONE`, and create the cities in `/admin`. The demo seed
+   is not loaded in production.
+
+The mobile app is built separately: set `EXPO_PUBLIC_API_URL=https://<api>/v1` and
+`EXPO_PUBLIC_WEB_URL=https://<web>` for its production build.
+
+## Day to day
+
+- **Deploy a change:** run Deploy on the branch. Migrations run before the new version starts.
+- **Roll back:** run Deploy on an older branch or tag. Migrations are not undone, so roll back only to a
+  version that works with the current database.
+- **Bigger server:** change `vcpus` / `ram_mb` / disk sizes in `infra/terraform/variables.tf`, run
+  Infrastructure `apply`. CPU and memory change in place (a short restart); disks grow online.
+- **Logs:** `ssh deploy@<IP>`, then `sudo docker logs -f zarify-api-1` (or `zarify-web-1`, `zarify-postgres`,
+  `zarify-caddy`).
+- **Backups:** `sudo systemctl start zarify-backup` runs one now; `journalctl -u zarify-backup` shows how
+  they went. Restore a dump:
+  `sudo docker exec -i zarify-postgres pg_restore -U zarify -d zarify --clean --if-exists < db-....dump`.

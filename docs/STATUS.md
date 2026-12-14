@@ -97,7 +97,8 @@ Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
 
 **Content and launch**
 - Native-speaker review of the Uzbek, Farsi, Tajik and Turkish texts and demo menus (written without one; the checks prove every text is there and in the right language, not that it reads well).
-- Real venues, menus and photos; production hosting, monitoring, backups; store listings.
+- Real venues, menus and photos; monitoring and error reports; store listings.
+- Production hosting is written but not yet run ([DEPLOY.md](DEPLOY.md)): one Selectel server made by Terraform, deployed by GitHub Actions, nightly backups to Object Storage. Its Selectel-specific names (image, disk types, public network) follow Selectel's documentation, which this sandbox could not reach, so the first `plan` may need a fix.
 
 **Open questions**
 - SMS provider for Russia, if Russia is in the launch; card payment provider.

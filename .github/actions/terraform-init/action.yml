@@ -1,0 +1,17 @@
+name: Terraform init
+description: Installs Terraform and connects it to the state in the ops bucket (OPS_BUCKET, S3_REGION, S3_ENDPOINT, AWS_* keys).
+runs:
+  using: composite
+  steps:
+    - uses: hashicorp/setup-terraform@v3
+      with:
+        terraform_wrapper: false
+    - shell: bash
+      working-directory: infra/terraform
+      run: |
+        cat > backend.hcl <<EOF
+        bucket    = "${OPS_BUCKET}"
+        region    = "${S3_REGION}"
+        endpoints = { s3 = "${S3_ENDPOINT}" }
+        EOF
+        terraform init -input=false -backend-config=backend.hcl

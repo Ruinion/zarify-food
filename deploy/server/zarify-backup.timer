@@ -1,0 +1,11 @@
+[Unit]
+Description=Nightly Zarify Food backup
+
+[Timer]
+# 23:30 UTC: 04:30 in Tashkent and Dushanbe, the quietest hour.
+OnCalendar=*-*-* 23:30:00 UTC
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
