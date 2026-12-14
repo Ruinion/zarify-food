@@ -1,0 +1,81 @@
+{
+  "expo": {
+    "name": "Zarify Food",
+    "slug": "zarify-food",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.zarify.food",
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#147A99",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "app.zarify.food"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro",
+      "name": "Zarify Food",
+      "themeColor": "#147A99"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-localization",
+        {
+          "supportsRTL": true
+        }
+      ],
+      "expo-secure-store",
+      "expo-image",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Zarify Food uses your location to fill in the delivery address and, for couriers, to show nearby orders.",
+          "locationAlwaysAndWhenInUsePermission": "While you are online as a courier, Zarify Food shares your location so customers can see you coming, also when the app is in the background.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Zarify Food lets you send photos from your library in order and support chats.",
+          "cameraPermission": "Zarify Food lets you take photos to send in order and support chats.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#147A99"
+        }
+      ]
+    ],
+    "scheme": "zarifyfood",
+    "experiments": {
+      "typedRoutes": true
+    },
+    "locales": {
+      "ru": "./locales/ru.json",
+      "fa": "./locales/fa.json",
+      "uz": "./locales/uz.json",
+      "tg": "./locales/tg.json",
+      "tr": "./locales/tr.json",
+      "en": "./locales/en.json"
+    }
+  }
+}

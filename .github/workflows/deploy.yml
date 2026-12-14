@@ -1,0 +1,185 @@
+# Ships the chosen branch to the production server: builds the images there, migrates the database and restarts.
+# The server must exist first (Infrastructure workflow, apply).
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.hosts.outputs.web_url }}
+    timeout-minutes: 60
+    env:
+      OPS_BUCKET: ${{ vars.OPS_BUCKET }}
+      S3_ENDPOINT_SETTING: ${{ vars.S3_ENDPOINT }}
+      S3_REGION_SETTING: ${{ vars.S3_REGION }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_KEY }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      # Until a real number is set, a placeholder no phone can have becomes the first admin.
+      ADMIN_PHONE: ${{ vars.ADMIN_PHONE || '+998000000000' }}
+      API_DOMAIN: ${{ vars.API_DOMAIN }}
+      WEB_DOMAIN: ${{ vars.WEB_DOMAIN }}
+      CHECKPOINT_DISABLE: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check settings
+        run: |
+          missing=()
+          need() { [ -n "${!1}" ] || missing+=("$2"); }
+          need DEPLOY_SSH_KEY "secret DEPLOY_SSH_KEY"
+          need OPS_BUCKET "variable OPS_BUCKET"
+          need AWS_ACCESS_KEY_ID "secret S3_ACCESS_KEY"
+          need AWS_SECRET_ACCESS_KEY "secret S3_SECRET_KEY"
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Missing in the production environment (Settings → Environments → production): ${missing[*]}"
+            exit 1
+          fi
+          if [[ ! "$ADMIN_PHONE" =~ ^(\+[1-9][0-9]{7,14})?$ ]]; then
+            echo "::error::ADMIN_PHONE must be a full number with +, e.g. +998901234567"
+            exit 1
+          fi
+          host='^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$'
+          for d in "$API_DOMAIN" "$WEB_DOMAIN"; do
+            if [ -n "$d" ] && [[ ! "$d" =~ $host ]]; then echo "::error::Not a domain name: $d"; exit 1; fi
+          done
+
+      - uses: ./.github/actions/terraform-init
+
+      - name: Server address
+        id: hosts
+        run: |
+          ip=$(terraform -chdir=infra/terraform output -raw server_ip)
+          # No domain yet: sslip.io names point at the IP and still get real certificates.
+          dashed=${ip//./-}
+          api=${API_DOMAIN:-api.$dashed.sslip.io}
+          web=${WEB_DOMAIN:-$dashed.sslip.io}
+          {
+            echo "ip=$ip"
+            echo "api=$api"
+            echo "web=$web"
+            echo "web_url=https://$web"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Connect
+        env:
+          IP: ${{ steps.hosts.outputs.ip }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          cat > ~/.ssh/config <<EOF
+          Host prod
+            HostName $IP
+            User deploy
+            IdentityFile ~/.ssh/deploy_key
+            StrictHostKeyChecking accept-new
+            ServerAliveInterval 30
+          EOF
+          # Right after the server is created it may still be booting.
+          for _ in $(seq 1 60); do
+            if ssh -o ConnectTimeout=5 prod true 2>/dev/null; then break; fi
+            sleep 5
+          done
+          if ! ssh prod 'cloud-init status --wait >/dev/null 2>&1; test -f /var/lib/zarify-ready'; then
+            echo "::error::The server's first-boot setup did not finish"
+            ssh prod 'sudo tail -n 60 /var/log/cloud-init-output.log' || true
+            exit 1
+          fi
+
+      - name: Upload release
+        run: |
+          rel=/srv/zarify/releases/$GITHUB_SHA
+          # shellcheck disable=SC2029  # expanded here on purpose
+          git archive --format=tar HEAD | ssh prod "rm -rf $rel && mkdir -p $rel && tar -x -C $rel"
+
+      - name: Write settings
+        env:
+          PRELUDE_API_KEY: ${{ secrets.PRELUDE_API_KEY }}
+          PRELUDE_TEMPLATE_ID: ${{ vars.PRELUDE_TEMPLATE_ID }}
+          YANDEX_MAPS_JS_KEY: ${{ secrets.YANDEX_MAPS_JS_KEY }}
+          YANDEX_GEOCODER_KEY: ${{ secrets.YANDEX_GEOCODER_KEY }}
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
+          CALLS_FROM: ${{ vars.CALLS_FROM }}
+          EXPO_ACCESS_TOKEN: ${{ secrets.EXPO_ACCESS_TOKEN }}
+          OSM_TILE_URL: ${{ vars.OSM_TILE_URL }}
+          NOMINATIM_URL: ${{ vars.NOMINATIM_URL }}
+          OSRM_URL: ${{ vars.OSRM_URL }}
+          GEOCODER_USER_AGENT: ${{ vars.GEOCODER_USER_AGENT || 'ZarifyFood/1.0' }}
+          # Any other API setting, one KEY=value per line (see apps/api/.env.example).
+          APP_ENV: ${{ secrets.APP_ENV }}
+        run: |
+          umask 077
+          app=$RUNNER_TEMP/app.env
+          : > "$app"
+          for k in PRELUDE_API_KEY PRELUDE_TEMPLATE_ID YANDEX_MAPS_JS_KEY YANDEX_GEOCODER_KEY TWILIO_ACCOUNT_SID \
+            TWILIO_AUTH_TOKEN CALLS_FROM EXPO_ACCESS_TOKEN OSM_TILE_URL NOMINATIM_URL OSRM_URL GEOCODER_USER_AGENT; do
+            if [ -n "${!k}" ]; then printf '%s=%s\n' "$k" "${!k}" >> "$app"; fi
+          done
+          if [ -n "$APP_ENV" ]; then printf '%s\n' "$APP_ENV" >> "$app"; fi
+          if [ -z "$PRELUDE_API_KEY" ]; then
+            # No codes go out without Prelude: the admin's codes are written to the API log instead.
+            printf 'OTP_LOG_PHONES=%s\n' "$ADMIN_PHONE" >> "$app"
+            echo "::warning::PRELUDE_API_KEY is not set: only $ADMIN_PHONE can sign in, with the code from the server's API log"
+          fi
+          backup=$RUNNER_TEMP/backup.env
+          cat > "$backup" <<EOF
+          RCLONE_CONFIG_OPS_TYPE=s3
+          RCLONE_CONFIG_OPS_PROVIDER=Other
+          RCLONE_CONFIG_OPS_ENDPOINT=$S3_ENDPOINT
+          RCLONE_CONFIG_OPS_REGION=$S3_REGION
+          RCLONE_CONFIG_OPS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID
+          RCLONE_CONFIG_OPS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY
+          RCLONE_CONFIG_OPS_FORCE_PATH_STYLE=false
+          RCLONE_CONFIG_OPS_NO_CHECK_BUCKET=true
+          BACKUP_BUCKET=$OPS_BUCKET
+          EOF
+          ssh prod 'sudo sh -c "umask 077; cat > /srv/zarify/env/app.env"' < "$app"
+          ssh prod 'sudo sh -c "umask 077; cat > /srv/zarify/env/backup.env"' < "$backup"
+          rm -f "$app" "$backup"
+
+      - name: Build and start
+        env:
+          API_HOST: ${{ steps.hosts.outputs.api }}
+          WEB_HOST: ${{ steps.hosts.outputs.web }}
+        run: |
+          # shellcheck disable=SC2029  # expanded here on purpose; the values were checked above
+          ssh prod "sudo env RELEASE=$GITHUB_SHA API_HOST=$API_HOST WEB_HOST=$WEB_HOST ADMIN_PHONE=$ADMIN_PHONE \
+            /srv/zarify/releases/$GITHUB_SHA/deploy/server/deploy.sh"
+
+      - name: Check from outside
+        env:
+          API_HOST: ${{ steps.hosts.outputs.api }}
+          WEB_HOST: ${{ steps.hosts.outputs.web }}
+          IP: ${{ steps.hosts.outputs.ip }}
+          PRELUDE_API_KEY: ${{ secrets.PRELUDE_API_KEY }}
+        run: |
+          # The first deploy waits for its TLS certificates.
+          for _ in $(seq 1 30); do
+            if curl -fsS -o /dev/null "https://$API_HOST/v1/cities"; then break; fi
+            sleep 10
+          done
+          curl -fsS -o /dev/null "https://$API_HOST/v1/cities"
+          curl -fsS -o /dev/null "https://$WEB_HOST/login"
+          {
+            echo "### Deployed \`${GITHUB_SHA::7}\`"
+            echo "- Web panel and admin: https://$WEB_HOST (admin: https://$WEB_HOST/admin)"
+            echo "- API: https://$API_HOST/v1"
+            echo "- Server: \`ssh deploy@$IP\`"
+            if [ -z "$PRELUDE_API_KEY" ]; then
+              echo "- No Prelude key yet: sign in as \`$ADMIN_PHONE\` and read the code with"
+              echo "  \`ssh -i zarify-deploy deploy@$IP 'sudo docker logs zarify-api-1 2>&1 | grep \"Zarify Food:\" | tail -n 1'\`"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

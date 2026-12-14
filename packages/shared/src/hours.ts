@@ -1,0 +1,83 @@
+/**
+ * Opening hours: intervals per weekday in the venue's local time, e.g.
+ * `{ fri: [["08:00", "12:30"], ["13:30", "23:00"]] }`. A day with no intervals is closed.
+ * An interval may pass midnight (`["18:00", "02:00"]`): the part after midnight counts for the next day.
+ * `null` hours means "always open" (the manual open/closed switch still applies).
+ */
+export const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
+export type Weekday = (typeof WEEKDAYS)[number];
+export type Interval = [string, string];
+export type WeeklyHours = Record<Weekday, Interval[]>;
+
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+export const isTime = (s: string) => TIME.test(s);
+const minutes = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
+
+/** Accepts the current format and the early seed format `{ daily, fri_break }`; anything else → null. */
+export function normalizeHours(raw: unknown): WeeklyHours | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const valid = (v: unknown): v is Interval[] =>
+    Array.isArray(v) && v.every((i) => Array.isArray(i) && i.length === 2 && isTime(String(i[0])) && isTime(String(i[1])));
+  if (WEEKDAYS.some((d) => d in r)) {
+    return Object.fromEntries(WEEKDAYS.map((d) => [d, valid(r[d]) ? r[d] : []])) as WeeklyHours;
+  }
+  if (valid(r.daily)) {
+    const out = Object.fromEntries(WEEKDAYS.map((d) => [d, r.daily as Interval[]])) as WeeklyHours;
+    const brk = r.fri_break as string[] | undefined;
+    if (Array.isArray(brk) && brk.length === 2 && isTime(brk[0]!) && isTime(brk[1]!)) out.fri = splitBy(out.fri, [brk[0]!, brk[1]!]);
+    return out;
+  }
+  return null;
+}
+
+/** Remove a break (e.g. Friday prayer) from a day's intervals. */
+function splitBy(day: Interval[], [from, to]: Interval): Interval[] {
+  const out: Interval[] = [];
+  for (const [a, b] of day) {
+    const end = minutes(b) <= minutes(a) ? 24 * 60 : minutes(b);
+    if (minutes(to) <= minutes(a) || minutes(from) >= end) out.push([a, b]);
+    else {
+      if (minutes(from) > minutes(a)) out.push([a, from]);
+      if (minutes(to) < end) out.push([to, b]);
+    }
+  }
+  return out;
+}
+
+/** Problems with hours entered by a venue: bad time format, empty or overlapping intervals. */
+export function validateHours(h: WeeklyHours): string | null {
+  for (const d of WEEKDAYS) {
+    const day = h[d] ?? [];
+    for (const [a, b] of day) if (!isTime(a) || !isTime(b) || a === b) return "hours_invalid";
+    const sorted = [...day].sort((x, y) => minutes(x[0]) - minutes(y[0]));
+    for (let i = 1; i < sorted.length; i++) if (minutes(sorted[i]![0]) < minutes(sorted[i - 1]![1])) return "hours_overlap";
+  }
+  return null;
+}
+
+/** Weekday and "HH:MM" of a moment in an IANA time zone. */
+export function localTime(at: Date, timeZone: string): { day: Weekday; time: string } {
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(at);
+  const get = (t: string) => parts.find((p) => p.type === t)!.value;
+  return { day: get("weekday").toLowerCase().slice(0, 3) as Weekday, time: `${get("hour")}:${get("minute")}` };
+}
+
+/** Is the venue open at `day` + `time` (local)? Considers intervals that started the day before and pass midnight. */
+export function isOpenAt(hours: WeeklyHours | null, day: Weekday, time: string): boolean {
+  if (!hours) return true;
+  const t = minutes(time);
+  const prev = WEEKDAYS[(WEEKDAYS.indexOf(day) + 6) % 7]!;
+  for (const [a, b] of hours[day] ?? []) {
+    const s = minutes(a);
+    const e = minutes(b);
+    if (e > s ? t >= s && t < e : t >= s) return true;
+  }
+  for (const [a, b] of hours[prev] ?? []) if (minutes(b) <= minutes(a) && t < minutes(b)) return true;
+  return false;
+}
+
+export function isOpenNow(hours: WeeklyHours | null, timeZone: string, at = new Date()): boolean {
+  const { day, time } = localTime(at, timeZone);
+  return isOpenAt(hours, day, time);
+}

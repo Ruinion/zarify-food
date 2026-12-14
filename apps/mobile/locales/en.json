@@ -1,0 +1,12 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Zarify Food",
+    "NSLocationWhenInUseUsageDescription": "Zarify Food uses your location to fill in the delivery address and, for couriers, to show nearby orders.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "While you are online as a courier, Zarify Food shares your location so customers can see you coming, also when the app is in the background.",
+    "NSPhotoLibraryUsageDescription": "Zarify Food lets you send photos from your library in order and support chats.",
+    "NSCameraUsageDescription": "Zarify Food lets you take photos to send in order and support chats."
+  },
+  "android": {
+    "app_name": "Zarify Food"
+  }
+}

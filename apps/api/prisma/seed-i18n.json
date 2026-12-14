@@ -1,0 +1,343 @@
+{
+  "_note": "Translations of the demo catalog in seed-data.json (Russian is the source). Drafts: Uzbek, Farsi, Tajik and Turkish need review by native speakers.",
+  "storeNames": {
+    "bibikhanum": "Bibi-Khanym Chaikhana",
+    "kyzyl": "Kyzyl Chaikhana",
+    "kupola": "Blue Domes",
+    "shakhnoza": "Shakhnoza's Home"
+  },
+  "addresses": {
+    "platan": { "en": "2 Pushkin St", "uz": "Pushkin ko‘chasi, 2", "fa": "خیابان پوشکین، ۲", "tg": "кӯчаи Пушкин, 2", "tr": "Puşkin Sk. No: 2" },
+    "karimbek": { "en": "194 Gagarin St", "uz": "Gagarin ko‘chasi, 194", "fa": "خیابان گاگارین، ۱۹۴", "tg": "кӯчаи Гагарин, 194", "tr": "Gagarin Sk. No: 194" },
+    "samarkand": { "en": "54 Mahmud Koshgari St", "uz": "Mahmud Koshg‘ariy ko‘chasi, 54", "fa": "خیابان محمود کاشغری، ۵۴", "tg": "кӯчаи Маҳмуди Кошғарӣ, 54", "tr": "Mahmud Kaşgarî Sk. No: 54" },
+    "oldcity": { "en": "Abdurakhman Jami St", "uz": "Abdurahmon Jomiy ko‘chasi", "fa": "خیابان عبدالرحمن جامی", "tg": "кӯчаи Абдурраҳмони Ҷомӣ", "tr": "Abdurrahman Cami Sk." },
+    "bibikhanum": { "en": "Tashkent St, by the Bibi-Khanym Mosque", "uz": "Toshkent ko‘chasi, Bibixonim masjidi yonida", "fa": "خیابان تاشکند، کنار مسجد بی‌بی خانم", "tg": "кӯчаи Тошкент, назди масҷиди Бибихоним", "tr": "Taşkent Sk., Bibi Hanım Camii yanı" },
+    "magistr": { "en": "City centre", "uz": "Shahar markazi", "fa": "مرکز شهر", "tg": "Маркази шаҳр", "tr": "Şehir merkezi" },
+    "sogdiana": { "en": "62 Alisher Navoi St", "uz": "Alisher Navoiy ko‘chasi, 62", "fa": "خیابان امیر علی‌شیر نوایی، ۶۲", "tg": "кӯчаи Алишер Навоӣ, 62", "tr": "Ali Şir Nevai Sk. No: 62" },
+    "boulevard": { "en": "1 University Boulevard", "uz": "Universitet xiyoboni, 1", "fa": "بلوار دانشگاه، ۱", "tg": "гулгаштҳои Донишгоҳ, 1", "tr": "Üniversite Bulvarı No: 1" },
+    "dastarkhan": { "en": "25 Navoi Ave", "uz": "Navoiy shoh ko‘chasi, 25", "fa": "خیابان نوایی، ۲۵", "tg": "хиёбони Навоӣ, 25", "tr": "Nevai Cad. No: 25" },
+    "kyzyl": { "en": "Siab Bazaar", "uz": "Siyob bozori", "fa": "بازار سیاب", "tg": "Бозори Сиёб", "tr": "Siyab Pazarı" },
+    "labigor": { "en": "Registan St", "uz": "Registon ko‘chasi", "fa": "خیابان ریگستان", "tg": "кӯчаи Регистон", "tr": "Registan Sk." },
+    "kupola": { "en": "European part of the city", "uz": "Shaharning Yevropa qismi", "fa": "بخش اروپایی شهر", "tg": "Қисми аврупоии шаҳр", "tr": "Şehrin Avrupa kısmı" },
+    "evos": { "en": "Gagarin St", "uz": "Gagarin ko‘chasi", "fa": "خیابان گاگارین", "tg": "кӯчаи Гагарин", "tr": "Gagarin Sk." },
+    "norgis": { "en": "Between Registan and Bibi-Khanym", "uz": "Registon va Bibixonim oralig‘ida", "fa": "میان ریگستان و بی‌بی خانم", "tg": "Байни Регистон ва Бибихоним", "tr": "Registan ile Bibi Hanım arası" },
+    "shakhnoza": { "en": "145 Amir Temur St", "uz": "Amir Temur ko‘chasi, 145", "fa": "خیابان امیر تیمور، ۱۴۵", "tg": "кӯчаи Амир Темур, 145", "tr": "Emir Timur Sk. No: 145" },
+    "korzinka": { "en": "2 Mir Said Baraka St", "uz": "Mir Said Baraka ko‘chasi, 2", "fa": "خیابان میر سید برکه، ۲", "tg": "кӯчаи Мир Саид Барака, 2", "tr": "Mir Seyit Bereke Sk. No: 2" },
+    "makro": { "en": "86 Gagarin St", "uz": "Gagarin ko‘chasi, 86", "fa": "خیابان گاگارین، ۸۶", "tg": "кӯчаи Гагарин, 86", "tr": "Gagarin Sk. No: 86" },
+    "havas": { "en": "Rudaki St", "uz": "Rudakiy ko‘chasi", "fa": "خیابان رودکی", "tg": "кӯчаи Рӯдакӣ", "tr": "Rudeki Sk." }
+  },
+  "cuisineParts": {
+    "Узбекская": { "en": "Uzbek", "uz": "O‘zbek", "fa": "ازبکی", "tg": "Ӯзбекӣ", "tr": "Özbek" },
+    "Европейская": { "en": "European", "uz": "Yevropa", "fa": "اروپایی", "tg": "Аврупоӣ", "tr": "Avrupa" },
+    "Узбекская кухня": { "en": "Uzbek cuisine", "uz": "O‘zbek oshxonasi", "fa": "غذای ازبکی", "tg": "Таомҳои ӯзбекӣ", "tr": "Özbek mutfağı" },
+    "Банкетная": { "en": "Banquets", "uz": "Banket", "fa": "ضیافت", "tg": "Зиёфатӣ", "tr": "Ziyafet" },
+    "Рядом с Регистаном": { "en": "Near the Registan", "uz": "Registon yonida", "fa": "نزدیک ریگستان", "tg": "Назди Регистон", "tr": "Registan yakınında" },
+    "Чайхана": { "en": "Chaikhana", "uz": "Choyxona", "fa": "چایخانه", "tg": "Чойхона", "tr": "Çayhane" },
+    "Плов": { "en": "Plov", "uz": "Osh", "fa": "پلو", "tg": "Палав", "tr": "Pilav" },
+    "Кофе": { "en": "Coffee", "uz": "Qahva", "fa": "قهوه", "tg": "Қаҳва", "tr": "Kahve" },
+    "Пицца": { "en": "Pizza", "uz": "Pitsa", "fa": "پیتزا", "tg": "Питса", "tr": "Pizza" },
+    "Бургеры": { "en": "Burgers", "uz": "Burgerlar", "fa": "برگر", "tg": "Бургерҳо", "tr": "Burgerler" },
+    "Грузинская": { "en": "Georgian", "uz": "Gruzin", "fa": "گرجی", "tg": "Гурҷӣ", "tr": "Gürcü" },
+    "Пекарня": { "en": "Bakery", "uz": "Novvoyxona", "fa": "نانوایی", "tg": "Нонвойхона", "tr": "Fırın" },
+    "Восточная кухня": { "en": "Eastern cuisine", "uz": "Sharq oshxonasi", "fa": "غذای شرقی", "tg": "Таомҳои шарқӣ", "tr": "Doğu mutfağı" },
+    "Самса": { "en": "Somsa", "uz": "Somsa", "fa": "سمبوسه", "tg": "Самбӯса", "tr": "Samsa" },
+    "Шашлык": { "en": "Shashlik", "uz": "Shashlik", "fa": "کباب", "tg": "Шашлик", "tr": "Şiş kebap" },
+    "Лагман": { "en": "Lagman", "uz": "Lag‘mon", "fa": "لغمان", "tg": "Лағмон", "tr": "Lağman" },
+    "Терраса": { "en": "Terrace", "uz": "Ayvon", "fa": "تراس", "tg": "Айвон", "tr": "Teras" },
+    "Гриль": { "en": "Grill", "uz": "Gril", "fa": "گریل", "tg": "Гриль", "tr": "Izgara" },
+    "Стейки": { "en": "Steaks", "uz": "Steyklar", "fa": "استیک", "tg": "Стейкҳо", "tr": "Biftekler" },
+    "Фастфуд": { "en": "Fast food", "uz": "Fastfud", "fa": "فست‌فود", "tg": "Фастфуд", "tr": "Fast food" },
+    "Лаваш": { "en": "Lavash", "uz": "Lavash", "fa": "لواش", "tg": "Лаваш", "tr": "Lavaş" },
+    "Домашняя кухня": { "en": "Home cooking", "uz": "Uy taomlari", "fa": "غذای خانگی", "tg": "Таомҳои хонагӣ", "tr": "Ev yemekleri" },
+    "Супермаркет": { "en": "Supermarket", "uz": "Supermarket", "fa": "سوپرمارکت", "tg": "Супермаркет", "tr": "Süpermarket" },
+    "24/7": { "en": "24/7", "uz": "24/7", "fa": "شبانه‌روزی", "tg": "24/7", "tr": "24/7" },
+    "Дискаунтер": { "en": "Discount store", "uz": "Arzon do‘kon", "fa": "فروشگاه ارزان", "tg": "Мағозаи арзон", "tr": "İndirim marketi" }
+  },
+  "promoTexts": {
+    "−15% на всё": { "en": "−15% on everything", "uz": "Hammasiga −15%", "fa": "۱۵٪ تخفیف روی همه", "tg": "−15% ба ҳама чиз", "tr": "Her şeye −%15" },
+    "Ифтар-сеты": { "en": "Iftar sets", "uz": "Iftorlik setlari", "fa": "بسته‌های افطار", "tg": "Маҷмӯаҳои ифторӣ", "tr": "İftar menüleri" },
+    "Бесплатная доставка": { "en": "Free delivery", "uz": "Bepul yetkazish", "fa": "ارسال رایگان", "tg": "Расонидани ройгон", "tr": "Ücretsiz teslimat" },
+    "Кофе −20% до 11:00": { "en": "Coffee −20% until 11:00", "uz": "Qahva 11:00 gacha −20%", "fa": "قهوه تا ساعت ۱۱ با ۲۰٪ تخفیف", "tg": "Қаҳва −20% то 11:00", "tr": "11:00'e kadar kahve −%20" },
+    "Новинка": { "en": "New", "uz": "Yangi", "fa": "جدید", "tg": "Навигарӣ", "tr": "Yeni" },
+    "Самса из тандыра": { "en": "Tandoor somsa", "uz": "Tandir somsa", "fa": "سمبوسه تنوری", "tg": "Самбӯсаи тандирӣ", "tr": "Tandır samsası" },
+    "Комбо −10%": { "en": "Combos −10%", "uz": "Kombo −10%", "fa": "کمبو با ۱۰٪ تخفیف", "tg": "Комбо −10%", "tr": "Menüler −%10" },
+    "Как у бабушки": { "en": "Just like grandma's", "uz": "Buvijonimnikidek", "fa": "مثل دستپخت مادربزرگ", "tg": "Мисли пухтаи бибӣ", "tr": "Anneanne usulü" },
+    "Доставка за 30 мин": { "en": "Delivery in 30 min", "uz": "30 daqiqada yetkazish", "fa": "ارسال در ۳۰ دقیقه", "tg": "Расонидан дар 30 дақ", "tr": "30 dakikada teslimat" },
+    "Свежие фрукты −10%": { "en": "Fresh fruit −10%", "uz": "Yangi mevalar −10%", "fa": "میوه تازه با ۱۰٪ تخفیف", "tg": "Меваҳои тоза −10%", "tr": "Taze meyve −%10" },
+    "Низкие цены": { "en": "Low prices", "uz": "Arzon narxlar", "fa": "قیمت‌های پایین", "tg": "Нархҳои паст", "tr": "Düşük fiyatlar" }
+  },
+  "promos": {
+    "ZARIFY10": { "en": "−10% on your order", "uz": "Buyurtmaga −10%", "fa": "۱۰٪ تخفیف روی سفارش", "tg": "−10% ба фармоиш", "tr": "Siparişe −%10" },
+    "DOSTAVKA": { "en": "Free delivery", "uz": "Bepul yetkazish", "fa": "ارسال رایگان", "tg": "Расонидани ройгон", "tr": "Ücretsiz teslimat" },
+    "JUMA15": { "en": "−15% on Fridays", "uz": "Jumada −15%", "fa": "۱۵٪ تخفیف جمعه‌ها", "tg": "−15% дар рӯзҳои ҷумъа", "tr": "Cumaları −%15" }
+  },
+  "menuCategories": {
+    "Горячие блюда": { "en": "Main dishes", "uz": "Issiq taomlar", "fa": "غذاهای اصلی", "tg": "Таомҳои асосӣ", "tr": "Ana yemekler" },
+    "Шашлык и гриль": { "en": "Shashlik & grill", "uz": "Shashlik va gril", "fa": "کباب و گریل", "tg": "Шашлик ва гриль", "tr": "Şiş ve ızgara" },
+    "Самса и манты": { "en": "Somsa & manti", "uz": "Somsa va manti", "fa": "سمبوسه و منتو", "tg": "Самбӯса ва мантуи", "tr": "Samsa ve mantı" },
+    "Супы": { "en": "Soups", "uz": "Sho‘rvalar", "fa": "سوپ‌ها", "tg": "Шӯрбоҳо", "tr": "Çorbalar" },
+    "Выпечка": { "en": "Bakery", "uz": "Pishiriqlar", "fa": "نان و شیرینی", "tg": "Нонпазӣ", "tr": "Fırın ürünleri" },
+    "Салаты": { "en": "Salads", "uz": "Salatlar", "fa": "سالادها", "tg": "Хӯришҳо", "tr": "Salatalar" },
+    "Десерты": { "en": "Desserts", "uz": "Shirinliklar", "fa": "دسرها", "tg": "Ширинӣ", "tr": "Tatlılar" },
+    "Напитки": { "en": "Drinks", "uz": "Ichimliklar", "fa": "نوشیدنی‌ها", "tg": "Нӯшокиҳо", "tr": "İçecekler" },
+    "Кофе": { "en": "Coffee", "uz": "Qahva", "fa": "قهوه", "tg": "Қаҳва", "tr": "Kahve" },
+    "Пицца": { "en": "Pizza", "uz": "Pitsa", "fa": "پیتزا", "tg": "Питса", "tr": "Pizza" },
+    "Бургеры и лаваш": { "en": "Burgers & lavash", "uz": "Burger va lavash", "fa": "برگر و لواش", "tg": "Бургерҳо ва лаваш", "tr": "Burger ve lavaş" },
+    "Ифтар": { "en": "Iftar", "uz": "Iftorlik", "fa": "افطار", "tg": "Ифторӣ", "tr": "İftar" },
+    "Хлеб и выпечка": { "en": "Bread & bakery", "uz": "Non va pishiriqlar", "fa": "نان و شیرینی", "tg": "Нон ва нонпазӣ", "tr": "Ekmek ve fırın ürünleri" },
+    "Фрукты и овощи": { "en": "Fruit & vegetables", "uz": "Meva va sabzavotlar", "fa": "میوه و سبزیجات", "tg": "Мева ва сабзавот", "tr": "Meyve ve sebze" },
+    "Молочное и яйца": { "en": "Dairy & eggs", "uz": "Sut mahsulotlari va tuxum", "fa": "لبنیات و تخم‌مرغ", "tg": "Маҳсулоти ширӣ ва тухм", "tr": "Süt ürünleri ve yumurta" },
+    "Бакалея": { "en": "Pantry", "uz": "Oziq-ovqat", "fa": "خواربار", "tg": "Хӯрокворӣ", "tr": "Temel gıda" },
+    "Чай и кофе": { "en": "Tea & coffee", "uz": "Choy va qahva", "fa": "چای و قهوه", "tg": "Чой ва қаҳва", "tr": "Çay ve kahve" },
+    "Сладости и снеки": { "en": "Sweets & snacks", "uz": "Shirinlik va gazaklar", "fa": "شیرینی و تنقلات", "tg": "Ширинӣ ва газакҳо", "tr": "Tatlılar ve atıştırmalıklar" }
+  },
+  "items": {
+    "plov": {
+      "name": { "en": "Samarkand plov", "uz": "Samarqand oshi", "fa": "پلو سمرقندی", "tg": "Палави самарқандӣ", "tr": "Semerkant pilavı" },
+      "description": { "en": "Devzira rice, lamb, yellow carrots, chickpeas, quail egg", "uz": "Devzira guruch, qo‘y go‘shti, sariq sabzi, no‘xat, bedana tuxumi", "fa": "برنج دوزیره، گوشت گوسفند، هویج زرد، نخود، تخم بلدرچین", "tg": "Биринҷи девзира, гӯшти гӯсфанд, сабзии зард, нахӯд, тухми бедона", "tr": "Devzira pirinci, kuzu eti, sarı havuç, nohut, bıldırcın yumurtası" }
+    },
+    "toyoshi": {
+      "name": { "en": "Wedding plov “To‘y oshi”", "uz": "To‘y oshi", "fa": "پلو عروسی «توی آشی»", "tg": "Оши тӯй «To‘y oshi»", "tr": "Düğün pilavı «Toy aşı»" },
+      "description": { "en": "Festive plov with kazy and raisins", "uz": "Qazi va mayiz bilan bayram oshi", "fa": "پلو جشن با قازی و کشمش", "tg": "Палави ҷашнӣ бо қазӣ ва мавиз", "tr": "Kazı ve kuru üzümlü bayram pilavı" }
+    },
+    "sh_lamb": {
+      "name": { "en": "Lamb shashlik", "uz": "Qo‘y go‘shtidan shashlik", "fa": "کباب گوسفندی", "tg": "Шашлики гӯсфандӣ", "tr": "Kuzu şiş" },
+      "description": { "en": "Lamb grilled over charcoal, onion, herbs", "uz": "Cho‘g‘da pishgan qo‘zi go‘shti, piyoz, ko‘katlar", "fa": "گوشت بره روی زغال، پیاز، سبزی", "tg": "Гӯшти гӯсфанд дар оташи ангишт, пиёз, кабудӣ", "tr": "Közde kuzu eti, soğan, yeşillik" }
+    },
+    "sh_beef": {
+      "name": { "en": "Beef shashlik", "uz": "Mol go‘shtidan shashlik", "fa": "کباب گوساله", "tg": "Шашлики гов", "tr": "Dana şiş" },
+      "description": { "en": "Cumin marinade, served with flatbread", "uz": "Zirali marinad, non bilan tortiladi", "fa": "مرینیت با زیره، همراه نان", "tg": "Дар марииноди зира, бо нон", "tr": "Kimyonlu marine, lavaş ile" }
+    },
+    "lyulya": {
+      "name": { "en": "Lula kebab", "uz": "Lula kabob", "fa": "کباب کوبیده", "tg": "Люля-кабоб", "tr": "Lüle kebap" },
+      "description": { "en": "Minced lamb, tail fat, spices", "uz": "Qiyma qo‘y go‘shti, dumba, ziravorlar", "fa": "گوشت چرخ‌کرده گوسفند، دنبه، ادویه", "tg": "Қиймаи гӯсфанд, равғани дунба, ҳанут", "tr": "Kuzu kıyma, kuyruk yağı, baharat" }
+    },
+    "tandir": {
+      "name": { "en": "Tandir go‘sht", "uz": "Tandir go‘sht", "fa": "گوشت تنوری", "tg": "Тандир гӯшт", "tr": "Tandır et" },
+      "description": { "en": "Lamb slow-cooked for 6 hours in a tandoor", "uz": "Tandirda 6 soat dimlangan qo‘y go‘shti", "fa": "گوشت گوسفند، ۶ ساعت پخته در تنور", "tg": "Гӯшти гӯсфанд 6 соат дар тандир", "tr": "Tandırda 6 saat pişmiş kuzu" }
+    },
+    "somsa": {
+      "name": { "en": "Tandoor somsa", "uz": "Tandir somsa", "fa": "سمبوسه تنوری", "tg": "Самбӯсаи тандирӣ", "tr": "Tandır samsası" },
+      "description": { "en": "Puff pastry, chopped lamb, onion", "uz": "Qatlama xamir, qiyma qo‘y go‘shti, piyoz", "fa": "خمیر لایه‌ای، گوشت گوسفند خردشده، پیاز", "tg": "Хамири қабатдор, гӯшти гӯсфанди майдакардашуда, пиёз", "tr": "Milföy hamuru, doğranmış kuzu eti, soğan" }
+    },
+    "somsa_k": {
+      "name": { "en": "Pumpkin somsa", "uz": "Qovoqli somsa", "fa": "سمبوسه کدو", "tg": "Самбӯсаи каду", "tr": "Balkabaklı samsa" },
+      "description": { "en": "Seasonal, with pumpkin and spices", "uz": "Mavsumiy, qovoq va ziravorlar bilan", "fa": "فصلی، با کدو حلوایی و ادویه", "tg": "Мавсимӣ, бо каду ва ҳанут", "tr": "Mevsimlik, balkabağı ve baharatlı" }
+    },
+    "manti": {
+      "name": { "en": "Manti", "uz": "Manti", "fa": "منتو", "tg": "Мантуи", "tr": "Mantı" },
+      "description": { "en": "Lamb and onion, served with sour cream", "uz": "Qo‘y go‘shti va piyoz, qaymoq bilan", "fa": "گوشت گوسفند و پیاز، همراه خامه ترش", "tg": "Гӯшти гӯсфанд ва пиёз, бо қаймоқ", "tr": "Kuzu eti ve soğan, ekşi krema ile" }
+    },
+    "lagman": {
+      "name": { "en": "Lagman", "uz": "Lag‘mon", "fa": "لغمان", "tg": "Лағмон", "tr": "Lağman" },
+      "description": { "en": "Hand-pulled noodles, beef, vegetables", "uz": "Cho‘zma lag‘mon, mol go‘shti, sabzavotlar", "fa": "رشته دست‌کش، گوشت گوساله، سبزیجات", "tg": "Угроҷи дасткашида, гӯшти гов, сабзавот", "tr": "El çekmesi erişte, dana eti, sebze" }
+    },
+    "shurpa": {
+      "name": { "en": "Lamb shurpa", "uz": "Qo‘y go‘shtidan sho‘rva", "fa": "شوربای گوسفندی", "tg": "Шӯрбои гӯсфандӣ", "tr": "Kuzu şurpa" },
+      "description": { "en": "Rich broth, vegetables, chickpeas", "uz": "Quyuq sho‘rva, sabzavotlar, no‘xat", "fa": "آبگوشت غلیظ، سبزیجات، نخود", "tg": "Шӯрбои ғализ, сабзавот, нахӯд", "tr": "Yoğun et suyu, sebze, nohut" }
+    },
+    "mastava": {
+      "name": { "en": "Mastava", "uz": "Mastava", "fa": "ماستاوا", "tg": "Моставо", "tr": "Mastava" },
+      "description": { "en": "Rice soup with beef and katyk", "uz": "Mol go‘shti va qatiq bilan guruchli sho‘rva", "fa": "سوپ برنج با گوشت گوساله و ماست", "tg": "Шӯрбои биринҷӣ бо гӯшти гов ва ҷурғот", "tr": "Dana etli ve katıklı pirinç çorbası" }
+    },
+    "non": {
+      "name": { "en": "Samarkand flatbread", "uz": "Samarqand noni", "fa": "نان سمرقندی", "tg": "Нони самарқандӣ", "tr": "Semerkant ekmeği" },
+      "description": { "en": "The famous Samarkand non from the tandoor", "uz": "Tandirdan uzilgan mashhur Samarqand noni", "fa": "نان معروف سمرقندی از تنور", "tg": "Нони машҳури самарқандӣ аз тандир", "tr": "Tandırdan ünlü Semerkant nanı" }
+    },
+    "achik": {
+      "name": { "en": "Achchiq-chuchuk", "uz": "Achchiq-chuchuk", "fa": "سالاد آچیق‌چوچوک", "tg": "Аччиқ-чучук", "tr": "Açık-çuçuk" },
+      "description": { "en": "Tomatoes, onion, hot pepper, basil", "uz": "Pomidor, piyoz, achchiq qalampir, rayhon", "fa": "گوجه، پیاز، فلفل تند، ریحان", "tg": "Помидор, пиёз, қаламфури талх, райҳон", "tr": "Domates, soğan, acı biber, fesleğen" }
+    },
+    "eggplant": {
+      "name": { "en": "Crispy aubergine", "uz": "Qarsildoq baqlajon", "fa": "بادمجان سوخاری", "tg": "Бодинҷони тирдор", "tr": "Çıtır patlıcan" },
+      "description": { "en": "Battered aubergine, sweet chilli sauce", "uz": "Xamirdagi baqlajon, shirin chili sousi", "fa": "بادمجان در خمیر، سس چیلی شیرین", "tg": "Бодинҷон дар хамираи моеъ, чошнии ширин-тунд", "tr": "Hamura bulanmış patlıcan, tatlı acı sos" }
+    },
+    "caesar": {
+      "name": { "en": "Chicken Caesar salad", "uz": "Tovuqli Sezar salati", "fa": "سالاد سزار با مرغ", "tg": "Хӯриши «Сезар» бо мурғ", "tr": "Tavuklu Sezar salata" },
+      "description": { "en": "Romaine, grilled chicken, parmesan, dressing", "uz": "Romano salati, gril tovuq, parmezan, sous", "fa": "کاهو رومی، مرغ گریل، پارمزان، سس", "tg": "Ромэн, мурғи гриль, пармезан, чошнӣ", "tr": "Marul, ızgara tavuk, parmesan, sos" }
+    },
+    "greek": {
+      "name": { "en": "Greek salad", "uz": "Grek salati", "fa": "سالاد یونانی", "tg": "Хӯриши юнонӣ", "tr": "Yunan salatası" },
+      "description": { "en": "Vegetables, brynza, olives", "uz": "Sabzavotlar, brinza, zaytun", "fa": "سبزیجات، پنیر فتا، زیتون", "tg": "Сабзавот, панири гӯсфандӣ, зайтун", "tr": "Sebze, beyaz peynir, zeytin" }
+    },
+    "chakchak": {
+      "name": { "en": "Chak-chak", "uz": "Chak-chak", "fa": "چک‌چک", "tg": "Чак-чак", "tr": "Çak-çak" },
+      "description": { "en": "Honey sweet with nuts", "uz": "Yong‘oqli asal shirinligi", "fa": "شیرینی عسلی با مغزها", "tg": "Ширинии асалӣ бо чормағз", "tr": "Cevizli ballı tatlı" }
+    },
+    "napoleon": {
+      "name": { "en": "Napoleon cake", "uz": "“Napoleon” torti", "fa": "کیک ناپلئون", "tg": "Торти «Наполеон»", "tr": "Napolyon pasta" },
+      "description": { "en": "Homemade, with delicate custard", "uz": "Uy usulida, mayin krem bilan", "fa": "خانگی، با کرم لطیف", "tg": "Хонагӣ, бо креми нарм", "tr": "Ev yapımı, yumuşak kremalı" }
+    },
+    "navat": {
+      "name": { "en": "Navat and dried fruit", "uz": "Novvot va quruq mevalar", "fa": "نبات و خشکبار", "tg": "Наввот ва ғӯлинговҳо", "tr": "Nabat ve kuru meyve" },
+      "description": { "en": "Tea assortment: navat, dried apricots, raisins, nuts", "uz": "Choy uchun: novvot, o‘rik qoqi, mayiz, yong‘oq", "fa": "همراه چای: نبات، برگه زردآلو، کشمش، مغزها", "tg": "Ба чой: наввот, қайсӣ, мавиз, чормағз", "tr": "Çay yanına: nabat, kuru kayısı, kuru üzüm, kuruyemiş" }
+    },
+    "gtea": {
+      "name": { "en": "Green tea, teapot", "uz": "Ko‘k choy, choynak", "fa": "چای سبز، قوری", "tg": "Чойи кабуд, чойник", "tr": "Yeşil çay, demlik" },
+      "description": { "en": "Classic kok choy", "uz": "An’anaviy ko‘k choy", "fa": "چای سبز کلاسیک", "tg": "Кӯкчойи классикӣ", "tr": "Klasik kök çay" }
+    },
+    "btea": {
+      "name": { "en": "Black tea with lemon", "uz": "Limonli qora choy", "fa": "چای سیاه با لیمو", "tg": "Чойи сиёҳ бо лимӯ", "tr": "Limonlu siyah çay" },
+      "description": { "en": "A teapot with lemon and honey", "uz": "Limon va asal bilan choynak", "fa": "قوری چای با لیمو و عسل", "tg": "Чойник бо лимӯ ва асал", "tr": "Limon ve ballı demlik" }
+    },
+    "compote": {
+      "name": { "en": "Homemade compote", "uz": "Uy kompoti", "fa": "کمپوت خانگی", "tg": "Компоти хонагӣ", "tr": "Ev yapımı komposto" },
+      "description": { "en": "Dried fruit, no sugar", "uz": "Quruq mevalardan, shakarsiz", "fa": "از میوه خشک، بدون شکر", "tg": "Аз ғӯлинговҳо, бе шакар", "tr": "Kuru meyveden, şekersiz" }
+    },
+    "ayran": {
+      "name": { "en": "Ayran", "uz": "Ayron", "fa": "دوغ", "tg": "Айрон", "tr": "Ayran" },
+      "description": { "en": "Chilled, with herbs", "uz": "Sovuq, ko‘katlar bilan", "fa": "خنک، با سبزی", "tg": "Хунук, бо кабудӣ", "tr": "Soğuk, yeşillikli" }
+    },
+    "lemonade": {
+      "name": { "en": "Tarragon lemonade", "uz": "“Tarxun” limonadi", "fa": "لیموناد ترخون", "tg": "Лимонади тархунӣ", "tr": "Tarhunlu limonata" },
+      "description": { "en": "Homemade, sparkling", "uz": "Uy usulida, gazli", "fa": "خانگی، گازدار", "tg": "Хонагӣ, газдор", "tr": "Ev yapımı, gazlı" }
+    },
+    "latte": {
+      "name": { "en": "Latte", "uz": "Latte", "fa": "لاته", "tg": "Латте", "tr": "Latte" },
+      "description": { "en": "Double espresso and milk", "uz": "Ikki karra espresso va sut", "fa": "اسپرسو دوبل و شیر", "tg": "Эспрессои дукарата ва шир", "tr": "Duble espresso ve süt" }
+    },
+    "cappu": {
+      "name": { "en": "Cappuccino", "uz": "Kapuchino", "fa": "کاپوچینو", "tg": "Капучино", "tr": "Kapuçino" },
+      "description": { "en": "Classic", "uz": "Klassik", "fa": "کلاسیک", "tg": "Классикӣ", "tr": "Klasik" }
+    },
+    "pizza_m": {
+      "name": { "en": "Margherita pizza", "uz": "“Margarita” pitsa", "fa": "پیتزا مارگاریتا", "tg": "Питса «Маргарита»", "tr": "Margherita pizza" },
+      "description": { "en": "Tomato sauce, mozzarella, basil", "uz": "Pomidor sousi, motsarella, rayhon", "fa": "سس گوجه، موتزارلا، ریحان", "tg": "Чошнии помидор, моцарелла, райҳон", "tr": "Domates sosu, mozzarella, fesleğen" }
+    },
+    "pizza_b": {
+      "name": { "en": "Beef pizza", "uz": "Mol go‘shtli pitsa", "fa": "پیتزا گوشت", "tg": "Питса бо гӯшти гов", "tr": "Dana etli pizza" },
+      "description": { "en": "Halal beef pepperoni", "uz": "Mol go‘shtidan halol pepperoni", "fa": "پپرونی حلال گوساله", "tg": "Пепперонии ҳалол аз гӯшти гов", "tr": "Helal dana pepperoni" }
+    },
+    "burger": {
+      "name": { "en": "Classic burger", "uz": "Klassik burger", "fa": "برگر کلاسیک", "tg": "Бургери классикӣ", "tr": "Klasik burger" },
+      "description": { "en": "Beef patty, cheese, sauce", "uz": "Mol go‘shti kotleti, pishloq, sous", "fa": "همبرگر گوساله، پنیر، سس", "tg": "Котлети гов, панир, чошнӣ", "tr": "Dana köfte, peynir, sos" }
+    },
+    "dburger": {
+      "name": { "en": "Double cheeseburger", "uz": "Ikki qavatli chizburger", "fa": "چیزبرگر دوبل", "tg": "Чизбургери дукарата", "tr": "Duble cheeseburger" },
+      "description": { "en": "Two patties, double cheddar", "uz": "Ikkita kotlet, ikki karra chedder", "fa": "دو همبرگر، چدار دوبل", "tg": "Ду котлет, чеддари дукарата", "tr": "İki köfte, duble çedar" }
+    },
+    "lavash": {
+      "name": { "en": "Beef lavash", "uz": "Mol go‘shtli lavash", "fa": "لواش با گوشت", "tg": "Лаваш бо гӯшти гов", "tr": "Dana etli lavaş" },
+      "description": { "en": "Beef, vegetables, house sauce", "uz": "Mol go‘shti, sabzavotlar, maxsus sous", "fa": "گوشت گوساله، سبزیجات، سس مخصوص", "tg": "Гӯшти гов, сабзавот, чошнии хос", "tr": "Dana eti, sebze, özel sos" }
+    },
+    "fries": {
+      "name": { "en": "French fries", "uz": "Kartoshka fri", "fa": "سیب‌زمینی سرخ‌کرده", "tg": "Картошкаи фрӣ", "tr": "Patates kızartması" },
+      "description": { "en": "Crispy, with sauce", "uz": "Qarsildoq, sous bilan", "fa": "ترد، همراه سس", "tg": "Тирдор, бо чошнӣ", "tr": "Çıtır, soslu" }
+    },
+    "pasta": {
+      "name": { "en": "Chicken pasta", "uz": "Tovuqli pasta", "fa": "پاستا با مرغ", "tg": "Паста бо мурғ", "tr": "Tavuklu makarna" },
+      "description": { "en": "Cream sauce, mushrooms, parmesan", "uz": "Qaymoqli sous, qo‘ziqorin, parmezan", "fa": "سس خامه، قارچ، پارمزان", "tg": "Чошнии қаймоқӣ, занбӯруғ, пармезан", "tr": "Krema sos, mantar, parmesan" }
+    },
+    "khach": {
+      "name": { "en": "Adjarian khachapuri", "uz": "Ajar xachapurisi", "fa": "خاچاپوری آجاری", "tg": "Хачапурии аҷарӣ", "tr": "Acara haçapuri" },
+      "description": { "en": "Suluguni cheese, egg, butter", "uz": "Suluguni pishlog‘i, tuxum, sariyog‘", "fa": "پنیر سولوگونی، تخم‌مرغ، کره", "tg": "Панири сулугунӣ, тухм, равған", "tr": "Sulguni peyniri, yumurta, tereyağı" }
+    },
+    "khinkali": {
+      "name": { "en": "Khinkali", "uz": "Xinkali", "fa": "خینکالی", "tg": "Хинкалӣ", "tr": "Hinkali" },
+      "description": { "en": "Beef and lamb, 5 pcs", "uz": "Mol va qo‘y go‘shti, 5 dona", "fa": "گوشت گوساله و گوسفند، ۵ عدد", "tg": "Гӯшти гов ва гӯсфанд, 5 дона", "tr": "Dana ve kuzu eti, 5 adet" }
+    },
+    "steak": {
+      "name": { "en": "Ribeye steak", "uz": "Ribay steyk", "fa": "استیک ریب‌آی", "tg": "Стейки рибай", "tr": "Antrikot biftek" },
+      "description": { "en": "Marbled beef, demi-glace sauce", "uz": "Marmar mol go‘shti, demiglas sousi", "fa": "گوشت گوساله مرمری، سس دمی‌گلاس", "tg": "Гӯшти мармарии гов, чошнии демиглас", "tr": "Mermer dana eti, demi-glace sos" }
+    },
+    "chicken": {
+      "name": { "en": "Grilled chicken", "uz": "Gril tovuq", "fa": "مرغ گریل", "tg": "Мурғи гриль", "tr": "Izgara tavuk" },
+      "description": { "en": "Half a chicken, paprika marinade", "uz": "Yarim tovuq, paprikali marinad", "fa": "نصف مرغ، مرینیت پاپریکا", "tg": "Нимаи мурғ, дар марииноди паприка", "tr": "Yarım tavuk, kırmızı biber marinesi" }
+    },
+    "croissant": {
+      "name": { "en": "Croissant", "uz": "Kruassan", "fa": "کروسان", "tg": "Круассан", "tr": "Kruvasan" },
+      "description": { "en": "Buttery, freshly baked", "uz": "Sariyog‘li, yangi pishgan", "fa": "کره‌ای، تازه پخت", "tg": "Бо равған, тоза пухта", "tr": "Tereyağlı, taze pişmiş" }
+    },
+    "pancakes": {
+      "name": { "en": "Pancakes with honey", "uz": "Asalli quymoq", "fa": "پنکیک با عسل", "tg": "Блинчикҳо бо асал", "tr": "Ballı krep" },
+      "description": { "en": "Thin pancakes, local honey, kaymak", "uz": "Yupqa quymoq, mahalliy asal, qaymoq", "fa": "پنکیک نازک، عسل محلی، سرشیر", "tg": "Блинчикҳои тунук, асали маҳаллӣ, қаймоқ", "tr": "İnce krep, yerel bal, kaymak" }
+    },
+    "iftar": {
+      "name": { "en": "Iftar set for two", "uz": "Ikki kishilik iftorlik seti", "fa": "بسته افطار دونفره", "tg": "Маҷмӯаи ифторӣ барои ду нафар", "tr": "İki kişilik iftar menüsü" },
+      "description": { "en": "Dates, shurpa, shashlik, flatbread, tea", "uz": "Xurmo, sho‘rva, shashlik, non, choy", "fa": "خرما، شوربا، کباب، نان، چای", "tg": "Хурмо, шӯрбо, шашлик, нон, чой", "tr": "Hurma, şurpa, şiş kebap, ekmek, çay" }
+    },
+    "dates": {
+      "name": { "en": "Ajwa dates", "uz": "Ajva xurmosi", "fa": "خرمای عجوه", "tg": "Хурмои аҷва", "tr": "Acve hurması" },
+      "description": { "en": "For breaking the fast", "uz": "Og‘iz ochish uchun", "fa": "برای افطار", "tg": "Барои ифтор", "tr": "İftar için" }
+    },
+    "p_non": {
+      "name": { "en": "Samarkand flatbread", "uz": "Samarqand noni", "fa": "نان سمرقندی", "tg": "Нони самарқандӣ", "tr": "Semerkant ekmeği" }
+    },
+    "p_ban": {
+      "name": { "en": "Bananas", "uz": "Banan", "fa": "موز", "tg": "Банан", "tr": "Muz" }
+    },
+    "p_app": {
+      "name": { "en": "Samarkand apples", "uz": "Samarqand olmasi", "fa": "سیب سمرقند", "tg": "Себи самарқандӣ", "tr": "Semerkant elması" }
+    },
+    "p_tom": {
+      "name": { "en": "Tomatoes", "uz": "Pomidor", "fa": "گوجه‌فرنگی", "tg": "Помидор", "tr": "Domates" }
+    },
+    "p_cuc": {
+      "name": { "en": "Cucumbers", "uz": "Bodring", "fa": "خیار", "tg": "Бодиринг", "tr": "Salatalık" }
+    },
+    "p_egg": {
+      "name": { "en": "Chicken eggs, grade C1", "uz": "Tovuq tuxumi, C1", "fa": "تخم‌مرغ درجه C1", "tg": "Тухми мурғ, навъи С1", "tr": "Tavuk yumurtası, C1 sınıfı" }
+    },
+    "p_milk": {
+      "name": { "en": "Nestlé milk 3.2%", "uz": "Nestlé suti 3,2%", "fa": "شیر نستله ۳٫۲٪", "tg": "Шири Nestlé 3,2%", "tr": "Nestlé süt %3,2" }
+    },
+    "p_butter": {
+      "name": { "en": "President butter 82%", "uz": "President sariyog‘i 82%", "fa": "کره پرزیدنت ۸۲٪", "tg": "Равғани маскаи President 82%", "tr": "President tereyağı %82" }
+    },
+    "p_rice": {
+      "name": { "en": "Devzira rice for plov", "uz": "Osh uchun devzira guruch", "fa": "برنج دوزیره برای پلو", "tg": "Биринҷи девзира барои палав", "tr": "Pilavlık devzira pirinci" }
+    },
+    "p_oil": {
+      "name": { "en": "Refined sunflower oil", "uz": "Tozalangan kungaboqar yog‘i", "fa": "روغن آفتابگردان تصفیه‌شده", "tg": "Равғани офтобпарасти тозашуда", "tr": "Rafine ayçiçek yağı" }
+    },
+    "p_spag": {
+      "name": { "en": "Barilla spaghetti No. 5", "uz": "Barilla spagetti №5", "fa": "اسپاگتی باریلا شماره ۵", "tg": "Спагетти Barilla № 5", "tr": "Barilla spagetti No. 5" }
+    },
+    "p_coke": {
+      "name": { "en": "Coca-Cola", "uz": "Coca-Cola", "fa": "کوکاکولا", "tg": "Coca-Cola", "tr": "Coca-Cola" }
+    },
+    "p_water": {
+      "name": { "en": "Hydrolife still water", "uz": "Hydrolife gazsiz suv", "fa": "آب بدون گاز هیدرولایف", "tg": "Оби Hydrolife бе газ", "tr": "Hydrolife sade su" }
+    },
+    "p_juice": {
+      "name": { "en": "Rich orange juice", "uz": "Rich apelsin sharbati", "fa": "آب پرتقال ریچ", "tg": "Афшураи афлесуни Rich", "tr": "Rich portakal suyu" }
+    },
+    "p_tea": {
+      "name": { "en": "Ahmad Tea green tea", "uz": "Ahmad Tea ko‘k choyi", "fa": "چای سبز احمد", "tg": "Чойи кабуди Ahmad Tea", "tr": "Ahmad Tea yeşil çay" }
+    },
+    "p_coffee": {
+      "name": { "en": "Nescafé Gold coffee", "uz": "Nescafé Gold qahvasi", "fa": "قهوه نسکافه گلد", "tg": "Қаҳваи Nescafé Gold", "tr": "Nescafé Gold kahve" }
+    },
+    "p_nutella": {
+      "name": { "en": "Nutella", "uz": "Nutella", "fa": "نوتلا", "tg": "Nutella", "tr": "Nutella" }
+    },
+    "p_alpen": {
+      "name": { "en": "Alpen Gold milk chocolate", "uz": "Alpen Gold sutli shokoladi", "fa": "شکلات شیری آلپن گلد", "tg": "Шоколади ширии Alpen Gold", "tr": "Alpen Gold sütlü çikolata" }
+    },
+    "p_snick": {
+      "name": { "en": "Snickers", "uz": "Snickers", "fa": "اسنیکرز", "tg": "Snickers", "tr": "Snickers" }
+    },
+    "p_lays": {
+      "name": { "en": "Lay's sour cream & herb crisps", "uz": "Lay's chipslari, qaymoq va ko‘kat", "fa": "چیپس لیز خامه و سبزی", "tg": "Чипсҳои Lay's бо қаймоқ ва кабудӣ", "tr": "Lay's yoğurt ve yeşillik aromalı cips" }
+    }
+  },
+  "units": {
+    "г": { "en": "g", "uz": "g", "fa": "گرم", "tg": "г", "tr": "g" },
+    "кг": { "en": "kg", "uz": "kg", "fa": "کیلو", "tg": "кг", "tr": "kg" },
+    "мл": { "en": "ml", "uz": "ml", "fa": "میلی‌لیتر", "tg": "мл", "tr": "ml" },
+    "л": { "en": "l", "uz": "l", "fa": "لیتر", "tg": "л", "tr": "l" },
+    "шт": { "en": "pcs", "uz": "dona", "fa": "عدد", "tg": "дона", "tr": "adet" },
+    "см": { "en": "cm", "uz": "sm", "fa": "سانتی‌متر", "tg": "см", "tr": "cm" },
+    "пак.": { "en": "bags", "uz": "paket", "fa": "کیسه", "tg": "халтача", "tr": "poşet" },
+    "персоны": { "en": "people", "uz": "kishilik", "fa": "نفره", "tg": "нафар", "tr": "kişilik" }
+  },
+  "options": {
+    "Добавки": { "en": "Extras", "uz": "Qo‘shimchalar", "fa": "افزودنی‌ها", "tg": "Иловаҳо", "tr": "Ekstralar" },
+    "Перепелиные яйца": { "en": "Quail eggs", "uz": "Bedana tuxumi", "fa": "تخم بلدرچین", "tg": "Тухми бедона", "tr": "Bıldırcın yumurtası" },
+    "Двойное мясо": { "en": "Double meat", "uz": "Ikki hissa go‘sht", "fa": "گوشت دوبل", "tg": "Гӯшти дучанд", "tr": "Çift et" },
+    "Салат ачичук": { "en": "Achichuk salad", "uz": "Achchiq-chuchuk salati", "fa": "سالاد آچیچوک", "tg": "Салати аччиқ-чучук", "tr": "Açıçuk salatası" },
+    "Соус": { "en": "Sauce", "uz": "Sous", "fa": "سس", "tg": "Чошнӣ", "tr": "Sos" },
+    "Томатный": { "en": "Tomato", "uz": "Pomidorli", "fa": "گوجه‌فرنگی", "tg": "Помидорӣ", "tr": "Domatesli" },
+    "Чесночный": { "en": "Garlic", "uz": "Sarimsoqli", "fa": "سیر", "tg": "Сирӣ", "tr": "Sarımsaklı" }
+  }
+}
