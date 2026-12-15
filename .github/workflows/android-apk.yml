@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       api_url:
-        description: API the app talks to (empty: the production sslip.io API)
+        description: "API the app talks to; empty means the production sslip.io API"
         required: false
   push:
     paths:
