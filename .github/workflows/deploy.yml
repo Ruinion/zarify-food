@@ -28,6 +28,10 @@ jobs:
       DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
       # Until a real number is set, a placeholder no phone can have becomes the first admin.
       ADMIN_PHONE: ${{ vars.ADMIN_PHONE || '+998000000000' }}
+      # Test accounts (deploy/server/test-users.sql) that sign in with ADMIN_CODE until Prelude is set up.
+      # On by default; set the variable TEST_USERS to off to stop them signing in.
+      TEST_USERS: ${{ vars.TEST_USERS || 'on' }}
+      TEST_PHONES: "+998000000001,+998000000002,+998000000003"
       API_DOMAIN: ${{ vars.API_DOMAIN }}
       WEB_DOMAIN: ${{ vars.WEB_DOMAIN }}
       CHECKPOINT_DISABLE: "1"
@@ -48,6 +52,10 @@ jobs:
           fi
           if [[ ! "$ADMIN_PHONE" =~ ^(\+[1-9][0-9]{7,14})?$ ]]; then
             echo "::error::ADMIN_PHONE must be a full number with +, e.g. +998901234567"
+            exit 1
+          fi
+          if [[ ! "$TEST_USERS" =~ ^(on|off)$ ]]; then
+            echo "::error::TEST_USERS must be on or off"
             exit 1
           fi
           host='^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$'
@@ -135,7 +143,9 @@ jobs:
           if [ -n "$APP_ENV" ]; then printf '%s\n' "$APP_ENV" >> "$app"; fi
           if [ -z "$PRELUDE_API_KEY" ]; then
             # No codes go out without Prelude: the admin gets ADMIN_CODE, or a code written to the API log.
-            printf 'OTP_LOG_PHONES=%s\n' "$ADMIN_PHONE" >> "$app"
+            phones=$ADMIN_PHONE
+            if [ "$TEST_USERS" = on ]; then phones="$phones,$TEST_PHONES"; fi
+            printf 'OTP_LOG_PHONES=%s\n' "$phones" >> "$app"
             echo "ADMIN_CODE found as: $ADMIN_CODE_FROM"
             if [ "$ADMIN_CODE_FROM" = variable ]; then
               echo "::add-mask::$ADMIN_CODE"
@@ -147,9 +157,9 @@ jobs:
                 exit 1
               fi
               printf 'OTP_FIXED_CODE=%s\n' "$ADMIN_CODE" >> "$app"
-              echo "::warning::PRELUDE_API_KEY is not set: only $ADMIN_PHONE can sign in, with the code in ADMIN_CODE"
+              echo "::warning::PRELUDE_API_KEY is not set: only $phones can sign in, with the code in ADMIN_CODE"
             else
-              echo "::warning::PRELUDE_API_KEY is not set: only $ADMIN_PHONE can sign in, with the code from the server's API log"
+              echo "::warning::PRELUDE_API_KEY is not set: only $phones can sign in, with the code from the server's API log"
             fi
           fi
           backup=$RUNNER_TEMP/backup.env
@@ -174,7 +184,7 @@ jobs:
           WEB_HOST: ${{ steps.hosts.outputs.web }}
         run: |
           # shellcheck disable=SC2029  # expanded here on purpose; the values were checked above
-          ssh prod "sudo env RELEASE=$GITHUB_SHA API_HOST=$API_HOST WEB_HOST=$WEB_HOST ADMIN_PHONE=$ADMIN_PHONE \
+          ssh prod "sudo env RELEASE=$GITHUB_SHA API_HOST=$API_HOST WEB_HOST=$WEB_HOST ADMIN_PHONE=$ADMIN_PHONE TEST_USERS=$TEST_USERS \
             /srv/zarify/releases/$GITHUB_SHA/deploy/server/deploy.sh"
 
       - name: Check from outside

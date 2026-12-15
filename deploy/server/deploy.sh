@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs on the production server as root, called by .github/workflows/deploy.yml after it has unpacked a
 # release into /srv/zarify/releases/<sha> and written /srv/zarify/env/app.env (and backup.env).
-# Needs RELEASE, API_HOST and WEB_HOST; ADMIN_PHONE (optional) is made an admin.
+# Needs RELEASE, API_HOST and WEB_HOST; ADMIN_PHONE (optional) is made an admin; TEST_USERS=on adds test-users.sql.
 set -euo pipefail
 : "${RELEASE:?}" "${API_HOST:?}" "${WEB_HOST:?}"
 export RELEASE API_HOST WEB_HOST
@@ -54,6 +54,11 @@ dc run --rm api node_modules/.bin/prisma migrate deploy
 
 log "adding missing starting cities"
 docker exec -i zarify-postgres psql -q -U zarify -d zarify -v ON_ERROR_STOP=1 < "$REL_DIR/deploy/server/cities.sql"
+
+if [ "${TEST_USERS:-off}" = on ]; then
+  log "adding test accounts (TEST_USERS=on)"
+  docker exec -i zarify-postgres psql -q -U zarify -d zarify -v ON_ERROR_STOP=1 < "$REL_DIR/deploy/server/test-users.sql"
+fi
 
 if [ -n "${ADMIN_PHONE:-}" ]; then
   if [[ ! "$ADMIN_PHONE" =~ ^\+[1-9][0-9]{7,14}$ ]]; then
