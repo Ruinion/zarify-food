@@ -52,6 +52,9 @@ dc up -d --wait postgres redis
 log "applying migrations"
 dc run --rm api node_modules/.bin/prisma migrate deploy
 
+log "adding missing starting cities"
+docker exec -i zarify-postgres psql -q -U zarify -d zarify -v ON_ERROR_STOP=1 < "$REL_DIR/deploy/server/cities.sql"
+
 if [ -n "${ADMIN_PHONE:-}" ]; then
   if [[ ! "$ADMIN_PHONE" =~ ^\+[1-9][0-9]{7,14}$ ]]; then
     echo "ADMIN_PHONE must be a full number with +, e.g. +998901234567" >&2
