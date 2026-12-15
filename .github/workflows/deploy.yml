@@ -120,6 +120,8 @@ jobs:
           GEOCODER_USER_AGENT: ${{ vars.GEOCODER_USER_AGENT || 'ZarifyFood/1.0' }}
           # Any other API setting, one KEY=value per line (see apps/api/.env.example).
           APP_ENV: ${{ secrets.APP_ENV }}
+          # Before Prelude: ADMIN_PHONE's fixed 4-digit sign-in code (else it is read from the API log).
+          ADMIN_CODE: ${{ secrets.ADMIN_CODE }}
         run: |
           umask 077
           app=$RUNNER_TEMP/app.env
@@ -130,9 +132,18 @@ jobs:
           done
           if [ -n "$APP_ENV" ]; then printf '%s\n' "$APP_ENV" >> "$app"; fi
           if [ -z "$PRELUDE_API_KEY" ]; then
-            # No codes go out without Prelude: the admin's codes are written to the API log instead.
+            # No codes go out without Prelude: the admin gets ADMIN_CODE, or a code written to the API log.
             printf 'OTP_LOG_PHONES=%s\n' "$ADMIN_PHONE" >> "$app"
-            echo "::warning::PRELUDE_API_KEY is not set: only $ADMIN_PHONE can sign in, with the code from the server's API log"
+            if [ -n "$ADMIN_CODE" ]; then
+              if [[ ! "$ADMIN_CODE" =~ ^[0-9]{4}$ ]]; then
+                echo "::error::ADMIN_CODE must be 4 digits"
+                exit 1
+              fi
+              printf 'OTP_FIXED_CODE=%s\n' "$ADMIN_CODE" >> "$app"
+              echo "::warning::PRELUDE_API_KEY is not set: only $ADMIN_PHONE can sign in, with the code in ADMIN_CODE"
+            else
+              echo "::warning::PRELUDE_API_KEY is not set: only $ADMIN_PHONE can sign in, with the code from the server's API log"
+            fi
           fi
           backup=$RUNNER_TEMP/backup.env
           cat > "$backup" <<EOF
@@ -165,6 +176,7 @@ jobs:
           WEB_HOST: ${{ steps.hosts.outputs.web }}
           IP: ${{ steps.hosts.outputs.ip }}
           PRELUDE_API_KEY: ${{ secrets.PRELUDE_API_KEY }}
+          ADMIN_CODE: ${{ secrets.ADMIN_CODE }}
         run: |
           # The first deploy waits for its TLS certificates.
           for _ in $(seq 1 30); do
@@ -178,7 +190,9 @@ jobs:
             echo "- Web panel and admin: https://$WEB_HOST (admin: https://$WEB_HOST/admin)"
             echo "- API: https://$API_HOST/v1"
             echo "- Server: \`ssh deploy@$IP\`"
-            if [ -z "$PRELUDE_API_KEY" ]; then
+            if [ -z "$PRELUDE_API_KEY" ] && [ -n "$ADMIN_CODE" ]; then
+              echo "- No Prelude key yet: sign in as \`$ADMIN_PHONE\` with the code in the ADMIN_CODE secret"
+            elif [ -z "$PRELUDE_API_KEY" ]; then
               echo "- No Prelude key yet: sign in as \`$ADMIN_PHONE\` and read the code with"
               echo "  \`ssh -i zarify-deploy deploy@$IP 'sudo docker logs zarify-api-1 2>&1 | grep \"Zarify Food:\" | tail -n 1'\`"
             fi

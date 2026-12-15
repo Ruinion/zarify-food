@@ -3,7 +3,7 @@ import { JwtService } from "@nestjs/jwt";
 import { createHash, createHmac, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { bad, notFound } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
-import { CODE_LENGTH, OtpProviderError, otpRoute, PreludeClient, readHistory, verificationIdIn, type OtpDelivery, type OtpSignals } from "./otp";
+import { CODE_LENGTH, fixedOtpCode, OtpProviderError, otpRoute, PreludeClient, readHistory, verificationIdIn, type OtpDelivery, type OtpSignals } from "./otp";
 
 const CODE_TTL_MS = 5 * 60_000;
 const RESEND_AFTER_MS = 60_000;
@@ -78,10 +78,12 @@ export class AuthService {
       return { resendAfterSec: RESEND_AFTER_MS / 1000, ...(r.channel ? { channel: r.channel } : {}), requestId: row.id };
     }
 
-    // "log": the API makes the code (the fixed development code when OTP_DEV_CODE is set).
-    const code = dev ?? String(randomInt(0, 10 ** CODE_LENGTH)).padStart(CODE_LENGTH, "0");
+    // "log": the API makes the code (the fixed development code when OTP_DEV_CODE is set, the operator's
+    // OTP_FIXED_CODE in production before Prelude).
+    const fixed = dev ? undefined : fixedOtpCode(phone);
+    const code = dev ?? fixed ?? String(randomInt(0, 10 ** CODE_LENGTH)).padStart(CODE_LENGTH, "0");
     await this.prisma.otpCode.create({ data: { phone, provider: "local", codeHash: this.hash(phone, code), expiresAt } });
-    this.log.log(`to ${phone}: Zarify Food: ${code}`);
+    this.log.log(fixed ? `to ${phone}: Zarify Food: the fixed code (OTP_FIXED_CODE)` : `to ${phone}: Zarify Food: ${code}`);
     return { resendAfterSec: RESEND_AFTER_MS / 1000 };
   }
 

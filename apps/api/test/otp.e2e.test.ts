@@ -4,7 +4,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { isRussianNumber, otpRoute, readHistory, verificationIdIn, type PreludeHistory } from "../src/auth/otp";
+import { fixedOtpCode, isRussianNumber, otpRoute, readHistory, verificationIdIn, type PreludeHistory } from "../src/auth/otp";
 import { setupApp } from "./helpers";
 
 describe("which provider sends a code", () => {
@@ -40,6 +40,44 @@ describe("which provider sends a code", () => {
     expect(otpRoute("+998901234567", env)).toBe("off");
     expect(otpRoute("+99800000000", env)).toBe("off");
     expect(otpRoute("+998000000000", { ...env, PRELUDE_API_KEY: "k" })).toBe("prelude");
+  });
+
+  it("gives OTP_LOG_PHONES the fixed OTP_FIXED_CODE, and nobody else", () => {
+    const env = { NODE_ENV: "production", OTP_LOG_PHONES: "+998000000000", OTP_FIXED_CODE: "3535" };
+    expect(fixedOtpCode("+998000000000", env)).toBe("3535");
+    expect(fixedOtpCode("+998901234567", env)).toBeUndefined();
+    expect(fixedOtpCode("+998000000000", { ...env, PRELUDE_API_KEY: "k" })).toBeUndefined();
+    expect(fixedOtpCode("+998000000000", { ...env, NODE_ENV: "development" })).toBeUndefined();
+    expect(fixedOtpCode("+998000000000", { ...env, OTP_FIXED_CODE: "35" })).toBeUndefined();
+    expect(fixedOtpCode("+998000000000", { ...env, OTP_FIXED_CODE: "" })).toBeUndefined();
+  });
+});
+
+describe("the operator's fixed code before Prelude", () => {
+  let app: INestApplication;
+  let prisma: PrismaClient;
+  const http = () => request(app.getHttpServer());
+  const saved = { ...process.env };
+  const phone = "+998000000000";
+
+  beforeAll(async () => {
+    ({ app, prisma } = await setupApp());
+    delete process.env.OTP_DEV_CODE;
+    delete process.env.PRELUDE_API_KEY;
+    Object.assign(process.env, { NODE_ENV: "production", OTP_LOG_PHONES: phone, OTP_FIXED_CODE: "3535" });
+  });
+  afterAll(async () => {
+    process.env = saved;
+    await app.close();
+    await prisma.$disconnect();
+  });
+
+  it("signs the operator's number in with it in production, while other numbers get no code", async () => {
+    await http().post("/v1/auth/otp/request").send({ phone }).expect(200);
+    expect((await http().post("/v1/auth/otp/verify").send({ phone, code: "1234" }).expect(400)).body.code).toBe("otp_invalid");
+    const ok = await http().post("/v1/auth/otp/verify").send({ phone, code: "3535" }).expect(200);
+    expect(ok.body.token).toBeTruthy();
+    expect((await http().post("/v1/auth/otp/request").send({ phone: "+998901112255" }).expect(503)).body.code).toBe("otp_unavailable");
   });
 });
 
