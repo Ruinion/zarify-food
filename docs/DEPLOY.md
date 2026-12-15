@@ -82,7 +82,7 @@ Optional, any time later (then run Deploy again):
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` + `CALLS_FROM` | secrets + variable | masked calls |
 | `EXPO_ACCESS_TOKEN` | secret | only if push security is on in Expo |
 | `OSM_TILE_URL`, `NOMINATIM_URL`, `OSRM_URL` | variables | your own map, address and route servers |
-| `ADMIN_CODE` | secret | before Prelude: a fixed 4-digit sign-in code for `ADMIN_PHONE`, instead of reading it from the log. Anyone who knows the number and the code is admin, so for testing only |
+| `ADMIN_CODE` | secret | before Prelude: a fixed 4-digit sign-in code for `ADMIN_PHONE`, instead of reading it from the log. Anyone who knows the number and the code is admin, so for testing only. The deploy log's "Write settings" step says whether it found it as a secret, a variable (used, with a warning) or not at all |
 | `APP_ENV` | secret | any other API setting, one `KEY=value` per line (see `apps/api/.env.example`) |
 | `S3_ENDPOINT`, `S3_REGION` | variables | only if the workflows cannot find the bucket themselves: Endpoint (with `https://`) and Region from the bucket's Connection tab |
 | `SELECTEL_SEGMENT` | variable | availability zone, default `<pool>a` |
