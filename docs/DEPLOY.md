@@ -82,6 +82,7 @@ Optional, any time later (then run Deploy again):
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` + `CALLS_FROM` | secrets + variable | masked calls |
 | `EXPO_ACCESS_TOKEN` | secret | only if push security is on in Expo |
 | `OSM_TILE_URL`, `NOMINATIM_URL`, `OSRM_URL` | variables | your own map, address and route servers |
+| `ADMIN_CODE` | secret | before Prelude: a fixed 4-digit sign-in code for `ADMIN_PHONE`, instead of reading it from the log. Anyone who knows the number and the code is admin, so for testing only |
 | `APP_ENV` | secret | any other API setting, one `KEY=value` per line (see `apps/api/.env.example`) |
 | `S3_ENDPOINT`, `S3_REGION` | variables | only if the workflows cannot find the bucket themselves: Endpoint (with `https://`) and Region from the bucket's Connection tab |
 | `SELECTEL_SEGMENT` | variable | availability zone, default `<pool>a` |
@@ -97,7 +98,8 @@ The workflows show up under Actions once this is merged into `main`. Then:
 2. Actions → **Deploy** → Run workflow (branch `main`). The first run takes 10–15 minutes: the server
    finishes its setup, downloads the packages and builds. The summary has the links.
 3. Open `https://<web>/login`, sign in with `ADMIN_PHONE`, and create the cities in `/admin`. The demo seed
-   is not loaded in production. Until `PRELUDE_API_KEY` is set no code is sent; read it on the server:
+   is not loaded in production. Until `PRELUDE_API_KEY` is set no code is sent: use `ADMIN_CODE` if it is
+   set, or read the code on the server:
 
    ```bash
    ssh -i zarify-deploy deploy@<IP> 'sudo docker logs zarify-api-1 2>&1 | grep "Zarify Food:" | tail -n 1'

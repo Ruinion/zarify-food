@@ -20,18 +20,23 @@ export function isRussianNumber(phone: string): boolean {
   return /^\+7[0-589]/.test(phone);
 }
 
+/** Production without a Prelude key yet, and a number in OTP_LOG_PHONES (comma separated): the operator's. */
+function operatorPhone(phone: string, env: NodeJS.ProcessEnv): boolean {
+  return (
+    env.NODE_ENV === "production" && !env.PRELUDE_API_KEY && (env.OTP_LOG_PHONES ?? "").split(",").some((p) => p.trim() === phone)
+  );
+}
+
 /**
  * The route for a phone number. Every country except Russia goes through OTP_PROVIDER (default: `prelude`
  * once PRELUDE_API_KEY is set); Russia through OTP_PROVIDER_RU (default: `off` in production). `log` is
  * refused in production, since it would put codes in the logs, with one exception: until PRELUDE_API_KEY is
- * set, the numbers in OTP_LOG_PHONES (comma separated) get their codes in the log, so whoever runs the server
- * can sign in as the first admin. The exception ends by itself once Prelude has its key.
+ * set, the numbers in OTP_LOG_PHONES get their codes in the log (or OTP_FIXED_CODE, see fixedOtpCode), so
+ * whoever runs the server can sign in as the first admin. The exception ends by itself once Prelude has its key.
  */
 export function otpRoute(phone: string, env: NodeJS.ProcessEnv = process.env): OtpRoute {
   const production = env.NODE_ENV === "production";
-  if (production && !env.PRELUDE_API_KEY && (env.OTP_LOG_PHONES ?? "").split(",").some((p) => p.trim() === phone)) {
-    return "log";
-  }
+  if (operatorPhone(phone, env)) return "log";
   const pick = (value: string | undefined, fallback: OtpRoute): OtpRoute => {
     const v = (value ?? "").trim().toLowerCase();
     const route = (ROUTES as readonly string[]).includes(v) ? (v as OtpRoute) : fallback;
@@ -63,6 +68,15 @@ export class OtpProviderError extends Error {}
 
 /** Codes are 4 digits: both apps have four boxes and the API checks 4 digits. */
 export const CODE_LENGTH = 4;
+
+/**
+ * The code an OTP_LOG_PHONES number gets every time when OTP_FIXED_CODE (4 digits) is set, instead of a new one
+ * in the log; undefined for every other number, outside production and once Prelude has its key.
+ */
+export function fixedOtpCode(phone: string, env: NodeJS.ProcessEnv = process.env): string | undefined {
+  const code = (env.OTP_FIXED_CODE ?? "").trim();
+  return operatorPhone(phone, env) && new RegExp(`^\\d{${CODE_LENGTH}}$`).test(code) ? code : undefined;
+}
 
 /** Where a code's message stands, as the apps are told. */
 export type OtpDelivery = "pending" | "delivered" | "undeliverable";
