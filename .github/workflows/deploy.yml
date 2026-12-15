@@ -34,6 +34,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Names only, never values: shows which settings reach this job, e.g. where a secret was saved.
+      - name: List setting names
+        env:
+          SECRETS_JSON: ${{ toJSON(secrets) }}
+          VARS_JSON: ${{ toJSON(vars) }}
+        run: |
+          echo "Secrets: $(jq -r 'keys - ["github_token"] | join(" ")' <<<"$SECRETS_JSON")"
+          echo "Variables: $(jq -r 'keys | join(" ")' <<<"$VARS_JSON")"
+
       - name: Check settings
         run: |
           missing=()
