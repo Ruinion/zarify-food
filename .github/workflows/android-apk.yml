@@ -43,6 +43,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
         env:
           NODE_ENV: development
+      # The app imports the compiled @zarify/shared (its dist/ is not kept in the repo).
+      - run: pnpm turbo run build --filter=@zarify/shared
       # Generates android/ from app.json (it is not kept in the repo).
       - name: Generate the Android project
         working-directory: apps/mobile
