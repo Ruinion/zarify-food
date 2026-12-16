@@ -7,9 +7,9 @@ import { DEFAULT_TARIFF, LOCALES, normalizeHours, type Locale } from "@zarify/sh
 import data from "./seed-data.json";
 import i18n from "./seed-i18n.json";
 
-type Venue = (typeof data.venues)[number];
+export type Venue = (typeof data.venues)[number];
 type Item = { name: string; description: string; weightLabel: string; unit: string; price: number; category: string; tag: string; emoji: string; imageUrl: string };
-const items = data.items as Record<string, Item>;
+export const items = data.items as Record<string, Item>;
 
 export const DEMO = {
   admin: "+998111111111",
@@ -26,12 +26,12 @@ type Text = { ru: string } & L;
 const OTHER = LOCALES.filter((l): l is Other => l !== "ru");
 
 /** Russian source text plus its translations from seed-i18n.json. */
-function text(ru: string, tr: L | undefined): Text {
+export function text(ru: string, tr: L | undefined): Text {
   return { ru, ...tr };
 }
 
 /** Translate a cuisine such as "Узбекская · Европейская" part by part. */
-function cuisine(ru: string): Text {
+export function cuisine(ru: string): Text {
   const parts = ru.split(" · ");
   const dict = i18n.cuisineParts as Record<string, L>;
   const out: Text = { ru };
@@ -61,15 +61,15 @@ export function portion(ru: string): Text | undefined {
 }
 
 /** Place venues around the city centre at their prototype distance, at a fixed angle per venue. */
-function position(i: number, km: number) {
+export function position(i: number, km: number, centre: { lat: number; lng: number } = data.city) {
   const angle = (i * 137.5 * Math.PI) / 180;
   const dLat = (km / 111.32) * Math.cos(angle);
-  const dLng = (km / (111.32 * Math.cos((data.city.lat * Math.PI) / 180))) * Math.sin(angle);
-  return { lat: data.city.lat + dLat, lng: data.city.lng + dLng };
+  const dLng = (km / (111.32 * Math.cos((centre.lat * Math.PI) / 180))) * Math.sin(angle);
+  return { lat: centre.lat + dLat, lng: centre.lng + dLng };
 }
 
-const categoryName = (ru: string) => text(ru, (i18n.menuCategories as Record<string, L>)[ru]);
-const optionText = (ru: string) => text(ru, (i18n.options as Record<string, L>)[ru]);
+export const categoryName = (ru: string) => text(ru, (i18n.menuCategories as Record<string, L>)[ru]);
+export const optionText = (ru: string) => text(ru, (i18n.options as Record<string, L>)[ru]);
 
 /** Demo sizes and extras (seed-data.json `options`, by dish tag), on the venue's dishes that have none yet. All optional, so any dish can be ordered as it is. */
 async function seedOptions(prisma: PrismaClient, storeId: string, priceMultiplier: number) {
@@ -87,7 +87,7 @@ async function seedOptions(prisma: PrismaClient, storeId: string, priceMultiplie
   }
 }
 
-function itemTexts(id: string) {
+export function itemTexts(id: string) {
   const it = items[id]!;
   const tr = (i18n.items as Record<string, { name: L; description?: L }>)[id];
   return {

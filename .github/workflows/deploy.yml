@@ -31,7 +31,10 @@ jobs:
       # Test accounts (deploy/server/test-users.sql) that sign in with ADMIN_CODE until Prelude is set up.
       # On by default; set the variable TEST_USERS to off to stop them signing in.
       TEST_USERS: ${{ vars.TEST_USERS || 'on' }}
-      TEST_PHONES: "+998000000001,+998000000002,+998000000003"
+      TEST_PHONES: "+998000000001,+998000000002,+998000000003,+998000000004,+998000000005,+998000000006,+998000000007,+998000000008"
+      # Demo restaurants, shops and a courier in every city (apps/api/prisma/demo-data.ts); cities it fills are switched on.
+      # On by default; set the variable DEMO_DATA to off to stop adding them (what was added stays).
+      DEMO_DATA: ${{ vars.DEMO_DATA || 'on' }}
       API_DOMAIN: ${{ vars.API_DOMAIN }}
       WEB_DOMAIN: ${{ vars.WEB_DOMAIN }}
       CHECKPOINT_DISABLE: "1"
@@ -56,6 +59,10 @@ jobs:
           fi
           if [[ ! "$TEST_USERS" =~ ^(on|off)$ ]]; then
             echo "::error::TEST_USERS must be on or off"
+            exit 1
+          fi
+          if [[ ! "$DEMO_DATA" =~ ^(on|off)$ ]]; then
+            echo "::error::DEMO_DATA must be on or off"
             exit 1
           fi
           host='^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$'
@@ -190,7 +197,7 @@ jobs:
         run: |
           # shellcheck disable=SC2029  # expanded here on purpose; the values were checked above
           ssh prod "sudo env RELEASE=$GITHUB_SHA API_HOST=$API_HOST WEB_HOST=$WEB_HOST \"API_ALIASES=$API_ALIASES\" \"WEB_ALIASES=$WEB_ALIASES\" \
-            ADMIN_PHONE=$ADMIN_PHONE TEST_USERS=$TEST_USERS \
+            ADMIN_PHONE=$ADMIN_PHONE TEST_USERS=$TEST_USERS DEMO_DATA=$DEMO_DATA \
             /srv/zarify/releases/$GITHUB_SHA/deploy/server/deploy.sh"
 
       - name: Check from outside
