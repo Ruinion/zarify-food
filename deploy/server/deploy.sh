@@ -63,6 +63,11 @@ if [ "${TEST_USERS:-off}" = on ]; then
   docker exec -i zarify-postgres psql -q -U zarify -d zarify -v ON_ERROR_STOP=1 < "$REL_DIR/deploy/server/test-users.sql"
 fi
 
+if [ "${DEMO_DATA:-off}" = on ]; then
+  log "adding demo venues and couriers (DEMO_DATA=on)"
+  dc run --rm api node -r @swc-node/register prisma/demo-data.ts
+fi
+
 if [ -n "${ADMIN_PHONE:-}" ]; then
   if [[ ! "$ADMIN_PHONE" =~ ^\+[1-9][0-9]{7,14}$ ]]; then
     echo "ADMIN_PHONE must be a full number with +, e.g. +998901234567" >&2
