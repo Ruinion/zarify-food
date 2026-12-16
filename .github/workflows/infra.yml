@@ -11,10 +11,14 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "plan: show what would change. apply: make the changes."
+        description: "plan: show what would change. apply: make the changes. destroy: delete the server in `pool` for good (after a move; refused while the domain still points to it)."
         type: choice
-        options: [plan, apply]
+        options: [plan, apply, destroy]
         default: plan
+      pool:
+        description: "Selectel pool to work in (empty: the SELECTEL_POOL variable). E.g. ru-7 builds a server in Moscow beside the current one."
+        type: string
+        default: ""
       allow_destroy:
         description: "Let apply delete or replace resources (normal changes never need this)"
         type: boolean
@@ -42,7 +46,7 @@ jobs:
       TF_VAR_selectel_project_id: ${{ vars.SELECTEL_PROJECT_ID }}
       TF_VAR_selectel_username: ${{ vars.SELECTEL_USERNAME }}
       TF_VAR_selectel_password: ${{ secrets.SELECTEL_PASSWORD }}
-      TF_VAR_pool: ${{ vars.SELECTEL_POOL }}
+      TF_VAR_pool: ${{ inputs.pool || vars.SELECTEL_POOL }}
       TF_VAR_segment: ${{ vars.SELECTEL_SEGMENT }}
       TF_VAR_ssh_public_key: ${{ vars.DEPLOY_SSH_PUBLIC_KEY }}
       TF_IN_AUTOMATION: "1"
@@ -58,7 +62,7 @@ jobs:
           need TF_VAR_selectel_project_id "variable SELECTEL_PROJECT_ID"
           need TF_VAR_selectel_username "variable SELECTEL_USERNAME"
           need TF_VAR_selectel_password "secret SELECTEL_PASSWORD"
-          need TF_VAR_pool "variable SELECTEL_POOL"
+          need TF_VAR_pool "variable SELECTEL_POOL (or the pool input)"
           need TF_VAR_ssh_public_key "variable DEPLOY_SSH_PUBLIC_KEY"
           need OPS_BUCKET "variable OPS_BUCKET"
           need AWS_ACCESS_KEY_ID "secret S3_ACCESS_KEY"
@@ -70,7 +74,35 @@ jobs:
 
       - uses: ./.github/actions/terraform-init
 
+      - name: Destroy
+        if: inputs.action == 'destroy'
+        working-directory: infra/terraform
+        env:
+          POOL_INPUT: ${{ inputs.pool }}
+          API_DOMAIN: ${{ vars.API_DOMAIN || 'api.shaeen-adolt.shop' }}
+          WEB_DOMAIN: ${{ vars.WEB_DOMAIN || 'shaeen-adolt.shop' }}
+        run: |
+          if [ -z "$POOL_INPUT" ]; then
+            echo "::error::destroy needs the pool input: the pool of the old server"
+            exit 1
+          fi
+          ip=$(terraform output -raw server_ip 2>/dev/null || true)
+          if [ -z "$ip" ]; then echo "No server in $TF_VAR_pool: nothing to delete"; exit 0; fi
+          for h in "$WEB_DOMAIN" "www.$WEB_DOMAIN" "$API_DOMAIN"; do
+            got=$(getent ahostsv4 "$h" | awk '{ print $1 }' | sort -u | tr '\n' ' ')
+            echo "$h -> ${got:-nothing}"
+            if [ -z "$got" ] || [[ " $got" == *" $ip "* ]]; then
+              echo "::error::$h does not point to another server yet ($ip is the one to delete). Change its DNS A record first."
+              exit 1
+            fi
+          done
+          # The data disk and public IP are kept from accidental deletion; this is the deliberate one.
+          sed -i '/prevent_destroy = true/d' main.tf
+          terraform destroy -input=false -no-color -auto-approve
+          echo "Deleted the server in $TF_VAR_pool ($ip)" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Plan
+        if: inputs.action != 'destroy'
         id: plan
         working-directory: infra/terraform
         run: |

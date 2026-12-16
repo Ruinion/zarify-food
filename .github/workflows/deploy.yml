@@ -4,6 +4,17 @@ name: Deploy
 
 on:
   workflow_dispatch:
+    inputs:
+      pool:
+        description: "Selectel pool of the server to deploy to (empty: the SELECTEL_POOL variable)"
+        type: string
+        default: ""
+      copy_data_from:
+        description: >
+          Moving to a new server: the pool of the old one, e.g. uz-2. Its database and uploads are backed up
+          first and restored here, only if this server's database is still empty.
+        type: string
+        default: ""
 
 concurrency:
   group: production-deploy
@@ -25,6 +36,8 @@ jobs:
       S3_REGION_SETTING: ${{ vars.S3_REGION }}
       AWS_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_KEY }}
+      TF_VAR_pool: ${{ inputs.pool || vars.SELECTEL_POOL }}
+      COPY_DATA_FROM: ${{ inputs.copy_data_from }}
       DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
       # Until a real number is set, a placeholder no phone can have becomes the first admin.
       ADMIN_PHONE: ${{ vars.ADMIN_PHONE || '+998000000000' }}
@@ -53,6 +66,14 @@ jobs:
             echo "::error::Missing in the production environment (Settings → Environments → production): ${missing[*]}"
             exit 1
           fi
+          if [ -z "$TF_VAR_pool" ]; then
+            echo "::error::Set the variable SELECTEL_POOL (or the pool input)"
+            exit 1
+          fi
+          if [ -n "$COPY_DATA_FROM" ] && { [[ ! "$COPY_DATA_FROM" =~ ^[a-z]+-[0-9]+$ ]] || [ "$COPY_DATA_FROM" = "$TF_VAR_pool" ]; }; then
+            echo "::error::copy_data_from must be the old server's pool, other than $TF_VAR_pool"
+            exit 1
+          fi
           if [[ ! "$ADMIN_PHONE" =~ ^(\+[1-9][0-9]{7,14})?$ ]]; then
             echo "::error::ADMIN_PHONE must be a full number with +, e.g. +998901234567"
             exit 1
@@ -69,6 +90,27 @@ jobs:
           for d in "$API_DOMAIN" "$WEB_DOMAIN"; do
             if [ -n "$d" ] && [[ ! "$d" =~ $host ]]; then echo "::error::Not a domain name: $d"; exit 1; fi
           done
+
+      - name: Deploy key
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+      # Moving servers: a fresh backup of the old one, restored on the new one by deploy.sh.
+      - name: Old server's state
+        if: inputs.copy_data_from != ''
+        uses: ./.github/actions/terraform-init
+        env:
+          TF_VAR_pool: ${{ inputs.copy_data_from }}
+
+      - name: Back up the old server
+        if: inputs.copy_data_from != ''
+        run: |
+          old=$(terraform -chdir=infra/terraform output -raw server_ip)
+          echo "Old server in $COPY_DATA_FROM: $old"
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 "deploy@$old" \
+            'sudo /usr/local/sbin/zarify-backup'
 
       - uses: ./.github/actions/terraform-init
 
@@ -94,10 +136,7 @@ jobs:
         env:
           IP: ${{ steps.hosts.outputs.ip }}
         run: |
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          cat > ~/.ssh/config <<EOF
+          cat >> ~/.ssh/config <<EOF
           Host prod
             HostName $IP
             User deploy
@@ -194,10 +233,11 @@ jobs:
           WEB_HOST: ${{ steps.hosts.outputs.web }}
           API_ALIASES: ${{ steps.hosts.outputs.api_aliases }}
           WEB_ALIASES: ${{ steps.hosts.outputs.web_aliases }}
+          IP: ${{ steps.hosts.outputs.ip }}
         run: |
           # shellcheck disable=SC2029  # expanded here on purpose; the values were checked above
           ssh prod "sudo env RELEASE=$GITHUB_SHA API_HOST=$API_HOST WEB_HOST=$WEB_HOST \"API_ALIASES=$API_ALIASES\" \"WEB_ALIASES=$WEB_ALIASES\" \
-            ADMIN_PHONE=$ADMIN_PHONE TEST_USERS=$TEST_USERS DEMO_DATA=$DEMO_DATA \
+            ADMIN_PHONE=$ADMIN_PHONE TEST_USERS=$TEST_USERS DEMO_DATA=$DEMO_DATA RESTORE_FROM_BACKUP=${COPY_DATA_FROM:+on} SERVER_IP=$IP \
             /srv/zarify/releases/$GITHUB_SHA/deploy/server/deploy.sh"
 
       - name: Check from outside
@@ -208,18 +248,31 @@ jobs:
           PRELUDE_API_KEY: ${{ secrets.PRELUDE_API_KEY }}
           HAS_ADMIN_CODE: ${{ secrets.ADMIN_CODE != '' || vars.ADMIN_CODE != '' }}
         run: |
+          # This server's own sslip.io name always points here; the domain only once its A records do.
+          dashed=${IP//./-}
+          api_check=api.$dashed.sslip.io
+          web_check=$dashed.sslip.io
+          dns_ok=true
+          for h in "$API_HOST" "$WEB_HOST"; do
+            if ! getent ahostsv4 "$h" | awk '{ print $1 }' | grep -qx "$IP"; then dns_ok=false; fi
+          done
+          if [ "$dns_ok" = true ]; then api_check=$API_HOST; web_check=$WEB_HOST; fi
           # The first deploy waits for its TLS certificates.
           for _ in $(seq 1 30); do
-            if curl -fsS -o /dev/null "https://$API_HOST/v1/cities"; then break; fi
+            if curl -fsS -o /dev/null "https://$api_check/v1/cities"; then break; fi
             sleep 10
           done
-          curl -fsS -o /dev/null "https://$API_HOST/v1/cities"
-          curl -fsS -o /dev/null "https://$WEB_HOST/login"
+          curl -fsS -o /dev/null "https://$api_check/v1/cities"
+          curl -fsS -o /dev/null "https://$web_check/login"
+          if [ "$dns_ok" != true ]; then
+            echo "::warning::$API_HOST and $WEB_HOST do not point to $IP yet. Set DNS A records for $WEB_HOST, www.$WEB_HOST and $API_HOST to $IP, then run Deploy again."
+          fi
           {
             echo "### Deployed \`${GITHUB_SHA::7}\`"
             echo "- Web panel and admin: https://$WEB_HOST (admin: https://$WEB_HOST/admin)"
             echo "- API: https://$API_HOST/v1"
-            echo "- Server: \`ssh deploy@$IP\`"
+            echo "- Server: \`ssh deploy@$IP\` (pool $TF_VAR_pool); before DNS points here: https://$dashed.sslip.io"
+            [ "$dns_ok" = true ] || echo "- **DNS:** point A records for $WEB_HOST, www.$WEB_HOST and $API_HOST to \`$IP\`, then run Deploy again"
             if [ -z "$PRELUDE_API_KEY" ] && [ "$HAS_ADMIN_CODE" = true ]; then
               echo "- No Prelude key yet: sign in as \`$ADMIN_PHONE\` with the code in ADMIN_CODE"
             elif [ -z "$PRELUDE_API_KEY" ]; then
