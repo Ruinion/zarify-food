@@ -1,10 +1,12 @@
+# WEB_SITES and API_SITES are comma-separated names (deploy.sh). A name whose DNS is not set yet
+# only lacks its certificate; the others keep working.
 # TLS certificates come from Let's Encrypt automatically and are kept in /data (on the data volume).
-{$WEB_HOST} {
+{$WEB_SITES} {
 	encode zstd gzip
 	reverse_proxy web:3001
 }
 
-{$API_HOST} {
+{$API_SITES} {
 	encode zstd gzip
 	reverse_proxy api:3000
 }

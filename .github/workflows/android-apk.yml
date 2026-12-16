@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       api_url:
-        description: "API the app talks to; empty means the production sslip.io API"
+        description: "API the app talks to; empty means the production API"
         required: false
   push:
     paths:
@@ -24,9 +24,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      # No domain yet: the server's sslip.io names (see deploy.yml).
-      EXPO_PUBLIC_API_URL: ${{ inputs.api_url || vars.MOBILE_API_URL || 'https://api.94-154-128-188.sslip.io/v1' }}
-      EXPO_PUBLIC_WEB_URL: ${{ vars.MOBILE_WEB_URL || 'https://94-154-128-188.sslip.io' }}
+      # The production names (see deploy.yml).
+      EXPO_PUBLIC_API_URL: ${{ inputs.api_url || vars.MOBILE_API_URL || 'https://api.shaeen-adolt.shop/v1' }}
+      EXPO_PUBLIC_WEB_URL: ${{ vars.MOBILE_WEB_URL || 'https://shaeen-adolt.shop' }}
       NODE_ENV: production
     steps:
       - uses: actions/checkout@v4
