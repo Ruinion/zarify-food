@@ -14,7 +14,7 @@ const OK_GREEN = "#15803D";
 
 /**
  * The courier photographs the documents their vehicle needs (ID, a selfie, and for motor vehicles the licence
- * and registration). An admin checks each one; a Zarify courier is approved once all are approved.
+ * and registration). An admin checks each one; a Shaeen Adolt courier is approved once all are approved.
  */
 export default function Documents() {
   const { t } = useT();

@@ -71,7 +71,7 @@ describe("delivery order with a platform courier, cash", () => {
     await customer.patch("/v1/me", { name: "Дилноза" }).expect(200);
     const store = await storeWithItems("platan");
     const plov = store.items.find((i) => i.tag === "plov" && i.price === 650)!;
-    const body = { storeId: store.id, items: [{ menuItemId: plov.id, quantity: 2 }], address: ADDRESS, tip: 100, promoCode: "ZARIFY10" };
+    const body = { storeId: store.id, items: [{ menuItemId: plov.id, quantity: 2 }], address: ADDRESS, tip: 100, promoCode: "SHAEEN10" };
 
     const quote = await customer.post("/v1/orders/quote", body).expect(200);
     expect(quote.body).toMatchObject({ subtotal: 1300, serviceFee: 29, discount: 130, tip: 100 });
@@ -110,7 +110,7 @@ describe("delivery order with a platform courier, cash", () => {
     const cash = created.body.total - 100;
     expect(ledger.map((e) => [e.fromParty, e.toParty, e.amount, e.reason])).toEqual([
       ["courier", "platform", cash, "cash_collected"],
-      // What Zarify owes its courier for the delivery.
+      // What Shaeen Adolt owes its courier for the delivery.
       ["platform", "courier", 150, "courier_pay"],
       ["platform", "store", 1300 - 195, "store_payout"],
     ]);
@@ -188,7 +188,7 @@ describe("partner section data", () => {
     expect(after).toMatchObject({ isOpen: true, today: expect.any(Object), balance: expect.any(Object) });
 
     const list = (await partner.get(`/v1/partner/stores/${platan.id}/orders?tab=new`).expect(200)).body;
-    // Calls go through Zarify here (CALLS=log): the venue gets the customer's name, not their number, and a way to call.
+    // Calls go through Shaeen Adolt here (CALLS=log): the venue gets the customer's name, not their number, and a way to call.
     const row = list.find((o: { id: string }) => o.id === order.id);
     expect(row).toMatchObject({ canCall: true, customer: { name: expect.any(String) } });
     expect(row.customer.phone).toBeUndefined();
@@ -259,7 +259,7 @@ describe("admin", () => {
     await admin.delete(`/v1/admin/stores/${kyzyl.id}/staff/${cashier.userId}`).expect(200);
     expect((await admin.post(`/v1/admin/stores/${kyzyl.id}/staff`, { phone: DEMO.courier }).expect(400)).body.code).toBe("user_has_other_role");
 
-    const owed = -(kyzyl.balance.USD ?? 0); // the own-courier test left the venue owing Zarify
+    const owed = -(kyzyl.balance.USD ?? 0); // the own-courier test left the venue owing Shaeen Adolt
     expect(owed).toBeGreaterThan(0);
     expect((await admin.post(`/v1/admin/stores/${kyzyl.id}/settlements`, { direction: "from_store", amount: owed + 1, currency: "USD" }).expect(400)).body.code).toBe("amount_exceeds_balance");
     const after = (await admin.post(`/v1/admin/stores/${kyzyl.id}/settlements`, { direction: "from_store", amount: owed, currency: "USD" }).expect(201)).body;

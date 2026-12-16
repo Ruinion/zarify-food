@@ -70,7 +70,7 @@ export default function Work() {
           <View style={{ flex: 1 }}>
             <Text style={{ color: "#fff", fontSize: 22, fontWeight: "800", textAlign: start }}>{me.user.name || me.user.phone}</Text>
             <Text style={{ color: "rgba(255,255,255,.8)", fontSize: 13, textAlign: start }}>
-              {me.storeName ? t("courier.work.storeCourier", { name: me.storeName }) : "Zarify"}
+              {me.storeName ? t("courier.work.storeCourier", { name: me.storeName }) : "Shaeen Adolt"}
             </Text>
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "rgba(255,255,255,.16)", borderRadius: 20, paddingVertical: 6, paddingHorizontal: 12 }}>
@@ -202,7 +202,7 @@ export default function Work() {
   );
 }
 
-/** A Zarify courier waiting for approval: which documents are still needed, sent back or being checked. */
+/** A Shaeen Adolt courier waiting for approval: which documents are still needed, sent back or being checked. */
 function DocsChecklist({ docs }: { docs: NonNullable<CourierMe["documents"]> }) {
   const th = useTheme();
   const { t } = useT();

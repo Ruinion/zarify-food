@@ -32,8 +32,8 @@ const VISIBLE = new Set([
 /** Functions that show their text arguments to a person. */
 const SHOWS_TEXT = /^(window\.)?(alert|confirm|prompt)$|^Alert\.(alert|prompt)$|^toast(\.\w+)?$/;
 
-/** Text allowed in source: the brand, and the wordmark's "Food" (`Zarify<Text>Food</Text>`). */
-const ALLOWED = new Set([...SAME_EVERYWHERE, "Food"]);
+/** Text allowed in source: the brand, also as the wordmark's two parts (`Shaeen<Text> Adolt</Text>`). */
+const ALLOWED = new Set([...SAME_EVERYWHERE, "Shaeen", "Adolt"]);
 
 export type Finding = { file: string; line: number; kind: string; text: string };
 

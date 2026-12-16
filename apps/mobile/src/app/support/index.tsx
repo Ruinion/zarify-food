@@ -9,7 +9,7 @@ import { useAuth } from "../../lib/state";
 
 const FAQ = ["pay", "change", "late", "wrong", "cancel", "schedule", "courier"] as const;
 
-/** Answers to common questions, and a chat with Zarify support. */
+/** Answers to common questions, and a chat with Shaeen Adolt support. */
 export default function Support() {
   const th = useTheme();
   const { t, start } = useT();

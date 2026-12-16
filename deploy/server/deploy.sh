@@ -1,10 +1,13 @@
 #!/bin/bash
 # Runs on the production server as root, called by .github/workflows/deploy.yml after it has unpacked a
 # release into /srv/zarify/releases/<sha> and written /srv/zarify/env/app.env (and backup.env).
-# Needs RELEASE, API_HOST and WEB_HOST; ADMIN_PHONE (optional) is made an admin; TEST_USERS=on adds test-users.sql.
+# Needs RELEASE, API_HOST and WEB_HOST; API_ALIASES and WEB_ALIASES (optional, comma-separated) are served too.
+# ADMIN_PHONE (optional) is made an admin; TEST_USERS=on adds test-users.sql.
 set -euo pipefail
 : "${RELEASE:?}" "${API_HOST:?}" "${WEB_HOST:?}"
 export RELEASE API_HOST WEB_HOST
+# Every name Caddy answers for (and gets a certificate for); the first is the one links and the app use.
+export API_SITES="$API_HOST${API_ALIASES:+, $API_ALIASES}" WEB_SITES="$WEB_HOST${WEB_ALIASES:+, $WEB_ALIASES}"
 
 ROOT=/srv/zarify
 ENV_DIR=$ROOT/env

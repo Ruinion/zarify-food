@@ -1,5 +1,5 @@
 [Unit]
-Description=Nightly Zarify Food backup
+Description=Nightly Shaeen Adolt backup
 
 [Timer]
 # 23:30 UTC: 04:30 in Tashkent and Dushanbe, the quietest hour.

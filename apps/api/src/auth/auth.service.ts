@@ -83,7 +83,7 @@ export class AuthService {
     const fixed = dev ? undefined : fixedOtpCode(phone);
     const code = dev ?? fixed ?? String(randomInt(0, 10 ** CODE_LENGTH)).padStart(CODE_LENGTH, "0");
     await this.prisma.otpCode.create({ data: { phone, provider: "local", codeHash: this.hash(phone, code), expiresAt } });
-    this.log.log(fixed ? `to ${phone}: Zarify Food: the fixed code (OTP_FIXED_CODE)` : `to ${phone}: Zarify Food: ${code}`);
+    this.log.log(fixed ? `to ${phone}: Shaeen Adolt: the fixed code (OTP_FIXED_CODE)` : `to ${phone}: Shaeen Adolt: ${code}`);
     return { resendAfterSec: RESEND_AFTER_MS / 1000 };
   }
 

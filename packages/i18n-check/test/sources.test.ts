@@ -22,7 +22,7 @@ describe("source code", () => {
     writeFileSync(
       join(dir, "src/screen.tsx"),
       [
-        'export const A = () => <div title="Orders" aria-label={t("ok")}>Hello {x ? "Yes" : t("no")} {t("key")} Zarify</div>;',
+        'export const A = () => <div title="Orders" aria-label={t("ok")}>Hello {x ? "Yes" : t("no")} {t("key")} Shaeen Adolt</div>;',
         'export const B = () => <input placeholder={`Search ${q}`} className="row" />;',
         'const opts = { title: "Заказы", headerTitle: t("x") };',
         'window.confirm("Delete?");',

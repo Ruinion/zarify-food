@@ -28,14 +28,14 @@ const ru = {
   },
   couriers: {
     hint: "Курьеры заведения сдают вам наличные, полученные от клиентов. Подтвердите сумму, которую получили.",
-    platform: "Заказы этого заведения доставляют курьеры Zarify.", none: "У заведения нет своих курьеров",
+    platform: "Заказы этого заведения доставляют курьеры Shaeen Adolt.", none: "У заведения нет своих курьеров",
     online: "На линии", offline: "Не на линии", openCash: "К сдаче: {{amount}}", noCash: "Нет наличных к сдаче",
     accept: "Принять наличные", confirmTitle: "Принять {{amount}}?", confirmText: "Подтвердите, что {{name}} передал вам эту сумму наличными.", confirm: "Да, получил",
     done: "Принято {{amount}} от {{name}}",
   },
   profile: {
     switchStore: "Сменить заведение", today: "Сегодня", orders: "Заказов", revenue: "Выручка", avg: "Средний чек", rating: "Рейтинг",
-    balance: "Расчёты с Zarify", owesYou: "Zarify должен вам", youOwe: "Вы должны Zarify", settled: "Расчёты сведены",
+    balance: "Расчёты с Shaeen Adolt", owesYou: "Shaeen Adolt должен вам", youOwe: "Вы должны Shaeen Adolt", settled: "Расчёты сведены",
     orderFood: "Заказать еду себе", logout: "Выйти",
   },
 };

@@ -182,14 +182,14 @@ describe("sign-in codes through Prelude", () => {
 
   it("sends the code through Prelude, says where it went and checks it there", async () => {
     const phone = "+998901112233";
-    const r = await http().post("/v1/auth/otp/request").set("User-Agent", "ZarifyTest/1.0").send({ phone, locale: "uz", platform: "android" }).expect(200);
+    const r = await http().post("/v1/auth/otp/request").set("User-Agent", "ShaeenAdoltTest/1.0").send({ phone, locale: "uz", platform: "android" }).expect(200);
     expect(r.body).toEqual({ resendAfterSec: 60, channel: "telegram", requestId: expect.any(String) });
     const start = prelude.calls[0]!;
     expect(start.path).toBe("/v2/verification");
     expect(start.auth).toBe("Bearer test-key");
     expect(start.body.target).toEqual({ type: "phone_number", value: phone });
     expect(start.body.options).toMatchObject({ code_size: 4, locale: "uz" });
-    expect(start.body.signals).toMatchObject({ device_platform: "android", user_agent: "ZarifyTest/1.0", existing_user: false });
+    expect(start.body.signals).toMatchObject({ device_platform: "android", user_agent: "ShaeenAdoltTest/1.0", existing_user: false });
     expect(start.body.signals.ip).toBeTruthy();
     // No code of ours is stored: Prelude keeps it.
     const row = await prisma.otpCode.findFirstOrThrow({ where: { phone } });

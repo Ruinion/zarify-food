@@ -21,7 +21,7 @@ function cell(v: string | number, text = false): string {
 }
 
 /**
- * Paying Zarify couriers. The ledger says what Zarify owes a courier: pay for each delivery ("courier_pay"),
+ * Paying Shaeen Adolt couriers. The ledger says what Shaeen Adolt owes a courier: pay for each delivery ("courier_pay"),
  * bonuses ("courier_bonus") and tips paid by card ("tip"; cash tips stay in the courier's pocket). A payout
  * pays some of it: in cash at the hub, by transfer, or kept from the cash the courier hands in.
  * Balance = owed − paid out, per currency.
@@ -39,7 +39,7 @@ export class PayoutsService {
     private readonly push: PushService,
   ) {}
 
-  /** What Zarify owes the courier now, by currency (only currencies with something owed or paid). */
+  /** What Shaeen Adolt owes the courier now, by currency (only currencies with something owed or paid). */
   async balance(courierId: string, db: Db = this.prisma): Promise<Partial<Record<Currency, number>>> {
     const [owed, paid] = await Promise.all([
       db.ledgerEntry.groupBy({ by: ["currency"], where: { toParty: "courier", toId: courierId, fromParty: "platform", reason: { in: [...COURIER_EARNING_REASONS] } }, _sum: { amount: true } }),
@@ -68,7 +68,7 @@ export class PayoutsService {
     return out;
   }
 
-  /** Record a payout; it may not be more than Zarify owes in that currency. */
+  /** Record a payout; it may not be more than Shaeen Adolt owes in that currency. */
   async pay(admin: User, courierId: string, p: { currency: Currency; amount: number; method: Exclude<PayoutMethod, "from_cash">; note: string }) {
     const payout = await this.prisma.$transaction((tx) => this.record(tx, admin, courierId, p));
     this.after(courierId, p.amount, p.currency);
@@ -192,7 +192,7 @@ export class PayoutsService {
         cell(a.kind === "phone" ? a.phone : ""),
         cell(r.currency),
         cell((r.amount / 100).toFixed(2)),
-        cell(`Zarify payout ${r.id}`),
+        cell(`Shaeen Adolt payout ${r.id}`),
       ].join(",");
     });
     // The byte order mark lets spreadsheet apps read Cyrillic, Persian and Turkish names correctly.

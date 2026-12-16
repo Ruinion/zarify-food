@@ -13,7 +13,7 @@ type Vehicle = (typeof VEHICLES)[number];
 const ICONS: Record<Vehicle, IconName> = { foot: "person-simple-walk", bike: "bicycle", scooter: "moped", car: "car" };
 const HOW: IconName[] = ["timer", "money", "coins"];
 
-/** A customer applies to deliver for Zarify; the account waits for an admin's approval. */
+/** A customer applies to deliver for Shaeen Adolt; the account waits for an admin's approval. */
 export default function CourierApply() {
   const th = useTheme();
   const { t, start } = useT();

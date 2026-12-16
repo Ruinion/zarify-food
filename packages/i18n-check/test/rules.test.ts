@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dictProblems, flatten, placeholders, textProblems } from "../src/rules";
 
-const ok = { ru: { a: "Заказ №{{n}}", b: "Zarify", c: "кг" }, fa: { a: "سفارش {{n}}", b: "Zarify", c: "کیلو" }, uz: { a: "Buyurtma {{n}}", b: "Zarify", c: "kg" }, tg: { a: "Фармоиши {{n}}", b: "Zarify", c: "кг" }, tr: { a: "Sipariş {{n}}", b: "Zarify", c: "kg" }, en: { a: "Order {{n}}", b: "Zarify", c: "kg" } };
+const ok = { ru: { a: "Заказ №{{n}}", b: "Shaeen Adolt", c: "кг" }, fa: { a: "سفارش {{n}}", b: "Shaeen Adolt", c: "کیلو" }, uz: { a: "Buyurtma {{n}}", b: "Shaeen Adolt", c: "kg" }, tg: { a: "Фармоиши {{n}}", b: "Shaeen Adolt", c: "кг" }, tr: { a: "Sipariş {{n}}", b: "Shaeen Adolt", c: "kg" }, en: { a: "Order {{n}}", b: "Shaeen Adolt", c: "kg" } };
 
 describe("translation rules", () => {
   it("accept complete translations, brand names and shared units", () => {
@@ -37,7 +37,7 @@ describe("translation rules", () => {
     expect(textProblems("uz", "Sipariş")).toEqual(["contains Turkish letters (not Uzbek)"]);
     expect(textProblems("tr", "Buyurtma bo‘ldi")).toEqual(["contains Uzbek o‘/g‘ (not Turkish)"]);
     expect(textProblems("fa", "كتاب")).toEqual(["contains Arabic ي/ك (Persian writes ی/ک)"]);
-    expect(textProblems("fa", "کتاب Zarify")).toEqual([]);
+    expect(textProblems("fa", "کتاب Shaeen Adolt")).toEqual([]);
   });
 
   it("flatten nested dictionaries and lists", () => {

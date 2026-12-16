@@ -100,7 +100,7 @@ const SCREENS: Screen<Role>[] = [
   { name: "Venue: application", role: "venue", path: () => "/partner/application", shows: "partner.application.docsHint" },
   { name: "Venue: orders", role: "partner", path: () => "/partner", shows: "partner.orders.noShow" },
   {
-    // The venue does not see the customer's number: Zarify rings the staff member and connects them.
+    // The venue does not see the customer's number: Shaeen Adolt rings the staff member and connects them.
     name: "Venue: calling a customer",
     role: "partner",
     path: () => "/partner",

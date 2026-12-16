@@ -1,10 +1,10 @@
-# Zarify Food — mobile app
+# Shaeen Adolt — mobile app
 
 One Expo (React Native) app for every role. Runs on iOS, Android and web. After sign-in it opens the section for the user's role:
 
 - **Customer** (`src/app/`, guests too): browse restaurants and shops, build a cart, check out with cash, track the order.
 - **Courier** (`src/app/courier/`): go online, take orders, venue → customer steps, cash to collect and change, problem reports, cash to hand in, earnings.
-- **Partner** (`src/app/partner/`, venue staff): open/closed switch, orders by tab (new, cooking or packing for shops, ready, history) with counters and a vibration and banner on new orders, accept or reject with reason, assign the venue's own courier, ready, hand over pickup orders, cancel with reason; stop-list; own couriers and cash they hand in; today's figures, rating and settlement with Zarify; switch between venues.
+- **Partner** (`src/app/partner/`, venue staff): open/closed switch, orders by tab (new, cooking or packing for shops, ready, history) with counters and a vibration and banner on new orders, accept or reject with reason, assign the venue's own courier, ready, hand over pickup orders, cancel with reason; stop-list; own couriers and cash they hand in; today's figures, rating and settlement with Shaeen Adolt; switch between venues.
 
 Couriers and venue staff can switch to ordering food from their profile ("Order food for yourself") and back ("Courier mode" / "Venue mode").
 

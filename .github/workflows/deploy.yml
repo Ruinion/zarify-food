@@ -69,14 +69,17 @@ jobs:
         id: hosts
         run: |
           ip=$(terraform -chdir=infra/terraform output -raw server_ip)
-          # No domain yet: sslip.io names point at the IP and still get real certificates.
+          # The shaeen-adolt.shop names need DNS A records to this IP. The old sslip.io names keep
+          # working beside them, so apps built against them still reach the API.
           dashed=${ip//./-}
-          api=${API_DOMAIN:-api.$dashed.sslip.io}
-          web=${WEB_DOMAIN:-$dashed.sslip.io}
+          api=${API_DOMAIN:-api.shaeen-adolt.shop}
+          web=${WEB_DOMAIN:-shaeen-adolt.shop}
           {
             echo "ip=$ip"
             echo "api=$api"
             echo "web=$web"
+            echo "api_aliases=api.$dashed.sslip.io"
+            echo "web_aliases=www.$web, $dashed.sslip.io"
             echo "web_url=https://$web"
           } >> "$GITHUB_OUTPUT"
 
@@ -125,7 +128,7 @@ jobs:
           OSM_TILE_URL: ${{ vars.OSM_TILE_URL }}
           NOMINATIM_URL: ${{ vars.NOMINATIM_URL }}
           OSRM_URL: ${{ vars.OSRM_URL }}
-          GEOCODER_USER_AGENT: ${{ vars.GEOCODER_USER_AGENT || 'ZarifyFood/1.0' }}
+          GEOCODER_USER_AGENT: ${{ vars.GEOCODER_USER_AGENT || 'ShaeenAdolt/1.0' }}
           # Any other API setting, one KEY=value per line (see apps/api/.env.example).
           APP_ENV: ${{ secrets.APP_ENV }}
           # Before Prelude: ADMIN_PHONE's fixed 4-digit sign-in code (else it is read from the API log).
@@ -182,9 +185,12 @@ jobs:
         env:
           API_HOST: ${{ steps.hosts.outputs.api }}
           WEB_HOST: ${{ steps.hosts.outputs.web }}
+          API_ALIASES: ${{ steps.hosts.outputs.api_aliases }}
+          WEB_ALIASES: ${{ steps.hosts.outputs.web_aliases }}
         run: |
           # shellcheck disable=SC2029  # expanded here on purpose; the values were checked above
-          ssh prod "sudo env RELEASE=$GITHUB_SHA API_HOST=$API_HOST WEB_HOST=$WEB_HOST ADMIN_PHONE=$ADMIN_PHONE TEST_USERS=$TEST_USERS \
+          ssh prod "sudo env RELEASE=$GITHUB_SHA API_HOST=$API_HOST WEB_HOST=$WEB_HOST \"API_ALIASES=$API_ALIASES\" \"WEB_ALIASES=$WEB_ALIASES\" \
+            ADMIN_PHONE=$ADMIN_PHONE TEST_USERS=$TEST_USERS \
             /srv/zarify/releases/$GITHUB_SHA/deploy/server/deploy.sh"
 
       - name: Check from outside
@@ -211,6 +217,6 @@ jobs:
               echo "- No Prelude key yet: sign in as \`$ADMIN_PHONE\` with the code in ADMIN_CODE"
             elif [ -z "$PRELUDE_API_KEY" ]; then
               echo "- No Prelude key yet: sign in as \`$ADMIN_PHONE\` and read the code with"
-              echo "  \`ssh -i zarify-deploy deploy@$IP 'sudo docker logs zarify-api-1 2>&1 | grep \"Zarify Food:\" | tail -n 1'\`"
+              echo "  \`ssh -i zarify-deploy deploy@$IP 'sudo docker logs zarify-api-1 2>&1 | grep \"Shaeen Adolt:\" | tail -n 1'\`"
             fi
           } >> "$GITHUB_STEP_SUMMARY"

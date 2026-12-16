@@ -25,7 +25,7 @@ const LOCK = "dispatch";
 const LOCK_TTL_MS = 30_000;
 
 /**
- * Automatic dispatch for orders delivered by Zarify couriers: the order is offered to the best free courier
+ * Automatic dispatch for orders delivered by Shaeen Adolt couriers: the order is offered to the best free courier
  * (online, not carrying an order, within their cash limit) for OFFER_SECONDS; if they skip it or time runs
  * out, it goes to the next one. A courier has at most one offer at a time. "Best" (packages/shared/src/dispatch.ts):
  * soonest at the venue (road time for their vehicle, else estimated), counting as later a courier outside the

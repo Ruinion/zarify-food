@@ -4,7 +4,7 @@
 -- Run on every deploy: what already exists is left alone (except the roles and approvals below).
 --   +998000000001  customer
 --   +998000000002  courier (platform, active, Tashkent)
---   +998000000003  venue owner of "Zarify Test Kitchen" (approved, Tashkent, small menu)
+--   +998000000003  venue owner of "Shaeen Adolt Test Kitchen" (approved, Tashkent, small menu)
 -- Needs the city 'tashkent' (cities.sql); without it the courier and the venue are skipped.
 
 INSERT INTO "User" (id, phone, name, role) VALUES
@@ -19,11 +19,11 @@ FROM "User" u WHERE u.phone = '+998000000002' AND EXISTS (SELECT 1 FROM "City" W
 ON CONFLICT ("userId") DO UPDATE SET status = 'active';
 
 INSERT INTO "Partner" (id, name, type, "legalForm", "legalName")
-VALUES ('test-partner', 'Zarify Test Kitchen', 'restaurant', 'llc', 'Zarify Test Kitchen LLC')
+VALUES ('test-partner', 'Shaeen Adolt Test Kitchen', 'restaurant', 'llc', 'Shaeen Adolt Test Kitchen LLC')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO "Store" (id, slug, "partnerId", "cityId", name, cuisine, address, lat, lng, "minOrder", verification, "verifiedAt", phone)
-SELECT 'test-store', 'zarify-test-kitchen', 'test-partner', 'tashkent', 'Zarify Test Kitchen',
+SELECT 'test-store', 'zarify-test-kitchen', 'test-partner', 'tashkent', 'Shaeen Adolt Test Kitchen',
   '{"ru":"Узбекская","en":"Uzbek","uz":"O''zbek","tg":"Ӯзбекӣ","tr":"Özbek","fa":"ازبکی"}',
   '{"ru":"Ташкент, улица Амира Темура, 1","en":"1 Amir Temur St, Tashkent","uz":"Toshkent, Amir Temur ko''chasi, 1"}',
   41.3111, 69.2797, 0, 'approved', now(), '+998000000003'
