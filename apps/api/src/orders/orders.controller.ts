@@ -33,7 +33,7 @@ export class OrdersController {
     return this.orders.getVisible(user, id);
   }
 
-  /** Call the courier (as the customer) or the customer (as the courier): Zarify's number rings you back and connects you. */
+  /** Call the courier (as the customer) or the customer (as the courier): Shaeen Adolt's number rings you back and connects you. */
   @Post(":id/call")
   @HttpCode(200)
   call(@CurrentUser() user: User, @Param("id") id: string) {

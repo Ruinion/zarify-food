@@ -29,7 +29,7 @@ const toMinutes = (hhmm: string) => {
 };
 
 /**
- * A city's courier bonuses: extra pay per delivery for Zarify couriers during peak hours (every week) or bad
+ * A city's courier bonuses: extra pay per delivery for Shaeen Adolt couriers during peak hours (every week) or bad
  * weather (switched on by hand, for some hours). A bonus is fixed when the courier takes the order.
  */
 export default function BonusesPage() {

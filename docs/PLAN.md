@@ -1,4 +1,4 @@
-# Zarify Food — Product & Engineering Plan
+# Shaeen Adolt — Product & Engineering Plan
 
 Food and grocery delivery platform: restaurants **and** shops, delivered by **platform couriers** or the **store's own couriers**.
 Payments: **cash on delivery is primary**, **card is secondary** (deferred — integration is behind an adapter).
@@ -80,7 +80,7 @@ cooking/ready ──► cancelled (store/admin)      picked_up ──► failed_
 
 - Delivery fee: $0.49 base incl. 1.5 km, +$0.30/km after; **free from $20** subtotal or if store has free delivery.
 - Service fee $0.29 (delivery only). Store minimum order. Tips 0 / 0.5 / 1 / 2 — 100% to courier.
-- Promo codes: percent with cap (`ZARIFY10` −10% max $5, `JUMA15` Friday −15% max $6) or free delivery (`DOSTAVKA`).
+- Promo codes: percent with cap (`SHAEEN10` −10% max $5, `JUMA15` Friday −15% max $6) or free delivery (`DOSTAVKA`).
 - Platform commission 15% of store revenue, weekly payouts to store bank account.
 - Courier pay: $1.50 per delivery + tips; cash handed in at end of shift.
 - Implemented in `packages/shared/src/pricing.ts`.

@@ -32,9 +32,9 @@ const TEXT: Text = { ru: "{{text}}", en: "{{text}}", uz: "{{text}}", fa: "{{text
 export const MESSAGES: Record<PushKind, { title: Text; body: Text }> = {
   chat_from_courier: { title: { ru: "Курьер · заказ №{{n}}", en: "Courier · order #{{n}}", uz: "Kuryer · №{{n}} buyurtma", fa: "پیک · سفارش شماره {{n}}", tg: "Курер · фармоиши №{{n}}", tr: "Kurye · sipariş №{{n}}" }, body: TEXT },
   chat_from_customer: { title: { ru: "Клиент · заказ №{{n}}", en: "Customer · order #{{n}}", uz: "Mijoz · №{{n}} buyurtma", fa: "مشتری · سفارش شماره {{n}}", tg: "Мизоҷ · фармоиши №{{n}}", tr: "Müşteri · sipariş №{{n}}" }, body: TEXT },
-  chat_from_support: { title: { ru: "Поддержка Zarify", en: "Zarify support", uz: "Zarify qo'llab-quvvatlash", fa: "پشتیبانی زریفای", tg: "Дастгирии Zarify", tr: "Zarify destek" }, body: TEXT },
+  chat_from_support: { title: { ru: "Поддержка Shaeen Adolt", en: "Shaeen Adolt support", uz: "Shaeen Adolt qo'llab-quvvatlash", fa: "پشتیبانی شاهین ادولت", tg: "Дастгирии Shaeen Adolt", tr: "Shaeen Adolt destek" }, body: TEXT },
   courier_approved: {
-    title: { ru: "Вы курьер Zarify!", en: "You're a Zarify courier!", uz: "Siz Zarify kuryerisiz!", fa: "شما پیک زریفای هستید!", tg: "Шумо курери Zarify ҳастед!", tr: "Artık Zarify kuryesisiniz!" },
+    title: { ru: "Вы курьер Shaeen Adolt!", en: "You're a Shaeen Adolt courier!", uz: "Siz Shaeen Adolt kuryerisiz!", fa: "شما پیک شاهین ادولت هستید!", tg: "Шумо курери Shaeen Adolt ҳастед!", tr: "Artık Shaeen Adolt kuryesisiniz!" },
     body: { ru: "Заявка одобрена. Выходите на линию, чтобы получать заказы", en: "Your application is approved. Go online to get orders", uz: "Ariza tasdiqlandi. Buyurtma olish uchun liniyaga chiqing", fa: "درخواست شما تأیید شد. برای گرفتن سفارش آنلاین شوید", tg: "Ариза тасдиқ шуд. Барои гирифтани фармоиш ба хат бароед", tr: "Başvurunuz onaylandı. Sipariş almak için çevrimiçi olun" },
   },
   courier_document_rejected: {
@@ -42,7 +42,7 @@ export const MESSAGES: Record<PushKind, { title: Text; body: Text }> = {
     body: { ru: "Причина — в приложении. Загрузите документ ещё раз", en: "Open the app to see why, and upload it again", uz: "Sababini ilovada ko'ring va hujjatni qaytadan yuklang", fa: "دلیل را در برنامه ببینید و مدرک را دوباره بارگذاری کنید", tg: "Сабабашро дар барнома бинед ва ҳуҷҷатро аз нав бор кунед", tr: "Nedenini uygulamada görün ve belgeyi yeniden yükleyin" },
   },
   courier_payout: {
-    title: { ru: "Выплата от Zarify", en: "Payout from Zarify", uz: "Zarify to'lovi", fa: "پرداخت از زریفای", tg: "Пардохт аз Zarify", tr: "Zarify ödemesi" },
+    title: { ru: "Выплата от Shaeen Adolt", en: "Payout from Shaeen Adolt", uz: "Shaeen Adolt to'lovi", fa: "پرداخت از شاهین ادولت", tg: "Пардохт аз Shaeen Adolt", tr: "Shaeen Adolt ödemesi" },
     body: { ru: "Вам выплачено {{amount}}", en: "You were paid {{amount}}", uz: "Sizga {{amount}} to'landi", fa: "{{amount}} به شما پرداخت شد", tg: "Ба шумо {{amount}} пардохт шуд", tr: "Size {{amount}} ödendi" },
   },
   courier_payout_failed: {

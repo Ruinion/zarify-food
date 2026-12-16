@@ -25,7 +25,7 @@ function download(b: PayoutBatch) {
 }
 
 /**
- * Transfers Zarify couriers asked for in the app. Waiting requests of one currency go into a bank file (CSV) for
+ * Transfers Shaeen Adolt couriers asked for in the app. Waiting requests of one currency go into a bank file (CSV) for
  * the bank's bulk payments; once the bank has paid, the file (or single transfers) are marked paid, which records
  * the payout and tells the courier. A returned transfer is marked failed with a reason the courier sees.
  */

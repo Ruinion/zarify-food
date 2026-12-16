@@ -128,7 +128,7 @@ jobs:
           OSM_TILE_URL: ${{ vars.OSM_TILE_URL }}
           NOMINATIM_URL: ${{ vars.NOMINATIM_URL }}
           OSRM_URL: ${{ vars.OSRM_URL }}
-          GEOCODER_USER_AGENT: ${{ vars.GEOCODER_USER_AGENT || 'ZarifyFood/1.0' }}
+          GEOCODER_USER_AGENT: ${{ vars.GEOCODER_USER_AGENT || 'ShaeenAdolt/1.0' }}
           # Any other API setting, one KEY=value per line (see apps/api/.env.example).
           APP_ENV: ${{ secrets.APP_ENV }}
           # Before Prelude: ADMIN_PHONE's fixed 4-digit sign-in code (else it is read from the API log).
@@ -217,6 +217,6 @@ jobs:
               echo "- No Prelude key yet: sign in as \`$ADMIN_PHONE\` with the code in ADMIN_CODE"
             elif [ -z "$PRELUDE_API_KEY" ]; then
               echo "- No Prelude key yet: sign in as \`$ADMIN_PHONE\` and read the code with"
-              echo "  \`ssh -i zarify-deploy deploy@$IP 'sudo docker logs zarify-api-1 2>&1 | grep \"Zarify Food:\" | tail -n 1'\`"
+              echo "  \`ssh -i zarify-deploy deploy@$IP 'sudo docker logs zarify-api-1 2>&1 | grep \"Shaeen Adolt:\" | tail -n 1'\`"
             fi
           } >> "$GITHUB_STEP_SUMMARY"

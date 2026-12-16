@@ -29,14 +29,14 @@ const en: PartnerDict = {
   },
   couriers: {
     hint: "The venue's couriers hand you the cash they collected from customers. Confirm the amount you received.",
-    platform: "Zarify couriers deliver this venue's orders.", none: "The venue has no couriers of its own",
+    platform: "Shaeen Adolt couriers deliver this venue's orders.", none: "The venue has no couriers of its own",
     online: "Online", offline: "Offline", openCash: "To hand in: {{amount}}", noCash: "No cash to hand in",
     accept: "Accept cash", confirmTitle: "Accept {{amount}}?", confirmText: "Confirm that {{name}} gave you this amount in cash.", confirm: "Yes, received",
     done: "Received {{amount}} from {{name}}",
   },
   profile: {
     switchStore: "Switch venue", today: "Today", orders: "Orders", revenue: "Revenue", avg: "Average order", rating: "Rating",
-    balance: "Settlement with Zarify", owesYou: "Zarify owes you", youOwe: "You owe Zarify", settled: "All settled",
+    balance: "Settlement with Shaeen Adolt", owesYou: "Shaeen Adolt owes you", youOwe: "You owe Shaeen Adolt", settled: "All settled",
     orderFood: "Order food for yourself", logout: "Sign out",
   },
 };

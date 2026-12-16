@@ -23,7 +23,7 @@ export function setOnUnauthorized(fn: () => void) {
   onUnauthorized = fn;
 }
 
-/** JSON request to the Zarify API. Errors become ApiError with the server's `code` (or "network"). */
+/** JSON request to the Shaeen Adolt API. Errors become ApiError with the server's `code` (or "network"). */
 export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   let res: Response;
   try {

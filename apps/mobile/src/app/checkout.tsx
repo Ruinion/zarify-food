@@ -221,13 +221,13 @@ export default function Checkout() {
             value={promoDraft}
             onChangeText={(v) => setPromoDraft(v.toUpperCase())}
             autoCapitalize="characters"
-            placeholder="ZARIFY10"
+            placeholder="SHAEEN10"
             placeholderTextColor={th.muted}
             style={{ backgroundColor: th.background, borderRadius: 14, padding: 14, fontSize: 18, color: th.text }}
           />
           <Btn title={t("checkout.apply")} onPress={() => { setPromoError(null); setPromo(promoDraft.trim() || null); setPromoOpen(false); }} />
           <Row gap={8} style={{ flexWrap: "wrap" }}>
-            {["ZARIFY10", "DOSTAVKA", "JUMA15"].map((c) => <Opt key={c} label={c} onPress={() => setPromoDraft(c)} />)}
+            {["SHAEEN10", "DOSTAVKA", "JUMA15"].map((c) => <Opt key={c} label={c} onPress={() => setPromoDraft(c)} />)}
           </Row>
         </View>
       </Sheet>

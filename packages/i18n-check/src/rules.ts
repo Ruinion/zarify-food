@@ -50,8 +50,8 @@ export function textProblems(locale: Locale, value: string): string[] {
  * names, technical terms and formats.
  */
 export const SAME_EVERYWHERE = new Set<string>([
-  "Zarify",
-  "Zarify Food",
+  "Shaeen Adolt",
+  "Shaeen Adolt",
   "SMS",
   "OpenStreetMap",
   "Yandex",
@@ -72,7 +72,7 @@ export const SAME_EVERYWHERE = new Set<string>([
   "Google",
   "Apple",
   "Expo",
-  "ZARIFY10",
+  "SHAEEN10",
   "Registan",
 ]);
 
@@ -81,7 +81,7 @@ export const SAME_EVERYWHERE = new Set<string>([
  * text there is a translation. Add to it only words a speaker of the language would write that way.
  */
 export const LOANWORDS: Partial<Record<Locale, string[]>> = {
-  tg: ["Телефон", "Промокод", "Промокод ZARIFY10", "Промокод JUMA15", "Домофон", "домофон {{v}}", "Мопед / скутер", "Комиссия, %", "Меню", "Категория", "Эмодзи"],
+  tg: ["Телефон", "Промокод", "Промокод SHAEEN10", "Промокод JUMA15", "Домофон", "домофон {{v}}", "Мопед / скутер", "Комиссия, %", "Меню", "Категория", "Эмодзи"],
   uz: ["Shashlik", "Somsa", "Limit", "limit {{amount}}", "Stop-list", "admin", "Emoji"],
   tr: ["Pizza", "Limit", "limit {{amount}}", "Emoji"],
 };

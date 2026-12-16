@@ -92,7 +92,7 @@ export class CourierController {
     });
     const active = await this.prisma.order.findFirst({
       where: { courierId: user.id, status: { in: ["placed", "cooking", "ready", "picked_up"] } },
-      // With masked calls the courier calls through Zarify's number and never sees the customer's.
+      // With masked calls the courier calls through Shaeen Adolt's number and never sees the customer's.
       include: { store: true, items: true, customer: { select: { name: true, phone: !this.calls.masked } } },
     });
     const { toParty, toId } = this.cashParty(c);
@@ -100,7 +100,7 @@ export class CourierController {
     const { store, documents, ...courier } = c;
     return {
       ...courier,
-      // What is left before an admin can approve them (Zarify couriers), and documents sent back.
+      // What is left before an admin can approve them (Shaeen Adolt couriers), and documents sent back.
       documents: c.kind === "platform" ? { missing: missingCourierDocs(c.vehicle, documents), rejected: documents.filter((d) => d.status === "rejected").map((d) => d.kind), pending: documents.filter((d) => d.status === "pending").map((d) => d.kind) } : null,
       // Peak-hour and bad-weather bonuses running now in their city.
       bonuses: c.kind === "platform" ? await this.bonuses.live(c.cityId) : [],
@@ -201,7 +201,7 @@ export class CourierController {
 
   // ---------- money ----------
 
-  /** What Zarify owes the courier (pay, bonuses, card tips, less payouts), by currency, and their payouts. */
+  /** What Shaeen Adolt owes the courier (pay, bonuses, card tips, less payouts), by currency, and their payouts. */
   @Get("payouts")
   async payoutList(@CurrentUser() user: User) {
     const c = await this.me(user);
@@ -214,14 +214,14 @@ export class CourierController {
     return { balance, available, account: c.payoutAccount as PayoutAccount | null, payouts, requests };
   }
 
-  /** Save where transfers go (Zarify couriers; venue couriers are paid by their venue). */
+  /** Save where transfers go (Shaeen Adolt couriers; venue couriers are paid by their venue). */
   @Put("payout-account")
   async setPayoutAccount(@CurrentUser() user: User, @Body() body: unknown) {
     await this.platform(user);
     return this.payouts.setAccount(user.id, parse(payoutAccount, body));
   }
 
-  /** Ask for (part of) what Zarify owes, by transfer to the saved account. */
+  /** Ask for (part of) what Shaeen Adolt owes, by transfer to the saved account. */
   @Post("payout-requests")
   async requestPayout(@CurrentUser() user: User, @Body() body: unknown) {
     await this.platform(user);
@@ -274,7 +274,7 @@ export class CourierController {
     return this.orders.courierFail(user, id, b.reason, b.code);
   }
 
-  /** Earnings: pay fixed at delivery by the city's tariff (Zarify couriers), bonuses and tips, from delivered orders. */
+  /** Earnings: pay fixed at delivery by the city's tariff (Shaeen Adolt couriers), bonuses and tips, from delivered orders. */
   @Get("earnings")
   async earnings(@CurrentUser() user: User) {
     await this.me(user);

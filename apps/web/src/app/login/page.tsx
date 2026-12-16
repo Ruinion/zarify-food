@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth";
 import { useCodeDelivery } from "@/lib/code-delivery";
 import { useI18n } from "@/lib/i18n";
 import type { User } from "@/lib/types";
+import { Brand } from "@/components/brand";
 
 /** Where the code went, as the API says (the provider picks Telegram, WhatsApp, Viber or SMS). */
 const VIA = { telegram: "login.viaTelegram", whatsapp: "login.viaWhatsapp", viber: "login.viaViber", sms: "login.viaSms", rcs: "login.viaSms" } as const;
@@ -66,9 +67,7 @@ export default function LoginPage() {
     <main className="login">
       <form className="card form" onSubmit={submit}>
         <div className="row">
-          <div className="brand grow">
-            Zarify<span>.</span>
-          </div>
+          <Brand className="brand grow" />
           <select aria-label={t("app.language")} value={locale} onChange={(e) => setLocale(e.target.value as Locale)}>
             {LOCALES.map((l) => (
               <option key={l} value={l}>

@@ -105,7 +105,7 @@ The workflows show up under Actions once this is merged into `main`. Then:
    set, or read the code on the server:
 
    ```bash
-   ssh -i zarify-deploy deploy@<IP> 'sudo docker logs zarify-api-1 2>&1 | grep "Zarify Food:" | tail -n 1'
+   ssh -i zarify-deploy deploy@<IP> 'sudo docker logs zarify-api-1 2>&1 | grep "Shaeen Adolt:" | tail -n 1'
    ```
 
    This stops by itself once the Prelude key is set and Deploy has run.

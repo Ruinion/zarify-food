@@ -54,7 +54,7 @@ const jpeg = () => sharp({ create: { width: 40, height: 30, channels: 3, backgro
 const upload = (who: { token: string }, path: string, data: Buffer) => request(app.getHttpServer()).post(path).set("Authorization", `Bearer ${who.token}`).attach("file", data, "doc.jpg");
 const wait = (ms = 100) => new Promise((r) => setTimeout(r, ms));
 
-/** A delivery order of Platan accepted by the venue, waiting for a Zarify courier. */
+/** A delivery order of Platan accepted by the venue, waiting for a Shaeen Adolt courier. */
 async function acceptedOrder(phone: string, tip = 0) {
   const customer = await login(app, phone);
   const store = await prisma.store.findUniqueOrThrow({ where: { slug: "platan" }, include: { items: true } });
@@ -169,7 +169,7 @@ describe("courier bonuses and payouts", () => {
     const peak = (await admin.post(`/v1/admin/cities/${cityId}/bonuses`, { kind: "peak", amount: 300, weekdays: [d], fromMin: now, toMin: (now + 60) % 1440 || 1440 }).expect(201)).body;
     await admin.post(`/v1/admin/cities/${cityId}/bonuses`, { kind: "peak", amount: 999, weekdays: [(d + 3) % 7], fromMin: 0, toMin: 1440 }).expect(201);
 
-    // Bad weather for two hours: every Zarify courier of the city hears about it, in their language and currency.
+    // Bad weather for two hours: every Shaeen Adolt courier of the city hears about it, in their language and currency.
     push.outbox.length = 0;
     const rain = (await admin.post(`/v1/admin/cities/${cityId}/bonuses`, { kind: "weather", amount: 200, hours: 2 }).expect(201)).body;
     await wait();
@@ -200,7 +200,7 @@ describe("courier bonuses and payouts", () => {
     const ledger = await prisma.ledgerEntry.findMany({ where: { orderId: order.id, toParty: "courier" }, orderBy: { reason: "asc" } });
     expect(ledger.map((e) => [e.reason, e.amount])).toEqual([["courier_bonus", 500], ["courier_pay", 150]]);
 
-    // Zarify owes the courier pay and bonus (the cash tip is already theirs), plus whatever earlier tests delivered.
+    // Shaeen Adolt owes the courier pay and bonus (the cash tip is already theirs), plus whatever earlier tests delivered.
     const before = (await courier.get("/v1/courier/payouts").expect(200)).body;
     const owed = before.balance.USD as number;
     expect(owed).toBeGreaterThanOrEqual(650);
@@ -280,7 +280,7 @@ describe("payout requests", () => {
     expect(file).toMatchObject({ currency: "USD", count: 1, total: 3000 });
     const lines = (file.csv as string).replace(/^\uFEFF/, "").trim().split("\r\n");
     expect(lines[0]).toBe("batch,request,courier_phone,holder,bank,bank_code,account,phone,currency,amount,purpose");
-    expect(lines[1]).toBe(`${file.batchId},${r2.id},${DEMO.courier},"'=Rustam, Karimov",Alif Bank,350101,20208000123456789012,,USD,30.00,Zarify payout ${r2.id}`);
+    expect(lines[1]).toBe(`${file.batchId},${r2.id},${DEMO.courier},"'=Rustam, Karimov",Alif Bank,350101,20208000123456789012,,USD,30.00,Shaeen Adolt payout ${r2.id}`);
     expect((await admin.get(`/v1/admin/payout-batches/${file.batchId}`).expect(200)).body.csv).toBe(file.csv);
     expect((await courier.post(`/v1/courier/payout-requests/${r2.id}/cancel`).expect(400)).body.code).toBe("payout_request_not_waiting");
     expect((await admin.post("/v1/admin/payout-requests/export", { ids: [r2.id] }).expect(400)).body.code).toBe("payout_requests_none");

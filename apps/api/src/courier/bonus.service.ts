@@ -13,8 +13,8 @@ export interface LiveBonus {
 }
 
 /**
- * Peak-hour and bad-weather bonuses for Zarify couriers, per city (admin web → Cities → Courier bonuses).
- * The bonus is fixed on an order when a Zarify courier takes it, so a courier knows what they get when they
+ * Peak-hour and bad-weather bonuses for Shaeen Adolt couriers, per city (admin web → Cities → Courier bonuses).
+ * The bonus is fixed on an order when a Shaeen Adolt courier takes it, so a courier knows what they get when they
  * accept, and is paid with the delivery.
  */
 @Injectable()

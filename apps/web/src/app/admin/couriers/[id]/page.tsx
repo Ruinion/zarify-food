@@ -19,7 +19,7 @@ const DOC_TONE = { pending: "warn", approved: "good", rejected: "bad" } as const
 const EXPIRES: DocKind[] = ["id_card", "driver_license", "vehicle_registration"];
 const VEHICLES = ["foot", "bike", "scooter", "car"];
 
-/** One courier: their documents to check, what Zarify owes them and has paid, and their recent deliveries. */
+/** One courier: their documents to check, what Shaeen Adolt owes them and has paid, and their recent deliveries. */
 export default function CourierPage() {
   const { id } = useParams<{ id: string }>();
   const { t, loc } = useI18n();

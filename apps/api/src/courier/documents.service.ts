@@ -17,7 +17,7 @@ export const reviewBody = z.discriminatedUnion("status", [
 
 /**
  * Courier documents: the courier photographs them in the app (or an admin uploads a scan), an admin
- * approves or rejects each one. A Zarify courier is approved only once every document their vehicle
+ * approves or rejects each one. A Shaeen Adolt courier is approved only once every document their vehicle
  * needs is approved and not expired (see `requiredCourierDocs`). The photos are private: only the
  * courier and admins get links to them, and a link works for 15 minutes.
  */
@@ -78,7 +78,7 @@ export class DocumentsService {
     return { kind: updated.kind, status: updated.status, rejectReason: updated.rejectReason, expiresAt: updated.expiresAt };
   }
 
-  /** Refuse to approve a Zarify courier whose documents are not all approved. */
+  /** Refuse to approve a Shaeen Adolt courier whose documents are not all approved. */
   async assertComplete(courierId: string) {
     const c = await this.prisma.courier.findUnique({ where: { userId: courierId }, select: { vehicle: true, kind: true, documents: true } });
     if (!c || c.kind !== "platform") return;

@@ -124,7 +124,7 @@ export class GeocoderService {
   private async nominatim<T>(path: string, params: Record<string, string>, lang: string): Promise<T> {
     const send = () =>
       this.fetchJson<T>(`${this.providers.osm.nominatimUrl}${path}?${new URLSearchParams({ format: "jsonv2", ...params })}`, {
-        "User-Agent": process.env.GEOCODER_USER_AGENT ?? "ZarifyFood/1.0",
+        "User-Agent": process.env.GEOCODER_USER_AGENT ?? "ShaeenAdolt/1.0",
         "Accept-Language": lang,
       });
     // Every server's requests together at least gapMs apart, booked in Redis.

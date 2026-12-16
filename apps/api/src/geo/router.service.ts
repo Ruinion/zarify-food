@@ -53,7 +53,7 @@ export class RouterService {
     if (hit && Date.now() - hit.at < CACHE_MS) return hit.route;
     try {
       const res = await fetch(`${this.urls[profile]}/route/v1/${profile}/${coords}?overview=simplified&geometries=geojson&steps=false`, {
-        headers: { "User-Agent": process.env.GEOCODER_USER_AGENT ?? "ZarifyFood/1.0" },
+        headers: { "User-Agent": process.env.GEOCODER_USER_AGENT ?? "ShaeenAdolt/1.0" },
         signal: AbortSignal.timeout(this.timeoutMs),
       });
       const body = (await res.json().catch(() => null)) as { code?: string; routes?: { distance: number; duration: number; geometry: { coordinates: [number, number][] } }[] } | null;
@@ -86,7 +86,7 @@ export class RouterService {
     const sources = from.map((_, i) => i).join(";");
     try {
       const res = await fetch(`${this.urls[profile]}/table/v1/${profile}/${coords}?sources=${sources}&destinations=${from.length}&annotations=duration,distance`, {
-        headers: { "User-Agent": process.env.GEOCODER_USER_AGENT ?? "ZarifyFood/1.0" },
+        headers: { "User-Agent": process.env.GEOCODER_USER_AGENT ?? "ShaeenAdolt/1.0" },
         signal: AbortSignal.timeout(this.timeoutMs),
       });
       const body = (await res.json().catch(() => null)) as { code?: string; durations?: (number | null)[][]; distances?: (number | null)[][] } | null;

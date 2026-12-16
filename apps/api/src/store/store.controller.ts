@@ -93,7 +93,7 @@ export class StoreController {
       },
       include: {
         items: true,
-        // While calls go through Zarify the venue does not get the customer's number: it calls through Zarify too.
+        // While calls go through Shaeen Adolt the venue does not get the customer's number: it calls through Shaeen Adolt too.
         customer: { select: { name: true, phone: !hidden } },
         courier: { include: { user: { select: { name: true, phone: true } } } },
       },

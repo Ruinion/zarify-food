@@ -5,7 +5,7 @@ export const VEHICLES = ["foot", "bike", "scooter", "car"] as const;
 export type Vehicle = (typeof VEHICLES)[number];
 
 /**
- * Documents a Zarify courier uploads and an admin checks before the courier may work: an ID and a photo of
+ * Documents a Shaeen Adolt courier uploads and an admin checks before the courier may work: an ID and a photo of
  * the courier holding it for everyone; a driving licence for motor vehicles; the vehicle's registration for cars.
  */
 export const COURIER_DOC_KINDS = ["id_card", "selfie", "driver_license", "vehicle_registration"] as const;
@@ -27,7 +27,7 @@ export function missingCourierDocs(vehicle: string, docs: { kind: string; status
 }
 
 /**
- * Extra pay per delivery for Zarify couriers. `peak`: every week on `weekdays` (0 = Sunday) from `fromMin`
+ * Extra pay per delivery for Shaeen Adolt couriers. `peak`: every week on `weekdays` (0 = Sunday) from `fromMin`
  * to `toMin` minutes after midnight, city time; `toMin <= fromMin` runs past midnight (the part after
  * midnight belongs to the day it started). `weather`: from `startsAt` until `endsAt` (null: until switched off).
  */
@@ -58,7 +58,7 @@ export function bonusActive(r: BonusRule, at: Date, timeZone: string): boolean {
   return (r.weekdays.includes(d) && m >= r.fromMin) || (r.weekdays.includes((d + 6) % 7) && m < r.toMin);
 }
 
-/** The bonus per delivery a Zarify courier gets for an order taken at `at`: every active rule counts. */
+/** The bonus per delivery a Shaeen Adolt courier gets for an order taken at `at`: every active rule counts. */
 export function courierBonus(rules: BonusRule[], at: Date, timeZone: string): number {
   return rules.filter((r) => bonusActive(r, at, timeZone)).reduce((a, r) => a + r.amount, 0);
 }
@@ -66,11 +66,11 @@ export function courierBonus(rules: BonusRule[], at: Date, timeZone: string): nu
 /** "HH:MM" of minutes after midnight (24:00 for the end of the day). */
 export const minutesToTime = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
-/** Ledger reasons for money Zarify owes a courier (their balance for payouts). */
+/** Ledger reasons for money Shaeen Adolt owes a courier (their balance for payouts). */
 export const COURIER_EARNING_REASONS = ["courier_pay", "courier_bonus", "tip"] as const;
 
 /**
- * Where a Zarify courier's transfers go: a bank account (account number or IBAN, and the bank's code where the
+ * Where a Shaeen Adolt courier's transfers go: a bank account (account number or IBAN, and the bank's code where the
  * country uses one: BIK, MFO, SWIFT), or a phone number the bank or wallet pays to (fast payments, Payme, Alif…).
  */
 export type PayoutAccount =

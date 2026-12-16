@@ -14,6 +14,7 @@ import { beep } from "@/lib/beep";
 import { useI18n } from "@/lib/i18n";
 import { CurrentStoreProvider, useCurrentStore, usePartnerSummary, useStoresQuery } from "@/lib/partner";
 import { useToast } from "@/lib/toast";
+import { Brand } from "@/components/brand";
 
 export default function PartnerLayout({ children }: { children: ReactNode }) {
   const { user } = useAuth();
@@ -105,10 +106,8 @@ function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="shell">
-      <nav className="side" aria-label="Zarify">
-        <div className="brand">
-          Zarify<span>.</span>
-        </div>
+      <nav className="side" aria-label="Shaeen Adolt">
+        <Brand className="brand" />
         {stores.length > 1 ? (
           <select className="side-store" aria-label={t("partner.store.choose")} value={store.id} onChange={(e) => setStoreId(e.target.value)}>
             {stores.map((s) => (

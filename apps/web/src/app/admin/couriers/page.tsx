@@ -124,7 +124,7 @@ function Couriers() {
                     <div className="row gap-8" style={{ justifyContent: "flex-end" }}>
                       {c.status === "pending" &&
                         (c.documents && c.documents.missing + c.documents.pending + c.documents.expired > 0 ? (
-                          // A Zarify courier is approved only once their documents are: review them first.
+                          // A Shaeen Adolt courier is approved only once their documents are: review them first.
                           <Link className="btn btn-secondary" href={`/admin/couriers/${c.userId}`}>
                             {t("couriers.checkDocs")}
                           </Link>
@@ -157,7 +157,7 @@ function Couriers() {
   );
 }
 
-/** What is left to check in a Zarify courier's documents. */
+/** What is left to check in a Shaeen Adolt courier's documents. */
 export function DocBadges({ docs }: { docs: AdminCourier["documents"] }) {
   const { t, num } = useI18n();
   if (!docs) return null;
@@ -337,7 +337,7 @@ function HandInDialog({ courier, onClose }: { courier: AdminCourier; onClose: ()
   });
   const currency = cash.data?.entries[0]?.currency;
   const amount = cash.data && currency ? money(cash.data.amount, currency) : "";
-  // Zarify may pay the courier's earnings out of this cash: they keep that part and hand in the rest.
+  // Shaeen Adolt may pay the courier's earnings out of this cash: they keep that part and hand in the rest.
   const owed = courier.owed.find((x) => x.currency === currency)?.amount ?? 0;
   const canPay = Math.min(owed, cash.data?.amount ?? 0);
   const [keep, setKeep] = useState(false);

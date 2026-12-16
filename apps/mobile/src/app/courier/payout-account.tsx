@@ -14,7 +14,7 @@ const PHONE = /^\+[1-9]\d{7,14}$/;
 const squash = (v: string) => v.replace(/[\s-]/g, "").toUpperCase();
 
 /**
- * Where Zarify sends a courier's transfers: a bank account (number or IBAN, and the bank's code where the country
+ * Where Shaeen Adolt sends a courier's transfers: a bank account (number or IBAN, and the bank's code where the country
  * uses one) or a phone number a bank or wallet pays to. Requests already made keep the details they were made with.
  */
 export default function PayoutAccountScreen() {
