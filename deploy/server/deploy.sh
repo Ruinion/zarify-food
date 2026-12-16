@@ -3,6 +3,8 @@
 # release into /srv/zarify/releases/<sha> and written /srv/zarify/env/app.env (and backup.env).
 # Needs RELEASE, API_HOST and WEB_HOST; API_ALIASES and WEB_ALIASES (optional, comma-separated) are served too.
 # ADMIN_PHONE (optional) is made an admin; TEST_USERS=on adds test-users.sql.
+# RESTORE_FROM_BACKUP=on (moving to a new server): an empty database gets the newest dump from the ops bucket,
+# and the uploads are copied back; a database that already has tables is left alone.
 set -euo pipefail
 : "${RELEASE:?}" "${API_HOST:?}" "${WEB_HOST:?}"
 export RELEASE API_HOST WEB_HOST
@@ -52,6 +54,28 @@ dc build api web
 log "starting database and redis"
 dc up -d --wait postgres redis
 
+if [ "${RESTORE_FROM_BACKUP:-}" = on ]; then
+  has_tables=$(docker exec zarify-postgres psql -tA -U zarify -d zarify -c "SELECT to_regclass('public._prisma_migrations') IS NOT NULL")
+  if [ "$has_tables" = t ]; then
+    log "database is not empty: not restoring a backup"
+  else
+    [ -f "$ENV_DIR/backup.env" ] || { echo "$ENV_DIR/backup.env is missing: cannot reach the backups" >&2; exit 1; }
+    bucket=$(sed -n 's/^BACKUP_BUCKET=//p' "$ENV_DIR/backup.env")
+    rcl() {
+      docker run --rm --env-file "$ENV_DIR/backup.env" -v "$ROOT/backups:/backups" -v "$ROOT/data/uploads:/uploads" \
+        rclone/rclone:1 "$@"
+    }
+    dump=$(rcl lsf --files-only "ops:$bucket/backups/db" | grep '^db-.*\.dump$' | sort | tail -n 1)
+    [ -n "$dump" ] || { echo "no database backup in $bucket/backups/db" >&2; exit 1; }
+    log "restoring $dump"
+    rcl copyto "ops:$bucket/backups/db/$dump" "/backups/$dump"
+    docker exec -i zarify-postgres pg_restore -U zarify -d zarify --no-owner --exit-on-error < "$ROOT/backups/$dump"
+    log "copying uploads back"
+    rcl copy "ops:$bucket/backups/uploads" /uploads
+    chown -R 1000:1000 "$ROOT/data/uploads"
+  fi
+fi
+
 log "applying migrations"
 dc run --rm api node_modules/.bin/prisma migrate deploy
 
@@ -95,6 +119,17 @@ done
 [ -n "$ok" ] || { dc logs --tail 100 api >&2; echo "the API did not come up" >&2; exit 1; }
 
 ln -sfn "$REL_DIR" "$ROOT/current"
+
+# Caddy waits longer and longer between tries for a certificate whose DNS was not ready. Once DNS points
+# here, a deploy restarts it so the missing certificates come at once.
+certs=$ROOT/data/caddy/data/caddy/certificates
+for h in "$API_HOST" "$WEB_HOST"; do
+  if ! ls -d "$certs"/*/"$h" >/dev/null 2>&1 && getent ahostsv4 "$h" | awk '{ print $1 }' | grep -qxF "${SERVER_IP:-none}"; then
+    log "DNS for $h points here but it has no certificate yet: restarting Caddy"
+    dc restart caddy
+    break
+  fi
+done
 
 if [ -f "$ENV_DIR/backup.env" ]; then
   install -m 0755 "$REL_DIR/deploy/server/backup.sh" /usr/local/sbin/zarify-backup

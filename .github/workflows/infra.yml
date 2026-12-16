@@ -15,6 +15,10 @@ on:
         type: choice
         options: [plan, apply]
         default: plan
+      pool:
+        description: "Selectel pool to work in (empty: the SELECTEL_POOL variable). E.g. ru-7 builds a server in Moscow beside the current one."
+        type: string
+        default: ""
       allow_destroy:
         description: "Let apply delete or replace resources (normal changes never need this)"
         type: boolean
@@ -42,7 +46,7 @@ jobs:
       TF_VAR_selectel_project_id: ${{ vars.SELECTEL_PROJECT_ID }}
       TF_VAR_selectel_username: ${{ vars.SELECTEL_USERNAME }}
       TF_VAR_selectel_password: ${{ secrets.SELECTEL_PASSWORD }}
-      TF_VAR_pool: ${{ vars.SELECTEL_POOL }}
+      TF_VAR_pool: ${{ inputs.pool || vars.SELECTEL_POOL }}
       TF_VAR_segment: ${{ vars.SELECTEL_SEGMENT }}
       TF_VAR_ssh_public_key: ${{ vars.DEPLOY_SSH_PUBLIC_KEY }}
       TF_IN_AUTOMATION: "1"
@@ -58,7 +62,7 @@ jobs:
           need TF_VAR_selectel_project_id "variable SELECTEL_PROJECT_ID"
           need TF_VAR_selectel_username "variable SELECTEL_USERNAME"
           need TF_VAR_selectel_password "secret SELECTEL_PASSWORD"
-          need TF_VAR_pool "variable SELECTEL_POOL"
+          need TF_VAR_pool "variable SELECTEL_POOL (or the pool input)"
           need TF_VAR_ssh_public_key "variable DEPLOY_SSH_PUBLIC_KEY"
           need OPS_BUCKET "variable OPS_BUCKET"
           need AWS_ACCESS_KEY_ID "secret S3_ACCESS_KEY"
