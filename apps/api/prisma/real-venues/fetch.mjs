@@ -1,5 +1,5 @@
 /**
- * Fetches real restaurants, cafes and fast-food places in our cities from OpenStreetMap (Overpass API) and writes
+ * Fetches real restaurants, cafes, fast-food places and grocery shops in our cities from OpenStreetMap (Overpass API) and writes
  * real-venues.json next to this file. Run by .github/workflows/real-venues.yml (Overpass is not reachable from
  * every network); `node apps/api/prisma/real-venues/fetch.mjs` works anywhere with internet.
  *
@@ -20,8 +20,9 @@ const CITIES = {
   herat: { lat: 34.3529, lng: 62.204, radius: 7000 },
   "mazar-i-sharif": { lat: 36.709, lng: 67.1109, radius: 6000 },
 };
-/** Most places kept per city, and most branches of one brand. */
+/** Most places to eat and shops kept per city, and most branches of one brand. */
 const PER_CITY = Number(process.env.PER_CITY ?? 40);
+const PER_CITY_SHOPS = Number(process.env.PER_CITY_SHOPS ?? 25);
 const PER_BRAND = 2;
 /** Not places to order from: wedding halls, canteens, billiard clubs, malls, and names that are only a category. */
 const SKIP = /عروسی|تالار|cafet[e]?ri|university|snooker|billiard|plaza|پلازا|canteen|столовая|^(restaurants?|cafe|кафе|رستورانت|رستوران)$/i;
@@ -53,7 +54,7 @@ function score(t) {
   return (
     (t.opening_hours ? 3 : 0) + (t.cuisine ? 3 : 0) + (t["addr:street"] ? 2 : 0) + (t["addr:housenumber"] ? 1 : 0) +
     (t.phone || t["contact:phone"] ? 2 : 0) + (t.website || t["contact:website"] || t["contact:instagram"] ? 1 : 0) +
-    (t["name:ru"] || t["name:en"] || t["name:uz"] ? 1 : 0) + (t.brand ? 1 : 0) + (photo(t) ? 3 : 0) + (t.amenity === "restaurant" ? 1 : 0)
+    (t["name:ru"] || t["name:en"] || t["name:uz"] ? 1 : 0) + (t.brand ? 1 : 0) + (photo(t) ? 3 : 0) + (t.amenity === "restaurant" || t.shop === "supermarket" ? 1 : 0)
   );
 }
 
@@ -72,11 +73,10 @@ const out = {
   fetchedAt: new Date().toISOString(),
   cities: {},
 };
-for (const [id, c] of Object.entries(CITIES)) {
-  const q = `[out:json][timeout:120];nwr["amenity"~"^(restaurant|cafe|fast_food)$"]["name"](around:${c.radius},${c.lat},${c.lng});out center tags;`;
-  const elements = await overpass(q);
+/** The best-documented places, at most `limit`, and at most PER_BRAND branches of one brand. */
+function pick(elements, limit) {
   const places = elements
-    .filter((e) => !SKIP.test(e.tags.name.trim()) && !e.tags.disused && !e.tags["disused:amenity"] && e.tags.opening_hours !== "closed")
+    .filter((e) => !SKIP.test(e.tags.name.trim()) && !e.tags.disused && !e.tags["disused:amenity"] && !e.tags["disused:shop"] && e.tags.opening_hours !== "closed")
     .map((e) => ({ e, s: score(e.tags) }))
     .sort((a, b) => b.s - a.s || a.e.id - b.e.id);
   const perBrand = new Map();
@@ -92,6 +92,7 @@ for (const [id, c] of Object.entries(CITIES)) {
       names: names(t),
       brand: t.brand,
       amenity: t.amenity,
+      shop: t.shop,
       cuisine: (t.cuisine ?? "").split(/[;,]/).map((s) => s.trim().toLowerCase()).filter(Boolean),
       street: t["addr:street"],
       housenumber: t["addr:housenumber"],
@@ -102,10 +103,18 @@ for (const [id, c] of Object.entries(CITIES)) {
       website: t.website || t["contact:website"],
       photo: photo(t),
     });
-    if (kept.length >= PER_CITY) break;
+    if (kept.length >= limit) break;
   }
-  out.cities[id] = kept;
-  console.log(`${id}: ${elements.length} found, ${kept.length} kept`);
+  return kept;
+}
+
+for (const [id, c] of Object.entries(CITIES)) {
+  const around = `(around:${c.radius},${c.lat},${c.lng})`;
+  const food = await overpass(`[out:json][timeout:120];nwr["amenity"~"^(restaurant|cafe|fast_food)$"]["name"]${around};out center tags;`);
+  await new Promise((r) => setTimeout(r, 5000));
+  const shops = await overpass(`[out:json][timeout:120];nwr["shop"~"^(supermarket|convenience|grocery|greengrocer)$"]["name"]${around};out center tags;`);
+  out.cities[id] = [...pick(food, PER_CITY), ...pick(shops, PER_CITY_SHOPS)];
+  console.log(`${id}: ${food.length} places to eat, ${shops.length} shops found, ${out.cities[id].length} kept`);
   await new Promise((r) => setTimeout(r, 5000));
 }
 const file = join(dirname(fileURLToPath(import.meta.url)), "real-venues.json");

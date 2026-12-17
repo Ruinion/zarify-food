@@ -73,7 +73,10 @@
     "Азиатская": { "en": "Asian", "uz": "Osiyo", "fa": "آسیایی", "tg": "Осиёӣ", "tr": "Asya" },
     "Морепродукты": { "en": "Seafood", "uz": "Dengiz mahsulotlari", "fa": "غذای دریایی", "tg": "Маҳсулоти баҳрӣ", "tr": "Deniz ürünleri" },
     "Ресторан": { "en": "Restaurant", "uz": "Restoran", "fa": "رستوران", "tg": "Тарабхона", "tr": "Restoran" },
-    "Кафе": { "en": "Cafe", "uz": "Kafe", "fa": "کافه", "tg": "Қаҳвахона", "tr": "Kafe" }
+    "Кафе": { "en": "Cafe", "uz": "Kafe", "fa": "کافه", "tg": "Қаҳвахона", "tr": "Kafe" },
+    "Продукты": { "en": "Groceries", "uz": "Oziq-ovqat", "fa": "خواربار", "tg": "Хӯрокворӣ", "tr": "Gıda" },
+    "Магазин у дома": { "en": "Convenience store", "uz": "Mahalla do‘koni", "fa": "سوپرمارکت محله", "tg": "Мағозаи маҳалла", "tr": "Bakkal" },
+    "Овощи и фрукты": { "en": "Fruit and vegetables", "uz": "Meva va sabzavot", "fa": "میوه و سبزی", "tg": "Мева ва сабзавот", "tr": "Manav" }
   },
   "promoTexts": {
     "−15% на всё": { "en": "−15% on everything", "uz": "Hammasiga −15%", "fa": "۱۵٪ تخفیف روی همه", "tg": "−15% ба ҳама чиз", "tr": "Her şeye −%15" },

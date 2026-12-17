@@ -1,10 +1,10 @@
 /**
- * Real restaurants, cafes and fast-food places in our cities (real-venues/real-venues.json, from OpenStreetMap,
+ * Real restaurants, cafes, fast-food places and grocery shops in our cities (real-venues/real-venues.json, from OpenStreetMap,
  * refreshed by .github/workflows/real-venues.yml), and the prototype's demo venues hidden from customers.
  * deploy/server/deploy.sh runs it on every deploy while REAL_VENUES is on.
  *
  * OpenStreetMap has names, addresses, pins, cuisines, hours and phones, but no menus, photos or prices: each place
- * gets a sample menu that fits its cuisine, and a stock photo unless the map links a Wikimedia Commons one, until the venue signs up and sends its own.
+ * gets a sample menu that fits its cuisine (shops a sample grocery range), and a stock photo unless the map links a Wikimedia Commons one, until the venue signs up and sends its own.
  * These places have not signed up with Shaeen Adolt, so they are for test orders only.
  *
  * Safe to run again: a place whose slug exists is left alone (an admin's edits stay), and a city is switched on
@@ -17,7 +17,7 @@ import data from "./seed-data.json";
 import { cuisine } from "./seed";
 import osm from "./real-venues/real-venues.json";
 
-type Place = (typeof osm.cities)[keyof typeof osm.cities][number] & { brand?: string; street?: string; housenumber?: string; openingHours?: string; phone?: string; website?: string; photo?: string };
+type Place = (typeof osm.cities)[keyof typeof osm.cities][number] & { brand?: string; street?: string; housenumber?: string; openingHours?: string; phone?: string; website?: string; photo?: string; amenity?: string; shop?: string };
 
 /** A sample menu (seed-data.json item ids) and photo per kind of place. */
 const KINDS = {
@@ -28,6 +28,9 @@ const KINDS = {
   fastfood: { menu: ["burger", "dburger", "lavash", "fries", "caesar", "lemonade", "compote"], photo: "evos", level: 1 },
   cafe: { menu: ["latte", "cappu", "croissant", "pancakes", "napoleon", "chakchak", "caesar", "btea", "lemonade"], photo: "norgis", level: 2 },
   georgian: { menu: ["khach", "khinkali", "sh_lamb", "chicken", "greek", "eggplant", "napoleon", "lemonade", "btea"], photo: "sogdiana", level: 3 },
+  supermarket: { menu: ["p_non", "p_ban", "p_app", "p_tom", "p_cuc", "p_egg", "p_milk", "p_butter", "p_rice", "p_oil", "p_spag", "p_coke", "p_water", "p_juice", "p_tea", "p_coffee", "p_nutella", "p_alpen", "p_snick", "p_lays"], photo: "korzinka", level: 2 },
+  grocery: { menu: ["p_non", "p_egg", "p_milk", "p_butter", "p_rice", "p_oil", "p_coke", "p_water", "p_juice", "p_tea", "p_alpen", "p_snick", "p_lays"], photo: "havas", level: 1 },
+  greengrocer: { menu: ["p_ban", "p_app", "p_tom", "p_cuc", "p_non", "p_water", "p_juice"], photo: "makro", level: 1 },
   european: { menu: ["caesar", "greek", "pasta", "steak", "chicken", "napoleon", "pancakes", "latte", "lemonade", "btea"], photo: "platan", level: 3 },
 } as const;
 type Kind = keyof typeof KINDS;
@@ -58,15 +61,24 @@ const AMENITY: Record<string, { kind: Kind; ru: string }> = {
 /** The prototype's venues (demo-data.ts) are hidden from customers by this note; clear it with the status to bring one back. */
 export const HIDDEN_NOTE = "Demo venue, hidden: real venues replaced it";
 
-function describe(p: Place, currency: string) {
+const SHOPS: Record<string, { kind: Kind; ru: string }> = {
+  supermarket: { kind: "supermarket", ru: "Супермаркет" },
+  convenience: { kind: "grocery", ru: "Магазин у дома" },
+  grocery: { kind: "grocery", ru: "Продукты" },
+  greengrocer: { kind: "greengrocer", ru: "Овощи и фрукты" },
+};
+
+function describe(p: Place, currency: string): { kind: Kind; label: string; shop: boolean } {
+  const shop = p.shop ? SHOPS[p.shop] : undefined;
+  if (shop) return { kind: shop.kind, label: shop.ru, shop: true };
   const parts = p.cuisine.map((c) => CUISINES[c]).filter((c) => c !== undefined);
   const local: Kind = currency === "AFN" ? "afghan" : "uzbek";
-  let kind: Kind = parts.find((c) => c.kind)?.kind ?? AMENITY[p.amenity]!.kind;
+  let kind: Kind = parts.find((c) => c.kind)?.kind ?? AMENITY[p.amenity!]!.kind;
   // A restaurant with no cuisine, or one whose cuisine has no menu of its own, serves the local food.
   if (p.amenity === "restaurant" && !parts.some((c) => c.kind)) kind = local;
   if (kind === "uzbek" && currency === "AFN") kind = "afghan";
   const labels = [...new Set(parts.map((c) => c.ru).filter((s): s is string => !!s))].slice(0, 3);
-  return { kind, label: labels.length ? labels.join(" · ") : AMENITY[p.amenity]!.ru };
+  return { kind, label: labels.length ? labels.join(" · ") : AMENITY[p.amenity!]!.ru, shop: false };
 }
 
 const DAYS: Record<string, Weekday> = { Mo: "mon", Tu: "tue", We: "wed", Th: "thu", Fr: "fri", Sa: "sat", Su: "sun" };
@@ -128,12 +140,12 @@ export async function seedRealVenues(prisma: PrismaClient) {
     for (const p of places) {
       const slug = `${city.id}-osm-${p.osm.replace("/", "-")}`;
       if (await prisma.store.findUnique({ where: { slug } })) continue;
-      const { kind, label } = describe(p, city.currency);
+      const { kind, label, shop } = describe(p, city.currency);
       const k = KINDS[kind];
       const address = [p.street, p.housenumber].filter(Boolean).join(", ");
       const parsed = parseOpeningHours(p.openingHours);
       const hours = p.openingHours === "24/7" ? null : (parsed ?? normalizeHours(DEFAULT_HOURS));
-      const partner = await prisma.partner.create({ data: { name: p.name, type: "restaurant" } });
+      const partner = await prisma.partner.create({ data: { name: p.name, type: shop ? "shop" : "restaurant" } });
       const store = await prisma.store.create({
         data: {
           slug, partnerId: partner.id, cityId: city.id, name: p.name,
