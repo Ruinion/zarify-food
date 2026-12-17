@@ -4,7 +4,7 @@
  * deploy/server/deploy.sh runs it on every deploy while REAL_VENUES is on.
  *
  * OpenStreetMap has names, addresses, pins, cuisines, hours and phones, but no menus, photos or prices: each place
- * gets a sample menu that fits its cuisine (shops a sample grocery range), and a stock photo unless the map links a Wikimedia Commons one, until the venue signs up and sends its own.
+ * gets a sample menu that fits its cuisine (shops a sample grocery range), and a free Unsplash photo of its kind unless the map links a Wikimedia Commons one, until the venue signs up and sends its own.
  * These places have not signed up with Shaeen Adolt, so they are for test orders only.
  *
  * Safe to run again: a place whose slug exists is left alone (an admin's edits stay), and a city is switched on
@@ -19,19 +19,19 @@ import osm from "./real-venues/real-venues.json";
 
 type Place = (typeof osm.cities)[keyof typeof osm.cities][number] & { brand?: string; street?: string; housenumber?: string; openingHours?: string; phone?: string; website?: string; photo?: string; amenity?: string; shop?: string };
 
-/** A sample menu (seed-data.json item ids) and photo per kind of place. */
+/** A sample menu (seed-data.json item ids) and price level per kind of place. */
 const KINDS = {
-  uzbek: { menu: ["plov", "lagman", "shurpa", "mastava", "sh_lamb", "sh_beef", "lyulya", "somsa", "manti", "non", "achik", "chakchak", "gtea", "compote"], photo: "karimbek", level: 2 },
-  afghan: { menu: ["toyoshi", "sh_lamb", "lyulya", "tandir", "manti", "shurpa", "achik", "navat", "dates", "gtea", "ayran"], photo: "dastarkhan", level: 2 },
-  grill: { menu: ["sh_lamb", "sh_beef", "lyulya", "tandir", "steak", "chicken", "achik", "eggplant", "non", "gtea", "ayran"], photo: "kupola", level: 3 },
-  pizza: { menu: ["pizza_m", "pizza_b", "pasta", "caesar", "greek", "fries", "lemonade", "latte"], photo: "magistr", level: 2 },
-  fastfood: { menu: ["burger", "dburger", "lavash", "fries", "caesar", "lemonade", "compote"], photo: "evos", level: 1 },
-  cafe: { menu: ["latte", "cappu", "croissant", "pancakes", "napoleon", "chakchak", "caesar", "btea", "lemonade"], photo: "norgis", level: 2 },
-  georgian: { menu: ["khach", "khinkali", "sh_lamb", "chicken", "greek", "eggplant", "napoleon", "lemonade", "btea"], photo: "sogdiana", level: 3 },
-  supermarket: { menu: ["p_non", "p_ban", "p_app", "p_tom", "p_cuc", "p_egg", "p_milk", "p_butter", "p_rice", "p_oil", "p_spag", "p_coke", "p_water", "p_juice", "p_tea", "p_coffee", "p_nutella", "p_alpen", "p_snick", "p_lays"], photo: "korzinka", level: 2 },
-  grocery: { menu: ["p_non", "p_egg", "p_milk", "p_butter", "p_rice", "p_oil", "p_coke", "p_water", "p_juice", "p_tea", "p_alpen", "p_snick", "p_lays"], photo: "havas", level: 1 },
-  greengrocer: { menu: ["p_ban", "p_app", "p_tom", "p_cuc", "p_non", "p_water", "p_juice"], photo: "makro", level: 1 },
-  european: { menu: ["caesar", "greek", "pasta", "steak", "chicken", "napoleon", "pancakes", "latte", "lemonade", "btea"], photo: "platan", level: 3 },
+  uzbek: { menu: ["plov", "lagman", "shurpa", "mastava", "sh_lamb", "sh_beef", "lyulya", "somsa", "manti", "non", "achik", "chakchak", "gtea", "compote"], level: 2 },
+  afghan: { menu: ["toyoshi", "sh_lamb", "lyulya", "tandir", "manti", "shurpa", "achik", "navat", "dates", "gtea", "ayran"], level: 2 },
+  grill: { menu: ["sh_lamb", "sh_beef", "lyulya", "tandir", "steak", "chicken", "achik", "eggplant", "non", "gtea", "ayran"], level: 3 },
+  pizza: { menu: ["pizza_m", "pizza_b", "pasta", "caesar", "greek", "fries", "lemonade", "latte"], level: 2 },
+  fastfood: { menu: ["burger", "dburger", "lavash", "fries", "caesar", "lemonade", "compote"], level: 1 },
+  cafe: { menu: ["latte", "cappu", "croissant", "pancakes", "napoleon", "chakchak", "caesar", "btea", "lemonade"], level: 2 },
+  georgian: { menu: ["khach", "khinkali", "sh_lamb", "chicken", "greek", "eggplant", "napoleon", "lemonade", "btea"], level: 3 },
+  supermarket: { menu: ["p_non", "p_ban", "p_app", "p_tom", "p_cuc", "p_egg", "p_milk", "p_butter", "p_rice", "p_oil", "p_spag", "p_coke", "p_water", "p_juice", "p_tea", "p_coffee", "p_nutella", "p_alpen", "p_snick", "p_lays"], level: 2 },
+  grocery: { menu: ["p_non", "p_egg", "p_milk", "p_butter", "p_rice", "p_oil", "p_coke", "p_water", "p_juice", "p_tea", "p_alpen", "p_snick", "p_lays"], level: 1 },
+  greengrocer: { menu: ["p_ban", "p_app", "p_tom", "p_cuc", "p_non", "p_water", "p_juice"], level: 1 },
+  european: { menu: ["caesar", "greek", "pasta", "steak", "chicken", "napoleon", "pancakes", "latte", "lemonade", "btea"], level: 3 },
 } as const;
 type Kind = keyof typeof KINDS;
 
@@ -52,6 +52,29 @@ const CUISINES: Record<string, { kind?: Kind; ru?: string }> = {
   russian: { kind: "european", ru: "Русская" }, french: { kind: "european", ru: "Европейская" }, korean: { ru: "Корейская" }, chinese: { ru: "Китайская" },
   japanese: { ru: "Японская" }, sushi: { ru: "Суши" }, asian: { ru: "Азиатская" }, seafood: { ru: "Морепродукты" },
 };
+/** Free Unsplash photos (unsplash.com/license) per kind of place; a place gets one by its OpenStreetMap id. */
+const PHOTOS: Record<Kind, string[]> = {
+  uzbek: ["1512058564366-18510be2db19", "1563379091339-03b21ab4a4f8", "1631515243349-e0cb75fb8d3a", "1633945274405-b6c8069047b0", "1555939594-58d7cb561ad1", "1599487488170-d11ec9c172f0", "1603360946369-dc9bb6258143", "1504674900247-0877df9cc836", "1424847651672-bf20a4b0982b", "1466978913421-dad2ebd01d17", "1515669097368-22e68427d265", "1592861956120-e524fc739696", "1537047902294-62a40c20a6ae", "1550966871-3ed3cdb5ed0c"],
+  afghan: ["1563379091339-03b21ab4a4f8", "1631515243349-e0cb75fb8d3a", "1633945274405-b6c8069047b0", "1512058564366-18510be2db19", "1555939594-58d7cb561ad1", "1599487488170-d11ec9c172f0", "1603360946369-dc9bb6258143", "1504674900247-0877df9cc836", "1424847651672-bf20a4b0982b", "1515669097368-22e68427d265", "1592861956120-e524fc739696", "1466978913421-dad2ebd01d17"],
+  grill: ["1529193591184-b1d58069ecdd", "1544025162-d76694265947", "1555939594-58d7cb561ad1", "1599487488170-d11ec9c172f0", "1603360946369-dc9bb6258143", "1600891964092-4316c288032e", "1600565193348-f74bd3c7ccdf", "1517248135467-4c7edcad34c4", "1592861956120-e524fc739696"],
+  pizza: ["1513104890138-7c749659a591", "1565299624946-b28f40a0ae38", "1574071318508-1cdbab80d002", "1551183053-bf91a1d81141", "1621996346565-e3dbc646d9a9", "1473093295043-cdd812d0e601"],
+  fastfood: ["1550547660-d9450f859349", "1561758033-d89a9ad46330", "1568901346375-23c9450c58cd", "1571091718767-18b5b1457add", "1466978913421-dad2ebd01d17", "1600891964092-4316c288032e"],
+  cafe: ["1442512595331-e89e73853f31", "1445116572660-236099ec97a0", "1495474472287-4d71bcdd2085", "1501339847302-ac426a4a7cbb", "1511920170033-f8396924c348", "1484723091739-30a097e8f929", "1488477181946-6428a0291777", "1497034825429-c343d7c6a68f", "1551024601-bec78aea704b", "1565958011703-44f9829ba187", "1567620905732-2d1ec7ab7445", "1509440159596-0249088772ff", "1525610553991-2bede1a236e2", "1544148103-0773bf10d330", "1554118811-1e0d58224f24"],
+  georgian: ["1537047902294-62a40c20a6ae", "1550966871-3ed3cdb5ed0c", "1552566626-52f8b828add9", "1555396273-367ea4eb4db5", "1559339352-11d035aa65de", "1559925393-8be0ec4767c8", "1590846406792-0adc7f938f1d", "1517248135467-4c7edcad34c4", "1504674900247-0877df9cc836", "1555939594-58d7cb561ad1", "1559847844-5315695dadae"],
+  european: ["1537047902294-62a40c20a6ae", "1550966871-3ed3cdb5ed0c", "1552566626-52f8b828add9", "1555396273-367ea4eb4db5", "1559339352-11d035aa65de", "1559925393-8be0ec4767c8", "1590846406792-0adc7f938f1d", "1517248135467-4c7edcad34c4", "1482049016688-2d3e1b311543", "1540189549336-e6e99c3679fe", "1546069901-ba9599a7e63c", "1559847844-5315695dadae", "1625944525533-473f1a3d54e7", "1504674900247-0877df9cc836"],
+  supermarket: ["1506617420156-8e4536971650", "1534723452862-4c874018d66d", "1578916171728-46686eac8d58", "1601599561213-832382fd07ba", "1604719312566-8912e9227c6a", "1583258292688-d0213dc5a3a8", "1542838132-92c53300491e", "1516594798947-e65505dbb29d"],
+  grocery: ["1543168256-418811576931", "1608686207856-001b95cf60ca", "1606787366850-de6330128bfc", "1506617420156-8e4536971650", "1601599561213-832382fd07ba", "1604719312566-8912e9227c6a", "1534723452862-4c874018d66d"],
+  greengrocer: ["1488459716781-31db52582fe9", "1550989460-0adf9ea622e2", "1567306226416-28f0efdc88ce", "1590779033100-9f60a05a013d", "1610348725531-843dff563e2c", "1498837167922-ddd27525d352", "1542838132-92c53300491e", "1583258292688-d0213dc5a3a8", "1516594798947-e65505dbb29d"],
+};
+
+/** The same place always gets the same photo, and neighbours in the list get different ones. */
+function photoFor(osmId: string, kind: Kind) {
+  const pool = PHOTOS[kind];
+  let h = 0;
+  for (const ch of osmId) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return `https://images.unsplash.com/photo-${pool[h % pool.length]}?w=600&q=70&auto=format&fit=crop`;
+}
+
 const AMENITY: Record<string, { kind: Kind; ru: string }> = {
   restaurant: { kind: "european", ru: "Ресторан" },
   cafe: { kind: "cafe", ru: "Кафе" },
@@ -131,7 +154,7 @@ export function parseOpeningHours(raw: string | undefined): Record<Weekday, Inte
 const DEFAULT_HOURS = { daily: [["09:00", "23:00"]] };
 
 export async function seedRealVenues(prisma: PrismaClient) {
-  const photos = Object.fromEntries((data.venues as { slug: string; imageUrl: string }[]).map((v) => [v.slug, v.imageUrl]));
+  const stock = new Set((data.venues as { imageUrl: string }[]).map((v) => v.imageUrl));
   const cities = await prisma.city.findMany({ orderBy: { id: "asc" } });
   for (const city of cities) {
     const places = ((osm.cities as Record<string, Place[]>)[city.id] ?? []) as Place[];
@@ -147,8 +170,13 @@ export async function seedRealVenues(prisma: PrismaClient) {
         await prisma.store.updateMany({ where: { slug, verification: "approved" }, data: { verification: "rejected", verificationNote: SKIPPED_NOTE } });
         continue;
       }
-      if (await prisma.store.findUnique({ where: { slug } })) continue;
       const { kind, label, shop } = describe(p, city.currency);
+      const existing = await prisma.store.findUnique({ where: { slug }, select: { id: true, imageUrl: true } });
+      if (existing) {
+        // Places added with one shared stock photo per kind get their own, unless an admin or the venue changed it.
+        if (stock.has(existing.imageUrl)) await prisma.store.update({ where: { id: existing.id }, data: { imageUrl: p.photo ?? photoFor(p.osm, kind) } });
+        continue;
+      }
       const k = KINDS[kind];
       const address = [p.street, p.housenumber].filter(Boolean).join(", ");
       const parsed = parseOpeningHours(p.openingHours);
@@ -159,7 +187,7 @@ export async function seedRealVenues(prisma: PrismaClient) {
           slug, partnerId: partner.id, cityId: city.id, name: p.name,
           cuisine: cuisine(label),
           address: address ? { ru: address } : { ru: "" },
-          lat: p.lat, lng: p.lng, imageUrl: p.photo ?? photos[k.photo] ?? "", priceLevel: k.level,
+          lat: p.lat, lng: p.lng, imageUrl: p.photo ?? photoFor(p.osm, kind), priceLevel: k.level,
           minOrder: price(500, m), phone: (p.phone ?? "").split(";")[0]!.trim(),
           verifiedAt: new Date(),
           hours: (hours ?? undefined) as Prisma.InputJsonValue | undefined,
