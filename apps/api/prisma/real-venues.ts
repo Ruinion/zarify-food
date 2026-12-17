@@ -10,6 +10,8 @@
  * Safe to run again: a place whose slug exists is left alone (an admin's edits stay), and a city is switched on
  * only in the run that first fills it. Data © OpenStreetMap contributors, ODbL 1.0.
  */
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { PrismaClient, type Prisma } from "@prisma/client";
 import { normalizeHours, WEEKDAYS, type Interval, type Weekday } from "@zarify/shared";
 import { addMenu, MONEY, price } from "./demo-data";
@@ -208,9 +210,35 @@ export async function seedRealVenues(prisma: PrismaClient) {
   }
 }
 
+/** Copies of the Unsplash photos in use, served by the web panel at /stock/<id>.jpg (apps/web/public/stock). */
+const STOCK_DIR = join(__dirname, "../../web/public/stock");
+const UNSPLASH = "https://images.unsplash.com/photo-";
+
+/**
+ * Point venue and dish photos at our own copies on the web domain: phones on networks that block
+ * images.unsplash.com (seen on Russian mobile networks) still see them. Only Unsplash links we have a copy of change.
+ */
+export async function localizePhotos(prisma: PrismaClient, webUrl: string) {
+  const base = webUrl.replace(/\/$/, "");
+  const urls = [
+    ...(await prisma.store.findMany({ where: { imageUrl: { startsWith: UNSPLASH } }, select: { imageUrl: true }, distinct: ["imageUrl"] })),
+    ...(await prisma.menuItem.findMany({ where: { imageUrl: { startsWith: UNSPLASH } }, select: { imageUrl: true }, distinct: ["imageUrl"] })),
+  ].map((r) => r.imageUrl);
+  let changed = 0;
+  for (const url of new Set(urls)) {
+    const id = /^https:\/\/images\.unsplash\.com\/photo-([0-9a-f]+-[0-9a-f]+)/.exec(url)?.[1];
+    if (!id || !existsSync(join(STOCK_DIR, `${id}.jpg`))) continue;
+    const local = `${base}/stock/${id}.jpg`;
+    changed += (await prisma.store.updateMany({ where: { imageUrl: url }, data: { imageUrl: local } })).count;
+    changed += (await prisma.menuItem.updateMany({ where: { imageUrl: url }, data: { imageUrl: local } })).count;
+  }
+  console.log(`photos: ${changed} moved to ${base}/stock`);
+}
+
 if (require.main === module) {
   const prisma = new PrismaClient();
   seedRealVenues(prisma)
+    .then(() => (process.env.WEB_URL ? localizePhotos(prisma, process.env.WEB_URL) : console.log("photos: WEB_URL not set, left on Unsplash")))
     .then(() => console.log("Real venues ready"))
     .finally(() => prisma.$disconnect());
 }

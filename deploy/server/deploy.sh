@@ -94,7 +94,8 @@ fi
 
 if [ "${REAL_VENUES:-off}" = on ]; then
   log "adding real venues from OpenStreetMap, hiding demo venues (REAL_VENUES=on)"
-  dc run --rm api node -r @swc-node/register prisma/real-venues.ts
+  # WEB_URL: venue and dish photos are served from the web panel (apps/web/public/stock), not Unsplash.
+  dc run --rm -e WEB_URL="https://$WEB_HOST" api node -r @swc-node/register prisma/real-venues.ts
 fi
 
 if [ -n "${ADMIN_PHONE:-}" ]; then
