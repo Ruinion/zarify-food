@@ -1,6 +1,6 @@
 {
  "source": "© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright",
- "fetchedAt": "2026-12-17T10:18:41.334Z",
+ "fetchedAt": "2026-12-17T10:30:18.230Z",
  "cities": {
   "tashkent": [
    {
@@ -811,24 +811,25 @@
     "phone": "+998903280020"
    },
    {
-    "osm": "node/4111759490",
+    "osm": "way/818883300",
     "name": "Korzinka",
     "names": {
-     "ru": "Корзинка (Ракат)"
+     "ru": "Корзинка Авиазозлар",
+     "en": "Korzinka Aviasozlar"
     },
     "brand": "Korzinka",
     "shop": "supermarket",
     "cuisine": [],
-    "street": "Шохжахон улица",
-    "housenumber": "9",
-    "lat": 41.2879833,
-    "lng": 69.2430728,
+    "street": "Aviasozlar koʻchasi",
+    "housenumber": "9/1",
+    "lat": 41.2889411,
+    "lng": 69.3449542,
     "openingHours": "Mo-Su 08:00-24:00",
     "phone": "+998 78 140 14 14",
     "website": "https://korzinka.uz/"
    },
    {
-    "osm": "node/4617839207",
+    "osm": "node/1891948039",
     "name": "Korzinka",
     "names": {
      "ru": "Корзинка",
@@ -837,11 +838,11 @@
     "brand": "Korzinka",
     "shop": "supermarket",
     "cuisine": [],
-    "street": "Олтинтепа улица",
-    "housenumber": "7",
-    "lat": 41.3111501,
-    "lng": 69.3283839,
-    "openingHours": "Mo-Su 08:00-24:00",
+    "street": "Navoiy shoh ko'chasi",
+    "housenumber": "11 B",
+    "lat": 41.3182714,
+    "lng": 69.2758687,
+    "openingHours": "Mo-Su 08:00-00:00",
     "phone": "+998 78 140 14 14",
     "website": "https://korzinka.uz/"
    },
@@ -962,22 +963,6 @@
     "openingHours": "Mo-Su 08:00-23:00",
     "phone": "2476611",
     "website": "http://Hamkor4@mail.ru"
-   },
-   {
-    "osm": "node/5555913722",
-    "name": "Строительных и хозяйственных товаров",
-    "names": {
-     "ru": "Строительных и хозяйственных товаров «Иморат»",
-     "en": "Imorat"
-    },
-    "shop": "supermarket",
-    "cuisine": [],
-    "street": "Temur Malik ko'chasi",
-    "lat": 41.3153555,
-    "lng": 69.3501323,
-    "openingHours": "Mo-Su 08:00-21:00",
-    "phone": "+998712650068",
-    "website": "https://imorat.uz/"
    },
    {
     "osm": "node/5729633121",
@@ -1193,6 +1178,20 @@
     "lng": 69.2995054,
     "openingHours": "Mo-Su 08:30-21:30",
     "phone": "+998974491771"
+   },
+   {
+    "osm": "node/4969986421",
+    "name": "Барака Маркет",
+    "names": {
+     "en": "Baraka Market"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Самарканд Дарбаза улица",
+    "lat": 41.3111895,
+    "lng": 69.2231797,
+    "openingHours": "Mo-Su 08:00-22:00",
+    "phone": "+998935577770"
    }
   ],
   "samarkand": [
@@ -2019,19 +2018,6 @@
     "phone": "+998973966400"
    },
    {
-    "osm": "node/14236061272",
-    "name": "GUS BEER MARKET",
-    "names": {},
-    "shop": "convenience",
-    "cuisine": [],
-    "street": "махаллинских сход граждан Панджоб гагарина",
-    "housenumber": "27",
-    "lat": 39.6428239,
-    "lng": 66.9381365,
-    "openingHours": "ПН-ВСК с 09:00 до 02; 00",
-    "website": "https://www.instagram.com/gus_beer_market"
-   },
-   {
     "osm": "node/14236061273",
     "name": "SPECTER MARKET",
     "names": {},
@@ -2197,6 +2183,16 @@
     "lat": 39.6559709,
     "lng": 67.0020308,
     "openingHours": "24/7"
+   },
+   {
+    "osm": "way/149207800",
+    "name": "Omega",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Mirzo Ulug'bek ko'chasi",
+    "lat": 39.6663962,
+    "lng": 66.926551
    }
   ],
   "bukhara": [
@@ -2599,26 +2595,6 @@
     "phone": "+998 99 700 08 80"
    },
    {
-    "osm": "node/6935563685",
-    "name": "Guter Freund Beer House",
-    "names": {
-     "en": "Beer House"
-    },
-    "amenity": "restaurant",
-    "cuisine": [
-     "barbecue",
-     "chicken",
-     "steak_house",
-     "sausage",
-     "grill",
-     "local"
-    ],
-    "street": "Zulfiya ko'chasi",
-    "lat": 39.7649492,
-    "lng": 64.4405198,
-    "openingHours": "Mo-Su 11:00-23:00"
-   },
-   {
     "osm": "node/3065079542",
     "name": "Кофе и сладости",
     "names": {},
@@ -2895,6 +2871,18 @@
     "lat": 39.7521456,
     "lng": 64.4046859,
     "openingHours": "Sa-Su 18:00-23:00"
+   },
+   {
+    "osm": "way/391437776",
+    "name": "Parizod",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "regional"
+    ],
+    "lat": 39.8004942,
+    "lng": 64.4107795,
+    "openingHours": "07:00-23:00"
    },
    {
     "osm": "node/5872365187",
