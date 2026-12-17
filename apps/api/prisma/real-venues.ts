@@ -4,7 +4,7 @@
  * deploy/server/deploy.sh runs it on every deploy while REAL_VENUES is on.
  *
  * OpenStreetMap has names, addresses, pins, cuisines, hours and phones, but no menus, photos or prices: each place
- * gets a sample menu that fits its cuisine and a stock photo, until the venue signs up and sends its own.
+ * gets a sample menu that fits its cuisine, and a stock photo unless the map links a Wikimedia Commons one, until the venue signs up and sends its own.
  * These places have not signed up with Shaeen Adolt, so they are for test orders only.
  *
  * Safe to run again: a place whose slug exists is left alone (an admin's edits stay), and a city is switched on
@@ -17,7 +17,7 @@ import data from "./seed-data.json";
 import { cuisine } from "./seed";
 import osm from "./real-venues/real-venues.json";
 
-type Place = (typeof osm.cities)[keyof typeof osm.cities][number] & { brand?: string; street?: string; housenumber?: string; openingHours?: string; phone?: string; website?: string };
+type Place = (typeof osm.cities)[keyof typeof osm.cities][number] & { brand?: string; street?: string; housenumber?: string; openingHours?: string; phone?: string; website?: string; photo?: string };
 
 /** A sample menu (seed-data.json item ids) and photo per kind of place. */
 const KINDS = {
@@ -139,7 +139,7 @@ export async function seedRealVenues(prisma: PrismaClient) {
           slug, partnerId: partner.id, cityId: city.id, name: p.name,
           cuisine: cuisine(label),
           address: address ? { ru: address } : { ru: "" },
-          lat: p.lat, lng: p.lng, imageUrl: photos[k.photo] ?? "", priceLevel: k.level,
+          lat: p.lat, lng: p.lng, imageUrl: p.photo ?? photos[k.photo] ?? "", priceLevel: k.level,
           minOrder: price(500, m), phone: (p.phone ?? "").split(";")[0]!.trim(),
           verifiedAt: new Date(),
           hours: (hours ?? undefined) as Prisma.InputJsonValue | undefined,

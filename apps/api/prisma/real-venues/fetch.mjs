@@ -4,7 +4,8 @@
  * every network); `node apps/api/prisma/real-venues/fetch.mjs` works anywhere with internet.
  *
  * Data © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright): the app must credit OSM.
- * Only facts are kept (name, address, pin, cuisine, hours, phone, website); menus and photos are not in OSM.
+ * Only facts are kept (name, address, pin, cuisine, hours, phone, website), plus a Wikimedia Commons photo where the
+ * map links one; menus are not in OSM.
  */
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -52,8 +53,16 @@ function score(t) {
   return (
     (t.opening_hours ? 3 : 0) + (t.cuisine ? 3 : 0) + (t["addr:street"] ? 2 : 0) + (t["addr:housenumber"] ? 1 : 0) +
     (t.phone || t["contact:phone"] ? 2 : 0) + (t.website || t["contact:website"] || t["contact:instagram"] ? 1 : 0) +
-    (t["name:ru"] || t["name:en"] || t["name:uz"] ? 1 : 0) + (t.brand ? 1 : 0) + (t.amenity === "restaurant" ? 1 : 0)
+    (t["name:ru"] || t["name:en"] || t["name:uz"] ? 1 : 0) + (t.brand ? 1 : 0) + (photo(t) ? 3 : 0) + (t.amenity === "restaurant" ? 1 : 0)
   );
+}
+
+/** A free photo linked on the map: a Wikimedia Commons file (CC licences), never other sites' pictures. */
+function photo(t) {
+  const file = t.wikimedia_commons?.startsWith("File:") ? t.wikimedia_commons.slice(5) : /commons\.wikimedia\.org\/wiki\/File:(.+)$/.exec(t.image ?? "")?.[1];
+  if (file) return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(decodeURIComponent(file).replace(/ /g, "_"))}?width=800`;
+  if (/^https:\/\/upload\.wikimedia\.org\//.test(t.image ?? "")) return t.image;
+  return undefined;
 }
 
 const names = (t) => Object.fromEntries(["ru", "uz", "en", "fa", "ps", "tg", "tr"].filter((l) => t[`name:${l}`]).map((l) => [l, t[`name:${l}`]]));
@@ -91,6 +100,7 @@ for (const [id, c] of Object.entries(CITIES)) {
       openingHours: t.opening_hours,
       phone: t.phone || t["contact:phone"],
       website: t.website || t["contact:website"],
+      photo: photo(t),
     });
     if (kept.length >= PER_CITY) break;
   }
