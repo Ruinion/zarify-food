@@ -1,6 +1,6 @@
 {
  "source": "© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright",
- "fetchedAt": "2026-12-17T09:57:39.960Z",
+ "fetchedAt": "2026-12-17T10:18:41.334Z",
  "cities": {
   "tashkent": [
    {
@@ -809,6 +809,390 @@
     "lng": 69.3164439,
     "openingHours": "Mo-Su 16:00-06:00",
     "phone": "+998903280020"
+   },
+   {
+    "osm": "node/4111759490",
+    "name": "Korzinka",
+    "names": {
+     "ru": "Корзинка (Ракат)"
+    },
+    "brand": "Korzinka",
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Шохжахон улица",
+    "housenumber": "9",
+    "lat": 41.2879833,
+    "lng": 69.2430728,
+    "openingHours": "Mo-Su 08:00-24:00",
+    "phone": "+998 78 140 14 14",
+    "website": "https://korzinka.uz/"
+   },
+   {
+    "osm": "node/4617839207",
+    "name": "Korzinka",
+    "names": {
+     "ru": "Корзинка",
+     "en": "Korzinka"
+    },
+    "brand": "Korzinka",
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Олтинтепа улица",
+    "housenumber": "7",
+    "lat": 41.3111501,
+    "lng": 69.3283839,
+    "openingHours": "Mo-Su 08:00-24:00",
+    "phone": "+998 78 140 14 14",
+    "website": "https://korzinka.uz/"
+   },
+   {
+    "osm": "node/5315161070",
+    "name": "МИНИ МАРКЕТ",
+    "names": {
+     "en": "Sultan Suleyman family Restaurant"
+    },
+    "amenity": "restaurant",
+    "shop": "convenience",
+    "cuisine": [
+     "turkish"
+    ],
+    "street": "Олтинтепа улица",
+    "housenumber": "382",
+    "lat": 41.3177397,
+    "lng": 69.3393347,
+    "openingHours": "Mo-Su 10:00-23:00",
+    "website": "https://www.facebook.com/sultansuleymanrest/"
+   },
+   {
+    "osm": "node/4444300890",
+    "name": "Havas",
+    "names": {
+     "ru": "Хавас"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Mehr ko'chasi",
+    "housenumber": "15",
+    "lat": 41.280648,
+    "lng": 69.2041964,
+    "openingHours": "Mo-Sa 09:30-17:00",
+    "phone": "2769205",
+    "website": "http://sdelaynomer.uz"
+   },
+   {
+    "osm": "node/5742129122",
+    "name": "KidsPlate EcoBozor",
+    "names": {
+     "ru": "KidsPlate ЭкоБозор",
+     "en": "KidsPlate Natural Food Market"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Temur Malik ko'chasi",
+    "housenumber": "3а",
+    "lat": 41.3535371,
+    "lng": 69.3511796,
+    "openingHours": "Mo-Su 09:00-20:00",
+    "phone": "+998911375059",
+    "website": "http://www.KidsPlate.uz"
+   },
+   {
+    "osm": "node/1230559681",
+    "name": "Tegen",
+    "names": {
+     "ru": "Теген",
+     "en": "Tegen"
+    },
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "Инокобод",
+    "housenumber": "12",
+    "lat": 41.2862499,
+    "lng": 69.2899543,
+    "openingHours": "Mo-Su 08:00-22:00",
+    "phone": "+998 71 299 49 92;+998 78 888 00 28",
+    "website": "https://tegen.uz"
+   },
+   {
+    "osm": "node/1266996365",
+    "name": "Tegen",
+    "names": {
+     "ru": "Теген",
+     "en": "Tegen"
+    },
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "Абдурауфа Фитрата",
+    "housenumber": "83",
+    "lat": 41.2696766,
+    "lng": 69.3012214,
+    "openingHours": "Mo-Su 08:00-23:00",
+    "phone": "+998 71 291 63 00;+998 78 888 00 28",
+    "website": "https://tegen.uz"
+   },
+   {
+    "osm": "node/3433294224",
+    "name": "МАКРО MAKRO",
+    "names": {
+     "ru": "Макро",
+     "en": "MAKRO",
+     "fa": "ماکرو"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Nukus ko'chasi",
+    "lat": 41.2866722,
+    "lng": 69.2717383,
+    "openingHours": "08:30-00:00",
+    "phone": "2050506;+998 95 1690205",
+    "website": "http://makromarket.uz/"
+   },
+   {
+    "osm": "node/4990301822",
+    "name": "Hamkor supermarket",
+    "names": {
+     "ru": "Hamkor supermarket"
+    },
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "Хамкор улица",
+    "housenumber": "4",
+    "lat": 41.3222571,
+    "lng": 69.1784718,
+    "openingHours": "Mo-Su 08:00-23:00",
+    "phone": "2476611",
+    "website": "http://Hamkor4@mail.ru"
+   },
+   {
+    "osm": "node/5555913722",
+    "name": "Строительных и хозяйственных товаров",
+    "names": {
+     "ru": "Строительных и хозяйственных товаров «Иморат»",
+     "en": "Imorat"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Temur Malik ko'chasi",
+    "lat": 41.3153555,
+    "lng": 69.3501323,
+    "openingHours": "Mo-Su 08:00-21:00",
+    "phone": "+998712650068",
+    "website": "https://imorat.uz/"
+   },
+   {
+    "osm": "node/5729633121",
+    "name": "\"Makro\" Эркин",
+    "names": {
+     "en": "Supermarket \"Makro\" Erkin"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Choshtepa ko'chasi",
+    "lat": 41.2256689,
+    "lng": 69.1786744,
+    "openingHours": "Mo-Su 08:00-11:00",
+    "phone": "2051205",
+    "website": "https://makromarket.uz/"
+   },
+   {
+    "osm": "node/7924911985",
+    "name": "Макро",
+    "names": {
+     "en": "Makro"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Пересечение улиц Себзар и Нуравшон",
+    "lat": 41.3401652,
+    "lng": 69.2536851,
+    "openingHours": "Mo-Su 08:00-22:00",
+    "phone": "+998712051205",
+    "website": "https://makromarket.uz/"
+   },
+   {
+    "osm": "node/9106760685",
+    "name": "Hilti Uzbekistan",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Geydar Aliev ko'chasi",
+    "housenumber": "313",
+    "lat": 41.2711495,
+    "lng": 69.2792626,
+    "openingHours": "Mo-Fr 09:00-18:00",
+    "phone": "+99895 195 41 28",
+    "website": "https://bnzuz.com/"
+   },
+   {
+    "osm": "node/12246004951",
+    "name": "ERGO Arca Mebel",
+    "names": {},
+    "brand": "ERGO",
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Mahtumquli ko'chasi",
+    "housenumber": "75/4",
+    "lat": 41.3037265,
+    "lng": 69.3164504,
+    "openingHours": "10:00-20:00",
+    "phone": "+998555085555"
+   },
+   {
+    "osm": "node/12246004952",
+    "name": "Kano by ERGO Premium",
+    "names": {},
+    "brand": "Ergo & Kano",
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Uqchi ko'chasi",
+    "housenumber": "7",
+    "lat": 41.3183685,
+    "lng": 69.2452222,
+    "openingHours": "Mo-Sa 09:00-19:00",
+    "phone": "+998555085555"
+   },
+   {
+    "osm": "node/12397260525",
+    "name": "JOYBOX.UZ",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "ул. Ислама Каримова",
+    "housenumber": "17Б",
+    "lat": 41.3077593,
+    "lng": 69.2704911,
+    "openingHours": "Mo-Su 10:00-20:00",
+    "phone": "+998781224615",
+    "website": "https://joybox.uz"
+   },
+   {
+    "osm": "node/12397261391",
+    "name": "JOYBOX.UZ",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Amir Temur shoh ko'chasi",
+    "housenumber": "43/2",
+    "lat": 41.3230393,
+    "lng": 69.2819619,
+    "openingHours": "Mo-Su 10:00-20:00",
+    "phone": "+998781224615",
+    "website": "https://joybox.uz"
+   },
+   {
+    "osm": "node/12748163639",
+    "name": "Макон",
+    "names": {
+     "en": "Makon"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Zafarobod ko'chasi",
+    "housenumber": "7",
+    "lat": 41.3375909,
+    "lng": 69.2047575,
+    "openingHours": "Mo-Su 08:00-01:00",
+    "phone": "712423366"
+   },
+   {
+    "osm": "node/13422227701",
+    "name": "Havas",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Quruvchilar ko'chasi",
+    "housenumber": "45",
+    "lat": 41.2570807,
+    "lng": 69.3423538,
+    "openingHours": "Mo-Su 08:00-23:00",
+    "phone": "+998 71 205 95 95",
+    "website": "https://havasfood.uz/"
+   },
+   {
+    "osm": "node/13422286201",
+    "name": "Andalus",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Ohangrabo ko'chasi",
+    "housenumber": "33",
+    "lat": 41.2546219,
+    "lng": 69.3437023,
+    "openingHours": "Mo-Su 08:00-01:00",
+    "phone": "+998 55 516 57 57",
+    "website": "https://andalus.com.uz/"
+   },
+   {
+    "osm": "way/627296085",
+    "name": "Корзинка Махалля",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Al-Xorezmiy ko'chasi",
+    "housenumber": "60",
+    "lat": 41.3428264,
+    "lng": 69.2030159,
+    "openingHours": "Mo-Fr 08:00-00:00",
+    "phone": "+998781401414"
+   },
+   {
+    "osm": "node/1067592038",
+    "name": "Edisson",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Fidokor ko'chasi",
+    "housenumber": "36",
+    "lat": 41.297852,
+    "lng": 69.2795861,
+    "openingHours": "Mo-Su 08:00-02:00",
+    "phone": "+998 71 205 50 60"
+   },
+   {
+    "osm": "node/4118223689",
+    "name": "Makro",
+    "names": {
+     "ru": "Makro. М-2",
+     "fa": "ماکرو"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Farobiy ko'chasi",
+    "housenumber": "448 А",
+    "lat": 41.3494935,
+    "lng": 69.1778989,
+    "openingHours": "Mo-Su 08:00-23:00",
+    "website": "https://makromarket.uz/"
+   },
+   {
+    "osm": "node/4453205692",
+    "name": "Окей Маркет сладкая радост вкусняшка",
+    "names": {
+     "ru": "Окей Маркет",
+     "en": "Okey market"
+    },
+    "shop": "greengrocer",
+    "cuisine": [],
+    "street": "Muqimiy ko'chasi",
+    "housenumber": "15",
+    "lat": 41.2868233,
+    "lng": 69.2310577,
+    "openingHours": "Mo-Su 07:00-12:00",
+    "phone": "3376768"
+   },
+   {
+    "osm": "node/4952098122",
+    "name": "Барака Маркет",
+    "names": {
+     "en": "Baraka Market"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Yangitarnov ko'chasi",
+    "lat": 41.3403916,
+    "lng": 69.2995054,
+    "openingHours": "Mo-Su 08:30-21:30",
+    "phone": "+998974491771"
    }
   ],
   "samarkand": [
@@ -1498,6 +1882,321 @@
     "lng": 66.9186567,
     "openingHours": "Mo-Su 09:00-22:00",
     "phone": "+998906029199"
+   },
+   {
+    "osm": "way/265391328",
+    "name": "Penny Market",
+    "names": {
+     "ru": "ЧП.МУХТАРОВ CITY CENTER"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Mirzo Ulug'bek ko'chasi",
+    "housenumber": "89b",
+    "lat": 39.6632278,
+    "lng": 66.9324918,
+    "openingHours": "Mo-Sa 08:00-23:00",
+    "phone": "+9986622343740"
+   },
+   {
+    "osm": "node/10784647506",
+    "name": "Буюук",
+    "names": {
+     "en": "Buyuk"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Gagarin ko'chasi",
+    "housenumber": "29",
+    "lat": 39.6788106,
+    "lng": 66.9404199,
+    "openingHours": "Mo-Su,PH 07:00-24:00"
+   },
+   {
+    "osm": "node/4327339789",
+    "name": "Ideal Shop",
+    "names": {},
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "Buyuk Ipak Yo'li ko'chasi",
+    "housenumber": "56A/1",
+    "lat": 39.6525333,
+    "lng": 66.9219718,
+    "openingHours": "Mo-Su 07:00-23:00",
+    "phone": "+998933500009"
+   },
+   {
+    "osm": "node/6094916885",
+    "name": "Синод",
+    "names": {
+     "ru": "Сирож Маркет",
+     "en": "Siroj Market"
+    },
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "Gagarin ko'chasi",
+    "lat": 39.6819757,
+    "lng": 66.9422367,
+    "openingHours": "Mo-Su 07:00-23:00",
+    "phone": "998902288448"
+   },
+   {
+    "osm": "node/6547005986",
+    "name": "Yuksalish",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Ibn Sino ko'chasi",
+    "lat": 39.6909264,
+    "lng": 66.9885416,
+    "openingHours": "24/7",
+    "phone": "+998 97 924 45 56"
+   },
+   {
+    "osm": "node/9749260991",
+    "name": "Korzinka",
+    "names": {
+     "ru": "Корзинка",
+     "en": "Korzinka"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 39.645835,
+    "lng": 66.9240171,
+    "openingHours": "Mo-Su 08:00-23:00",
+    "phone": "+998 78 140 14 14",
+    "website": "https://korzinka.uz/"
+   },
+   {
+    "osm": "node/9749261011",
+    "name": "Korzinka",
+    "names": {},
+    "brand": "Korzinka",
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 39.6822471,
+    "lng": 66.9302773,
+    "openingHours": "Mo-Su 08:00-21:00",
+    "phone": "+998 78 140 14 14",
+    "website": "https://korzinka.uz/"
+   },
+   {
+    "osm": "node/2716467885",
+    "name": "FIVE.uz",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Gagarin ko'chasi",
+    "housenumber": "57",
+    "lat": 39.6695133,
+    "lng": 66.9375849,
+    "openingHours": "08:00-23:00"
+   },
+   {
+    "osm": "node/4796181421",
+    "name": "Coca-Cola Market",
+    "names": {
+     "ru": "Coca-Cola Market"
+    },
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "Farobiy ko'chasi",
+    "housenumber": "49",
+    "lat": 39.6805343,
+    "lng": 66.9250132,
+    "openingHours": "Mo-Su 08:00-22:00"
+   },
+   {
+    "osm": "node/6547842785",
+    "name": "Шурикмаркет",
+    "names": {},
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "Чоршанбе",
+    "lat": 39.6128395,
+    "lng": 66.9432968,
+    "openingHours": "Mo-Su 07:00-23:00",
+    "phone": "+998973966400"
+   },
+   {
+    "osm": "node/14236061272",
+    "name": "GUS BEER MARKET",
+    "names": {},
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "махаллинских сход граждан Панджоб гагарина",
+    "housenumber": "27",
+    "lat": 39.6428239,
+    "lng": 66.9381365,
+    "openingHours": "ПН-ВСК с 09:00 до 02; 00",
+    "website": "https://www.instagram.com/gus_beer_market"
+   },
+   {
+    "osm": "node/14236061273",
+    "name": "SPECTER MARKET",
+    "names": {},
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "махаллинский сход граждан Панджоб гагарина",
+    "housenumber": "27",
+    "lat": 39.6426166,
+    "lng": 66.9380835,
+    "openingHours": "Пн-Вск с 09:00 до 23:00",
+    "website": "https://www.instagram.com/specter_uz"
+   },
+   {
+    "osm": "way/423086785",
+    "name": "Магнит",
+    "names": {
+     "en": "Magnit"
+    },
+    "brand": "Магнит",
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 39.6750971,
+    "lng": 66.9279056,
+    "openingHours": "24/7"
+   },
+   {
+    "osm": "node/6829141586",
+    "name": "Комил маркет (Сулфа кабутак)",
+    "names": {
+     "en": "KOMIL MARKET(SULFAKABUTAK)"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "улица Хирожа Гиясова",
+    "lat": 39.6142745,
+    "lng": 66.9601965,
+    "phone": "+998937245369"
+   },
+   {
+    "osm": "node/7202077285",
+    "name": "Магазин",
+    "names": {
+     "en": "Shop"
+    },
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "Usmon Yusupov ko'chasi",
+    "lat": 39.6327904,
+    "lng": 66.958977,
+    "openingHours": "Mo-Su 08:00-00:00"
+   },
+   {
+    "osm": "node/13506268438",
+    "name": "G-mart",
+    "names": {},
+    "shop": "convenience",
+    "cuisine": [],
+    "lat": 39.6524667,
+    "lng": 66.9539229,
+    "openingHours": "Mo-Su 10:00-21:00",
+    "phone": "+998 94 8027050;+998 50 5409924;+998 93 9982932"
+   },
+   {
+    "osm": "node/4104885124",
+    "name": "Asr markat",
+    "names": {
+     "en": "Asr market"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 39.684008,
+    "lng": 66.9857243,
+    "openingHours": "24/7"
+   },
+   {
+    "osm": "node/4265711834",
+    "name": "РЕГИСТАН",
+    "names": {
+     "en": "REGISTAN"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 39.661531,
+    "lng": 66.9213375,
+    "openingHours": "Mo-Su 08:00-23:00"
+   },
+   {
+    "osm": "node/6548872286",
+    "name": "Алишер",
+    "names": {},
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "Чоршанбе",
+    "lat": 39.6145541,
+    "lng": 66.9396499,
+    "openingHours": "Mo-Su 09:00-21:00"
+   },
+   {
+    "osm": "node/8403875918",
+    "name": "Умед RYU PIL SUN",
+    "names": {},
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "Panjakent ko'chasi",
+    "lat": 39.6537096,
+    "lng": 66.9804358,
+    "openingHours": "Mo-Su 06:30-12:00"
+   },
+   {
+    "osm": "node/8403876018",
+    "name": "Жасур RYU PIL SUN",
+    "names": {},
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "Panjakent ko'chasi",
+    "lat": 39.653366,
+    "lng": 66.9805781,
+    "openingHours": "Mo-Su 06:00-01:00"
+   },
+   {
+    "osm": "way/203573935",
+    "name": "Farovon",
+    "names": {
+     "ru": "Фаровон",
+     "uz": "Farovon"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Amir Temur ko'chasi",
+    "lat": 39.6509955,
+    "lng": 66.9513977
+   },
+   {
+    "osm": "way/276928157",
+    "name": "Hermes",
+    "names": {
+     "ru": "Farovon.uz"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Gagarin ko'chasi",
+    "lat": 39.6554782,
+    "lng": 66.936307
+   },
+   {
+    "osm": "node/7308813486",
+    "name": "Мотрид дарвоза",
+    "names": {
+     "en": "Motrid darvoza"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "M37",
+    "lat": 39.7091775,
+    "lng": 66.9505238
+   },
+   {
+    "osm": "node/10198791778",
+    "name": "ElMart",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 39.6559709,
+    "lng": 67.0020308,
+    "openingHours": "24/7"
    }
   ],
   "bukhara": [
@@ -2196,6 +2895,319 @@
     "lat": 39.7521456,
     "lng": 64.4046859,
     "openingHours": "Sa-Su 18:00-23:00"
+   },
+   {
+    "osm": "node/5872365187",
+    "name": "Korzinka",
+    "names": {
+     "ru": "Корзинка",
+     "en": "Korzinka"
+    },
+    "brand": "Korzinka",
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Abu Ali ibn Sino shox ko'chasi",
+    "lat": 39.783218,
+    "lng": 64.4127962,
+    "openingHours": "Mo-Su 08:00-22:00",
+    "phone": "+998 78-140-14-14",
+    "website": "https://korzinka.uz"
+   },
+   {
+    "osm": "way/163411062",
+    "name": "Korzinka",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Bahovaddin Naqshband ko'chasi",
+    "housenumber": "149",
+    "lat": 39.7726148,
+    "lng": 64.4411001,
+    "openingHours": "Mo-Su 08:00-24:00",
+    "phone": "+998 78 140 14 14",
+    "website": "https://korzinka.uz/"
+   },
+   {
+    "osm": "node/5019875522",
+    "name": "Самира магазин",
+    "names": {
+     "en": "Samira market"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Navro'z ko'chasi",
+    "housenumber": "22",
+    "lat": 39.7512536,
+    "lng": 64.4874996,
+    "openingHours": "24/7",
+    "phone": "+998652287092"
+   },
+   {
+    "osm": "node/6466185185",
+    "name": "Mini Market",
+    "names": {},
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "Alisher Navoiy shox ko'chasi",
+    "housenumber": "7",
+    "lat": 39.7617737,
+    "lng": 64.4252936,
+    "openingHours": "Mo-Su 09:00-23:00",
+    "phone": "+998934588887"
+   },
+   {
+    "osm": "node/8167752618",
+    "name": "мегамаркет",
+    "names": {
+     "en": "mega market"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Alisher Navoiy shoh ko'chasi",
+    "housenumber": "011",
+    "lat": 39.7493817,
+    "lng": 64.4245506,
+    "openingHours": "Mo-Su 07:00-22:00"
+   },
+   {
+    "osm": "node/4915260568",
+    "name": "Foodland",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "A.Somiy",
+    "housenumber": "4/5",
+    "lat": 39.7437358,
+    "lng": 64.4104205,
+    "openingHours": "Mo-Su 08:00-21:00"
+   },
+   {
+    "osm": "node/5800144353",
+    "name": "Магазинчик",
+    "names": {
+     "ru": "супермаркет магазинчик",
+     "en": "Local shop mini market"
+    },
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "Xo'ja Nurobod ko'chasi",
+    "housenumber": "24",
+    "lat": 39.7763953,
+    "lng": 64.4185316,
+    "openingHours": "Mo-Su 06:00-00:00"
+   },
+   {
+    "osm": "node/6741733186",
+    "name": "Магазинчик",
+    "names": {
+     "en": "Local shop"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Samarqand ko'chasi",
+    "lat": 39.7766351,
+    "lng": 64.4202888,
+    "openingHours": "Mo-Su 06:00-10:00"
+   },
+   {
+    "osm": "node/6981990687",
+    "name": "Мезон Маркет",
+    "names": {
+     "en": "Mezon Market"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Mustaqillik ko'chasi",
+    "lat": 39.7457646,
+    "lng": 64.438551,
+    "openingHours": "Mo-Su 08:00-23:00"
+   },
+   {
+    "osm": "way/495064370",
+    "name": "Mega Market",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Alisher Navoiy shoh ko'chasi",
+    "lat": 39.7493561,
+    "lng": 64.424603,
+    "openingHours": "07:00-23:00"
+   },
+   {
+    "osm": "node/4664822689",
+    "name": "Шарк маркет",
+    "names": {
+     "ru": "У Азиза",
+     "en": "Shark market"
+    },
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "Sharq 1 daxasi",
+    "lat": 39.7622607,
+    "lng": 64.4540617,
+    "openingHours": "Mo-Su 07:00-23:00"
+   },
+   {
+    "osm": "node/4692609489",
+    "name": "Барака",
+    "names": {
+     "ru": "Магазин Барака",
+     "en": "Baraka market"
+    },
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "Sharq 1 daxasi",
+    "lat": 39.7621716,
+    "lng": 64.4538111,
+    "openingHours": "Mo-Su 07:00-23:00"
+   },
+   {
+    "osm": "node/5334889324",
+    "name": "Мадина",
+    "names": {
+     "en": "Madina"
+    },
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "Turdi Farog'iy ko'chasi",
+    "lat": 39.7343973,
+    "lng": 64.4277015,
+    "openingHours": "Mo-Su 08:00-20:00"
+   },
+   {
+    "osm": "node/5334911621",
+    "name": "Орзу",
+    "names": {
+     "en": "Orzu"
+    },
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "Turdi Farog'iy ko'chasi",
+    "lat": 39.7332944,
+    "lng": 64.4280491,
+    "openingHours": "Mo-Su 09:00-18:00"
+   },
+   {
+    "osm": "node/4582283705",
+    "name": "Супермаркет",
+    "names": {
+     "ru": "Супермаркет",
+     "en": "Supermarket"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 39.7639729,
+    "lng": 64.4303056,
+    "openingHours": "24/7"
+   },
+   {
+    "osm": "node/5579842721",
+    "name": "Севен",
+    "names": {
+     "en": "Seven"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 39.7719325,
+    "lng": 64.4309196,
+    "openingHours": "Mo-Su 09:00-11:00"
+   },
+   {
+    "osm": "node/3562878123",
+    "name": "Магазин",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 39.7833429,
+    "lng": 64.4254592,
+    "openingHours": "24/7"
+   },
+   {
+    "osm": "node/4223893472",
+    "name": "MiniMarket | МиниМаркет",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 39.7691793,
+    "lng": 64.4513373,
+    "openingHours": "Mo-Su 07:00-23:00"
+   },
+   {
+    "osm": "node/5288999721",
+    "name": "XALK MARKET",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 39.7631916,
+    "lng": 64.4256963,
+    "openingHours": "Mo-Su 09:00-23:00"
+   },
+   {
+    "osm": "node/5636162751",
+    "name": "Abbos market - Tunu kun market",
+    "names": {
+     "ru": "Круглосуточная маркет Аббос"
+    },
+    "shop": "convenience",
+    "cuisine": [],
+    "lat": 39.7871082,
+    "lng": 64.3963248,
+    "openingHours": "24/7"
+   },
+   {
+    "osm": "node/5722579036",
+    "name": "Korean shop",
+    "names": {},
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "Abu Hafs Kabir koʻchasi",
+    "lat": 39.7815181,
+    "lng": 64.4119586,
+    "phone": "+998907122442"
+   },
+   {
+    "osm": "node/6727565393",
+    "name": "Магазин",
+    "names": {
+     "en": "Local shop"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Samarqand ko'chasi",
+    "lat": 39.7775286,
+    "lng": 64.4204018
+   },
+   {
+    "osm": "node/12044584016",
+    "name": "Megamarket",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 39.7654253,
+    "lng": 64.43094,
+    "openingHours": "09:00-23:00"
+   },
+   {
+    "osm": "way/176804025",
+    "name": "Omad",
+    "names": {
+     "ru": "Омад"
+    },
+    "shop": "convenience",
+    "cuisine": [],
+    "street": "Turdi Farog'iy ko'chasi",
+    "lat": 39.7334104,
+    "lng": 64.4316899
+   },
+   {
+    "osm": "node/4298879090",
+    "name": "Gastronom",
+    "names": {},
+    "shop": "convenience",
+    "cuisine": [],
+    "lat": 39.7725495,
+    "lng": 64.4202694,
+    "openingHours": "Mo-Su 09:00-22:00"
    }
   ],
   "kabul": [
@@ -2552,6 +3564,7 @@
      "fa": "سلایس"
     },
     "amenity": "cafe",
+    "shop": "bakery",
     "cuisine": [],
     "street": "Shahre naw street",
     "lat": 34.5337564,
@@ -2704,6 +3717,264 @@
     "cuisine": [],
     "lat": 34.5451926,
     "lng": 69.1679773
+   },
+   {
+    "osm": "node/8573554153",
+    "name": "Khalis Super Store",
+    "names": {
+     "fa": "فروشگاه بزرگ خالص",
+     "ps": "خالص ستر پلورنځی"
+    },
+    "brand": "Khalis Pure Oil",
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Jamhuriat Road",
+    "housenumber": "2nd building",
+    "lat": 34.5464322,
+    "lng": 69.188184,
+    "openingHours": "24/7",
+    "phone": "+93 78 871 7174"
+   },
+   {
+    "osm": "node/8733981217",
+    "name": "Miakhel Brothers ltd",
+    "names": {},
+    "brand": "Smart",
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Jadah Nadir Pashton",
+    "housenumber": "112",
+    "lat": 34.5167248,
+    "lng": 69.1814392,
+    "openingHours": "S-T 09:00-16:30",
+    "phone": "0093202107554"
+   },
+   {
+    "osm": "node/4967851366",
+    "name": "Finest Super Market",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 34.5372729,
+    "lng": 69.1655918,
+    "openingHours": "24/7"
+   },
+   {
+    "osm": "node/4967851367",
+    "name": "Kefayat Super Market",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 34.536312,
+    "lng": 69.168019,
+    "openingHours": "Sa-Th 09:00-22:00"
+   },
+   {
+    "osm": "way/158900778",
+    "name": "Finest Supermarket",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Wazir Akbar Khan",
+    "lat": 34.5356251,
+    "lng": 69.1797325
+   },
+   {
+    "osm": "way/936701786",
+    "name": "Mubark",
+    "names": {
+     "fa": "مبارک سنتز"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Kota Sangi",
+    "lat": 34.51169,
+    "lng": 69.12049
+   },
+   {
+    "osm": "way/1093785519",
+    "name": "Zadran",
+    "names": {
+     "fa": "مارکیت ځدران"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Kota Sangi",
+    "lat": 34.5112539,
+    "lng": 69.1184163
+   },
+   {
+    "osm": "node/3547100979",
+    "name": "Ansari Market",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Pul khishti street",
+    "lat": 34.515538,
+    "lng": 69.1818374
+   },
+   {
+    "osm": "node/7787925222",
+    "name": "فروشگاه معصومی",
+    "names": {
+     "en": "Masomi Store"
+    },
+    "shop": "convenience",
+    "cuisine": [],
+    "lat": 34.5324518,
+    "lng": 69.1435678,
+    "phone": "+93 77 7295666"
+   },
+   {
+    "osm": "node/8639638928",
+    "name": "Minimum Market",
+    "names": {},
+    "brand": "Minimum Market",
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 34.5057848,
+    "lng": 69.1409111
+   },
+   {
+    "osm": "node/8664648895",
+    "name": "مارکت",
+    "names": {},
+    "brand": "مارکت",
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 34.5587568,
+    "lng": 69.1610907
+   },
+   {
+    "osm": "way/159065576",
+    "name": "Microrayan Small Market",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 34.5349862,
+    "lng": 69.2023442
+   },
+   {
+    "osm": "node/315259561",
+    "name": "A1",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 34.5319837,
+    "lng": 69.1694051
+   },
+   {
+    "osm": "node/386577022",
+    "name": "Spinney's",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 34.5334213,
+    "lng": 69.1781851
+   },
+   {
+    "osm": "way/752943073",
+    "name": "ABC",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 34.5423317,
+    "lng": 69.1640975
+   },
+   {
+    "osm": "node/5582693213",
+    "name": "Al Wahid Food Store",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 34.5301604,
+    "lng": 69.1721442
+   },
+   {
+    "osm": "node/7041875665",
+    "name": "فروشگاه بزرگ تنویر",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 34.5200991,
+    "lng": 69.120658
+   },
+   {
+    "osm": "node/7601824159",
+    "name": "Kifayat",
+    "names": {
+     "fa": "کفایت"
+    },
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 34.495955,
+    "lng": 69.1430423
+   },
+   {
+    "osm": "node/8735499415",
+    "name": "فامیلی مارکت",
+    "names": {},
+    "brand": "مارکت",
+    "shop": "convenience",
+    "cuisine": [],
+    "lat": 34.5458432,
+    "lng": 69.1979814
+   },
+   {
+    "osm": "node/8897040827",
+    "name": "مارکیت",
+    "names": {},
+    "brand": "مارکیت",
+    "shop": "convenience",
+    "cuisine": [],
+    "lat": 34.4978635,
+    "lng": 69.1368194
+   },
+   {
+    "osm": "node/8964582047",
+    "name": "فامیلی مارکت",
+    "names": {},
+    "brand": "فامیلی مارکت",
+    "shop": "convenience",
+    "cuisine": [],
+    "lat": 34.5550942,
+    "lng": 69.2093019
+   },
+   {
+    "osm": "node/9188705316",
+    "name": "Sultan Supermarket",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 34.5322576,
+    "lng": 69.1477614
+   },
+   {
+    "osm": "node/9819950090",
+    "name": "سوپر مارکت شهاب الدین",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 34.5612565,
+    "lng": 69.1664217
+   },
+   {
+    "osm": "node/13523518425",
+    "name": "HaftSin Supermarket",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 34.5384445,
+    "lng": 69.1681672
+   },
+   {
+    "osm": "node/13536571491",
+    "name": "Jabat Naiem Supermarket",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 34.5408503,
+    "lng": 69.1514983
    }
   ],
   "herat": [
@@ -2772,6 +4043,53 @@
     "cuisine": [],
     "lat": 34.3767624,
     "lng": 62.1764032
+   },
+   {
+    "osm": "node/6563018493",
+    "name": "Safa",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 34.3644806,
+    "lng": 62.2119399
+   },
+   {
+    "osm": "node/12433492962",
+    "name": "مارکت زرتابان",
+    "names": {
+     "en": "Zartaban Market"
+    },
+    "shop": "convenience",
+    "cuisine": [],
+    "lat": 34.3567305,
+    "lng": 62.192371
+   },
+   {
+    "osm": "node/14067847401",
+    "name": "حسیب مارکت",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 34.3481872,
+    "lng": 62.1945462
+   },
+   {
+    "osm": "node/14067847601",
+    "name": "فهیم سوپر مارکت",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 34.3481533,
+    "lng": 62.1943813
+   },
+   {
+    "osm": "node/6557777925",
+    "name": "فروشگاه بزرگ قصر هرات",
+    "names": {},
+    "shop": "convenience",
+    "cuisine": [],
+    "lat": 34.3433513,
+    "lng": 62.1904416
    }
   ],
   "mazar-i-sharif": [
@@ -2792,6 +4110,42 @@
     "cuisine": [],
     "lat": 36.7079935,
     "lng": 67.1239737
+   },
+   {
+    "osm": "node/2583475744",
+    "name": "KEFAYAT",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 36.7155352,
+    "lng": 67.0845516
+   },
+   {
+    "osm": "node/2711129878",
+    "name": "کفایت",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 36.7220472,
+    "lng": 67.1386202
+   },
+   {
+    "osm": "node/12329201844",
+    "name": "Mazar",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 36.7081678,
+    "lng": 67.1040154
+   },
+   {
+    "osm": "node/14074580633",
+    "name": "Faqiri No.1",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "lat": 36.71031,
+    "lng": 67.1215096
    }
   ]
  }
