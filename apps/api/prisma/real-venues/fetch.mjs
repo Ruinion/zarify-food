@@ -24,8 +24,8 @@ const CITIES = {
 const PER_CITY = Number(process.env.PER_CITY ?? 40);
 const PER_CITY_SHOPS = Number(process.env.PER_CITY_SHOPS ?? 25);
 const PER_BRAND = 2;
-/** Not places to order from: wedding halls, canteens, billiard clubs, malls, and names that are only a category. */
-const SKIP = /عروسی|تالار|cafet[e]?ri|university|snooker|billiard|plaza|پلازا|canteen|столовая|^(restaurants?|cafe|кафе|رستورانت|رستوران)$/i;
+/** Not places to order from: wedding halls, canteens, billiard clubs, malls, beer and hardware shops, and names that are only a category. Keep in step with real-venues.ts. */
+const SKIP = /عروسی|تالار|cafet[e]?ri|university|snooker|billiard|plaza|پلازا|canteen|столовая|beer|пиво|пивн|алкогол|alcohol|строител|хозяйствен|^(restaurants?|cafe|кафе|رستورانت|رستوران)$/i;
 const ENDPOINTS = [
   "https://overpass-api.de/api/interpreter",
   "https://overpass.private.coffee/api/interpreter",

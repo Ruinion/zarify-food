@@ -59,6 +59,10 @@ const AMENITY: Record<string, { kind: Kind; ru: string }> = {
 };
 
 /** The prototype's venues (demo-data.ts) are hidden from customers by this note; clear it with the status to bring one back. */
+/** Places this app doesn't list: beer and alcohol (halal), hardware stores tagged as shops. Kept in step with fetch.mjs. */
+const SKIP = /beer|пиво|пивн|алкогол|alcohol|строител|хозяйствен/i;
+const SKIPPED_NOTE = "Hidden: not a place this app lists (alcohol or non-food)";
+
 export const HIDDEN_NOTE = "Demo venue, hidden: real venues replaced it";
 
 const SHOPS: Record<string, { kind: Kind; ru: string }> = {
@@ -139,6 +143,10 @@ export async function seedRealVenues(prisma: PrismaClient) {
     let added = 0;
     for (const p of places) {
       const slug = `${city.id}-osm-${p.osm.replace("/", "-")}`;
+      if (SKIP.test(p.name)) {
+        await prisma.store.updateMany({ where: { slug, verification: "approved" }, data: { verification: "rejected", verificationNote: SKIPPED_NOTE } });
+        continue;
+      }
       if (await prisma.store.findUnique({ where: { slug } })) continue;
       const { kind, label, shop } = describe(p, city.currency);
       const k = KINDS[kind];
