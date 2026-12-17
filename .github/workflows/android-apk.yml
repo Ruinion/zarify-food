@@ -25,8 +25,8 @@ jobs:
     timeout-minutes: 60
     env:
       # The production names (see deploy.yml).
-      EXPO_PUBLIC_API_URL: ${{ inputs.api_url || vars.MOBILE_API_URL || 'https://api.shaeen-adolt.shop/v1' }}
-      EXPO_PUBLIC_WEB_URL: ${{ vars.MOBILE_WEB_URL || 'https://shaeen-adolt.shop' }}
+      EXPO_PUBLIC_API_URL: ${{ inputs.api_url || vars.MOBILE_API_URL || 'https://api.shaeen-adolt.online/v1' }}
+      EXPO_PUBLIC_WEB_URL: ${{ vars.MOBILE_WEB_URL || 'https://shaeen-adolt.online' }}
       NODE_ENV: production
     steps:
       - uses: actions/checkout@v4
