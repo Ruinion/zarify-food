@@ -79,8 +79,8 @@ jobs:
         working-directory: infra/terraform
         env:
           POOL_INPUT: ${{ inputs.pool }}
-          API_DOMAIN: ${{ vars.API_DOMAIN || 'api.shaeen-adolt.shop' }}
-          WEB_DOMAIN: ${{ vars.WEB_DOMAIN || 'shaeen-adolt.shop' }}
+          API_DOMAIN: ${{ vars.API_DOMAIN || 'api.shaeen-adolt.online' }}
+          WEB_DOMAIN: ${{ vars.WEB_DOMAIN || 'shaeen-adolt.online' }}
         run: |
           if [ -z "$POOL_INPUT" ]; then
             echo "::error::destroy needs the pool input: the pool of the old server"

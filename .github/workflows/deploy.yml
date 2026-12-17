@@ -50,6 +50,9 @@ jobs:
       DEMO_DATA: ${{ vars.DEMO_DATA || 'on' }}
       API_DOMAIN: ${{ vars.API_DOMAIN }}
       WEB_DOMAIN: ${{ vars.WEB_DOMAIN }}
+      # Earlier site domains, still served beside the main one (web apex + www, and api.), so old links and
+      # app builds keep working while their DNS points here. Space-separated; set OLD_DOMAINS to none to drop them.
+      OLD_DOMAINS: ${{ vars.OLD_DOMAINS || 'shaeen-adolt.shop' }}
       CHECKPOINT_DISABLE: "1"
     steps:
       - uses: actions/checkout@v4
@@ -87,7 +90,8 @@ jobs:
             exit 1
           fi
           host='^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$'
-          for d in "$API_DOMAIN" "$WEB_DOMAIN"; do
+          [ "$OLD_DOMAINS" = none ] && old='' || old=$OLD_DOMAINS
+          for d in "$API_DOMAIN" "$WEB_DOMAIN" $old; do
             if [ -n "$d" ] && [[ ! "$d" =~ $host ]]; then echo "::error::Not a domain name: $d"; exit 1; fi
           done
 
@@ -118,17 +122,26 @@ jobs:
         id: hosts
         run: |
           ip=$(terraform -chdir=infra/terraform output -raw server_ip)
-          # The shaeen-adolt.shop names need DNS A records to this IP. The old sslip.io names keep
-          # working beside them, so apps built against them still reach the API.
+          # The shaeen-adolt.online names need DNS A records to this IP. The sslip.io names and the
+          # OLD_DOMAINS keep working beside them, so apps built against them still reach the API.
           dashed=${ip//./-}
-          api=${API_DOMAIN:-api.shaeen-adolt.shop}
-          web=${WEB_DOMAIN:-shaeen-adolt.shop}
+          api=${API_DOMAIN:-api.shaeen-adolt.online}
+          web=${WEB_DOMAIN:-shaeen-adolt.online}
+          api_aliases="api.$dashed.sslip.io"
+          web_aliases="www.$web, $dashed.sslip.io"
+          if [ "$OLD_DOMAINS" != none ]; then
+            for d in $OLD_DOMAINS; do
+              [ "$d" = "$web" ] && continue
+              api_aliases="$api_aliases, api.$d"
+              web_aliases="$web_aliases, $d, www.$d"
+            done
+          fi
           {
             echo "ip=$ip"
             echo "api=$api"
             echo "web=$web"
-            echo "api_aliases=api.$dashed.sslip.io"
-            echo "web_aliases=www.$web, $dashed.sslip.io"
+            echo "api_aliases=$api_aliases"
+            echo "web_aliases=$web_aliases"
             echo "web_url=https://$web"
           } >> "$GITHUB_OUTPUT"
 
