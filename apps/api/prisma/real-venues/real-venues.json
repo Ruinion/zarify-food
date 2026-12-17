@@ -1,6 +1,6 @@
 {
  "source": "© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright",
- "fetchedAt": "2026-12-17T09:41:10.275Z",
+ "fetchedAt": "2026-12-17T09:57:39.960Z",
  "cities": {
   "tashkent": [
    {
@@ -2275,24 +2275,6 @@
     "lng": 69.1638103
    },
    {
-    "osm": "way/915475456",
-    "name": "Restaurants",
-    "names": {},
-    "amenity": "restaurant",
-    "cuisine": [
-     "burger",
-     "pizza",
-     "chicken",
-     "coffee_shop",
-     "sandwich",
-     "kebab",
-     "ice_cream"
-    ],
-    "lat": 34.5164248,
-    "lng": 69.1415884,
-    "openingHours": "sunrise-sunset"
-   },
-   {
     "osm": "node/8821283175",
     "name": "احسان برگر",
     "names": {
@@ -2305,26 +2287,6 @@
     "openingHours": "Mo-Su 07:00-23:00",
     "phone": "+93 20 231 0460; +93 70 024 7412",
     "website": "https://ehsanburger.com"
-   },
-   {
-    "osm": "way/915474483",
-    "name": "Kabul Medical University Cafetria",
-    "names": {},
-    "amenity": "cafe",
-    "cuisine": [
-     "burger",
-     "pizza",
-     "chicken",
-     "coffee_shop",
-     "chinese",
-     "regional",
-     "sandwich",
-     "ice_cream",
-     "kebab"
-    ],
-    "lat": 34.5192535,
-    "lng": 69.1344769,
-    "openingHours": "sunrise-sunset"
    },
    {
     "osm": "node/3372946295",
@@ -2416,23 +2378,6 @@
     "lng": 69.1204747
    },
    {
-    "osm": "node/11215705237",
-    "name": "The Cafeteria",
-    "names": {
-     "en": "The Cafeteria"
-    },
-    "amenity": "restaurant",
-    "cuisine": [
-     "arab",
-     "asian",
-     "burger",
-     "cake",
-     "coffee_shop"
-    ],
-    "lat": 34.5369703,
-    "lng": 69.1662692
-   },
-   {
     "osm": "node/13472526480",
     "name": "مكرونی گوشت گاو لانژو",
     "names": {
@@ -2490,18 +2435,6 @@
     ],
     "lat": 34.5317725,
     "lng": 69.1731244
-   },
-   {
-    "osm": "way/346319619",
-    "name": "University Cafetria",
-    "names": {
-     "fa": "کافتریای پوهنتون"
-    },
-    "amenity": "cafe",
-    "cuisine": [],
-    "lat": 34.51602,
-    "lng": 69.1315087,
-    "openingHours": "sunrise-sunset"
    },
    {
     "osm": "way/815819312",
@@ -2613,18 +2546,6 @@
     "website": "khanagi.af"
    },
    {
-    "osm": "node/12367012716",
-    "name": "i-Cue Snooker & Cafe",
-    "names": {
-     "en": "i-Cue Snooker & Cafe"
-    },
-    "amenity": "cafe",
-    "cuisine": [],
-    "lat": 34.5327269,
-    "lng": 69.2003703,
-    "phone": "+9 378 8359232"
-   },
-   {
     "osm": "way/793826647",
     "name": "Slice",
     "names": {
@@ -2669,39 +2590,6 @@
     "lng": 69.1418039
    },
    {
-    "osm": "node/4627831408",
-    "name": "قصر عروسی بی‌نظیر",
-    "names": {
-     "en": "Benazir Wedding Hall"
-    },
-    "amenity": "restaurant",
-    "cuisine": [],
-    "lat": 34.5523398,
-    "lng": 69.1480046
-   },
-   {
-    "osm": "node/4627831409",
-    "name": "صالون عروسی آرزوی شهر",
-    "names": {
-     "en": "Arozoi Shahr Wedding Hall"
-    },
-    "amenity": "restaurant",
-    "cuisine": [],
-    "lat": 34.5513755,
-    "lng": 69.1472321
-   },
-   {
-    "osm": "node/6711830164",
-    "name": "تالار عروسی فانوس",
-    "names": {
-     "en": "Murwarid Wedding Hall"
-    },
-    "amenity": "restaurant",
-    "cuisine": [],
-    "lat": 34.5499135,
-    "lng": 69.1377591
-   },
-   {
     "osm": "node/6713040786",
     "name": "بهار سبز",
     "names": {
@@ -2713,18 +2601,6 @@
     "lng": 69.1395934
    },
    {
-    "osm": "node/7076747972",
-    "name": "شمسی پلازا",
-    "names": {
-     "en": "Shamsi Plaza",
-     "fa": "شمسی پلازا"
-    },
-    "amenity": "restaurant",
-    "cuisine": [],
-    "lat": 34.5367166,
-    "lng": 69.1594294
-   },
-   {
     "osm": "node/7638299150",
     "name": "کافی‌شاپ و رستورانت اوسیز",
     "names": {
@@ -2734,6 +2610,100 @@
     "cuisine": [],
     "lat": 34.5410998,
     "lng": 69.1656518
+   },
+   {
+    "osm": "node/7883098980",
+    "name": "رستورانت امیری",
+    "names": {
+     "en": "Amiri Restaurant"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.5312148,
+    "lng": 69.1636633
+   },
+   {
+    "osm": "node/8639654050",
+    "name": "رستورانت دلارام",
+    "names": {
+     "en": "Delaram Restaurant"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.5057662,
+    "lng": 69.1399898
+   },
+   {
+    "osm": "node/8693477187",
+    "name": "لکی فایف",
+    "names": {
+     "en": "Lucky Five Restaurant"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.533325,
+    "lng": 69.1723818
+   },
+   {
+    "osm": "node/8869358839",
+    "name": "رستورانت پاییز",
+    "names": {
+     "en": "Paaeez Restaurant"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.5324796,
+    "lng": 69.1738107
+   },
+   {
+    "osm": "node/13366472510",
+    "name": "Istanbul Restaurant",
+    "names": {
+     "ru": "Стамбул",
+     "fa": "رستوران استانبول"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.5423045,
+    "lng": 69.148766
+   },
+   {
+    "osm": "way/755292826",
+    "name": "Village",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.5401066,
+    "lng": 69.1704212
+   },
+   {
+    "osm": "way/812870635",
+    "name": "Sakhi Restaurant",
+    "names": {
+     "fa": "رستورانت سخی"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.5192051,
+    "lng": 69.1403617
+   },
+   {
+    "osm": "way/813818672",
+    "name": "رستورانت کلبه آرمان",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.5060506,
+    "lng": 69.1338725
+   },
+   {
+    "osm": "node/1072430760",
+    "name": "Jaisalmer",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.5451926,
+    "lng": 69.1679773
    }
   ],
   "herat": [
@@ -2784,15 +2754,6 @@
     "cuisine": [],
     "lat": 34.3744062,
     "lng": 62.2042198
-   },
-   {
-    "osm": "node/6564507618",
-    "name": "تالار آسمان",
-    "names": {},
-    "amenity": "restaurant",
-    "cuisine": [],
-    "lat": 34.3511486,
-    "lng": 62.2230041
    },
    {
     "osm": "node/13921836802",
