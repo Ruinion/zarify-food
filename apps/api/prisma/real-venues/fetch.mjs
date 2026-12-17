@@ -32,8 +32,12 @@ async function overpass(query) {
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const res = await fetch(url, { method: "POST", body: new URLSearchParams({ data: query }), headers: { "User-Agent": "shaeen-adolt-venue-import/1.0" } });
-        if (res.ok) return (await res.json()).elements;
-        last = new Error(`${url}: HTTP ${res.status}`);
+        // A busy server can answer 200 with an XML error page, or JSON with a runtime-error remark: retry those too.
+        const body = await res.text();
+        const json = res.ok && body.startsWith("{") ? JSON.parse(body) : undefined;
+        if (json && !/error/i.test(json.remark ?? "")) return json.elements;
+        last = new Error(`${url}: HTTP ${res.status}: ${(json?.remark ?? body).slice(0, 200)}`);
+        console.log(last.message);
       } catch (e) {
         last = e;
       }
