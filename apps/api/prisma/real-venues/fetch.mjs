@@ -26,12 +26,18 @@ const PER_CITY_SHOPS = Number(process.env.PER_CITY_SHOPS ?? 25);
 const PER_BRAND = 2;
 /** Not places to order from: wedding halls, canteens, billiard clubs, malls, and names that are only a category. */
 const SKIP = /عروسی|تالار|cafet[e]?ri|university|snooker|billiard|plaza|پلازا|canteen|столовая|^(restaurants?|cafe|кафе|رستورانت|رستوران)$/i;
-const ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+const ENDPOINTS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+];
 
 async function overpass(query) {
   let last;
-  for (const url of ENDPOINTS) {
-    for (let attempt = 0; attempt < 3; attempt++) {
+  // Public servers are often at capacity: go round all of them, waiting longer each round.
+  for (let attempt = 0; attempt < 4; attempt++) {
+    for (const url of ENDPOINTS) {
       try {
         const res = await fetch(url, { method: "POST", body: new URLSearchParams({ data: query }), headers: { "User-Agent": "shaeen-adolt-venue-import/1.0" } });
         // A busy server can answer 200 with an XML error page, or JSON with a runtime-error remark: retry those too.
@@ -43,7 +49,7 @@ async function overpass(query) {
       } catch (e) {
         last = e;
       }
-      await new Promise((r) => setTimeout(r, 10_000 * (attempt + 1)));
+      await new Promise((r) => setTimeout(r, 5_000 * (attempt + 1)));
     }
   }
   throw last;
