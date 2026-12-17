@@ -1,0 +1,2837 @@
+{
+ "source": "© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright",
+ "fetchedAt": "2026-12-17T09:41:10.275Z",
+ "cities": {
+  "tashkent": [
+   {
+    "osm": "node/5340969222",
+    "name": "Altyn",
+    "names": {
+     "ru": "Алтын",
+     "en": "Altyn"
+    },
+    "brand": "Altyn",
+    "amenity": "restaurant",
+    "cuisine": [
+     "regional",
+     "kebab",
+     "steak_house",
+     "european",
+     "бешбармак",
+     "salad",
+     "barbecue",
+     "noodle",
+     "bubble_tea",
+     "oriental"
+    ],
+    "street": "Богсарой 43",
+    "housenumber": "43",
+    "lat": 41.2943708,
+    "lng": 69.2646226,
+    "openingHours": "Mo-Su 12:00-24:00",
+    "phone": "+998935323811",
+    "website": "https://t.me/altyn_tashkent"
+   },
+   {
+    "osm": "way/141676147",
+    "name": "Moviy Gumbazlar",
+    "names": {
+     "ru": "Голубые купола",
+     "uz": "Moviy Gumbazlar",
+     "en": "Blue domes"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "fine_dining"
+    ],
+    "street": "Sharof Rashidov ko'chasi",
+    "housenumber": "77",
+    "lat": 41.3068344,
+    "lng": 69.2669566,
+    "openingHours": "Mo-Su 11:00-23:00",
+    "phone": "+998712562727",
+    "website": "http://www.golubiekupola.com"
+   },
+   {
+    "osm": "node/3718126918",
+    "name": "Le Buffet",
+    "names": {
+     "ru": "Le Buffet"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "coffee_shop",
+     "mediterranean",
+     "cake",
+     "sandwich",
+     "breakfast"
+    ],
+    "street": "Shota Rustaveli ko'chasi",
+    "housenumber": "22",
+    "lat": 41.2928509,
+    "lng": 69.2624016,
+    "openingHours": "Mo-Su 08:00-23:00",
+    "phone": "+998712156033",
+    "website": "https://www.facebook.com/Le-Buffet-Tashkent"
+   },
+   {
+    "osm": "node/4528998189",
+    "name": "April Verdant Restaurant",
+    "names": {
+     "ru": "Апрель ресторан"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "international",
+     "local",
+     "seafood",
+     "ramen",
+     "fine_dining",
+     "sushi",
+     "japanese"
+    ],
+    "street": "Chinobod ko'chasi",
+    "housenumber": "63",
+    "lat": 41.355122,
+    "lng": 69.304947,
+    "openingHours": "Mo-Su 10:00-23:00",
+    "phone": "+998909125333",
+    "website": "http://april.uz"
+   },
+   {
+    "osm": "node/4584952238",
+    "name": "Assorti",
+    "names": {
+     "en": "Assorti"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "asian",
+     "cake",
+     "coffee_shop",
+     "fish",
+     "international",
+     "italian",
+     "japanese",
+     "pasta",
+     "russian",
+     "sushi"
+    ],
+    "street": "Shahrisabz ko'chasi",
+    "housenumber": "2",
+    "lat": 41.3113657,
+    "lng": 69.2859222,
+    "openingHours": "Mo-Su 12:00-23:00",
+    "phone": "+998 78 129 00 18;+998 78 129 99 90",
+    "website": "https://assorti.uz"
+   },
+   {
+    "osm": "node/4732042922",
+    "name": "Retro Milliy",
+    "names": {
+     "ru": "Retro Milliy",
+     "uz": "Retro Milliy",
+     "en": "Retro Milliy"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "local",
+     "turkish",
+     "uzbek"
+    ],
+    "street": "Oltintepa ko'chasi",
+    "housenumber": "28",
+    "lat": 41.310892,
+    "lng": 69.3278754,
+    "openingHours": "Mo-Su 11:00-23:00",
+    "phone": "+998 71 269 30 05;+998 91 191 30 05",
+    "website": "https://t.me/Retro_uzbot"
+   },
+   {
+    "osm": "node/4800493624",
+    "name": "Marinovalli",
+    "names": {
+     "ru": "Marinovalli",
+     "uz": "Marinovalli"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "international",
+     "italian",
+     "greek"
+    ],
+    "street": "улица Султанали Машхади",
+    "housenumber": "51",
+    "lat": 41.3122009,
+    "lng": 69.3168015,
+    "openingHours": "12:00-23:00",
+    "phone": "+998 90 125 39 93",
+    "website": "https://biolinks.uz/marinovalli"
+   },
+   {
+    "osm": "node/4912446221",
+    "name": "Truffle",
+    "names": {
+     "ru": "Трюфель - Ресторан Эжен Трюффо"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "asian"
+    ],
+    "street": "Иссиксув улица",
+    "housenumber": "1",
+    "lat": 41.3212083,
+    "lng": 69.3632394,
+    "openingHours": "Mo-Su 11:00-23:00",
+    "phone": "+998977160055",
+    "website": "https://www.instagram.com/truffle.uz/"
+   },
+   {
+    "osm": "node/5414038921",
+    "name": "Осиё Элит",
+    "names": {
+     "en": "Osiyo Elite"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "turkish",
+     "asian"
+    ],
+    "street": "Qoratosh ko'chasi",
+    "housenumber": "2",
+    "lat": 41.3161109,
+    "lng": 69.2332383,
+    "openingHours": "Mo-Su 10:00-23:00",
+    "phone": "+9989712274638",
+    "website": "https://www.facebook.com/OsiyoElite/"
+   },
+   {
+    "osm": "node/5982757285",
+    "name": "KFC",
+    "names": {
+     "en": "KFC"
+    },
+    "brand": "KFC",
+    "amenity": "fast_food",
+    "cuisine": [
+     "chicken"
+    ],
+    "street": "Bunyodkor shoh ko'chasi",
+    "housenumber": "52/2",
+    "lat": 41.2753717,
+    "lng": 69.2043986,
+    "openingHours": "24/7",
+    "phone": "+998 78 129 70 00",
+    "website": "https://kfc.com.uz"
+   },
+   {
+    "osm": "node/9519468517",
+    "name": "KFC",
+    "names": {
+     "ru": "КФС",
+     "en": "KFC"
+    },
+    "brand": "KFC",
+    "amenity": "fast_food",
+    "cuisine": [
+     "chicken"
+    ],
+    "street": "Bobur ko'chasi",
+    "housenumber": "174/2",
+    "lat": 41.3039195,
+    "lng": 69.2464911,
+    "openingHours": "10:00-24:00",
+    "phone": "+998 78 129 70 00",
+    "website": "https://kfc.com.uz"
+   },
+   {
+    "osm": "node/9750795817",
+    "name": "Лапша по-ланчьжоуски",
+    "names": {
+     "en": "China Xibei Noodles"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "chinese",
+     "noodles"
+    ],
+    "street": "Nukus ko'chasi",
+    "housenumber": "83a",
+    "lat": 41.2861854,
+    "lng": 69.2712911,
+    "openingHours": "Mo-Su 10:00-22:00",
+    "phone": "900186888",
+    "website": "https://taplink.cc/xibei"
+   },
+   {
+    "osm": "node/10228305115",
+    "name": "Tanuki",
+    "names": {
+     "ru": "Тануки"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "japanese"
+    ],
+    "street": "Taras Shevchenko ko'chasi",
+    "housenumber": "21A",
+    "lat": 41.2971032,
+    "lng": 69.2815218,
+    "openingHours": "Mo-Su 11:00-00:00",
+    "phone": "+998781220808",
+    "website": "https://tanukifamily.uz/"
+   },
+   {
+    "osm": "node/1143235190",
+    "name": "Кафе \"NOSTALGIE\"",
+    "names": {
+     "en": "Cafe \"NOSTALGIE\""
+    },
+    "amenity": "cafe",
+    "cuisine": [
+     "regional",
+     "grill",
+     "georgian",
+     "asian",
+     "beef_bowl",
+     "korean",
+     "russian",
+     "fish_and_chips",
+     "chicken",
+     "oriental",
+     "local",
+     "deli",
+     "kebab",
+     "barbecue"
+    ],
+    "street": "Sariko'l ko'chasi",
+    "housenumber": "18",
+    "lat": 41.2860771,
+    "lng": 69.282978,
+    "openingHours": "Tu-Su 10:00-23:00",
+    "phone": "+998 95 146 20 16",
+    "website": "https://t.me/nostalgieuz"
+   },
+   {
+    "osm": "node/2002299855",
+    "name": "Чинара",
+    "names": {
+     "en": "Chinars"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "steak_house",
+     "regional",
+     "russian",
+     "french"
+    ],
+    "street": "Sharof Rashidov ko'chasi",
+    "housenumber": "77",
+    "lat": 41.3063332,
+    "lng": 69.2667061,
+    "openingHours": "Mo-Su 10:00-23:00",
+    "phone": "+998911636067"
+   },
+   {
+    "osm": "node/2617280091",
+    "name": "Cheng Kiva",
+    "names": {
+     "ru": "Ченг Кива"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "korean"
+    ],
+    "street": "Bratislava ko'chasi",
+    "housenumber": "13",
+    "lat": 41.2896636,
+    "lng": 69.2573889,
+    "openingHours": "Mo-Su 10:00-23:00",
+    "phone": "+998 71 281 44 96"
+   },
+   {
+    "osm": "node/3906140367",
+    "name": "The Lagman",
+    "names": {
+     "ru": "The Lagman"
+    },
+    "amenity": "cafe",
+    "cuisine": [
+     "regional",
+     "kebab",
+     "noodle",
+     "breakfast",
+     "friture",
+     "tea",
+     "salad",
+     "russian",
+     "soup",
+     "fries",
+     "european",
+     "pastry"
+    ],
+    "street": "Kichik Halqa yo'li",
+    "housenumber": "75A",
+    "lat": 41.3334664,
+    "lng": 69.3008351,
+    "openingHours": "24/7",
+    "phone": "+998940578000",
+    "website": "https://t.me/thelagman"
+   },
+   {
+    "osm": "node/4087697174",
+    "name": "Dымоff Luxe Lounge",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "international"
+    ],
+    "street": "Amir Temur shoh ko'chasi",
+    "housenumber": "1",
+    "lat": 41.3313045,
+    "lng": 69.2844475,
+    "openingHours": "11:00-06:00",
+    "phone": "+998946334433",
+    "website": "http://www.facebook.com/dymoff.tashkent/"
+   },
+   {
+    "osm": "node/4109996289",
+    "name": "Сарбон",
+    "names": {
+     "en": "Sarbon"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "international",
+     "local"
+    ],
+    "street": "Amir Temur shoh ko'chasi",
+    "housenumber": "92",
+    "lat": 41.3366377,
+    "lng": 69.2853875,
+    "openingHours": "Mo-Su 12:00-24:00",
+    "phone": "+998712349444"
+   },
+   {
+    "osm": "node/4112384190",
+    "name": "Bonte",
+    "names": {
+     "ru": "Giotto",
+     "en": "Giotto"
+    },
+    "amenity": "cafe",
+    "cuisine": [
+     "crepe",
+     "savory_pancakes",
+     "tea",
+     "coffee_shop",
+     "pancake",
+     "ice_cream"
+    ],
+    "street": "O'zbekiston Ovozi ko'chasi",
+    "housenumber": "6",
+    "lat": 41.3118541,
+    "lng": 69.2880608,
+    "openingHours": "Mo-Su 07:00-23:00",
+    "phone": "+998712334446",
+    "website": "http://www.facebook.com/bonte.tashkent/"
+   },
+   {
+    "osm": "node/4177866809",
+    "name": "Afruz",
+    "names": {
+     "ru": "Афруз"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "regional"
+    ],
+    "street": "Lutfiy ko'chasi",
+    "housenumber": "40",
+    "lat": 41.2918877,
+    "lng": 69.1947794,
+    "openingHours": "Mo-Su 08:00-22:00",
+    "phone": "+998 (71) 273-64-54"
+   },
+   {
+    "osm": "node/4256563590",
+    "name": "Asia Palase",
+    "names": {
+     "ru": "Asia Palace",
+     "en": "Asia Palace"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "local"
+    ],
+    "street": "Ziyolilar ko'chasi",
+    "housenumber": "9/1a",
+    "lat": 41.3394192,
+    "lng": 69.3355916,
+    "openingHours": "Mo-Su 10:00-22:00",
+    "phone": "+998998868181"
+   },
+   {
+    "osm": "node/4381891490",
+    "name": "Artishok",
+    "names": {
+     "en": "Artishock"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "cake",
+     "russian",
+     "international"
+    ],
+    "street": "Abdulla Kahhar 9-o'tish ko'chasi",
+    "lat": 41.2706771,
+    "lng": 69.2614125,
+    "openingHours": "Mo-Sa 08:00-22:00",
+    "phone": "+998711481000",
+    "website": "https://m.facebook.com/artishocktashkent/about"
+   },
+   {
+    "osm": "node/4510122792",
+    "name": "Лагманная \"Казирабад\"",
+    "names": {
+     "ru": "Лагманная \"Казирабад\"",
+     "en": "Lagmanaya \"Kazirabad\""
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "noodle"
+    ],
+    "street": "Cho'ponota ko'chasi",
+    "housenumber": "1",
+    "lat": 41.2782825,
+    "lng": 69.217441,
+    "openingHours": "Mo-Su 07:00-21:00",
+    "phone": "+998909482529"
+   },
+   {
+    "osm": "node/4526540591",
+    "name": "BogiChinor",
+    "names": {
+     "ru": "Боги Чинор национальная и уйгурская кухня",
+     "en": "Family cafe \"BogiChinor\""
+    },
+    "amenity": "cafe",
+    "cuisine": [
+     "turkish"
+    ],
+    "street": "Furkat ko'chasi",
+    "housenumber": "33",
+    "lat": 41.3137693,
+    "lng": 69.2409248,
+    "openingHours": "Mo-Su 10:00-23:00",
+    "phone": "+998 712270219",
+    "website": "https://www.facebook.com/kafe.uz/"
+   },
+   {
+    "osm": "node/4612448289",
+    "name": "MONA",
+    "names": {
+     "ru": "MONA",
+     "en": "MONA"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "fine_dining"
+    ],
+    "street": "Yusuf Xos Hojib ko'chasi",
+    "housenumber": "69",
+    "lat": 41.2961819,
+    "lng": 69.2566471,
+    "openingHours": "Mo-Su 12:00-01:00",
+    "phone": "8160008"
+   },
+   {
+    "osm": "node/4841299626",
+    "name": "Affresco",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "italian"
+    ],
+    "street": "Bobur ko'chasi",
+    "housenumber": "14",
+    "lat": 41.2943886,
+    "lng": 69.2503336,
+    "openingHours": "12:00-23:00",
+    "phone": "+998 71 129 90 90; +998 78 150 75 55",
+    "website": "https://caravangroup.uz/"
+   },
+   {
+    "osm": "node/4974708836",
+    "name": "Финляндия 2",
+    "names": {
+     "ru": "Нар шараб",
+     "en": "Finlandia 2"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "fine_dining",
+     "russian",
+     "oriental",
+     "fish_and_chips",
+     "breakfast"
+    ],
+    "street": "Abdurauf Fitrat ko'chasi",
+    "housenumber": "155",
+    "lat": 41.2671901,
+    "lng": 69.2917556,
+    "openingHours": "Mo-Su 10:00-23:00",
+    "phone": "+998712914769"
+   },
+   {
+    "osm": "node/5040246022",
+    "name": "Сеул",
+    "names": {
+     "ru": "Сеул",
+     "en": "Seoul"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "chinese",
+     "japanese",
+     "korean"
+    ],
+    "street": "Mirobod ko'chasi",
+    "housenumber": "39",
+    "lat": 41.2928045,
+    "lng": 69.2718811,
+    "openingHours": "Mo-Su 08:30-23:00",
+    "phone": "+998712521211"
+   },
+   {
+    "osm": "node/5234278123",
+    "name": "Max Way",
+    "names": {
+     "en": "Max Way foods"
+    },
+    "amenity": "fast_food",
+    "cuisine": [
+     "burger"
+    ],
+    "street": "Navoiy shoh ko'chasi",
+    "housenumber": "2",
+    "lat": 41.322633,
+    "lng": 69.2419253,
+    "openingHours": "Mo-Su 09:00-01:00",
+    "phone": "+998 71 200 54 00;+998 71 200 56 00",
+    "website": "https://www.maxway.uz"
+   },
+   {
+    "osm": "node/5519727723",
+    "name": "Yaponamama",
+    "names": {
+     "ru": "Японамама",
+     "en": "Yaponamama"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "japanese"
+    ],
+    "street": "Mirzo Ulug'bek shoh ko'chasi",
+    "lat": 41.3110149,
+    "lng": 69.3133438,
+    "openingHours": "Mo-Su 12:00-23:00",
+    "phone": "+998 98 272 12 13;+998 98 278 13 12;1089",
+    "website": "https://yaponamama.uz"
+   },
+   {
+    "osm": "node/5652109022",
+    "name": "Кувшин",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "oriental",
+     "turkish"
+    ],
+    "street": "Гёте улица",
+    "housenumber": "50",
+    "lat": 41.314681,
+    "lng": 69.3508208,
+    "openingHours": "Mo-Su 07:00-23:00",
+    "phone": "2650093",
+    "website": "http://www.kuvshin.uz"
+   },
+   {
+    "osm": "node/6139696285",
+    "name": "Жиз Биз",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "regional"
+    ],
+    "street": "Lutfiy ko'chasi",
+    "housenumber": "21a",
+    "lat": 41.2851335,
+    "lng": 69.1850519,
+    "openingHours": "Mo-Su 08:00-22:00",
+    "phone": "+998 97 714 80 00",
+    "website": "https://www.facebook.com/jizbizrestaurantuz/"
+   },
+   {
+    "osm": "node/6374930087",
+    "name": "Ресторан ATLANTA",
+    "names": {
+     "ru": "Кафе ATLANTA"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "regional",
+     "breakfast",
+     "kebab",
+     "coffee_shop",
+     "local"
+    ],
+    "street": "Хамроева улица",
+    "housenumber": "2",
+    "lat": 41.333643,
+    "lng": 69.3749385,
+    "openingHours": "Mo-Su 09:00-23:00",
+    "phone": "(71) 2662570"
+   },
+   {
+    "osm": "node/6417669186",
+    "name": "Mustafa",
+    "names": {
+     "ru": "Мустафа"
+    },
+    "amenity": "cafe",
+    "cuisine": [
+     "turkish",
+     "sandwich",
+     "chicken",
+     "pizza"
+    ],
+    "street": "Oybek ko'chasi",
+    "housenumber": "42",
+    "lat": 41.2910529,
+    "lng": 69.2822122,
+    "openingHours": "Mo-Su 08:00-22:00",
+    "phone": "+998 (93) 172-0304",
+    "website": "https://instagram.com/mustafa.cafe"
+   },
+   {
+    "osm": "node/6473626677",
+    "name": "Angel's Pizza",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "pizza"
+    ],
+    "street": "Sodiq Azimov ko'chasi",
+    "housenumber": "44",
+    "lat": 41.3090698,
+    "lng": 69.2917515,
+    "openingHours": "Mo-Su 10:00-23:00",
+    "phone": "+998 946774447‬",
+    "website": "https://t.me/angelspizza_bot"
+   },
+   {
+    "osm": "node/6499881485",
+    "name": "Vietnam",
+    "names": {
+     "en": "vietnam"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "vietnamese"
+    ],
+    "street": "Kichik Mirobod ko'chasi",
+    "housenumber": "22",
+    "lat": 41.2910204,
+    "lng": 69.2643612,
+    "openingHours": "Mo-Su 11:00-23:00",
+    "phone": "+998901686895"
+   },
+   {
+    "osm": "node/6644459985",
+    "name": "EVOS",
+    "names": {
+     "en": "EVOS"
+    },
+    "amenity": "fast_food",
+    "cuisine": [
+     "burger",
+     "hot_dog"
+    ],
+    "street": "Foziltepa ko'chasi",
+    "housenumber": "12B",
+    "lat": 41.2835372,
+    "lng": 69.1649348,
+    "openingHours": "Mo-Su 09:00-03:00",
+    "phone": "+998 71 203 12 12",
+    "website": "https://evos.uz/"
+   },
+   {
+    "osm": "node/6807914785",
+    "name": "Япоша",
+    "names": {
+     "en": "Yaposha"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "japanese"
+    ],
+    "street": "Abdulla Kahhar ko'chasi",
+    "housenumber": "49",
+    "lat": 41.2772718,
+    "lng": 69.2632326,
+    "openingHours": "Mo-Su 11:00-23:00",
+    "phone": "+998933802380"
+   },
+   {
+    "osm": "node/7019793985",
+    "name": "Казанова",
+    "names": {
+     "en": "Casanova"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "chicken",
+     "barbecue",
+     "oriental",
+     "chinese",
+     "korean",
+     "coffee_shop",
+     "regional",
+     "fine_dining",
+     "beef_bowl",
+     "steak_house",
+     "french"
+    ],
+    "street": "Sultonali Mashhadiy ko'chasi",
+    "housenumber": "64",
+    "lat": 41.3120386,
+    "lng": 69.3164439,
+    "openingHours": "Mo-Su 16:00-06:00",
+    "phone": "+998903280020"
+   }
+  ],
+  "samarkand": [
+   {
+    "osm": "node/5220022617",
+    "name": "Jasmin",
+    "names": {
+     "ru": "Жасмин"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "regional"
+    ],
+    "street": "Amir Temur ko'chasi",
+    "housenumber": "202",
+    "lat": 39.647822,
+    "lng": 66.9127897,
+    "openingHours": "Mo-Su 10:00-23:00",
+    "phone": "+998 95 507 90 00"
+   },
+   {
+    "osm": "node/7419391952",
+    "name": "Shashlik Uz",
+    "names": {},
+    "brand": "Shashlik Uz",
+    "amenity": "restaurant",
+    "cuisine": [
+     "kebab",
+     "regional"
+    ],
+    "street": "Ibn Sino ko'chasi",
+    "housenumber": "2",
+    "lat": 39.6740751,
+    "lng": 66.969878,
+    "openingHours": "10:00-23:00",
+    "phone": "+998905021111",
+    "website": "https://t.me/shashlikuzbot"
+   },
+   {
+    "osm": "node/13701660201",
+    "name": "Monster Restaurant",
+    "names": {
+     "en": "Monster Restaurant"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "burger",
+     "kebab",
+     "local",
+     "oriental"
+    ],
+    "street": "Usta Umar Juraqulov ko'chasi",
+    "housenumber": "63B",
+    "lat": 39.6626225,
+    "lng": 66.9954633,
+    "openingHours": "Mo-Sa 10:00-23:00",
+    "phone": "+99888539999",
+    "website": "https://www.instagram.com/monster_restaurant_sam"
+   },
+   {
+    "osm": "way/1507753739",
+    "name": "Mantuchi",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "european",
+     "regional"
+    ],
+    "street": "Alisher Navoiy shoh ko'chasi",
+    "housenumber": "24",
+    "lat": 39.6669234,
+    "lng": 66.9452542,
+    "openingHours": "Mo-Su 10:00-22:00",
+    "phone": "+998959405500",
+    "website": "https://mantuchi.uz"
+   },
+   {
+    "osm": "node/4876429121",
+    "name": "Cafe Asr",
+    "names": {
+     "ru": "Cafe \"ASR\" Bar",
+     "en": "Cafe \"ASR\" Bar"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "burger",
+     "oriental",
+     "hotdog",
+     "ice_cream",
+     "grill",
+     "local",
+     "coffee_shop",
+     "friture",
+     "chicken",
+     "kebab",
+     "barbecue",
+     "hungarian"
+    ],
+    "street": "Beruniy ko'chasi",
+    "lat": 39.6775297,
+    "lng": 66.9299385,
+    "openingHours": "Mo-Su 09:00-23:00",
+    "phone": "+998662100857",
+    "website": "http://CafeASRBar@gmail.com"
+   },
+   {
+    "osm": "node/11227544321",
+    "name": "Qahvaxona Orom-O'tkir aka (Xasan)",
+    "names": {
+     "ru": "Хасан Шашлык (Ором)",
+     "en": "Orom"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "beef_bowl",
+     "kebab",
+     "local",
+     "regional"
+    ],
+    "street": "Xodji Axrora Vali ko'chasi",
+    "housenumber": "1",
+    "lat": 39.6444178,
+    "lng": 66.9692988,
+    "openingHours": "Mo-Su 11:00-23:00",
+    "phone": "+998 97 393 67 07"
+   },
+   {
+    "osm": "node/11985323303",
+    "name": "Sogdiana",
+    "names": {
+     "ru": "Согдиана"
+    },
+    "amenity": "cafe",
+    "cuisine": [
+     "breakfast",
+     "ice_cream",
+     "international",
+     "italian"
+    ],
+    "street": "Alisher Navoiy ko'chasi",
+    "housenumber": "62",
+    "lat": 39.6479514,
+    "lng": 66.9602702,
+    "openingHours": "Mo-Su 07:30-23:30",
+    "phone": "+998 97 926 00 08",
+    "website": "https://taplink.cc/cafesogdiana"
+   },
+   {
+    "osm": "node/12146599001",
+    "name": "Katana",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "japanese"
+    ],
+    "street": "Beruniy ko'chasi",
+    "housenumber": "69",
+    "lat": 39.6741194,
+    "lng": 66.9268577,
+    "openingHours": "Mo-Sa 11:00-23:00; Su 13:00-23:00",
+    "phone": "+998 90 603 33 44;+998 93 722 33 44",
+    "website": "https://taplink.cc/katana_samarkand"
+   },
+   {
+    "osm": "node/13933773785",
+    "name": "Retro Resto",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "georgian"
+    ],
+    "street": "O'zbekiston ko'chasi",
+    "housenumber": "73",
+    "lat": 39.6417761,
+    "lng": 66.9455833,
+    "openingHours": "Mo-Sa 11:00-00:00",
+    "phone": "+998881180808",
+    "website": "https://www.instagram.com/retroresto.uz"
+   },
+   {
+    "osm": "node/3499025009",
+    "name": "Magistr",
+    "names": {},
+    "amenity": "cafe",
+    "cuisine": [
+     "regional",
+     "burger",
+     "breakfast",
+     "italian_pizza",
+     "ice_cream",
+     "coffee_shop",
+     "pasta",
+     "pizza",
+     "sandwich",
+     "tea"
+    ],
+    "street": "Bo'stonsaroy ko'chasi",
+    "housenumber": "30",
+    "lat": 39.65257,
+    "lng": 66.9616058,
+    "openingHours": "Mo-Su 08:00-23:00",
+    "phone": "+998 90 250 15 51",
+    "website": "https://m.facebook.com/magistrcafe/"
+   },
+   {
+    "osm": "node/5256226222",
+    "name": "RICH BURGER",
+    "names": {},
+    "amenity": "fast_food",
+    "cuisine": [
+     "burger",
+     "hot_dog",
+     "sandwich",
+     "steak_house",
+     "coffee_shop"
+    ],
+    "street": "Rudakiy ko'chasi",
+    "housenumber": "139",
+    "lat": 39.6805406,
+    "lng": 66.9368692,
+    "openingHours": "Mo-Su 10:00-23:00",
+    "phone": "+99890955089000",
+    "website": "https://richburger.uz/"
+   },
+   {
+    "osm": "node/6391223987",
+    "name": "Chicken Express",
+    "names": {},
+    "amenity": "fast_food",
+    "cuisine": [
+     "chicken"
+    ],
+    "street": "Buyuk Ipak Yo'li ko'chasi",
+    "housenumber": "17",
+    "lat": 39.6598157,
+    "lng": 66.9224051,
+    "openingHours": "24/7",
+    "phone": "+998 94 281 11 11;+998 95 507 77 77"
+   },
+   {
+    "osm": "node/6499086086",
+    "name": "Sayqali Samarkand Choyhona",
+    "names": {
+     "en": "Sayqali Samarkand Chayhana"
+    },
+    "amenity": "cafe",
+    "cuisine": [
+     "local"
+    ],
+    "street": "Islam Karimov Street",
+    "housenumber": "59",
+    "lat": 39.6594672,
+    "lng": 66.9799781,
+    "openingHours": "Mo-Su 08:00-22:00",
+    "phone": "+998933535552"
+   },
+   {
+    "osm": "node/11985783042",
+    "name": "La Esmeralda",
+    "names": {},
+    "amenity": "cafe",
+    "cuisine": [
+     "ice_cream"
+    ],
+    "street": "Orzu Maxmudov ko'chasi",
+    "housenumber": "13",
+    "lat": 39.6446536,
+    "lng": 66.9554759,
+    "openingHours": "Mo-Su 07:00-23:45",
+    "phone": "+998332350020"
+   },
+   {
+    "osm": "node/13806674729",
+    "name": "Labi G`or",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "grill"
+    ],
+    "street": "Registon ko'chasi",
+    "lat": 39.6530819,
+    "lng": 66.9738263,
+    "openingHours": "Mo-Su 07:00-23:00",
+    "phone": "+998 90 212 49 73;+998 90 656 94 94;+998 91 297 00 00"
+   },
+   {
+    "osm": "node/3833100623",
+    "name": "Registan",
+    "names": {},
+    "amenity": "cafe",
+    "cuisine": [
+     "regional",
+     "tajik",
+     "uzbek"
+    ],
+    "street": "Registan Street",
+    "lat": 39.653233,
+    "lng": 66.9751566,
+    "openingHours": "Mo-Su 08:00-23:00",
+    "phone": "+998 91 700 36 63"
+   },
+   {
+    "osm": "node/4172579889",
+    "name": "Burger & Co",
+    "names": {},
+    "amenity": "fast_food",
+    "cuisine": [
+     "burger"
+    ],
+    "street": "Orzu Maxmudov ko'chasi",
+    "housenumber": "11",
+    "lat": 39.6450774,
+    "lng": 66.9549097,
+    "openingHours": "Mo-Su 09:00-23:00",
+    "phone": "+998 93 721 14 41"
+   },
+   {
+    "osm": "node/4796151844",
+    "name": "Ismoil Safrasi",
+    "names": {
+     "ru": "Ismail Safrasi"
+    },
+    "amenity": "cafe",
+    "cuisine": [
+     "local"
+    ],
+    "street": "Farobiy ko'chasi",
+    "lat": 39.6821244,
+    "lng": 66.9247251,
+    "openingHours": "Mo-Su 09:00-23:00",
+    "phone": "+998 91 313 38 31"
+   },
+   {
+    "osm": "node/8403876017",
+    "name": "Korea chiken",
+    "names": {},
+    "amenity": "cafe",
+    "cuisine": [
+     "chinese"
+    ],
+    "street": "Panjakent ko'chasi",
+    "housenumber": "5",
+    "lat": 39.6536929,
+    "lng": 66.9805164,
+    "openingHours": "Mo-Su 10:00-11:00",
+    "phone": "+998955083020"
+   },
+   {
+    "osm": "node/11255093088",
+    "name": "Yaponamama",
+    "names": {
+     "ru": "Японамама",
+     "en": "Yaponamama"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "japanese"
+    ],
+    "lat": 39.6632826,
+    "lng": 66.9085138,
+    "openingHours": "Mo-Su 11:00-22:30",
+    "phone": "+998 78 147 89 89",
+    "website": "https://yaponamama.uz"
+   },
+   {
+    "osm": "node/11465722173",
+    "name": "Emirxan",
+    "names": {
+     "ru": "Эмирхан",
+     "en": "Emirhan",
+     "tr": "Emirhan"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "grill",
+     "international",
+     "local",
+     "oriental"
+    ],
+    "lat": 39.6561448,
+    "lng": 66.9746753,
+    "openingHours": "Mo-Su 11:00-23:00",
+    "phone": "+998888916000"
+   },
+   {
+    "osm": "node/11668830499",
+    "name": "KFC",
+    "names": {
+     "en": "KFC"
+    },
+    "brand": "KFC",
+    "amenity": "fast_food",
+    "cuisine": [
+     "chicken"
+    ],
+    "lat": 39.6433385,
+    "lng": 66.957049,
+    "openingHours": "Mo-Su 06:00-04:00",
+    "phone": "+998 78 129 70 00",
+    "website": "https://kfc.com.uz"
+   },
+   {
+    "osm": "node/11668830509",
+    "name": "KFC",
+    "names": {
+     "en": "KFC"
+    },
+    "brand": "KFC",
+    "amenity": "fast_food",
+    "cuisine": [
+     "chicken"
+    ],
+    "lat": 39.6626342,
+    "lng": 66.907771,
+    "openingHours": "Mo-Su 10:00-23:00",
+    "phone": "+998 78 129 70 00",
+    "website": "https://kfc.com.uz"
+   },
+   {
+    "osm": "node/11805000170",
+    "name": "Boulevard Restaurant & Bakery",
+    "names": {
+     "en": "Boulevard restaurant&bakery"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "street": "Universitet bulvari",
+    "housenumber": "1",
+    "lat": 39.6493815,
+    "lng": 66.9654729,
+    "openingHours": "Tu-Su 09:00-00:00; Mo 10:00-00:00",
+    "phone": "+998933410101",
+    "website": "https://boulevard.rest"
+   },
+   {
+    "osm": "node/12025418969",
+    "name": "Грузинка",
+    "names": {
+     "en": "Gruzinka"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "georgian"
+    ],
+    "lat": 39.6479057,
+    "lng": 66.9552829,
+    "openingHours": "Mo-Su 11:00-23:00",
+    "phone": "+998 95 270 35 35"
+   },
+   {
+    "osm": "node/13198195501",
+    "name": "Zarqand Restaurant",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "regional",
+     "european"
+    ],
+    "street": "Registon ko'chasi",
+    "lat": 39.6528367,
+    "lng": 66.9762557,
+    "openingHours": "Mo-Su 09:00-01:00",
+    "phone": "+998947427777"
+   },
+   {
+    "osm": "way/282854067",
+    "name": "Standart",
+    "names": {
+     "ru": "Standart"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "армянская"
+    ],
+    "street": "Gulbadanbegim ko'chasi",
+    "lat": 39.6602147,
+    "lng": 66.9291228,
+    "openingHours": "Mo-Su 09:00-23:00"
+   },
+   {
+    "osm": "node/3739954057",
+    "name": "Old City Restaurant",
+    "names": {
+     "ru": "Старый город",
+     "en": "Old City Restaurant"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "russian",
+     "seafood",
+     "regional"
+    ],
+    "street": "Abdurahmon Jomiy ko'chasi",
+    "housenumber": "100/1A",
+    "lat": 39.6481084,
+    "lng": 66.9572651,
+    "phone": "+998 66 233 80 20"
+   },
+   {
+    "osm": "node/4803788822",
+    "name": "Туйчибек",
+    "names": {
+     "ru": "Туйчибек",
+     "en": "Tu'ychibek"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "asian"
+    ],
+    "street": "Panjakent ko'chasi",
+    "housenumber": "200",
+    "lat": 39.6427426,
+    "lng": 67.0034483,
+    "phone": "+998901010002"
+   },
+   {
+    "osm": "node/5389559424",
+    "name": "Асатилло",
+    "names": {
+     "en": "Asatillo"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "oriental",
+     "chicken",
+     "kebab",
+     "local",
+     "asian"
+    ],
+    "street": "Sadriddin Ayni ko'chasi",
+    "lat": 39.6400932,
+    "lng": 66.9851534,
+    "openingHours": "Mo-Su 09:00-11:00"
+   },
+   {
+    "osm": "node/5470921523",
+    "name": "Etlon Coffee",
+    "names": {},
+    "amenity": "cafe",
+    "cuisine": [
+     "coffee_shop"
+    ],
+    "street": "Mirzo Ulug'bek ko'chasi",
+    "housenumber": "76",
+    "lat": 39.6606398,
+    "lng": 66.9398981,
+    "openingHours": "Mo-Su 09:00-00:00"
+   },
+   {
+    "osm": "node/5514427425",
+    "name": "Сказка",
+    "names": {
+     "en": "Skazka"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "street": "Spitamen ko'chasi",
+    "housenumber": "264",
+    "lat": 39.6747823,
+    "lng": 66.916109,
+    "openingHours": "Mo-Su 09:00-23:00",
+    "phone": "998955603607"
+   },
+   {
+    "osm": "node/10174043154",
+    "name": "Кафе Hyatt",
+    "names": {
+     "en": "Cafe Hyatt"
+    },
+    "amenity": "cafe",
+    "cuisine": [],
+    "street": "Beruniy ko'chasi",
+    "housenumber": "82",
+    "lat": 39.6707192,
+    "lng": 66.9254573,
+    "openingHours": "Mo-Sa 00:00-24:00",
+    "phone": "+998904482520",
+    "website": "https://www.tripadvisor.ru/Restaurant_Review-g298068-d25107071-Reviews-Cafe_Hyatt-Samarkand_Samarqand_Province.html"
+   },
+   {
+    "osm": "node/12003381469",
+    "name": "Vag'uri",
+    "names": {
+     "ru": "Вагури"
+    },
+    "amenity": "fast_food",
+    "cuisine": [
+     "kebab"
+    ],
+    "housenumber": "30",
+    "lat": 39.6449302,
+    "lng": 66.9677355,
+    "openingHours": "Mo-Su 11:00-23:00",
+    "phone": "+998 97 918 30 02"
+   },
+   {
+    "osm": "way/606979130",
+    "name": "Сомсахона",
+    "names": {
+     "ru": "Дильшод Самса"
+    },
+    "amenity": "cafe",
+    "cuisine": [
+     "local",
+     "regional"
+    ],
+    "lat": 39.6624303,
+    "lng": 66.9144577,
+    "openingHours": "Mo-Su 08:30-15:00",
+    "phone": "+998915274111"
+   },
+   {
+    "osm": "node/4357163990",
+    "name": "Chocolad",
+    "names": {},
+    "amenity": "cafe",
+    "cuisine": [
+     "breakfast",
+     "burger",
+     "cake",
+     "ice_cream",
+     "kaffeehaus"
+    ],
+    "lat": 39.6803023,
+    "lng": 66.9284257,
+    "openingHours": "Mo-Su 08:00-23:00",
+    "phone": "+998 78 210 00 80"
+   },
+   {
+    "osm": "node/4507711894",
+    "name": "Super Osh",
+    "names": {
+     "ru": "Супер ош"
+    },
+    "amenity": "cafe",
+    "cuisine": [
+     "oriental"
+    ],
+    "street": "Orzu Maxmudov ko'chasi",
+    "lat": 39.6459692,
+    "lng": 66.953412,
+    "openingHours": "Mo-Su 10:00-22:00"
+   },
+   {
+    "osm": "node/5033076221",
+    "name": "Чебуречная",
+    "names": {
+     "en": "Cheburechaya"
+    },
+    "amenity": "cafe",
+    "cuisine": [
+     "breakfast"
+    ],
+    "street": "Joyi chuqur ko'chasi",
+    "lat": 39.6857189,
+    "lng": 66.9885315,
+    "openingHours": "Mo-Su 09:00-18:00"
+   },
+   {
+    "osm": "node/5458073798",
+    "name": "Ilhom National Food House",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "regional"
+    ],
+    "street": "Bogishamol ko'chasi",
+    "housenumber": "13",
+    "lat": 39.6660629,
+    "lng": 66.931685,
+    "phone": "+998933342355"
+   },
+   {
+    "osm": "node/5629040860",
+    "name": "чиккен хот-дог",
+    "names": {
+     "en": "kfs..."
+    },
+    "amenity": "cafe",
+    "cuisine": [
+     "sausage",
+     "hot_dog",
+     "grill",
+     "chicken"
+    ],
+    "lat": 39.6559889,
+    "lng": 66.9186567,
+    "openingHours": "Mo-Su 09:00-22:00",
+    "phone": "+998906029199"
+   }
+  ],
+  "bukhara": [
+   {
+    "osm": "node/5044035123",
+    "name": "Belissimo Pizza",
+    "names": {
+     "uz": "Belissimo pitsa"
+    },
+    "amenity": "fast_food",
+    "cuisine": [
+     "pizza",
+     "burger"
+    ],
+    "street": "Mustaqillik ko'chasi",
+    "housenumber": "16",
+    "lat": 39.7660867,
+    "lng": 64.4303593,
+    "openingHours": "Mo-Su 09:00-18:00",
+    "phone": "1174",
+    "website": "https://bellissimo.uz/"
+   },
+   {
+    "osm": "node/6376190985",
+    "name": "Смотровая площадка и ресторан Bukhara tower",
+    "names": {
+     "en": "Observation desk and restaurant Bukhara tower"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "italian",
+     "french"
+    ],
+    "street": "Marat Karimov ko'chasi",
+    "housenumber": "1/1",
+    "lat": 39.7779458,
+    "lng": 64.4085156,
+    "openingHours": "Mo-Su 09:00-22:00",
+    "phone": "+998916490444"
+   },
+   {
+    "osm": "node/6694596585",
+    "name": "Amulet",
+    "names": {
+     "ru": "Амулет",
+     "en": "Amulet Restaurant"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "local"
+    ],
+    "street": "Bahovaddin Naqshband ko'chasi",
+    "housenumber": "152",
+    "lat": 39.7730199,
+    "lng": 64.4251447,
+    "openingHours": "Tu-Su 11:30-23:00",
+    "phone": "+998905112500"
+   },
+   {
+    "osm": "node/13807661208",
+    "name": "Barza",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "european"
+    ],
+    "street": "Bahovaddin Naqshband ko'chasi",
+    "housenumber": "14",
+    "lat": 39.7719588,
+    "lng": 64.4176095,
+    "openingHours": "Mo-Su 12:00-00:00",
+    "phone": "+998888555515",
+    "website": "https://maps.app.goo.gl/EUqdptYpc1yQXLVC8"
+   },
+   {
+    "osm": "way/152222920",
+    "name": "Bella Italia",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "italian"
+    ],
+    "street": "Bahovaddin Naqshband ko'chasi",
+    "housenumber": "125",
+    "lat": 39.7737545,
+    "lng": 64.4304177,
+    "openingHours": "Mo-Su 09:00-23:00",
+    "phone": "+998933838088"
+   },
+   {
+    "osm": "node/4219618390",
+    "name": "Plov Centre | Osh Markazi | Центр Плов",
+    "names": {
+     "ru": "Центр плова"
+    },
+    "amenity": "cafe",
+    "cuisine": [
+     "asian"
+    ],
+    "street": "Bahovaddin Naqshband ko'chasi",
+    "housenumber": "6/1",
+    "lat": 39.769508,
+    "lng": 64.4499258,
+    "openingHours": "Mo-Su 10:00-18:00",
+    "phone": "6113600"
+   },
+   {
+    "osm": "node/4592503689",
+    "name": "Burger Club #1",
+    "names": {
+     "ru": "Бургер Клуб #1",
+     "en": "Burger Club #1"
+    },
+    "amenity": "fast_food",
+    "cuisine": [
+     "burger",
+     "regional"
+    ],
+    "street": "Alpomish ko'chasi",
+    "housenumber": "30",
+    "lat": 39.733611,
+    "lng": 64.4335269,
+    "openingHours": "24/7",
+    "phone": "+998934701928"
+   },
+   {
+    "osm": "node/5013429224",
+    "name": "Temir's Restaurant",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "regional",
+     "pasta",
+     "coffee_shop",
+     "kebab",
+     "ice_cream",
+     "italian",
+     "breakfast",
+     "oriental",
+     "chicken",
+     "barbecue",
+     "asian"
+    ],
+    "street": "Bahovaddin Naqshband ko'chasi",
+    "housenumber": "2",
+    "lat": 39.7732001,
+    "lng": 64.418795,
+    "openingHours": "Mo-Su 09:00-00:00",
+    "phone": "+998934770621"
+   },
+   {
+    "osm": "node/6163562803",
+    "name": "Airbus",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "asian",
+     "fish_and_chips",
+     "kebab",
+     "ice_cream",
+     "arab"
+    ],
+    "street": "Mustaqillik ko'chasi",
+    "housenumber": "54",
+    "lat": 39.7533806,
+    "lng": 64.4354593,
+    "openingHours": "Mo-Su 09:00-23:00",
+    "phone": "+998 98 180 99 99"
+   },
+   {
+    "osm": "node/7007864885",
+    "name": "АНДАРА",
+    "names": {
+     "en": "ANDARA"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "asian",
+     "international"
+    ],
+    "street": "Bahovaddin Naqshband ko'chasi",
+    "lat": 39.7731022,
+    "lng": 64.4298748,
+    "openingHours": "Mo-Su 11:00-12:00",
+    "phone": "+998 91 406 00 71"
+   },
+   {
+    "osm": "node/10909144905",
+    "name": "EL CLASSICO BUKHARA RESTAURANT",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "italian_pizza",
+     "oriental"
+    ],
+    "street": "Muhammad Iqbol ko'chasi",
+    "lat": 39.7657948,
+    "lng": 64.4060751,
+    "openingHours": "Su-Fr 10:00-23:00",
+    "phone": "+998973030305",
+    "website": "http://el.classico.uz"
+   },
+   {
+    "osm": "node/12257758101",
+    "name": "Giotto Bukhara",
+    "names": {},
+    "amenity": "cafe",
+    "cuisine": [
+     "italian",
+     "italian_pizza"
+    ],
+    "street": "Bahovaddin Naqshband ko'chasi",
+    "housenumber": "1",
+    "lat": 39.772246,
+    "lng": 64.4175199,
+    "openingHours": "Mo-Su 10:00-23:00",
+    "phone": "+998 95 777 77 88"
+   },
+   {
+    "osm": "node/12257762501",
+    "name": "MANTUXONA P.M.K",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "kebab",
+     "local",
+     "oriental"
+    ],
+    "street": "Sulaymon Murodov",
+    "housenumber": "32",
+    "lat": 39.7800765,
+    "lng": 64.39685,
+    "openingHours": "Mo-Su 10:00-22:00",
+    "phone": "+998 93 960 77 74"
+   },
+   {
+    "osm": "way/451015123",
+    "name": "Amore mio",
+    "names": {},
+    "amenity": "cafe",
+    "cuisine": [
+     "oriental",
+     "international",
+     "breakfast",
+     "coffee_shop"
+    ],
+    "street": "Otaboy Eshonov ko'chasi",
+    "lat": 39.7705223,
+    "lng": 64.4292357,
+    "openingHours": "24/7",
+    "phone": "2236367",
+    "website": "https://amoremio-cafe.business.site/"
+   },
+   {
+    "osm": "node/4363229289",
+    "name": "Кафе Стейкхаус",
+    "names": {
+     "ru": "Кафе Стейкхаус"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "hot_dog",
+     "pizza",
+     "italian_pizza",
+     "steak_house",
+     "steak"
+    ],
+    "street": "Mustaqillik ko'chasi",
+    "housenumber": "29",
+    "lat": 39.7615323,
+    "lng": 64.4305927,
+    "openingHours": "Mo-Su 10:00-23:00"
+   },
+   {
+    "osm": "node/6527930485",
+    "name": "Бургер",
+    "names": {
+     "ru": "THE BEST BARBECUE BURGER",
+     "en": "The best burger"
+    },
+    "amenity": "cafe",
+    "cuisine": [
+     "italian_pizza",
+     "barbecue",
+     "burger",
+     "turkish",
+     "oriental",
+     "kebab",
+     "sandwich",
+     "coffee_shop",
+     "local"
+    ],
+    "street": "Mustaqillik ko'chasi",
+    "lat": 39.7490811,
+    "lng": 64.4382154,
+    "openingHours": "24/7",
+    "phone": "+998652229370"
+   },
+   {
+    "osm": "node/6723108586",
+    "name": "Mangal",
+    "names": {
+     "en": "Mangal"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "kebab",
+     "asian"
+    ],
+    "lat": 39.761888,
+    "lng": 64.4258175,
+    "openingHours": "Mo-Su 09:00-23:00",
+    "phone": "+998900666866",
+    "website": "menu.chayxanshik.uz"
+   },
+   {
+    "osm": "node/10909128505",
+    "name": "ЭЛ КЛАССИКО БУХАРА РЕСТОРАН",
+    "names": {
+     "en": "EL ClCLASSICO BUKHARA RESTAURANT"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "italian_pizza",
+     "oriental"
+    ],
+    "lat": 39.7668867,
+    "lng": 64.4061001,
+    "openingHours": "Mo-Su 10:00-23:00",
+    "phone": "+998973030305",
+    "website": "http://el.classico.uz"
+   },
+   {
+    "osm": "node/11014698405",
+    "name": "Бургер Хаус",
+    "names": {},
+    "amenity": "fast_food",
+    "cuisine": [
+     "barbecue",
+     "burger",
+     "chicken",
+     "coffee_shop",
+     "friture",
+     "grill",
+     "hotdog"
+    ],
+    "street": "Sanoatchilar ko'chasi",
+    "housenumber": "4",
+    "lat": 39.7556509,
+    "lng": 64.4424601,
+    "openingHours": "Su-Sa 09:00-21:00",
+    "phone": "+998997007799"
+   },
+   {
+    "osm": "node/11255093087",
+    "name": "Yaponamama",
+    "names": {
+     "ru": "Японамама",
+     "uz": "Yaponamama",
+     "en": "Yaponamama"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "japanese"
+    ],
+    "lat": 39.7480216,
+    "lng": 64.423254,
+    "openingHours": "Mo-Su 12:00-23:00",
+    "phone": "+998 78 147 89 89;+998 99 160 12 13;+998 99 370 12 13",
+    "website": "https://yaponamama.uz"
+   },
+   {
+    "osm": "way/282628250",
+    "name": "Sultan",
+    "names": {
+     "ru": "Султан"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "street": "Hofiz tanish al Buxoriy ko'chasi",
+    "housenumber": "2А",
+    "lat": 39.7648462,
+    "lng": 64.4414556,
+    "openingHours": "Mo-Su 09:00-00:00",
+    "phone": "99893-6826031"
+   },
+   {
+    "osm": "node/5006950229",
+    "name": "Плов Магистраль",
+    "names": {
+     "ru": "Плов Магистраль"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "street": "Oqmasjid ko'chasi",
+    "housenumber": "9",
+    "lat": 39.7812338,
+    "lng": 64.4446155,
+    "openingHours": "Mo-Su 09:00-15:00",
+    "phone": "+998 99 700 08 80"
+   },
+   {
+    "osm": "node/6935563685",
+    "name": "Guter Freund Beer House",
+    "names": {
+     "en": "Beer House"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "barbecue",
+     "chicken",
+     "steak_house",
+     "sausage",
+     "grill",
+     "local"
+    ],
+    "street": "Zulfiya ko'chasi",
+    "lat": 39.7649492,
+    "lng": 64.4405198,
+    "openingHours": "Mo-Su 11:00-23:00"
+   },
+   {
+    "osm": "node/3065079542",
+    "name": "Кофе и сладости",
+    "names": {},
+    "amenity": "cafe",
+    "cuisine": [
+     "asian"
+    ],
+    "street": "Bahovaddin Naqshband ko'chasi",
+    "housenumber": "98/б",
+    "lat": 39.7727268,
+    "lng": 64.4209532,
+    "openingHours": "24/7"
+   },
+   {
+    "osm": "node/4298893989",
+    "name": "Mavrigi",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "oriental",
+     "regional",
+     "tea",
+     "local",
+     "asian",
+     "beef_bowl",
+     "deli",
+     "kebab",
+     "barbecue"
+    ],
+    "street": "Gavkushon ko'chasi",
+    "lat": 39.7724537,
+    "lng": 64.4169488,
+    "openingHours": "Mo-Su 10:00-23:00"
+   },
+   {
+    "osm": "node/4891618821",
+    "name": "Sushi & Wok",
+    "names": {
+     "ru": "Sushi & Wok"
+    },
+    "amenity": "cafe",
+    "cuisine": [
+     "asian"
+    ],
+    "lat": 39.763023,
+    "lng": 64.4307681,
+    "openingHours": "Mo-Su 08:00-21:00",
+    "phone": "+998934753737"
+   },
+   {
+    "osm": "node/5838628292",
+    "name": "Kuduqchi",
+    "names": {
+     "ru": "Кудукчи"
+    },
+    "amenity": "cafe",
+    "cuisine": [
+     "fish",
+     "regional",
+     "tea",
+     "local",
+     "steak_house",
+     "chicken",
+     "kebab",
+     "barbecue"
+    ],
+    "lat": 39.7881167,
+    "lng": 64.3935538,
+    "openingHours": "Mo-Su 09:00-23:00",
+    "phone": "+998936222208"
+   },
+   {
+    "osm": "node/6551078395",
+    "name": "Botir taomlari",
+    "names": {},
+    "amenity": "fast_food",
+    "cuisine": [
+     "regional"
+    ],
+    "lat": 39.7447224,
+    "lng": 64.4106732,
+    "openingHours": "24/7",
+    "phone": "+99895 4202080",
+    "website": "https://t.me/botirtaomlari"
+   },
+   {
+    "osm": "node/7002977085",
+    "name": "Ресторан ТАНХО",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "barbecue",
+     "chicken",
+     "friture",
+     "oriental",
+     "kebab",
+     "breakfast",
+     "coffee_shop",
+     "grill",
+     "local"
+    ],
+    "street": "Sharq 1 daxasi",
+    "lat": 39.7647425,
+    "lng": 64.4518231,
+    "openingHours": "Mo-Su 09:00-12:00"
+   },
+   {
+    "osm": "node/10715870708",
+    "name": "Bellissimo",
+    "names": {},
+    "amenity": "fast_food",
+    "cuisine": [
+     "pizza"
+    ],
+    "lat": 39.7676283,
+    "lng": 64.4320232,
+    "openingHours": "Mo-Su 10:00-21:50",
+    "phone": "+998 71 203 66 66;+998 1174",
+    "website": "https://bellissimo.uz/"
+   },
+   {
+    "osm": "node/12676959401",
+    "name": "Chinatown",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "beef_bowl",
+     "kebab",
+     "local",
+     "oriental"
+    ],
+    "lat": 39.7452158,
+    "lng": 64.4231575,
+    "openingHours": "Mo-Su 10:00-23:00",
+    "phone": "+998 93 968 99 90"
+   },
+   {
+    "osm": "node/13063005871",
+    "name": "APEXPIZZA Buxoro",
+    "names": {},
+    "amenity": "fast_food",
+    "cuisine": [
+     "pizza"
+    ],
+    "lat": 39.748684,
+    "lng": 64.4065582,
+    "openingHours": "Mo-Su 10:00-03:00",
+    "phone": "+9 (987) 1202 20 20",
+    "website": "https://apexpizza.uz/"
+   },
+   {
+    "osm": "way/312224398",
+    "name": "Olmos",
+    "names": {},
+    "amenity": "cafe",
+    "cuisine": [
+     "regional"
+    ],
+    "street": "Muhammad Iqbol ko'chasi",
+    "lat": 39.7630504,
+    "lng": 64.4211876,
+    "openingHours": "24/7"
+   },
+   {
+    "osm": "node/4174325836",
+    "name": "Cafe Minor House",
+    "names": {},
+    "amenity": "cafe",
+    "cuisine": [
+     "cafeteria"
+    ],
+    "street": "Xo'ja Nurobod ko'chasi",
+    "lat": 39.7764527,
+    "lng": 64.4147173,
+    "openingHours": "9:00-22:00"
+   },
+   {
+    "osm": "node/5563847021",
+    "name": "Bon Bon",
+    "names": {},
+    "amenity": "cafe",
+    "cuisine": [
+     "pasta",
+     "breakfast",
+     "coffee_shop"
+    ],
+    "street": "Mustaqillik ko'chasi",
+    "lat": 39.7719967,
+    "lng": 64.4309479,
+    "openingHours": "Mo-Su 09:00-23:00"
+   },
+   {
+    "osm": "node/5610739222",
+    "name": "Шаркона",
+    "names": {
+     "en": "Sharqona"
+    },
+    "amenity": "cafe",
+    "cuisine": [],
+    "street": "Beyneu - G'uzor Avtotrassasi",
+    "lat": 39.7649252,
+    "lng": 64.4580531,
+    "openingHours": "Mo-Su 09:00-21:00",
+    "phone": "+998907114104"
+   },
+   {
+    "osm": "node/6387484398",
+    "name": "Рустам кафе",
+    "names": {},
+    "amenity": "cafe",
+    "cuisine": [
+     "oriental"
+    ],
+    "street": "Alpomish ko'chasi",
+    "lat": 39.7420028,
+    "lng": 64.4356286,
+    "openingHours": "Mo-Sa 00:00-24:00"
+   },
+   {
+    "osm": "node/6822169785",
+    "name": "Ayvan",
+    "names": {
+     "ru": "Айван"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "seafood",
+     "asian",
+     "beef_bowl",
+     "sausage",
+     "coffee_shop",
+     "ice_cream",
+     "local",
+     "tea",
+     "steak_house",
+     "cake",
+     "fish",
+     "pasta",
+     "kebab",
+     "breakfast",
+     "grill"
+    ],
+    "lat": 39.7722889,
+    "lng": 64.4208434,
+    "openingHours": "Mo-Su 12:00-12:00"
+   },
+   {
+    "osm": "node/13920731101",
+    "name": "Zahratun 7-Mikrarayon filiali",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "burger",
+     "coffee_shop",
+     "hotdog",
+     "kebab",
+     "pizza",
+     "shawarma",
+     "tea"
+    ],
+    "street": "Amir Temur ko'chasi",
+    "lat": 39.7421423,
+    "lng": 64.4063708,
+    "phone": "+998788887788"
+   },
+   {
+    "osm": "way/308329319",
+    "name": "Xurshid Fayz",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "regional"
+    ],
+    "lat": 39.7521456,
+    "lng": 64.4046859,
+    "openingHours": "Sa-Su 18:00-23:00"
+   }
+  ],
+  "kabul": [
+   {
+    "osm": "node/13088872430",
+    "name": "Mutaz herat Catering&Restaurant",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "persian",
+     "pizza",
+     "burger",
+     "chicken",
+     "indian",
+     "breakfast",
+     "steak_house",
+     "cake",
+     "tea",
+     "fish",
+     "salad",
+     "coffee_shop",
+     "kebab",
+     "dessert",
+     "fries",
+     "soup",
+     "wings"
+    ],
+    "street": "Pul-e-Surkh Road",
+    "housenumber": "1",
+    "lat": 34.5054426,
+    "lng": 69.1338572,
+    "openingHours": "24/7",
+    "phone": "0093786117171"
+   },
+   {
+    "osm": "node/7035208748",
+    "name": "بخارا",
+    "names": {
+     "en": "Bukhara"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "street": "Quai Markaz",
+    "lat": 34.5298126,
+    "lng": 69.1608214,
+    "openingHours": "24/7",
+    "phone": "+93788444222"
+   },
+   {
+    "osm": "node/12951435699",
+    "name": "Chicking",
+    "names": {},
+    "amenity": "fast_food",
+    "cuisine": [
+     "wings"
+    ],
+    "lat": 34.5339148,
+    "lng": 69.1727035,
+    "openingHours": "Mo-Su 10:00-22:00",
+    "phone": "+93786000001",
+    "website": "https://chickingafghanistan.com/"
+   },
+   {
+    "osm": "way/819184057",
+    "name": "کافه کتاب نوش",
+    "names": {
+     "en": "Nosh Book Cafe"
+    },
+    "amenity": "cafe",
+    "cuisine": [
+     "coffee_shop",
+     "regional"
+    ],
+    "street": "Taimani Street 5",
+    "housenumber": "245",
+    "lat": 34.5465265,
+    "lng": 69.1638103
+   },
+   {
+    "osm": "way/915475456",
+    "name": "Restaurants",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "burger",
+     "pizza",
+     "chicken",
+     "coffee_shop",
+     "sandwich",
+     "kebab",
+     "ice_cream"
+    ],
+    "lat": 34.5164248,
+    "lng": 69.1415884,
+    "openingHours": "sunrise-sunset"
+   },
+   {
+    "osm": "node/8821283175",
+    "name": "احسان برگر",
+    "names": {
+     "en": "Ehsan Burger"
+    },
+    "amenity": "fast_food",
+    "cuisine": [],
+    "lat": 34.5342877,
+    "lng": 69.1989941,
+    "openingHours": "Mo-Su 07:00-23:00",
+    "phone": "+93 20 231 0460; +93 70 024 7412",
+    "website": "https://ehsanburger.com"
+   },
+   {
+    "osm": "way/915474483",
+    "name": "Kabul Medical University Cafetria",
+    "names": {},
+    "amenity": "cafe",
+    "cuisine": [
+     "burger",
+     "pizza",
+     "chicken",
+     "coffee_shop",
+     "chinese",
+     "regional",
+     "sandwich",
+     "ice_cream",
+     "kebab"
+    ],
+    "lat": 34.5192535,
+    "lng": 69.1344769,
+    "openingHours": "sunrise-sunset"
+   },
+   {
+    "osm": "node/3372946295",
+    "name": "Barg Continental Restaurant",
+    "names": {
+     "fa": "رستورانت برگ کانتینانتال"
+    },
+    "amenity": "fast_food",
+    "cuisine": [
+     "regional",
+     "pizza",
+     "burger"
+    ],
+    "lat": 34.5345339,
+    "lng": 69.1710675,
+    "openingHours": "08:00-23:00"
+   },
+   {
+    "osm": "node/3372956550",
+    "name": "Yummy Fast Food",
+    "names": {},
+    "amenity": "fast_food",
+    "cuisine": [
+     "pizza",
+     "burger"
+    ],
+    "lat": 34.5318819,
+    "lng": 69.1648054,
+    "openingHours": "07:00-24:00"
+   },
+   {
+    "osm": "node/8664638133",
+    "name": "کافه لذیذ",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.5411986,
+    "lng": 69.1656962,
+    "openingHours": "24/7",
+    "phone": "+93789247247"
+   },
+   {
+    "osm": "way/915751794",
+    "name": "Istanbul Restaurant",
+    "names": {
+     "ru": "Стамбул"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "regional",
+     "pizza",
+     "burger",
+     "sandwich",
+     "steak_house",
+     "ice_cream",
+     "kebab",
+     "coffee_shop",
+     "chicken"
+    ],
+    "lat": 34.5343786,
+    "lng": 69.1964588
+   },
+   {
+    "osm": "node/2554376195",
+    "name": "رستورانت هرات",
+    "names": {
+     "en": "Herat Restaurant"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "afghan"
+    ],
+    "lat": 34.5351412,
+    "lng": 69.1700081
+   },
+   {
+    "osm": "node/9998898477",
+    "name": "کندز باستان رستورانت",
+    "names": {
+     "en": "Kunduz Bastan Restuarant",
+     "fa": "کندز باستان رستورانت"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "pizza",
+     "chicken"
+    ],
+    "lat": 34.531885,
+    "lng": 69.1204747
+   },
+   {
+    "osm": "node/11215705237",
+    "name": "The Cafeteria",
+    "names": {
+     "en": "The Cafeteria"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "arab",
+     "asian",
+     "burger",
+     "cake",
+     "coffee_shop"
+    ],
+    "lat": 34.5369703,
+    "lng": 69.1662692
+   },
+   {
+    "osm": "node/13472526480",
+    "name": "مكرونی گوشت گاو لانژو",
+    "names": {
+     "en": "China Lanzhou Beef Noodles"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "chinese"
+    ],
+    "lat": 34.5318957,
+    "lng": 69.1736487
+   },
+   {
+    "osm": "way/612526365",
+    "name": "Vip Lounge & Restaurant",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.5045523,
+    "lng": 69.1366008,
+    "openingHours": "24/7"
+   },
+   {
+    "osm": "way/813638680",
+    "name": "Shirpoor Restaurant",
+    "names": {
+     "fa": "شیرپور رستورانت"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "street": "جاده انقره",
+    "housenumber": "7",
+    "lat": 34.5323085,
+    "lng": 69.1741338
+   },
+   {
+    "osm": "node/13247986901",
+    "name": "Kaboora",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "local"
+    ],
+    "lat": 34.5331273,
+    "lng": 69.166498
+   },
+   {
+    "osm": "node/13472526463",
+    "name": "KFC",
+    "names": {},
+    "brand": "KFC",
+    "amenity": "fast_food",
+    "cuisine": [
+     "chicken"
+    ],
+    "lat": 34.5317725,
+    "lng": 69.1731244
+   },
+   {
+    "osm": "way/346319619",
+    "name": "University Cafetria",
+    "names": {
+     "fa": "کافتریای پوهنتون"
+    },
+    "amenity": "cafe",
+    "cuisine": [],
+    "lat": 34.51602,
+    "lng": 69.1315087,
+    "openingHours": "sunrise-sunset"
+   },
+   {
+    "osm": "way/815819312",
+    "name": "Cabana",
+    "names": {
+     "fa": "کابانا"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "street": "Shahre naw street",
+    "lat": 34.5337856,
+    "lng": 69.1722651
+   },
+   {
+    "osm": "way/864716034",
+    "name": "البسترو",
+    "names": {
+     "en": "El Bistro"
+    },
+    "amenity": "cafe",
+    "cuisine": [],
+    "street": "شاہ بابو سڑک",
+    "lat": 34.5293428,
+    "lng": 69.1695553
+   },
+   {
+    "osm": "way/933891610",
+    "name": "سحرپز",
+    "names": {
+     "en": "Sahar Paz"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.5493428,
+    "lng": 69.161925
+   },
+   {
+    "osm": "way/1094691383",
+    "name": "Nawi Qalundar Baba",
+    "names": {
+     "fa": "نننوی قلندری بابا"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "street": "Jada Mulana Jalaludain Balkhi",
+    "lat": 34.5354348,
+    "lng": 69.1401748
+   },
+   {
+    "osm": "node/3372956551",
+    "name": "New York Fried Chiken",
+    "names": {},
+    "amenity": "fast_food",
+    "cuisine": [
+     "pizza",
+     "burger",
+     "fried_food"
+    ],
+    "lat": 34.5317985,
+    "lng": 69.1646921
+   },
+   {
+    "osm": "node/5757375021",
+    "name": "اوربیک ریستورانت ودونر کباب",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.4902536,
+    "lng": 69.1343321,
+    "phone": "+93797551460; +93780234487"
+   },
+   {
+    "osm": "node/6269227202",
+    "name": "King Cafee کینګ کافي",
+    "names": {
+     "ps": "کینګ کافي"
+    },
+    "amenity": "cafe",
+    "cuisine": [
+     "pizza",
+     "coffee_shop",
+     "sandwich"
+    ],
+    "lat": 34.5264687,
+    "lng": 69.1769196
+   },
+   {
+    "osm": "node/7894513645",
+    "name": "Qasar Suliaman",
+    "names": {
+     "fa": "رستورانت قصر سلیمان"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "street": "Bagh Bala",
+    "lat": 34.5342276,
+    "lng": 69.1365679
+   },
+   {
+    "osm": "node/8509499927",
+    "name": "خانگی",
+    "names": {
+     "en": "Khanagi"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.5377009,
+    "lng": 69.1721192,
+    "website": "khanagi.af"
+   },
+   {
+    "osm": "node/12367012716",
+    "name": "i-Cue Snooker & Cafe",
+    "names": {
+     "en": "i-Cue Snooker & Cafe"
+    },
+    "amenity": "cafe",
+    "cuisine": [],
+    "lat": 34.5327269,
+    "lng": 69.2003703,
+    "phone": "+9 378 8359232"
+   },
+   {
+    "osm": "way/793826647",
+    "name": "Slice",
+    "names": {
+     "fa": "سلایس"
+    },
+    "amenity": "cafe",
+    "cuisine": [],
+    "street": "Shahre naw street",
+    "lat": 34.5337564,
+    "lng": 69.1724052
+   },
+   {
+    "osm": "way/815819313",
+    "name": "iCafe",
+    "names": {},
+    "amenity": "cafe",
+    "cuisine": [],
+    "street": "Shahre naw street",
+    "lat": 34.5338556,
+    "lng": 69.1722077
+   },
+   {
+    "osm": "way/821951555",
+    "name": "رستورانت سلطنت",
+    "names": {
+     "en": "Saltanat Restaurant"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.5495562,
+    "lng": 69.1648224
+   },
+   {
+    "osm": "way/932319177",
+    "name": "رستورانت کابل دربار",
+    "names": {
+     "en": "Kabul Darbar Restaurant"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.5060369,
+    "lng": 69.1418039
+   },
+   {
+    "osm": "node/4627831408",
+    "name": "قصر عروسی بی‌نظیر",
+    "names": {
+     "en": "Benazir Wedding Hall"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.5523398,
+    "lng": 69.1480046
+   },
+   {
+    "osm": "node/4627831409",
+    "name": "صالون عروسی آرزوی شهر",
+    "names": {
+     "en": "Arozoi Shahr Wedding Hall"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.5513755,
+    "lng": 69.1472321
+   },
+   {
+    "osm": "node/6711830164",
+    "name": "تالار عروسی فانوس",
+    "names": {
+     "en": "Murwarid Wedding Hall"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.5499135,
+    "lng": 69.1377591
+   },
+   {
+    "osm": "node/6713040786",
+    "name": "بهار سبز",
+    "names": {
+     "en": "Bahar e sabz Wedding Hall"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.5540992,
+    "lng": 69.1395934
+   },
+   {
+    "osm": "node/7076747972",
+    "name": "شمسی پلازا",
+    "names": {
+     "en": "Shamsi Plaza",
+     "fa": "شمسی پلازا"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.5367166,
+    "lng": 69.1594294
+   },
+   {
+    "osm": "node/7638299150",
+    "name": "کافی‌شاپ و رستورانت اوسیز",
+    "names": {
+     "en": "Oasis Cafe and Restaurant"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.5410998,
+    "lng": 69.1656518
+   }
+  ],
+  "herat": [
+   {
+    "osm": "way/1430452106",
+    "name": "50 50",
+    "names": {
+     "ru": "Фифти Фифти"
+    },
+    "amenity": "restaurant",
+    "cuisine": [
+     "american"
+    ],
+    "lat": 34.3477924,
+    "lng": 62.2186537,
+    "phone": "0793335050;0747425050"
+   },
+   {
+    "osm": "way/899168257",
+    "name": "رستورانت نونیم",
+    "names": {
+     "en": "Noname Resturant"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "street": "خیابان شهید میرویس صادق",
+    "lat": 34.3559479,
+    "lng": 62.194845
+   },
+   {
+    "osm": "way/899168238",
+    "name": "رستورانت ایران کباب",
+    "names": {
+     "en": "Iran Kabab Resturant"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.3563052,
+    "lng": 62.1940654
+   },
+   {
+    "osm": "node/6557842520",
+    "name": "رستورانت هزار و یک شب",
+    "names": {
+     "en": "1001 Nights Restaurant"
+    },
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.3744062,
+    "lng": 62.2042198
+   },
+   {
+    "osm": "node/6564507618",
+    "name": "تالار آسمان",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.3511486,
+    "lng": 62.2230041
+   },
+   {
+    "osm": "node/13921836802",
+    "name": "رستورانت هرات سرینا",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 34.3513055,
+    "lng": 62.2073938
+   },
+   {
+    "osm": "node/6558300972",
+    "name": "ساندویچ وشیریخ فروشی برادران حبیبی",
+    "names": {},
+    "amenity": "cafe",
+    "cuisine": [],
+    "lat": 34.3767624,
+    "lng": 62.1764032
+   }
+  ],
+  "mazar-i-sharif": [
+   {
+    "osm": "node/2914581902",
+    "name": "رستوران جاده ابریشم",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [],
+    "lat": 36.7185915,
+    "lng": 67.1211887
+   },
+   {
+    "osm": "node/13408516901",
+    "name": "Gale surkh cafe (best coffee in Afghanistan)",
+    "names": {},
+    "amenity": "cafe",
+    "cuisine": [],
+    "lat": 36.7079935,
+    "lng": 67.1239737
+   }
+  ]
+ }
+}
