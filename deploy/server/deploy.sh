@@ -92,6 +92,11 @@ if [ "${DEMO_DATA:-off}" = on ]; then
   dc run --rm api node -r @swc-node/register prisma/demo-data.ts
 fi
 
+if [ "${REAL_VENUES:-off}" = on ]; then
+  log "adding real venues from OpenStreetMap, hiding demo venues (REAL_VENUES=on)"
+  dc run --rm api node -r @swc-node/register prisma/real-venues.ts
+fi
+
 if [ -n "${ADMIN_PHONE:-}" ]; then
   if [[ ! "$ADMIN_PHONE" =~ ^\+[1-9][0-9]{7,14}$ ]]; then
     echo "ADMIN_PHONE must be a full number with +, e.g. +998901234567" >&2

@@ -22,6 +22,8 @@ const CITIES = {
 /** Most places kept per city, and most branches of one brand. */
 const PER_CITY = Number(process.env.PER_CITY ?? 40);
 const PER_BRAND = 2;
+/** Not places to order from: wedding halls, canteens, billiard clubs, malls, and names that are only a category. */
+const SKIP = /عروسی|تالار|cafet[e]?ri|university|snooker|billiard|plaza|پلازا|canteen|столовая|^(restaurants?|cafe|кафе|رستورانت|رستوران)$/i;
 const ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
 
 async function overpass(query) {
@@ -61,7 +63,7 @@ for (const [id, c] of Object.entries(CITIES)) {
   const q = `[out:json][timeout:120];nwr["amenity"~"^(restaurant|cafe|fast_food)$"]["name"](around:${c.radius},${c.lat},${c.lng});out center tags;`;
   const elements = await overpass(q);
   const places = elements
-    .filter((e) => !e.tags.disused && !e.tags["disused:amenity"] && e.tags.opening_hours !== "closed")
+    .filter((e) => !SKIP.test(e.tags.name.trim()) && !e.tags.disused && !e.tags["disused:amenity"] && e.tags.opening_hours !== "closed")
     .map((e) => ({ e, s: score(e.tags) }))
     .sort((a, b) => b.s - a.s || a.e.id - b.e.id);
   const perBrand = new Map();
