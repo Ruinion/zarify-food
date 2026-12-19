@@ -11,7 +11,7 @@ const fa: Dict = {
   },
   home: {
     outOfZone: "فعلاً به اینجا ارسال نداریم", outOfZoneText: "این نشانی بیرون از محدودهٔ ارسال است. می‌توانید سفارش را خودتان بردارید یا نشانی دیگری انتخاب کنید.", changeAddress: "نشانی دیگر",
-    deliverTo: "ارسال به", chooseAddress: "آدرس تحویل را انتخاب کنید", searchPlaceholder: "پلو، سمبوسه، Korzinka…",
+    deliverTo: "ارسال به", chooseAddress: "آدرس تحویل را انتخاب کنید", searchPlaceholder: "پلو، سمبوسه، نان…",
     restaurants: "رستوران‌ها", shops: "فروشگاه‌ها", allRestaurants: "همه رستوران‌ها", shopsNearby: "فروشگاه‌های نزدیک",
     fast: "تحویل سریع", nothing: "چیزی پیدا نشد", nothingHint: "فیلترها را بردارید",
     bannerIftar: "بسته‌های افطار", bannerIftarSub: "از قبل سفارش دهید — سر وقت می‌رسانیم",

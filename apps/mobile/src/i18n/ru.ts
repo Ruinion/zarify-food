@@ -8,7 +8,7 @@ const ru = {
   },
   home: {
     outOfZone: "Сюда пока не доставляем", outOfZoneText: "Адрес вне зоны доставки. Заказ можно забрать самому или выбрать другой адрес.", changeAddress: "Другой адрес",
-    deliverTo: "Доставка по адресу", chooseAddress: "Укажите адрес доставки", searchPlaceholder: "Плов, самса, Korzinka…",
+    deliverTo: "Доставка по адресу", chooseAddress: "Укажите адрес доставки", searchPlaceholder: "Плов, самса, хлеб…",
     restaurants: "Рестораны", shops: "Магазины", allRestaurants: "Все рестораны", shopsNearby: "Магазины рядом",
     fast: "Быстро доставим", nothing: "Ничего не найдено", nothingHint: "Попробуйте убрать фильтры",
     bannerIftar: "Ифтар-сеты к закату", bannerIftarSub: "Закажите заранее — привезём ко времени",

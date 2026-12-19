@@ -10,8 +10,9 @@ describe("source code", () => {
     const findings = scanSources(
       ROOT,
       ["apps/mobile/src", "apps/web/src", "packages/app-kit/src", "packages/maps/src", "packages/shared/src"],
-      // Each language's name, month names and currency names, written in each language.
-      ["packages/shared/src/i18n.ts", "packages/shared/src/currency.ts"],
+      // Each language's name, month names and currency names, written in each language; the privacy policy,
+      // a legal text written in full in Russian and English (other languages are pointed to the English one).
+      ["packages/shared/src/i18n.ts", "packages/shared/src/currency.ts", "apps/web/src/legal/privacy.ts"],
     );
     expect(findings.map((f) => `${f.file}:${f.line} ${f.kind} ${JSON.stringify(f.text)}`)).toEqual([]);
   });

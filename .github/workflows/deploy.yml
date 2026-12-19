@@ -243,6 +243,11 @@ jobs:
               echo "::error::REVIEW_CODE must be 4 digits"
               exit 1
             fi
+            # The code goes to store reviewers: it must not open the admin's account too.
+            if [ "$REVIEW_CODE" = "$ADMIN_CODE" ]; then
+              echo "::error::REVIEW_CODE must differ from ADMIN_CODE: store reviewers are given it"
+              exit 1
+            fi
             printf 'OTP_REVIEW_PHONES=%s\nOTP_REVIEW_CODE=%s\n' "$REVIEW_PHONES" "$REVIEW_CODE" >> "$app"
             echo "Store review accounts sign in with REVIEW_CODE: $REVIEW_PHONES"
           fi

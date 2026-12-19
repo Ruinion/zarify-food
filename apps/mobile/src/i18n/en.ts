@@ -10,7 +10,7 @@ const en: Dict = {
   },
   home: {
     outOfZone: "We don't deliver here yet", outOfZoneText: "This address is outside the delivery area. You can pick up your order or choose another address.", changeAddress: "Another address",
-    deliverTo: "Deliver to", chooseAddress: "Choose a delivery address", searchPlaceholder: "Plov, somsa, Korzinka…",
+    deliverTo: "Deliver to", chooseAddress: "Choose a delivery address", searchPlaceholder: "Plov, somsa, bread…",
     restaurants: "Restaurants", shops: "Shops", allRestaurants: "All restaurants", shopsNearby: "Shops nearby",
     fast: "Fast delivery", nothing: "Nothing found", nothingHint: "Try removing filters",
     bannerIftar: "Iftar sets for sunset", bannerIftarSub: "Order ahead — we'll deliver on time",

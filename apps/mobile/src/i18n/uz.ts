@@ -11,7 +11,7 @@ const uz: Dict = {
   },
   home: {
     outOfZone: "Bu yerga hozircha yetkazmaymiz", outOfZoneText: "Manzil yetkazish hududidan tashqarida. Buyurtmani o'zingiz olib ketishingiz yoki boshqa manzil tanlashingiz mumkin.", changeAddress: "Boshqa manzil",
-    deliverTo: "Yetkazish manzili", chooseAddress: "Yetkazish manzilini tanlang", searchPlaceholder: "Palov, somsa, Korzinka…",
+    deliverTo: "Yetkazish manzili", chooseAddress: "Yetkazish manzilini tanlang", searchPlaceholder: "Palov, somsa, non…",
     restaurants: "Restoranlar", shops: "Do'konlar", allRestaurants: "Barcha restoranlar", shopsNearby: "Yaqin do'konlar",
     fast: "Tez yetkazamiz", nothing: "Hech narsa topilmadi", nothingHint: "Filtrlarni olib tashlab ko'ring",
     bannerIftar: "Iftorlik setlari", bannerIftarSub: "Oldindan buyurtma bering — vaqtida yetkazamiz",

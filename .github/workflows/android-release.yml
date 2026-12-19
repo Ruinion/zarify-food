@@ -5,6 +5,10 @@
 name: Android release (Google Play)
 
 on:
+  # A tag such as android-v1.0.0 starts a build from any branch (GitHub shows "Run workflow" only once this
+  # file is on the default branch).
+  push:
+    tags: ["android-v*"]
   workflow_dispatch:
     inputs:
       submit:

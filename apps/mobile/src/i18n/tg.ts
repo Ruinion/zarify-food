@@ -11,7 +11,7 @@ const tg: Dict = {
   },
   home: {
     outOfZone: "Ба ин ҷо ҳоло намерасонем", outOfZoneText: "Суроға берун аз минтақаи расонидан аст. Фармоишро худатон гирифта метавонед ё суроғаи дигар интихоб кунед.", changeAddress: "Суроғаи дигар",
-    deliverTo: "Расонидан ба суроға", chooseAddress: "Суроғаи расониданро нишон диҳед", searchPlaceholder: "Палав, самбӯса, Korzinka…",
+    deliverTo: "Расонидан ба суроға", chooseAddress: "Суроғаи расониданро нишон диҳед", searchPlaceholder: "Палав, самбӯса, нон…",
     restaurants: "Тарабхонаҳо", shops: "Мағозаҳо", allRestaurants: "Ҳамаи тарабхонаҳо", shopsNearby: "Мағозаҳои наздик",
     fast: "Зуд мерасонем", nothing: "Ҳеҷ чиз ёфт нашуд", nothingHint: "Филтрҳоро бардоред",
     bannerIftar: "Маҷмӯаҳои ифторӣ то ғуруб", bannerIftarSub: "Пешакӣ фармоиш диҳед — сари вақт мерасонем",

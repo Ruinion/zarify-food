@@ -11,7 +11,7 @@ const tr: Dict = {
   },
   home: {
     outOfZone: "Buraya henüz teslimat yok", outOfZoneText: "Adres teslimat bölgesinin dışında. Siparişi gelip alabilir veya başka bir adres seçebilirsiniz.", changeAddress: "Başka adres",
-    deliverTo: "Teslimat adresi", chooseAddress: "Teslimat adresini belirtin", searchPlaceholder: "Pilav, samsa, Korzinka…",
+    deliverTo: "Teslimat adresi", chooseAddress: "Teslimat adresini belirtin", searchPlaceholder: "Pilav, samsa, ekmek…",
     restaurants: "Restoranlar", shops: "Marketler", allRestaurants: "Tüm restoranlar", shopsNearby: "Yakındaki marketler",
     fast: "Hızlı teslimat", nothing: "Hiçbir şey bulunamadı", nothingHint: "Filtreleri kaldırmayı deneyin",
     bannerIftar: "Gün batımına iftar menüleri", bannerIftarSub: "Önceden sipariş verin, zamanında getirelim",

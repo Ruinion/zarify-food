@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LOCALE_NAMES } from "@zarify/shared";
 import { Brand } from "@/components/brand";
 import { useI18n } from "@/lib/i18n";
 import { fill, type LegalInfo } from "@/lib/legal";
@@ -17,12 +18,12 @@ export function PolicyView({ info }: { info: LegalInfo }) {
       <header className="row">
         <Brand className="brand grow" />
         <nav className="row" style={{ gap: 8 }}>
-          <button type="button" className={`chip${lang === "en" ? " on" : ""}`} onClick={() => setLocale("en")}>English</button>
-          <button type="button" className={`chip${lang === "ru" ? " on" : ""}`} onClick={() => setLocale("ru")}>Русский</button>
+          <button type="button" className={`chip${lang === "en" ? " on" : ""}`} onClick={() => setLocale("en")}>{LOCALE_NAMES.en}</button>
+          <button type="button" className={`chip${lang === "ru" ? " on" : ""}`} onClick={() => setLocale("ru")}>{LOCALE_NAMES.ru}</button>
         </nav>
       </header>
       {locale !== lang && <p className="note">{t("legal.otherLang")}</p>}
-      <h1>{p.title}</h1>
+      <h1>{p.heading}</h1>
       <p className="muted">{p.updated}</p>
       {p.intro.map((x) => <p key={x}>{f(x)}</p>)}
       {p.sections.map((s) => (

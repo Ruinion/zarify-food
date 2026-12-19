@@ -11,7 +11,7 @@ export interface PolicySection {
   list?: string[];
 }
 export interface Policy {
-  title: string;
+  heading: string;
   updated: string;
   intro: string[];
   sections: PolicySection[];
@@ -20,7 +20,7 @@ export interface Policy {
 
 export const POLICY: { en: Policy; ru: Policy } = {
   en: {
-    title: "Shaeen Adolt privacy policy",
+    heading: "Shaeen Adolt privacy policy",
     updated: "Last updated: 19 December 2026",
     intro: [
       "Shaeen Adolt is a food and grocery delivery service: the Shaeen Adolt app for customers and couriers, and the website for venues and administrators. It is run by {{operator}} (\"we\"). This policy explains what we collect, why, who we share it with, how long we keep it and how you can delete it.",
@@ -75,7 +75,7 @@ export const POLICY: { en: Policy; ru: Policy } = {
       {
         h: "Deleting your account",
         p: [
-          "In the app: Profile → Delete account. On the web: the account deletion page (link below), where you confirm your phone number with a code. We delete your phone number, name, addresses, favourites, notification tokens, messages and photos, courier documents and payout details at once. Records we must keep for accounting stay as described above, without anything that identifies you.",
+          "In the app: open Profile and tap Delete account. On the web: the account deletion page (link below), where you confirm your phone number with a code. We delete your phone number, name, addresses, favourites, notification tokens, messages and photos, courier documents and payout details at once. Records we must keep for accounting stay as described above, without anything that identifies you.",
           "If you have an order in progress, money in hand as a courier, or own a venue, finish or settle that first, or write to {{email}} and we will help.",
         ],
       },
@@ -107,7 +107,7 @@ export const POLICY: { en: Policy; ru: Policy } = {
     deleteLink: "Delete your account",
   },
   ru: {
-    title: "Политика конфиденциальности Shaeen Adolt",
+    heading: "Политика конфиденциальности Shaeen Adolt",
     updated: "Обновлено: 19 декабря 2026 г.",
     intro: [
       "Shaeen Adolt — сервис доставки еды и продуктов: приложение Shaeen Adolt для клиентов и курьеров и сайт для заведений и администраторов. Сервисом управляет {{operator}} («мы»). Здесь написано, какие данные мы собираем, зачем, кому передаём, сколько храним и как их удалить.",
@@ -162,7 +162,7 @@ export const POLICY: { en: Policy; ru: Policy } = {
       {
         h: "Удаление аккаунта",
         p: [
-          "В приложении: Профиль → Удалить аккаунт. На сайте: страница удаления аккаунта (ссылка ниже), где вы подтверждаете номер кодом. Мы сразу удаляем номер телефона, имя, адреса, избранное, токены уведомлений, сообщения и фото, документы и реквизиты курьера. Записи, которые мы обязаны хранить для учёта, остаются, как описано выше, без данных, по которым вас можно узнать.",
+          "В приложении: откройте Профиль и нажмите «Удалить аккаунт». На сайте: страница удаления аккаунта (ссылка ниже), где вы подтверждаете номер кодом. Мы сразу удаляем номер телефона, имя, адреса, избранное, токены уведомлений, сообщения и фото, документы и реквизиты курьера. Записи, которые мы обязаны хранить для учёта, остаются, как описано выше, без данных, по которым вас можно узнать.",
           "Если у вас есть незавершённый заказ, наличные на руках (для курьеров) или вы владелец заведения, сначала завершите или закройте это, либо напишите на {{email}}, и мы поможем.",
         ],
       },
