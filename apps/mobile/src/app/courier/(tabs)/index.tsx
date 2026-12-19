@@ -20,7 +20,8 @@ export default function Work() {
   const meQ = useCourierMe();
   const me = meQ.data;
   const denied = useLocationState((s) => s.denied);
-  const foregroundOnly = useLocationState((s) => s.foregroundOnly) && Platform.OS !== "web";
+  // Asks for "Always" location access: only iPhones offer it (on Android the service shares it while online).
+  const foregroundOnly = useLocationState((s) => s.foregroundOnly) && Platform.OS === "ios";
   const offers = useQuery({
     queryKey: ["courier", "offers"],
     queryFn: () => api<CourierOrder[]>("/courier/offers"),
