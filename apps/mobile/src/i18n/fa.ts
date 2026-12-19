@@ -103,6 +103,7 @@ const fa: Dict = {
   },
   favorites: { title: "علاقه‌مندی‌ها", empty: "هنوز چیزی اینجا نیست", emptyHint: "روی ♡ یک رستوران بزنید تا اینجا بماند", add: "افزودن به علاقه‌مندی‌ها", remove: "حذف از علاقه‌مندی‌ها", tabs: { venues: "مکان‌ها", dishes: "غذاها" }, emptyDishes: "هنوز غذای محبوبی ندارید", emptyDishesHint: "یک غذا را باز کنید و برای نگه داشتن آن در اینجا روی قلب بزنید", dishesHint: "برای باز کردن غذا در مکانش، روی آن بزنید" },
   profile: {
+    privacy: "سیاست حریم خصوصی", deleteAccount: "حذف حساب", deleteTitle: "حساب حذف شود؟", deleteText: "شماره تلفن، نام، نشانی‌ها، علاقه‌مندی‌ها، پیام‌ها و عکس‌های شما فوراً حذف می‌شوند. سفارش‌ها برای حسابداری بدون اطلاعات شما می‌مانند. این کار برگشت‌پذیر نیست.", deleteConfirm: "حذف برای همیشه", deleted: "حساب شما حذف شد",
     partnerMode: "حالت رستوران",
     courierMode: "حالت پیک",
     guest: "مهمان", guestHint: "برای ثبت سفارش وارد شوید", signIn: "ورود با شماره تلفن", orders: "سفارش‌های من", addresses: "آدرس‌های من",
@@ -110,6 +111,7 @@ const fa: Dict = {
     themes: { registan: "ریگستان", emerald: "زمرد", garnet: "انار" },
   },
   errors: {
+    account_delete_admin: "حساب مدیر را اینجا نمی‌توان حذف کرد. از مدیر دیگری بخواهید.", account_delete_active_order: "سفارشی در جریان دارید. پس از پایان آن حساب را حذف کنید.", account_delete_cash: "ابتدا پول نقدی را که در دست دارید تحویل دهید، سپس حساب را حذف کنید.", account_delete_store_owner: "شما مالک یک فروشگاه یا رستوران هستید. ابتدا برای بستن یا واگذاری آن به پشتیبانی پیام دهید.",
     venue_not_approved: "رستوران هنوز تأیید نشده است", document_kind_invalid: "این فایل را این‌گونه نمی‌توان جایگزین کرد", document_expiry_required: "تاریخ انقضای مدرک را وارد کنید", renewal_not_pending: "مدرک جدید قبلاً بررسی شده است",
     payout_requests_none: "درخواستی در انتظار پرداخت نیست", payout_currencies_mixed: "فایل بانک فقط یک ارز می‌تواند داشته باشد", payout_batch_not_found: "فایل پرداخت پیدا نشد", payout_request_not_found: "درخواست پرداخت پیدا نشد", payout_request_closed: "این درخواست قبلاً بسته شده است", payout_account_invalid: "شماره حساب و کد بانک را بررسی کنید", not_platform_courier: "پیک‌های رستوران را خود رستوران پرداخت می‌کند", payout_account_required: "ابتدا مشخصات حساب پرداخت را وارد کنید", payout_request_open: "در این ارز درخواستی در انتظار دارید", payout_request_not_waiting: "درخواست به بانک رفته و لغو نمی‌شود",
     cash_blocked: "پس از سفارش‌های تحویل‌نگرفته، پرداخت نقدی برای شما بسته شده است. به پشتیبانی پیام دهید", cash_order_limit: "مبلغ سفارش نقدی شما فعلاً محدود است",

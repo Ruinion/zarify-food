@@ -8,7 +8,7 @@ import { useT } from "../../../lib/i18n";
 import { usePartnerStores, usePartnerSummary } from "../../../lib/partner";
 import { useAuth, useSettings } from "../../../lib/state";
 import { SupportBadge } from "../../../ui/chat";
-import { LanguageSheet, ThemeSheet } from "../../../ui/settings";
+import { AccountCard, LanguageSheet, ThemeSheet } from "../../../ui/settings";
 
 export default function VenueProfile() {
   const th = useTheme();
@@ -70,6 +70,7 @@ export default function VenueProfile() {
           <Li icon="lifebuoy" title={t("support.entry")} right={<SupportBadge />} onPress={() => router.push("/support")} />
           <Li icon="fork-knife" title={t("partner.profile.orderFood")} onPress={() => { setCustomerMode(true); router.replace("/"); }} last />
         </Card>
+        <AccountCard />
         <Btn kind="danger" title={t("partner.profile.logout")} style={{ marginHorizontal: 16, marginTop: 6 }} onPress={() => void signOut().then(() => router.replace("/"))} />
       </ScrollView>
       <LanguageSheet visible={sheet === "lang"} onClose={() => setSheet(null)} />

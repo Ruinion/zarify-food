@@ -21,7 +21,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "app.zarify.food"
+      "package": "app.shaeen_adolt"
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -46,7 +46,7 @@
           "locationWhenInUsePermission": "Shaeen Adolt uses your location to fill in the delivery address and, for couriers, to show nearby orders.",
           "locationAlwaysAndWhenInUsePermission": "While you are online as a courier, Shaeen Adolt shares your location so customers can see you coming, also when the app is in the background.",
           "isIosBackgroundLocationEnabled": true,
-          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": false,
           "isAndroidForegroundServiceEnabled": true
         }
       ],

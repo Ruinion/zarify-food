@@ -201,6 +201,13 @@ jobs:
           # A secret is meant; a variable of that name is used too, with a warning.
           ADMIN_CODE: ${{ secrets.ADMIN_CODE || vars.ADMIN_CODE }}
           ADMIN_CODE_FROM: ${{ secrets.ADMIN_CODE != '' && 'secret' || vars.ADMIN_CODE != '' && 'variable' || 'none' }}
+          # Store review accounts (Google Play, App Store): these numbers sign in with REVIEW_CODE, also once
+          # Prelude is set up; never an admin's number. Unset REVIEW_CODE to turn them off.
+          REVIEW_CODE: ${{ secrets.REVIEW_CODE }}
+          REVIEW_PHONES: ${{ vars.REVIEW_PHONES || '+998000000001,+998000000002,+998000000003' }}
+          # Named on the privacy policy and account deletion pages (docs/GOOGLE_PLAY.md).
+          LEGAL_OPERATOR: ${{ vars.LEGAL_OPERATOR }}
+          SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
         run: |
           umask 077
           app=$RUNNER_TEMP/app.env
@@ -231,6 +238,19 @@ jobs:
               echo "::warning::PRELUDE_API_KEY is not set: only $phones can sign in, with the code from the server's API log"
             fi
           fi
+          if [ -n "$REVIEW_CODE" ]; then
+            if [[ ! "$REVIEW_CODE" =~ ^[0-9]{4}$ ]]; then
+              echo "::error::REVIEW_CODE must be 4 digits"
+              exit 1
+            fi
+            printf 'OTP_REVIEW_PHONES=%s\nOTP_REVIEW_CODE=%s\n' "$REVIEW_PHONES" "$REVIEW_CODE" >> "$app"
+            echo "Store review accounts sign in with REVIEW_CODE: $REVIEW_PHONES"
+          fi
+          web=$RUNNER_TEMP/web.env
+          : > "$web"
+          for k in LEGAL_OPERATOR SUPPORT_EMAIL; do
+            if [ -n "${!k}" ]; then printf '%s=%s\n' "$k" "${!k}" >> "$web"; fi
+          done
           backup=$RUNNER_TEMP/backup.env
           cat > "$backup" <<EOF
           RCLONE_CONFIG_OPS_TYPE=s3
@@ -245,7 +265,8 @@ jobs:
           EOF
           ssh prod 'sudo sh -c "umask 077; cat > /srv/zarify/env/app.env"' < "$app"
           ssh prod 'sudo sh -c "umask 077; cat > /srv/zarify/env/backup.env"' < "$backup"
-          rm -f "$app" "$backup"
+          ssh prod 'sudo sh -c "umask 077; cat > /srv/zarify/env/web.env"' < "$web"
+          rm -f "$app" "$backup" "$web"
 
       - name: Build and start
         env:

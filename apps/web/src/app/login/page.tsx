@@ -122,6 +122,9 @@ export default function LoginPage() {
         <p className="small muted" style={{ margin: 0, textAlign: "center" }}>
           {t("login.partnerQ")} <Link href="/join">{t("join.cta")}</Link>
         </p>
+        <p className="small muted" style={{ margin: 0, textAlign: "center" }}>
+          <Link href="/privacy">{t("legal.privacy")}</Link>
+        </p>
       </form>
     </main>
   );

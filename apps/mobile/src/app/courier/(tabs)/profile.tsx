@@ -8,7 +8,7 @@ import { useCourierMe } from "../../../lib/courier";
 import { useT } from "../../../lib/i18n";
 import { SupportBadge } from "../../../ui/chat";
 import { useAuth, useSettings } from "../../../lib/state";
-import { LanguageSheet, ThemeSheet } from "../../../ui/settings";
+import { AccountCard, LanguageSheet, ThemeSheet } from "../../../ui/settings";
 
 export default function CourierProfile() {
   const { t, tr, start } = useT();
@@ -58,6 +58,7 @@ export default function CourierProfile() {
         <Card>
           <Li icon="fork-knife" title={t("courier.profile.orderFood")} onPress={() => { setCustomerMode(true); router.replace("/"); }} last />
         </Card>
+        <AccountCard />
         <Btn kind="danger" title={t("courier.profile.logout")} style={{ marginHorizontal: 16, marginTop: 6 }} onPress={() => void signOut().then(() => router.replace("/"))} />
       </ScrollView>
       <LanguageSheet visible={sheet === "lang"} onClose={() => setSheet(null)} />

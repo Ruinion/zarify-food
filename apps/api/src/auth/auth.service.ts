@@ -3,7 +3,7 @@ import { JwtService } from "@nestjs/jwt";
 import { createHash, createHmac, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { bad, notFound } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
-import { CODE_LENGTH, fixedOtpCode, OtpProviderError, otpRoute, PreludeClient, readHistory, verificationIdIn, type OtpDelivery, type OtpSignals } from "./otp";
+import { CODE_LENGTH, fixedOtpCode, OtpProviderError, otpRoute, PreludeClient, readHistory, reviewOtpCode, verificationIdIn, type OtpDelivery, type OtpSignals } from "./otp";
 
 const CODE_TTL_MS = 5 * 60_000;
 const RESEND_AFTER_MS = 60_000;
@@ -51,7 +51,8 @@ export class AuthService {
       if (today >= MAX_CODES_PER_DAY) throw new HttpException({ code: "otp_daily_limit" }, HttpStatus.TOO_MANY_REQUESTS);
     }
     const expiresAt = new Date(Date.now() + CODE_TTL_MS);
-    const route = dev ? "log" : otpRoute(phone);
+    const review = dev ? undefined : await this.reviewCode(phone);
+    const route = dev || review ? "log" : otpRoute(phone);
 
     if (route === "off") {
       this.log.warn(`no code provider for ${phone.slice(0, 4)}…: set OTP_PROVIDER / OTP_PROVIDER_RU`);
@@ -78,13 +79,21 @@ export class AuthService {
       return { resendAfterSec: RESEND_AFTER_MS / 1000, ...(r.channel ? { channel: r.channel } : {}), requestId: row.id };
     }
 
-    // "log": the API makes the code (the fixed development code when OTP_DEV_CODE is set, the operator's
-    // OTP_FIXED_CODE in production before Prelude).
-    const fixed = dev ? undefined : fixedOtpCode(phone);
+    // "log": the API makes the code (the fixed development code when OTP_DEV_CODE is set, a store review
+    // account's OTP_REVIEW_CODE, the operator's OTP_FIXED_CODE in production before Prelude).
+    const fixed = dev ? undefined : (review ?? fixedOtpCode(phone));
     const code = dev ?? fixed ?? String(randomInt(0, 10 ** CODE_LENGTH)).padStart(CODE_LENGTH, "0");
     await this.prisma.otpCode.create({ data: { phone, provider: "local", codeHash: this.hash(phone, code), expiresAt } });
-    this.log.log(fixed ? `to ${phone}: Shaeen Adolt: the fixed code (OTP_FIXED_CODE)` : `to ${phone}: Shaeen Adolt: ${code}`);
+    this.log.log(review ? `to ${phone}: store review account, OTP_REVIEW_CODE` : fixed ? `to ${phone}: Shaeen Adolt: the fixed code (OTP_FIXED_CODE)` : `to ${phone}: Shaeen Adolt: ${code}`);
     return { resendAfterSec: RESEND_AFTER_MS / 1000 };
+  }
+
+  /** A store review number's fixed code, never for an admin's number. */
+  private async reviewCode(phone: string): Promise<string | undefined> {
+    const code = reviewOtpCode(phone);
+    if (!code) return undefined;
+    const user = await this.prisma.user.findUnique({ where: { phone }, select: { role: true } });
+    return user?.role === "admin" ? undefined : code;
   }
 
   async verifyCode(phone: string, code: string) {

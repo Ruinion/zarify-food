@@ -103,6 +103,7 @@ const tr: Dict = {
   },
   favorites: { title: "Favoriler", empty: "Burası henüz boş", emptyHint: "Bir işletmeyi buraya kaydetmek için ♡ simgesine dokunun", add: "Favorilere ekle", remove: "Favorilerden çıkar", tabs: { venues: "İşletmeler", dishes: "Yemekler" }, emptyDishes: "Henüz favori yemek yok", emptyDishesHint: "Bir yemeği açın ve burada tutmak için kalbe dokunun", dishesHint: "Yemeği işletmesinde açmak için üstüne dokunun" },
   profile: {
+    privacy: "Gizlilik politikası", deleteAccount: "Hesabı sil", deleteTitle: "Hesabınız silinsin mi?", deleteText: "Telefon numaranız, adınız, adresleriniz, favorileriniz, mesajlarınız ve fotoğraflarınız hemen silinir. Siparişler muhasebe için bilgileriniz olmadan kalır. Bu geri alınamaz.", deleteConfirm: "Kalıcı olarak sil", deleted: "Hesabınız silindi",
     partnerMode: "İşletme modu",
     courierMode: "Kurye modu",
     guest: "Misafir", guestHint: "Sipariş vermek için giriş yapın", signIn: "Telefon numarasıyla giriş", orders: "Siparişlerim", addresses: "Adreslerim",
@@ -110,6 +111,7 @@ const tr: Dict = {
     themes: { registan: "Registan", emerald: "Zümrüt", garnet: "Lal" },
   },
   errors: {
+    account_delete_admin: "Yönetici hesabı burada silinemez. Başka bir yöneticiden isteyin.", account_delete_active_order: "Devam eden bir siparişiniz var. Sipariş bitince hesabı silin.", account_delete_cash: "Önce elinizdeki nakit parayı teslim edin, sonra hesabı silin.", account_delete_store_owner: "Bir işletmenin sahibisiniz. Önce kapatmak ya da devretmek için desteğe yazın.",
     venue_not_approved: "Mekan henüz onaylanmadı", document_kind_invalid: "Bu dosya bu şekilde değiştirilemez", document_expiry_required: "Belgenin geçerlilik tarihini girin", renewal_not_pending: "Yeni belge zaten incelendi",
     payout_requests_none: "Ödeme bekleyen talep yok", payout_currencies_mixed: "Banka dosyası tek para birimi içerebilir", payout_batch_not_found: "Ödeme dosyası bulunamadı", payout_request_not_found: "Ödeme talebi bulunamadı", payout_request_closed: "Talep zaten kapatıldı", payout_account_invalid: "Hesap numarasını ve banka kodunu kontrol edin", not_platform_courier: "Mekan kuryelerine ödemeyi mekan yapar", payout_account_required: "Önce ödeme bilgilerinizi ekleyin", payout_request_open: "Bu para biriminde bekleyen bir talebiniz zaten var", payout_request_not_waiting: "Talep bankaya gitti, geri çekilemez",
     cash_blocked: "Teslim alınmayan siparişlerden sonra nakit ödeme size kapatıldı. Destek ekibine yazın", cash_order_limit: "Nakit sipariş tutarınız şimdilik sınırlı",

@@ -316,3 +316,14 @@ label.btn { display: inline-flex; align-items: center; white-space: nowrap; curs
 .join-steps li > span { display: grid; gap: 2px; }
 .join-steps svg { flex: none; padding: 8px; box-sizing: content-box; border-radius: 12px; background: rgba(255,255,255,.14); }
 @media (max-width: 860px) { .join { grid-template-columns: 1fr; gap: 20px; } .join-intro h1 { font-size: 26px; margin-top: 16px; } }
+
+/* ---- privacy policy and account deletion (public pages) ---- */
+.legal { max-width: 760px; margin: 0 auto; padding: 24px 18px 48px; line-height: 1.55; }
+.legal header { margin-bottom: 18px; }
+.legal .brand { color: var(--primary-dark); padding: 0; }
+.legal h1 { font-size: 26px; margin: 8px 0 4px; }
+.legal h2 { font-size: 18px; margin: 22px 0 6px; }
+.legal ul { padding-inline-start: 20px; }
+.legal li { margin: 4px 0; }
+.chip.on { border-color: var(--primary); background: var(--primary); color: #fff; }
+.login .card.legal-card { width: min(520px, 100%); }

@@ -75,6 +75,10 @@ services:
       target: web
       args:
         NEXT_PUBLIC_API_URL: https://${API_HOST}/v1
+    # LEGAL_OPERATOR and SUPPORT_EMAIL for the privacy pages (written by the deploy; may be empty).
+    env_file:
+      - path: /srv/zarify/env/web.env
+        required: false
     environment:
       NODE_ENV: production
 

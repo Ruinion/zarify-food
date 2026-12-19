@@ -103,6 +103,7 @@ const uz: Dict = {
   },
   favorites: { title: "Sevimlilar", empty: "Hozircha bo'sh", emptyHint: "Muassasani shu yerda saqlash uchun ♡ ni bosing", add: "Sevimlilarga qo'shish", remove: "Sevimlilardan olib tashlash", tabs: { venues: "Muassasalar", dishes: "Taomlar" }, emptyDishes: "Sevimli taomlar hali yo'q", emptyDishesHint: "Taomni oching va bu yerda saqlash uchun yurakchani bosing", dishesHint: "Taomni muassasada ochish uchun ustiga bosing" },
   profile: {
+    privacy: "Maxfiylik siyosati", deleteAccount: "Hisobni o'chirish", deleteTitle: "Hisobni o'chirasizmi?", deleteText: "Telefon raqamingiz, ismingiz, manzillar, sevimlilar, xabarlar va rasmlar darhol o'chiriladi. Buyurtmalar hisob-kitob uchun ma'lumotlaringizsiz qoladi. Buni bekor qilib bo'lmaydi.", deleteConfirm: "Butunlay o'chirish", deleted: "Hisobingiz o'chirildi",
     partnerMode: "Muassasa rejimi",
     courierMode: "Kuryer rejimi",
     guest: "Mehmon", guestHint: "Buyurtma berish uchun kiring", signIn: "Telefon orqali kirish", orders: "Buyurtmalarim", addresses: "Manzillarim",
@@ -110,6 +111,7 @@ const uz: Dict = {
     themes: { registan: "Registon", emerald: "Zumrad", garnet: "Anor" },
   },
   errors: {
+    account_delete_admin: "Administrator hisobini bu yerda o'chirib bo'lmaydi. Boshqa administratordan so'rang.", account_delete_active_order: "Sizda yakunlanmagan buyurtma bor. U tugagach, hisobni o'chiring.", account_delete_cash: "Avval qo'lingizdagi naqd pulni topshiring, keyin hisobni o'chiring.", account_delete_store_owner: "Siz muassasa egasisiz. Avval uni yopish yoki boshqaga topshirish uchun yordam xizmatiga yozing.",
     venue_not_approved: "Muassasa hali tasdiqlanmagan", document_kind_invalid: "Bu faylni bunday almashtirib bo'lmaydi", document_expiry_required: "Hujjatning amal qilish muddatini kiriting", renewal_not_pending: "Yangi hujjat allaqachon tekshirilgan",
     payout_requests_none: "To'lovni kutayotgan so'rovlar yo'q", payout_currencies_mixed: "Bank faylida faqat bitta valyuta bo'ladi", payout_batch_not_found: "To'lov fayli topilmadi", payout_request_not_found: "To'lov so'rovi topilmadi", payout_request_closed: "So'rov allaqachon yopilgan", payout_account_invalid: "Hisob raqami va bank kodini tekshiring", not_platform_courier: "Muassasa kuryerlariga muassasaning o'zi to'laydi", payout_account_required: "Avval to'lov rekvizitlarini qo'shing", payout_request_open: "Bu valyutada kutilayotgan so'rov allaqachon bor", payout_request_not_waiting: "So'rov bankka yuborilgan, uni bekor qilib bo'lmaydi",
     cash_blocked: "O'tkazib yuborilgan buyurtmalardan keyin siz uchun naqd to'lov yopilgan. Qo'llab-quvvatlash xizmatiga yozing", cash_order_limit: "Naqd buyurtma summangiz hozircha cheklangan",

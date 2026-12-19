@@ -102,6 +102,7 @@ const en: Dict = {
   },
   favorites: { title: "Favourites", empty: "Nothing here yet", emptyHint: "Tap ♡ on a venue to keep it here", add: "Add to favourites", remove: "Remove from favourites", tabs: { venues: "Venues", dishes: "Dishes" }, emptyDishes: "No favourite dishes yet", emptyDishesHint: "Open a dish and tap the heart to keep it here", dishesHint: "Tap a dish to open it at its venue" },
   profile: {
+    privacy: "Privacy policy", deleteAccount: "Delete account", deleteTitle: "Delete your account?", deleteText: "Your phone number, name, addresses, favourites, messages and photos are deleted at once. Orders stay for accounting, without your details. This can't be undone.", deleteConfirm: "Delete for good", deleted: "Your account has been deleted",
     partnerMode: "Venue mode",
     courierMode: "Courier mode",
     guest: "Guest", guestHint: "Sign in to place orders", signIn: "Sign in with phone", orders: "My orders", addresses: "My addresses",
@@ -109,6 +110,7 @@ const en: Dict = {
     themes: { registan: "Registan", emerald: "Emerald", garnet: "Garnet" },
   },
   errors: {
+    account_delete_admin: "An admin account can't be deleted here. Ask another admin.", account_delete_active_order: "You have an order in progress. Delete the account once it's finished.", account_delete_cash: "Hand in the cash you're holding first, then delete the account.", account_delete_store_owner: "You own a venue. Write to support to close it or hand it over first.",
     venue_not_approved: "The venue is not approved yet", document_kind_invalid: "This file cannot be replaced this way", document_expiry_required: "Give the document's expiry date", renewal_not_pending: "The new document has already been checked",
     payout_requests_none: "No requests waiting to be paid", payout_currencies_mixed: "A bank file can hold one currency only", payout_batch_not_found: "Payout file not found", payout_request_not_found: "Payout request not found", payout_request_closed: "This request is already closed", payout_account_invalid: "Check the account number and bank code", not_platform_courier: "Venue couriers are paid by their venue", payout_account_required: "Add your payout details first", payout_request_open: "You already have a request waiting in this currency", payout_request_not_waiting: "The request is already at the bank and cannot be withdrawn",
     cash_blocked: "Cash payment is closed for you after missed orders. Write to support", cash_order_limit: "Your cash order total is limited for now",

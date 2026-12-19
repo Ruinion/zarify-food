@@ -7,7 +7,7 @@ import { WEB_URL } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { SupportBadge } from "../../ui/chat";
 import { useAuth, useSettings } from "../../lib/state";
-import { LanguageSheet, ThemeSheet } from "../../ui/settings";
+import { AccountCard, LanguageSheet, ThemeSheet } from "../../ui/settings";
 import { Btn, Card, Icon, Li, PatternBg, Row } from "@zarify/app-kit";
 
 export default function Profile() {
@@ -63,6 +63,7 @@ export default function Profile() {
             />
           </Card>
         ) : null}
+        <AccountCard />
         {token ? <Btn kind="danger" title={t("profile.logout")} style={{ marginHorizontal: 16, marginTop: 6 }} onPress={() => void signOut()} /> : null}
       </ScrollView>
 

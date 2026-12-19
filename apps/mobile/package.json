@@ -49,7 +49,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "export:web": "expo export --platform web"
+    "export:web": "expo export --platform web",
+    "eas-build-post-install": "pnpm --dir ../.. turbo run build --filter=@zarify/shared"
   },
   "private": true
 }
