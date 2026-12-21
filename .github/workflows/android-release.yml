@@ -36,7 +36,7 @@ jobs:
       # The production names (see deploy.yml); the API address is built into the app.
       EXPO_PUBLIC_API_URL: ${{ vars.MOBILE_API_URL || 'https://api.shaeen-adolt.online/v1' }}
       EXPO_PUBLIC_WEB_URL: ${{ vars.MOBILE_WEB_URL || 'https://shaeen-adolt.online' }}
-      # Set it once the first run has printed it, so later runs never make a second Expo project.
+      # Optional: an Expo project other than the one saved in apps/mobile/app.json (expo.extra.eas.projectId).
       EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
       # Firebase's file for the app (push notifications on Android); not secret, a variable works too.
       GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON || vars.GOOGLE_SERVICES_JSON }}
@@ -81,7 +81,7 @@ jobs:
           if [ -n "$EAS_PROJECT_ID" ]; then
             eas init --id "$EAS_PROJECT_ID" --non-interactive --force
           else
-            # Links the account's existing project with this slug, or makes it the first time.
+            # The project saved in app.json; without one, the account's project with this slug, or a new one.
             eas init --non-interactive --force
           fi
           id=$(jq -r '.expo.extra.eas.projectId // empty' app.json)
@@ -125,7 +125,7 @@ jobs:
             echo "- File: $name ($(du -h "$name" | cut -f1)), under Artifacts below"
             echo "- Package: \`$(jq -r '.expo.android.package' apps/mobile/app.json)\`, version $(jq -r '.expo.version' apps/mobile/app.json) (Expo counts the version code)"
             echo "- API: $EXPO_PUBLIC_API_URL"
-            echo "- EAS project id: \`${{ steps.eas.outputs.id }}\`$( [ -z "$EAS_PROJECT_ID" ] && echo " (set it as the variable EAS_PROJECT_ID)")"
+            echo "- EAS project id: \`${{ steps.eas.outputs.id }}\`"
             echo "- Push notifications: $( [ -n "$GOOGLE_SERVICES_JSON" ] && echo on || echo "off (no GOOGLE_SERVICES_JSON)")"
             echo "- Permissions: $(echo "$perms" | sed 's/.*\.permission\.//' | tr '\n' ' ')"
           } >> "$GITHUB_STEP_SUMMARY"

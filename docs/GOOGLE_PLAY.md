@@ -27,7 +27,6 @@ Repository → Settings → Environments → `production`:
 | `EXPO_TOKEN` | secret | expo.dev → Account settings → Access tokens → Create (step 2) |
 | `REVIEW_CODE` | secret | 4 digits for Google's reviewers. **Not** your admin code: the deploy refuses the same code |
 | `GOOGLE_SERVICES_JSON` | variable | the whole `google-services.json` from Firebase (step 3) |
-| `EAS_PROJECT_ID` | variable | printed by the first release build (step 4) |
 | `LEGAL_OPERATOR` | variable | optional: the company or person named in the privacy policy (default "Shaeen Adolt") |
 | `SUPPORT_EMAIL` | variable | optional: contact email on those pages (default zashrafi@bk.ru) |
 | `GOOGLE_PLAY_SERVICE_ACCOUNT` | secret | optional, later: lets the workflow upload builds to Play itself (step 8) |
@@ -83,7 +82,7 @@ Start the workflow **Android release (Google Play)** in either of two ways:
   once the workflow file is on the default branch.
 
 The build takes about 20–30 minutes. Its summary shows the package, the version, the permissions and the EAS
-project id. On the first run, copy that id into the variable `EAS_PROJECT_ID`.
+project id. The Expo project is `@appmakerstech/shaeen-adolt`; its id is saved in `apps/mobile/app.json`.
 
 Download the bundle from the run's Artifacts. GitHub hands it over as a .zip; inside is the `.aab` file.
 

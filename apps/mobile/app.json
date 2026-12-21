@@ -81,6 +81,12 @@
       "tg": "./locales/tg.json",
       "tr": "./locales/tr.json",
       "en": "./locales/en.json"
+    },
+    "owner": "appmakerstech",
+    "extra": {
+      "eas": {
+        "projectId": "f6cdac5d-978c-4f41-8c3e-06ebf1c9ac43"
+      }
     }
   }
 }
