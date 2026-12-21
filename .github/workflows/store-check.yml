@@ -39,6 +39,8 @@ jobs:
           npm install --global --silent eas-cli@28 2> /dev/null
           if who=$(eas whoami 2> "$RUNNER_TEMP/eas.err"); then
             echo "- Expo: OK, signed in as \`$(echo "$who" | head -n 1)\`" | tee -a "$GITHUB_STEP_SUMMARY"
+            # Its accounts and roles: building needs one where it may create projects (Developer or Admin).
+            { echo; echo '```'; echo "$who" | tail -n +2; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
           else
             echo "- Expo refused EXPO_TOKEN: $(tail -n 3 "$RUNNER_TEMP/eas.err" | tr '\n' ' ')" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
