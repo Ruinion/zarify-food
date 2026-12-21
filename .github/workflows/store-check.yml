@@ -36,10 +36,11 @@ jobs:
             echo "- Expo: the secret EXPO_TOKEN is missing from the production environment" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
-          if who=$(npx --yes eas-cli@28 whoami 2>&1); then
+          npm install --global --silent eas-cli@28 2> /dev/null
+          if who=$(eas whoami 2> "$RUNNER_TEMP/eas.err"); then
             echo "- Expo: OK, signed in as \`$(echo "$who" | head -n 1)\`" | tee -a "$GITHUB_STEP_SUMMARY"
           else
-            echo "- Expo refused EXPO_TOKEN: $(echo "$who" | tail -n 3 | tr '\n' ' ')" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "- Expo refused EXPO_TOKEN: $(tail -n 3 "$RUNNER_TEMP/eas.err" | tr '\n' ' ')" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
 
