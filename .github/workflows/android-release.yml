@@ -9,6 +9,9 @@ on:
   # file is on the default branch).
   push:
     tags: ["android-v*"]
+    # Before this file is on the default branch, a change to it on a Google Play branch builds too.
+    branches: ["claude/google-play-*"]
+    paths: [".github/workflows/android-release.yml"]
   workflow_dispatch:
     inputs:
       submit:

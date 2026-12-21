@@ -12,6 +12,8 @@ Google Play Console, Expo and Firebase. This guide goes through them in order.
 | Account deletion without the app | https://shaeen-adolt.online/delete-account |
 | Account deletion in the app | Profile → Delete account (customer, courier and venue profiles) |
 | Release build (.aab) | GitHub workflow **Android release (Google Play)** |
+| Store listing upload (texts, icon, feature graphic, screenshots, contact) | GitHub workflow **Google Play store listing** |
+| Key check (Expo, Google Play, Firebase) | GitHub workflow **Store access check** |
 
 The package name is **`app.shaeen_adolt`** (`apps/mobile/app.json`). Google Play never lets you change it
 after the first upload, so make sure it is the one you want before step 4.
@@ -182,9 +184,14 @@ Firebase notifications, map providers) don't count as sharing.
 
 ## 7. Store listing (Grow users → Store presence → Main store listing)
 
-Fill in English, then Manage translations → add Russian, Uzbek, Persian, Turkish and paste each language's
-text from [google-play/listing/](google-play/listing/). (Google Play has no Tajik listing; Tajik speakers see
-the Russian or English one.)
+Run the workflow **Google Play store listing** once the app is created and its first bundle uploaded: it puts
+the name, descriptions, icon, feature graphic and screenshots in English (default), Russian, Persian and Uzbek
+into Play Console, with the contact email and website, and says in its summary what it did. If Google Play
+offers no listing in a language (Uzbek may be one), it skips that language and names it; phones in that
+language then show the English listing. A Turkish listing is ready in the same folders but not uploaded.
+
+By hand instead: fill in English, then Manage translations → add the other languages and paste each one's
+text from [google-play/listing/](google-play/listing/).
 
 - App icon: `graphics/icon-512.png`
 - Feature graphic: `graphics/feature-graphic-<language>.jpg`

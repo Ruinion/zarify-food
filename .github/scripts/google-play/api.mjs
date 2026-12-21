@@ -47,3 +47,20 @@ export async function call(token, method, path, body) {
   }
   return { status: res.status, data, message: data?.error?.message ?? data.raw ?? "" };
 }
+
+/** Uploads a file (an image or a bundle) to an upload endpoint, e.g. `/applications/<pkg>/edits/<id>/listings/en-US/icon`. */
+export async function upload(token, path, bytes, contentType) {
+  const res = await fetch(`https://androidpublisher.googleapis.com/upload/androidpublisher/v3${path}?uploadType=media`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": contentType },
+    body: bytes,
+  });
+  const text = await res.text();
+  let data = {};
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    data = { raw: text.slice(0, 300) };
+  }
+  return { status: res.status, data, message: data?.error?.message ?? data.raw ?? "" };
+}
