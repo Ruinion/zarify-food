@@ -62,7 +62,7 @@ jobs:
       - name: Name the APK
         id: apk
         run: |
-          name="zarify-food-$(date -u +%Y%m%d-%H%M)-${GITHUB_SHA::7}.apk"
+          name="shaeen-adolt-$(date -u +%Y%m%d-%H%M)-${GITHUB_SHA::7}.apk"
           cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk "$name"
           echo "name=$name" >> "$GITHUB_OUTPUT"
           {
