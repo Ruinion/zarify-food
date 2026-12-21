@@ -81,8 +81,9 @@ Start the workflow **Android release (Google Play)** in either of two ways:
 - **With the button** Actions → Android release (Google Play) → Run workflow. GitHub shows that button
   once the workflow file is on the default branch.
 
-The build takes about 20–30 minutes. Its summary shows the package, the version, the permissions and the EAS
-project id. The Expo project is `@appmakerstech/shaeen-adolt`; its id is saved in `apps/mobile/app.json`.
+The build takes about 30–45 minutes. Its summary shows the package, the version, the permissions and the EAS
+project id. The bundle holds code for ARM phones (arm64-v8a and armeabi-v7a), like the test APK; set in
+`gradleCommand` in `apps/mobile/eas.json`. The Expo project is `@appmakerstech/shaeen-adolt`; its id is saved in `apps/mobile/app.json`.
 
 Download the bundle from the run's Artifacts. GitHub hands it over as a .zip; inside is the `.aab` file.
 
