@@ -36,7 +36,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   position: sticky; top: 0; height: 100vh;
 }
 .brand { font-size: 20px; font-weight: 800; padding: 4px 12px 18px; letter-spacing: .3px; }
-.brand span { color: var(--accent); }
+.brand { display: flex; align-items: center; gap: 8px; }
+.brand span { color: var(--accent); display: inline-flex; }
 .side a { color: #fff; opacity: .82; padding: 9px 12px; border-radius: 10px; display: flex; justify-content: space-between; gap: 8px; }
 .side a:hover { opacity: 1; background: rgba(255,255,255,.08); text-decoration: none; }
 .side a[aria-current="page"] { opacity: 1; background: rgba(255,255,255,.16); font-weight: 600; }
@@ -324,3 +325,14 @@ label.btn { display: inline-flex; align-items: center; white-space: nowrap; curs
   background: var(--new-bg);
   color: var(--new-text);
 }
+
+/* ---- privacy policy and account deletion (public pages) ---- */
+.legal { max-width: 760px; margin: 0 auto; padding: 24px 18px 48px; line-height: 1.55; }
+.legal header { margin-bottom: 18px; }
+.legal .brand { color: var(--primary-dark); padding: 0; }
+.legal h1 { font-size: 26px; margin: 8px 0 4px; }
+.legal h2 { font-size: 18px; margin: 22px 0 6px; }
+.legal ul { padding-inline-start: 20px; }
+.legal li { margin: 4px 0; }
+.chip.on { border-color: var(--primary); background: var(--primary); color: #fff; }
+.login .card.legal-card { width: min(520px, 100%); }

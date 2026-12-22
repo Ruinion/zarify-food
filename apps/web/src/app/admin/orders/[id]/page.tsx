@@ -310,7 +310,7 @@ function AssignDialog({ order, onClose }: { order: AdminOrder; onClose: () => vo
     onClose,
   );
   const storeId = order.store.id;
-  // Same eligibility as the server: own-delivery orders go to that venue's couriers, the rest to Zarify couriers.
+  // Same eligibility as the server: own-delivery orders go to that venue's couriers, the rest to Shaeen Adolt couriers.
   const candidates = (couriers.data ?? []).filter(
     (c) =>
       c.status === "active" &&

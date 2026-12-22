@@ -56,7 +56,7 @@ export interface AdminOrder extends AdminOrderRow {
   events: { id: string; from: OrderStatus | null; to: OrderStatus; actor: string; createdAt: string }[];
   ledger: { id: string; fromParty: string; toParty: string; amount: number; reason: string; currency: CurrencyCode }[];
   rating: { food: number; courier: number | null; tags: string[]; comment: string } | null;
-  /** Calls between the customer and the courier through Zarify's number. */
+  /** Calls between the customer and the courier through Shaeen Adolt's number. */
   calls?: { id: string; fromUserId: string; createdAt: string }[];
 }
 
@@ -83,9 +83,9 @@ export interface AdminCourier {
   city: { id: string; name: LocalizedText; currency: CurrencyCode } | null;
   openCash: { currency: CurrencyCode; amount: number }[];
   activeOrders: number;
-  /** Zarify couriers: documents still to approve (missing, waiting for review, expired). Null for venue couriers. */
+  /** Shaeen Adolt couriers: documents still to approve (missing, waiting for review, expired). Null for venue couriers. */
   documents: { missing: number; pending: number; expired: number } | null;
-  /** What Zarify owes them now, by currency. */
+  /** What Shaeen Adolt owes them now, by currency. */
   owed: { currency: CurrencyCode; amount: number }[];
 }
 
@@ -113,7 +113,7 @@ export interface Payout {
 }
 
 /** One courier, as the admin's courier page shows them. */
-/** A transfer a Zarify courier asked for, with the account it goes to. */
+/** A transfer a Shaeen Adolt courier asked for, with the account it goes to. */
 export interface PayoutRequest {
   id: string;
   currency: CurrencyCode;
@@ -157,7 +157,7 @@ export interface CourierDetail {
   deliveries: { id: string; number: number; currency: CurrencyCode; courierPay: number; courierBonus: number; tip: number; payment: "cash" | "card"; updatedAt: string; store: { name: string } }[];
 }
 
-/** Extra pay per delivery for Zarify couriers of a city. */
+/** Extra pay per delivery for Shaeen Adolt couriers of a city. */
 export interface BonusRule {
   id: string;
   cityId: string;
@@ -203,7 +203,7 @@ export interface AdminStore {
   partner: { id: string; name: string; type: "restaurant" | "shop"; commissionPercent: number };
   city: { currency: CurrencyCode };
   _count: { staff: number; couriers: number };
-  /** Per currency: positive means Zarify owes the venue. */
+  /** Per currency: positive means Shaeen Adolt owes the venue. */
   balance: Partial<Record<CurrencyCode, number>>;
 }
 
@@ -285,10 +285,10 @@ export interface PartnerOrder {
   courierArrivedAt: string | null;
   createdAt: string;
   items: { id: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; lineTotal: number; options?: OrderItemOption[] }[];
-  /** No phone while calls go through Zarify: the venue calls with `canCall` then. */
+  /** No phone while calls go through Shaeen Adolt: the venue calls with `canCall` then. */
   customer: { name: string; phone?: string };
   courier: { userId: string; user: Person } | null;
-  /** The venue can call the customer through Zarify's number now. */
+  /** The venue can call the customer through Shaeen Adolt's number now. */
   canCall: boolean;
 }
 

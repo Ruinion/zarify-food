@@ -4,7 +4,8 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { fixedOtpCode, isRussianNumber, otpRoute, readHistory, verificationIdIn, type PreludeHistory } from "../src/auth/otp";
+import { DEMO } from "../prisma/seed";
+import { fixedOtpCode, isRussianNumber, otpRoute, readHistory, reviewOtpCode, verificationIdIn, type PreludeHistory } from "../src/auth/otp";
 import { setupApp } from "./helpers";
 
 describe("which provider sends a code", () => {
@@ -78,6 +79,47 @@ describe("the operator's fixed code before Prelude", () => {
     const ok = await http().post("/v1/auth/otp/verify").send({ phone, code: "3535" }).expect(200);
     expect(ok.body.token).toBeTruthy();
     expect((await http().post("/v1/auth/otp/request").send({ phone: "+998901112255" }).expect(503)).body.code).toBe("otp_unavailable");
+  });
+});
+
+describe("store review accounts", () => {
+  it("give OTP_REVIEW_PHONES the OTP_REVIEW_CODE in production, also once Prelude has a key", () => {
+    const env = { NODE_ENV: "production", OTP_REVIEW_PHONES: "+998000000001, +998000000002", OTP_REVIEW_CODE: "4242" };
+    expect(reviewOtpCode("+998000000001", env)).toBe("4242");
+    expect(reviewOtpCode("+998000000002", { ...env, PRELUDE_API_KEY: "k" })).toBe("4242");
+    expect(reviewOtpCode("+998901234567", env)).toBeUndefined();
+    expect(reviewOtpCode("+998000000001", { ...env, NODE_ENV: "development" })).toBeUndefined();
+    expect(reviewOtpCode("+998000000001", { ...env, OTP_REVIEW_CODE: "42" })).toBeUndefined();
+    expect(reviewOtpCode("+998000000001", { ...env, OTP_REVIEW_CODE: "" })).toBeUndefined();
+  });
+
+  describe("signing in", () => {
+    let app: INestApplication;
+    let prisma: PrismaClient;
+    const http = () => request(app.getHttpServer());
+    const saved = { ...process.env };
+    const phone = "+998000000001";
+
+    beforeAll(async () => {
+      ({ app, prisma } = await setupApp());
+      delete process.env.OTP_DEV_CODE;
+      delete process.env.PRELUDE_API_KEY;
+      delete process.env.OTP_LOG_PHONES;
+      Object.assign(process.env, { NODE_ENV: "production", OTP_REVIEW_PHONES: `${phone},${DEMO.admin}`, OTP_REVIEW_CODE: "4242" });
+    });
+    afterAll(async () => {
+      process.env = saved;
+      await app.close();
+      await prisma.$disconnect();
+    });
+
+    it("signs a review number in with the review code, and never an admin's number", async () => {
+      await http().post("/v1/auth/otp/request").send({ phone }).expect(200);
+      expect((await http().post("/v1/auth/otp/verify").send({ phone, code: "1234" }).expect(400)).body.code).toBe("otp_invalid");
+      expect((await http().post("/v1/auth/otp/verify").send({ phone, code: "4242" }).expect(200)).body.token).toBeTruthy();
+      // The admin's number gets the normal route, which here (no Prelude) sends nothing.
+      expect((await http().post("/v1/auth/otp/request").send({ phone: DEMO.admin }).expect(503)).body.code).toBe("otp_unavailable");
+    });
   });
 });
 
@@ -182,14 +224,14 @@ describe("sign-in codes through Prelude", () => {
 
   it("sends the code through Prelude, says where it went and checks it there", async () => {
     const phone = "+998901112233";
-    const r = await http().post("/v1/auth/otp/request").set("User-Agent", "ZarifyTest/1.0").send({ phone, locale: "uz", platform: "android" }).expect(200);
+    const r = await http().post("/v1/auth/otp/request").set("User-Agent", "ShaeenAdoltTest/1.0").send({ phone, locale: "uz", platform: "android" }).expect(200);
     expect(r.body).toEqual({ resendAfterSec: 60, channel: "telegram", requestId: expect.any(String) });
     const start = prelude.calls[0]!;
     expect(start.path).toBe("/v2/verification");
     expect(start.auth).toBe("Bearer test-key");
     expect(start.body.target).toEqual({ type: "phone_number", value: phone });
     expect(start.body.options).toMatchObject({ code_size: 4, locale: "uz" });
-    expect(start.body.signals).toMatchObject({ device_platform: "android", user_agent: "ZarifyTest/1.0", existing_user: false });
+    expect(start.body.signals).toMatchObject({ device_platform: "android", user_agent: "ShaeenAdoltTest/1.0", existing_user: false });
     expect(start.body.signals.ip).toBeTruthy();
     // No code of ours is stored: Prelude keeps it.
     const row = await prisma.otpCode.findFirstOrThrow({ where: { phone } });

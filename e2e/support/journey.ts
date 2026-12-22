@@ -59,7 +59,7 @@ export interface Venue {
   dishes: Dish[];
 }
 
-/** A venue of its own: open around the clock, two dishes at $12.00 and $5.50, delivery by Zarify or by itself. */
+/** A venue of its own: open around the clock, two dishes at $12.00 and $5.50, delivery by Shaeen Adolt or by itself. */
 export async function venue(deliveryMode: "platform" | "own", extra: object = {}): Promise<Venue> {
   const a = await admin();
   const name = unique("QA VENUE");
@@ -96,7 +96,7 @@ export async function staff(v: Venue, role: "manager" | "cashier"): Promise<Pers
   return p;
 }
 
-/** An approved courier, Zarify's (with the documents that takes) or the venue's own; offline until they say otherwise. */
+/** An approved courier, Shaeen Adolt's (with the documents that takes) or the venue's own; offline until they say otherwise. */
 export async function courier(of?: Venue): Promise<Person> {
   const p = await person("QA COURIER");
   const a = await admin();

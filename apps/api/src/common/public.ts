@@ -12,7 +12,7 @@ export const publicStore = (s: Store) => ({
   freeDelivery: s.freeDelivery, discountPercent: s.discountPercent, promoText: s.promoText, deliveryMode: s.deliveryMode,
 });
 
-/** A city as anyone may see it: without Zarify's cash rules. */
+/** A city as anyone may see it: without Shaeen Adolt's cash rules. */
 export function publicCity<C extends City>({ newCustomerCashMax: _a, noShowsToBlockCash: _b, courierCashLimit: _c, ...city }: C) {
   return city;
 }

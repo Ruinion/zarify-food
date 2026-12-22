@@ -11,7 +11,7 @@ export interface Tariff {
   perKmFee: number; // prototype: $0.30 per km beyond includedKm
   freeDeliveryFrom: number; // prototype: free delivery from $20 subtotal; 0 = never free by order size
   serviceFee: number; // prototype: $0.29, delivery only
-  courierBasePay: number; // what a Zarify courier earns per delivery (venue couriers are paid by their venue)
+  courierBasePay: number; // what a Shaeen Adolt courier earns per delivery (venue couriers are paid by their venue)
   courierPerKm: number; // plus this per km from the venue to the customer
 }
 
@@ -25,7 +25,7 @@ export const DEFAULT_TARIFF: Tariff = {
   courierPerKm: 0,
 };
 
-/** A Zarify courier's pay for one delivery of `distanceKm` (venue to customer). */
+/** A Shaeen Adolt courier's pay for one delivery of `distanceKm` (venue to customer). */
 export function courierPay(distanceKm: number, t: Tariff = DEFAULT_TARIFF): number {
   return t.courierBasePay + Math.round(Math.max(0, distanceKm) * t.courierPerKm);
 }
@@ -98,7 +98,7 @@ export function priceOrder(i: PricingInput): PricingResult {
 
 /**
  * What a dish or an extra costs with the venue's menu discount, rounded to the smallest amount the currency
- * shows. The venue pays for this discount: its subtotal, and Zarify's commission on it, are counted after it.
+ * shows. The venue pays for this discount: its subtotal, and Shaeen Adolt's commission on it, are counted after it.
  */
 export function discountedPrice(price: number, percent: number, currency: CurrencyCode): number {
   if (percent <= 0 || price <= 0) return price;

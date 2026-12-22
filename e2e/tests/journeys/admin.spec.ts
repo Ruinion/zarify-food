@@ -52,12 +52,12 @@ test("A promo code made by the admin takes its percent off the customer's order"
   await call(`/admin/promos/${code}`, await admin(), { active: false }, "PATCH");
 });
 
-test("Paying a venue what Zarify owes it settles the balance", async ({ web }) => {
+test("Paying a venue what Shaeen Adolt owes it settles the balance", async ({ web }) => {
   const v = await venue("platform");
   const customer = await person("QA PAYER");
   const o = await order(customer, v, { fulfillment: "pickup", address: undefined });
   for (const step of ["accept", "ready", "handover"]) await call(`/partner/orders/${o.id}/${step}`, v.owner.token, {});
-  // The venue took the cash at pickup and owes Zarify its 15%.
+  // The venue took the cash at pickup and owes Shaeen Adolt its 15%.
   const office = await web(await admin(), `/admin/stores/${v.id}`);
   await expect(office.getByRole("main")).toContainText(usd(360));
   await button(office, "stores.payment").click();

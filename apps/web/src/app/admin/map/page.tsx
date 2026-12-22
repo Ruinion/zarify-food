@@ -85,6 +85,10 @@ export default function MapPage() {
       </div>
       {cities.error || q.error ? (
         <ErrorBox error={cities.error ?? q.error} onRetry={() => q.refetch()} />
+      ) : cities.data && !cities.data.length ? (
+        <Empty>
+          {t("cities.empty")} · <Link href="/admin/cities">{t("cities.add")}</Link>
+        </Empty>
       ) : !d ? (
         <Loading />
       ) : (

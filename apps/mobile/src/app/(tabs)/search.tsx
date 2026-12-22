@@ -8,9 +8,6 @@ import { useCity } from "../../lib/city";
 import { Chip, Empty, Icon, Loading, T, useTheme } from "@zarify/app-kit";
 import { StoreCard } from "../../ui/parts";
 
-/** Brand names are the same in every language. */
-const BRANDS = ["Korzinka", "EVOS", "Platan"];
-
 export default function Search() {
   const th = useTheme();
   const { t, start } = useT();
@@ -44,7 +41,7 @@ export default function Search() {
           <>
             <T bold={800} size={21} style={{ padding: 16, paddingBottom: 6 }}>{t("search.popular")}</T>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 16 }}>
-              {[...t("search.dishes").split("|"), ...BRANDS].map((p) => <Chip key={p} label={p} onPress={() => setQ(p)} />)}
+              {t("search.dishes").split("|").map((p) => <Chip key={p} label={p} onPress={() => setQ(p)} />)}
             </View>
           </>
         ) : res.isLoading ? (

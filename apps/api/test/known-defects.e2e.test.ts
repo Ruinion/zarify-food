@@ -45,7 +45,7 @@ async function deliverOwn(id: string) {
   await ownRider.post(`/v1/courier/orders/${id}/pickup`).expect(200);
   await ownRider.post(`/v1/courier/orders/${id}/deliver`).expect(200);
 }
-/** The same order handed over by a Zarify courier an admin assigned. */
+/** The same order handed over by a Shaeen Adolt courier an admin assigned. */
 async function deliverPlatform(id: string) {
   await owner.post(`/v1/partner/orders/${id}/accept`).expect(200);
   await admin.post(`/v1/admin/orders/${id}/assign`, { courierId: rider.user.id }).expect(200);
@@ -113,7 +113,7 @@ describe("access and privacy", () => {
     }
     expect((await prisma.user.findUniqueOrThrow({ where: { phone } })).role).toBe("admin");
 
-    // A new Zarify courier waits for their documents, and cannot be let past them.
+    // A new Shaeen Adolt courier waits for their documents, and cannot be let past them.
     const fresh = { phone: newPhone(), name: "Fresh", vehicle: "bike", cityId: "samarkand" };
     expect((await admin.post("/v1/admin/couriers", { ...fresh, status: "active" }).expect(400)).body.code).toBe("courier_documents_missing");
     const { userId, status } = (await admin.post("/v1/admin/couriers", fresh).expect(201)).body;
@@ -123,7 +123,7 @@ describe("access and privacy", () => {
     await admin.patch(`/v1/admin/couriers/${userId}`, { status: "blocked" }).expect(200);
     expect((await admin.patch(`/v1/admin/couriers/${userId}`, { status: "active" }).expect(400)).body.code).toBe("courier_documents_missing");
     await admin.patch(`/v1/admin/couriers/${userId}`, { status: "pending" }).expect(200);
-    // Nor by way of a venue: from its courier to Zarify's.
+    // Nor by way of a venue: from its courier to Shaeen Adolt's.
     const s = await store("kyzyl");
     const theirs = (await admin.post("/v1/admin/couriers", { phone: newPhone(), name: "Venue's", kind: "store", storeId: s.id }).expect(201)).body;
     expect(theirs.status).toBe("active");
@@ -401,7 +401,7 @@ describe("money", () => {
     expect(q.body.discount).toBe(Math.round(q.body.subtotal * 0.2));
   });
 
-  it("PAY-05: a venue that delivers itself is still paid the delivery fee under a Zarify free-delivery code", async () => {
+  it("PAY-05: a venue that delivers itself is still paid the delivery fee under a Shaeen Adolt free-delivery code", async () => {
     // Below the free-delivery threshold, so there is a fee to waive.
     const s = await store("kyzyl");
     const cheap = s.items.find((i) => i.price < 2000)!;
@@ -413,7 +413,7 @@ describe("money", () => {
       await deliverOwn(id);
       const rows = await prisma.ledgerEntry.findMany({ where: { orderId: id } });
       const sum = (r: string) => rows.filter((e) => e.reason === r).reduce((a, e) => a + e.amount, 0);
-      // What the venue keeps: the cash its courier hands in, less what it owes Zarify, plus what Zarify owes it.
+      // What the venue keeps: the cash its courier hands in, less what it owes Shaeen Adolt, plus what Shaeen Adolt owes it.
       return sum("cash_collected") + rows.filter((e) => e.fromParty === "platform" && e.toParty === "store").reduce((a, e) => a + e.amount, 0) - rows.filter((e) => e.fromParty === "store").reduce((a, e) => a + e.amount, 0);
     };
     const [normal, withPromo] = [await share(plain.order.id), await share(promo.order.id)];
@@ -425,15 +425,15 @@ describe("money", () => {
 
   it("PAY-06: a customer uses a first-order promo code once", async () => {
     const customer = await login(app, newPhone());
-    const a = await placeOrder("platan", { promoCode: "ZARIFY10" }, customer);
+    const a = await placeOrder("platan", { promoCode: "SHAEEN10" }, customer);
     await deliverPlatform(a.order.id);
     const s = await store("platan");
-    const again = await customer.post("/v1/orders/quote", { storeId: s.id, items: [{ menuItemId: s.items[0]!.id, quantity: 2 }], address: ADDRESS, promoCode: "ZARIFY10" });
+    const again = await customer.post("/v1/orders/quote", { storeId: s.id, items: [{ menuItemId: s.items[0]!.id, quantity: 2 }], address: ADDRESS, promoCode: "SHAEEN10" });
     expect([again.status, again.body.code]).toEqual([400, "promo_first_order"]);
 
     // Two at once are not both the first; one that came to nothing does not count.
     const other = await login(app, newPhone());
-    const body = { storeId: s.id, items: [{ menuItemId: s.items[0]!.id, quantity: 2 }], address: ADDRESS, promoCode: "ZARIFY10" };
+    const body = { storeId: s.id, items: [{ menuItemId: s.items[0]!.id, quantity: 2 }], address: ADDRESS, promoCode: "SHAEEN10" };
     const both = await Promise.all([other.post("/v1/orders", body), other.post("/v1/orders", body)]);
     expect(both.map((r) => r.status).sort()).toEqual([201, 400]);
     await other.post(`/v1/orders/${both.find((r) => r.status === 201)!.body.id}/cancel`).expect(200);
@@ -458,14 +458,14 @@ describe("money", () => {
     const customer = await login(app, newPhone());
     const codes = async () => ((await customer.get(`/v1/orders/promos?storeId=${s.id}`).expect(200)).body as { code: string }[]).map((p) => p.code);
     const friday = new Date().toLocaleDateString("en-US", { timeZone: "Asia/Samarkand", weekday: "short" }) === "Fri";
-    expect(await codes()).toEqual(["DOSTAVKA", ...(friday ? ["JUMA15"] : []), "ZARIFY10"]);
+    expect(await codes()).toEqual(["DOSTAVKA", ...(friday ? ["JUMA15"] : []), "SHAEEN10"]);
     await placeOrder("platan", {}, customer);
     await admin.patch("/v1/admin/promos/DOSTAVKA", { active: false }).expect(200);
     expect(await codes()).toEqual(friday ? ["JUMA15"] : []);
     // The home screen advertises what is on, and never a code the admin keeps to themselves.
     const home = (await http().get("/v1/promos").expect(200)).body.map((p: { code: string }) => p.code);
     await admin.patch("/v1/admin/promos/DOSTAVKA", { active: true }).expect(200);
-    expect(home).toEqual(["JUMA15", "ZARIFY10"]);
+    expect(home).toEqual(["JUMA15", "SHAEEN10"]);
   });
 
   it("PAY-07: a courier's cash is counted, and handed in, one currency at a time", async () => {
@@ -592,7 +592,7 @@ describe("orders and dispatch", () => {
   it("ORD-06: the same order sent twice at once (a double tap or a retry) is placed once", async () => {
     const s = await store("platan");
     const customer = await login(app, newPhone());
-    const body = { storeId: s.id, items: [{ menuItemId: s.items[0]!.id, quantity: 2 }], address: ADDRESS, promoCode: "ZARIFY10", key: "checkout-1" };
+    const body = { storeId: s.id, items: [{ menuItemId: s.items[0]!.id, quantity: 2 }], address: ADDRESS, promoCode: "SHAEEN10", key: "checkout-1" };
     const answers = await Promise.all([1, 2, 3].map(() => customer.post("/v1/orders", body)));
     // A retry later, even once the venue has closed, still finds it.
     await prisma.store.update({ where: { id: s.id }, data: { isOpen: false } });

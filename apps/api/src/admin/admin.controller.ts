@@ -85,7 +85,7 @@ export class AdminController {
       this.prisma.store.count({ where: { verification: "approved" } }),
       // Applications waiting, and approved venues with a newer document to check.
       this.prisma.store.count({ where: { OR: [{ verification: "pending" }, { verification: "approved", documents: { some: DOC_TO_CHECK } }] } }),
-      // Cash platform couriers hold for Zarify and have not handed in yet.
+      // Cash platform couriers hold for Shaeen Adolt and have not handed in yet.
       this.prisma.ledgerEntry.groupBy({ by: ["currency"], where: { fromParty: "courier", toParty: "platform", reason: "cash_collected", handInId: null }, _sum: { amount: true } }),
     ]);
     const byCurrency: Partial<Record<Currency, { orders: number; delivered: number; revenue: number }>> = {};
@@ -210,7 +210,7 @@ export class AdminController {
       openCash: open.filter((r) => r.fromId === c.userId).map((r) => ({ currency: r.currency, amount: r._sum.amount ?? 0 })),
       activeOrders: active.find((r) => r.courierId === c.userId)?._count ?? 0,
       offers: { total: offerCount(c.userId, "accepted", "declined", "expired"), skipped: offerCount(c.userId, "declined", "expired") },
-      // Zarify couriers: documents still to approve (missing, waiting, sent back or expired), and what Zarify owes them.
+      // Shaeen Adolt couriers: documents still to approve (missing, waiting, sent back or expired), and what Shaeen Adolt owes them.
       documents:
         c.kind === "platform"
           ? { missing: missingCourierDocs(c.vehicle, documents, now).length, pending: documents.filter((d) => d.status === "pending").length, expired: documents.filter((d) => d.status === "approved" && d.expiresAt && d.expiresAt <= now).length }
@@ -220,7 +220,7 @@ export class AdminController {
   }
 
   /**
-   * Make a user a courier (platform or store-employed), or change the fields sent of one who is. A new Zarify
+   * Make a user a courier (platform or store-employed), or change the fields sent of one who is. A new Shaeen Adolt
    * courier waits ("pending") until their documents are approved, like one who applied in the app.
    */
   @Post("couriers")
@@ -277,10 +277,10 @@ export class AdminController {
     const before = await this.prisma.courier.findUnique({ where: { userId } });
     if (!before) throw notFound("courier_not_found");
     const kind = data.kind ?? before.kind;
-    // A Zarify courier starts work only once an admin has checked all their documents.
+    // A Shaeen Adolt courier starts work only once an admin has checked all their documents.
     if (kind === "platform" && (data.status ?? before.status) === "active" && (before.status !== "active" || before.kind !== "platform")) await this.documents.assertComplete(userId, data.vehicle);
     if (data.cityId !== undefined || data.kind || data.storeId) data.cityId = await this.courierCity(kind, data.storeId ?? before.storeId, data.cityId === undefined ? before.cityId : data.cityId);
-    // A zone of the courier's city (Zarify couriers only; one with no city takes the zone's); moving them to
+    // A zone of the courier's city (Shaeen Adolt couriers only; one with no city takes the zone's); moving them to
     // another city drops it.
     const cityId = data.cityId === undefined ? before.cityId : data.cityId;
     if (data.zoneId) {
@@ -295,7 +295,7 @@ export class AdminController {
     return c;
   }
 
-  /** A venue courier works in the venue's city; a Zarify courier in the city given (which must exist). */
+  /** A venue courier works in the venue's city; a Shaeen Adolt courier in the city given (which must exist). */
   private async courierCity(kind: string, storeId: string | null | undefined, cityId: string | null | undefined) {
     if (kind === "store" && storeId) {
       const s = await this.prisma.store.findUnique({ where: { id: storeId }, select: { cityId: true } });
@@ -313,7 +313,7 @@ export class AdminController {
 
   /**
    * Platform courier hands cash in at the hub. With `payout`, they keep that much of it as their pay
-   * (it may not exceed what Zarify owes them): both are recorded together.
+   * (it may not exceed what Shaeen Adolt owes them): both are recorded together.
    */
   @Post("couriers/:courierId/hand-in")
   handIn(@CurrentUser() user: User, @Param("courierId") courierId: string, @Body() body: unknown) {
@@ -384,8 +384,8 @@ export class AdminController {
   }
 
   /**
-   * Record a payment between Zarify and a venue. `direction: "to_store"` = Zarify paid the venue;
-   * `"from_store"` = the venue paid Zarify. It is written as a reverse obligation, so the balance
+   * Record a payment between Shaeen Adolt and a venue. `direction: "to_store"` = Shaeen Adolt paid the venue;
+   * `"from_store"` = the venue paid Shaeen Adolt. It is written as a reverse obligation, so the balance
    * moves toward zero; the amount may not exceed what is owed.
    */
   @Post("stores/:storeId/settlements")
@@ -398,7 +398,7 @@ export class AdminController {
       // One payment at a time per venue, so two clicks (or two admins) cannot both use the same balance.
       const locked = await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "Store" WHERE "id" = ${storeId} FOR UPDATE`;
       if (!locked.length) throw notFound("store_not_found");
-      const owed = (await this.cash.storeBalance(storeId, tx))[b.currency] ?? 0; // > 0: Zarify owes the venue
+      const owed = (await this.cash.storeBalance(storeId, tx))[b.currency] ?? 0; // > 0: Shaeen Adolt owes the venue
       const max = b.direction === "to_store" ? owed : -owed;
       if (b.amount > max) throw bad("amount_exceeds_balance", { max: Math.max(0, max) });
       await tx.ledgerEntry.create({

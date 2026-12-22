@@ -12,6 +12,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { STORE_KEY } from "@/lib/partner";
 import type { User } from "@/lib/types";
+import { Brand } from "@/components/brand";
 
 const STEPS: { key: string; icon: IconName }[] = [
   { key: "fill", icon: "note-pencil" },
@@ -77,9 +78,7 @@ export default function JoinPage() {
     <main className="join">
       <section className="join-intro">
         <div className="row">
-          <div className="brand grow">
-            Zarify<span>.</span>
-          </div>
+          <Brand className="brand grow" />
           <select aria-label={t("app.language")} value={locale} onChange={(e) => setLocale(e.target.value as Locale)}>
             {LOCALES.map((l) => (
               <option key={l} value={l}>

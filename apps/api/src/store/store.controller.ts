@@ -95,7 +95,7 @@ export class StoreController {
       },
       include: {
         items: true,
-        // While calls go through Zarify the venue does not get the customer's number: it calls through Zarify too.
+        // While calls go through Shaeen Adolt the venue does not get the customer's number: it calls through Shaeen Adolt too.
         customer: { select: { name: true, phone: !hidden } },
         // Not the whole row: it holds their bank account, cash limit and position.
         courier: { select: { userId: true, vehicle: true, user: { select: { name: true, phone: true } } } },

@@ -20,7 +20,7 @@ Each has a test that keeps it fixed.
 - **UI-03: Customers outside Samarkand never see their city's venues.** The active city nearest the delivery address is used. Without an address the customer picks a city on the address screen, and an applicant courier picks one in the form. Changing the city clears the address and the cart.
 - **PAY-02: New couriers in small-value currencies get no cash orders.** Every currency has a usual limit of about $100 (7,000 AFN, 1,200,000 UZS). A city can set its own (admin, city form), and an admin can still set one courier's. Couriers left at the old 10,000 now follow their city.
 - **UI-02: Every venue and dish is labelled “Halal”.** The badge shows only for a venue marked halal whose certificate has not run out. “No alcohol” is gone.
-- **PAY-03: A venue's discount is shown but never given.** The menu discount is now given: menu, cart and order use the reduced price of dishes and extras, and the crossed-out price is the real one. The venue pays for it: its subtotal and Zarify's commission are counted after the discount.
+- **PAY-03: A venue's discount is shown but never given.** The menu discount is now given: menu, cart and order use the reduced price of dishes and extras, and the crossed-out price is the real one. The venue pays for it: its subtotal and Shaeen Adolt's commission are counted after the discount.
 - **PAY-01: A venue can be paid twice for the same debt.** The balance check and the payment are one transaction that locks the venue, so one payment is recorded and the others are refused.
 - **SEC-01: Venues receive couriers' bank account numbers.** Venue answers contain only the courier's id, name, phone and vehicle (plus status and cash to hand in, in the venue's own courier list).
 - **SEC-02: A cashier can change prices.** The stop-list request takes only “available”. Prices change in the menu editor, which refuses cashiers.
@@ -33,7 +33,7 @@ Each has a test that keeps it fixed.
 
 ### Medium
 
-- **SEC-03: Adding a courier can take an admin's or a venue's account away.** A phone with another role is refused. A new Zarify courier waits until their documents are approved, and no way around the check is left; a venue's own courier starts at once. Saving a courier again changes only the fields sent.
+- **SEC-03: Adding a courier can take an admin's or a venue's account away.** A phone with another role is refused. A new Shaeen Adolt courier waits until their documents are approved, and no way around the check is left; a venue's own courier starts at once. Saving a courier again changes only the fields sent.
 - **SEC-04: A venue owner can remove an admin's rights.** Removing someone from the staff makes them a customer only if they were venue staff; an admin stays an admin.
 - **SEC-05: Public venue page returns internal data.** The venue page, the city list and a customer's orders return a fixed list of public fields. A courier also gets the venue's phone.
 - **SEC-06: Orders can be given to a blocked courier.** Both ways of assigning refuse a blocked courier. Blocking someone takes them offline and passes the order offered to them to the next courier.
@@ -41,8 +41,8 @@ Each has a test that keeps it fixed.
 - **SEC-10: The limit of five code tries can be bypassed.** The database counts the try before the code is checked: of any number of guesses sent at once, five are checked.
 - **SEC-11: A venue owner can rename or take over any customer account.** Someone who already has an account gets an invitation, in the app and on the web panel, and joins when they accept. Their name is never changed. A new phone is added at once, as before.
 - **PAY-04: A percent promo code without a cap gives nothing.** A maximum of 0 means no cap.
-- **PAY-05: A Zarify free-delivery code is paid for by the venue.** The delivery fee a code waived is saved on the order, and Zarify owes it to a venue that delivers itself.
-- **PAY-06: The “first order” code works on every order.** A code can be for the first order only, or for a number of uses per customer. ZARIFY10 is for the first order. Orders that were cancelled, declined or not delivered do not count.
+- **PAY-05: A Shaeen Adolt free-delivery code is paid for by the venue.** The delivery fee a code waived is saved on the order, and Shaeen Adolt owes it to a venue that delivers itself.
+- **PAY-06: The “first order” code works on every order.** A code can be for the first order only, or for a number of uses per customer. SHAEEN10 is for the first order. Orders that were cancelled, declined or not delivered do not count.
 - **PAY-07: A courier can be given an order in another city and currency.** A courier of another city is refused. Cash is counted and handed in one currency at a time.
 - **ORD-03: A venue courier with two orders sees only one.** The courier's app lists every order they have, and the customer of each sees where the courier is.
 - **ORD-04: Orders to any distance are accepted.** Each city has a maximum distance from the venue, 15 km unless the admin sets another. It applies while the city has no delivery zones.
@@ -73,7 +73,7 @@ These came from reading the code. No test proves them, and some are business dec
 - A failed delivery writes no payment: the courier earns nothing for the trip and the venue is not paid for the food. Decide who bears it.
 - Anyone can ask for 10 codes for somebody else's number, which then cannot sign in for a day.
 - Production uses one fixed admin code until the SMS provider is connected.
-- “Call Zarify couriers if no own courier is free” can be switched on but nothing uses it.
+- “Call Shaeen Adolt couriers if no own courier is free” can be switched on but nothing uses it.
 - A promo code's maximum discount has no currency: 500 is $5.00 but only 5 AFN.
 - Nobody is alerted when no courier is found for an order.
 - A courier cannot give an order back before pickup.
@@ -86,7 +86,7 @@ These came from reading the code. No test proves them, and some are business dec
 | Role | Journeys in the browser (`e2e/tests/journeys`) |
 | --- | --- |
 | Customer | First visit, address, cart, sign-up at checkout, tracking, chat, rating; pickup; cancelling; declined order and repeat; one venue per cart, favourites, minimum order; promo code; support; signing out |
-| Zarify courier | Applying with documents, one sent back; going online, taking an offer, arrival, pickup, delivery, earnings; nobody at the door |
+| Shaeen Adolt courier | Applying with documents, one sent back; going online, taking an offer, arrival, pickup, delivery, earnings; nobody at the door |
 | Venue's own courier | Assigned by the venue, delivery, cash handed in to the venue |
 | Owner, manager, cashier | Web board and phone; menu, stop-list, staff, closing, pickup never collected; what a cashier may not do |
 | Venue applicant | Application, documents, menu, review, approval, visible to customers |

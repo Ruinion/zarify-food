@@ -1,4 +1,4 @@
-/** Design tokens taken from the prototype (docs/prototype/ZarifyFood.html). */
+/** Design tokens taken from the prototype (docs/prototype/Shaeen AdoltFood.html). */
 export const THEMES = {
   registan: { primary: "#147A99", primaryDark: "#0D3F66", accent: "#D4A017", tint: "#E5F3F7" }, // default
   emerald: { primary: "#0F8A5F", primaryDark: "#0B5E43", accent: "#D4A017", tint: "#E5F3F7" },

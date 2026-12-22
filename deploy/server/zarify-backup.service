@@ -1,5 +1,5 @@
 [Unit]
-Description=Zarify Food backup to object storage
+Description=Shaeen Adolt backup to object storage
 After=docker.service
 Requires=docker.service
 

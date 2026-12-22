@@ -21,7 +21,7 @@ export function setOnUnauthorized(fn: () => void) {
   onUnauthorized = fn;
 }
 
-/** JSON (or FormData) request to the Zarify API. Errors become ApiError with the server's `code` (or "network"). */
+/** JSON (or FormData) request to the Shaeen Adolt API. Errors become ApiError with the server's `code` (or "network"). */
 export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const token = tokenStore.get();
   const form = typeof FormData !== "undefined" && init.body instanceof FormData;

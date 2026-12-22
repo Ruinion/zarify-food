@@ -60,7 +60,7 @@ export async function login(app: INestApplication, phone: string) {
   };
 }
 
-/** A Zarify courier an admin added and approved, with the documents that takes. */
+/** A Shaeen Adolt courier an admin added and approved, with the documents that takes. */
 export async function zarifyCourier(admin: Awaited<ReturnType<typeof login>>, prisma: PrismaClient, body: object) {
   const { userId } = (await admin.post("/v1/admin/couriers", body).expect(201)).body as { userId: string };
   await prisma.courierDocument.createMany({ data: (["id_card", "selfie"] as const).map((kind) => ({ courierId: userId, kind, file: `${kind}.jpg`, status: "approved" as const })) });

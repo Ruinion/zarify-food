@@ -9,6 +9,7 @@ import { Loading } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { useInbox, useSummary } from "@/lib/queries";
+import { Brand } from "@/components/brand";
 
 const NAV = [
   { href: "/admin", key: "dashboard", icon: "squares-four" },
@@ -45,10 +46,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="shell">
-      <nav className="side" aria-label="Zarify">
-        <div className="brand">
-          Zarify<span>.</span>
-        </div>
+      <nav className="side" aria-label="Shaeen Adolt">
+        <Brand className="brand" />
         {NAV.map((n) => {
           const current = n.href === "/admin" ? path === "/admin" : path.startsWith(n.href);
           return (

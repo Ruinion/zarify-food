@@ -30,14 +30,14 @@ const tr: PartnerDict = {
   },
   couriers: {
     hint: "İşletme kuryeleri müşterilerden aldıkları nakdi size teslim eder. Aldığınız tutarı onaylayın.",
-    platform: "Bu işletmenin siparişlerini Zarify kuryeleri teslim eder.", none: "İşletmenin kendi kuryesi yok",
+    platform: "Bu işletmenin siparişlerini Shaeen Adolt kuryeleri teslim eder.", none: "İşletmenin kendi kuryesi yok",
     online: "Çevrimiçi", offline: "Çevrimdışı", openCash: "Teslim edilecek: {{amount}}", noCash: "Teslim edilecek nakit yok",
     accept: "Nakdi teslim al", confirmTitle: "{{amount}} teslim alınsın mı?", confirmText: "{{name}} bu tutarı size nakit olarak verdiğini onaylayın.", confirm: "Evet, aldım",
     done: "{{name}} kişisinden {{amount}} alındı",
   },
   profile: {
     switchStore: "İşletme değiştir", today: "Bugün", orders: "Sipariş", revenue: "Ciro", avg: "Ortalama sepet", rating: "Puan",
-    balance: "Zarify ile hesaplaşma", owesYou: "Zarify'ın size borcu", youOwe: "Zarify'a borcunuz", settled: "Hesaplar denk",
+    balance: "Shaeen Adolt ile hesaplaşma", owesYou: "Shaeen Adolt'un size borcu", youOwe: "Shaeen Adolt'a borcunuz", settled: "Hesaplar denk",
     orderFood: "Kendime yemek sipariş et", logout: "Çıkış yap",
   },
 };

@@ -1,0 +1,66 @@
+# Checks the store keys in the production environment, and changes nothing: Expo (EXPO_TOKEN), Google Play
+# (GOOGLE_PLAY_SERVICE_ACCOUNT) and Firebase's file (GOOGLE_SERVICES_JSON). The summary says what works and what
+# to fix. Runs when this check changes on a Google Play branch, or by hand. Setup: docs/GOOGLE_PLAY.md.
+name: Store access check
+
+on:
+  push:
+    branches: ["claude/google-play-*"]
+    paths: [".github/workflows/store-check.yml", ".github/scripts/google-play/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      GOOGLE_PLAY_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT }}
+      GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON || vars.GOOGLE_SERVICES_JSON }}
+      # Optional: the Play developer account's id, so Google can also confirm the invitation's rights.
+      PLAY_DEVELOPER_ID: ${{ vars.PLAY_DEVELOPER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Expo
+        run: |
+          echo "### Store access check" >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "- Expo: the secret EXPO_TOKEN is missing from the production environment" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          npm install --global --silent eas-cli@28 2> /dev/null
+          if who=$(eas whoami 2> "$RUNNER_TEMP/eas.err"); then
+            echo "- Expo: OK, signed in as \`$(echo "$who" | head -n 1)\`" | tee -a "$GITHUB_STEP_SUMMARY"
+            # Its accounts and roles: building needs one where it may create projects (Developer or Admin).
+            { echo; echo '```'; echo "$who" | tail -n +2; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- Expo refused EXPO_TOKEN: $(tail -n 3 "$RUNNER_TEMP/eas.err" | tr '\n' ' ')" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - name: Google Play
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/google-play/check.mjs "$(jq -r .expo.android.package apps/mobile/app.json)"
+
+      - name: Firebase file
+        if: ${{ !cancelled() }}
+        run: |
+          pkg=$(jq -r .expo.android.package apps/mobile/app.json)
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            msg="not set yet (needed for push notifications, not for the first test build)"
+          elif ! printf '%s' "$GOOGLE_SERVICES_JSON" | jq -e . > /dev/null 2>&1; then
+            msg="GOOGLE_SERVICES_JSON is not JSON: paste the whole google-services.json"
+          elif printf '%s' "$GOOGLE_SERVICES_JSON" | jq -e --arg p "$pkg" '[.client[].client_info.android_client_info.package_name] | index($p)' > /dev/null; then
+            msg="OK, has the Android app $pkg"
+          else
+            msg="GOOGLE_SERVICES_JSON has no Android app $pkg: add it in Firebase and download the file again"
+          fi
+          echo "- Firebase file: $msg" | tee -a "$GITHUB_STEP_SUMMARY"

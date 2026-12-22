@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Written by the Android release workflow from a secret, never kept in the repo.
+google-play-service-account.json

@@ -1,12 +1,12 @@
 {
   "ios": {
-    "CFBundleDisplayName": "Zarify Food",
-    "NSLocationWhenInUseUsageDescription": "Zarify Food joylashuvingizdan yetkazish manzilini to'ldirish uchun, kuryerlarga esa yaqin buyurtmalarni ko'rsatish uchun foydalanadi.",
-    "NSLocationAlwaysAndWhenInUseUsageDescription": "Kuryer sifatida liniyada ekaningizda Zarify Food joylashuvingizni yuboradi, shunda mijozlar kelayotganingizni ko'radi, ilova fonda bo'lganda ham.",
-    "NSPhotoLibraryUsageDescription": "Zarify Food galereyadagi rasmlarni buyurtma va qo'llab-quvvatlash chatlariga yuborish imkonini beradi.",
-    "NSCameraUsageDescription": "Zarify Food rasmga olib, ularni buyurtma va qo'llab-quvvatlash chatlariga yuborish imkonini beradi."
+    "CFBundleDisplayName": "Shaeen Adolt",
+    "NSLocationWhenInUseUsageDescription": "Shaeen Adolt joylashuvingizdan yetkazish manzilini to'ldirish uchun, kuryerlarga esa yaqin buyurtmalarni ko'rsatish uchun foydalanadi.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Kuryer sifatida liniyada ekaningizda Shaeen Adolt joylashuvingizni yuboradi, shunda mijozlar kelayotganingizni ko'radi, ilova fonda bo'lganda ham.",
+    "NSPhotoLibraryUsageDescription": "Shaeen Adolt galereyadagi rasmlarni buyurtma va qo'llab-quvvatlash chatlariga yuborish imkonini beradi.",
+    "NSCameraUsageDescription": "Shaeen Adolt rasmga olib, ularni buyurtma va qo'llab-quvvatlash chatlariga yuborish imkonini beradi."
   },
   "android": {
-    "app_name": "Zarify Food"
+    "app_name": "Shaeen Adolt"
   }
 }

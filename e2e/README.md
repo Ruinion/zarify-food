@@ -47,7 +47,7 @@ pnpm --filter @zarify/e2e exec playwright test --project=journeys --no-deps
 ```
 
 `--no-deps` skips the translation checks. A page error or a 5xx answer during a journey fails it. Only
-`delivery.spec.ts` may have a Zarify courier online: orders go to the best free courier of the city.
+`delivery.spec.ts` may have a Shaeen Adolt courier online: orders go to the best free courier of the city.
 
 `known-defects.spec.ts` holds the defects of [docs/QA-FINDINGS.md](../docs/QA-FINDINGS.md). Each states the correct behaviour.
 An open one (`knownDefect`) passes while the defect is open and fails once it is fixed; `QA_STRICT=1` runs them as ordinary tests.

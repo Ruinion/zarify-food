@@ -47,7 +47,7 @@ describe("calls between the customer, the courier and the venue", () => {
     expect(callRoute({ CALLS: "off", TWILIO_ACCOUNT_SID: "AC1" })).toBe("off");
   });
 
-  it("go through Zarify's number, so neither sees the other's", async () => {
+  it("go through Shaeen Adolt's number, so neither sees the other's", async () => {
     const calls = app.get(CallsService);
     const { customer, courier, partner, id } = await orderOnItsWay();
     const stranger = await login(app, "+998905558002");
@@ -68,7 +68,7 @@ describe("calls between the customer, the courier and the venue", () => {
     await courier.post(`/v1/orders/${id}/call`).expect(200);
     expect(calls.outbox.at(-1)).toEqual({ from: DEMO.courier, to: CUSTOMER });
     await stranger.post(`/v1/orders/${id}/call`).expect(404);
-    // The venue calls the customer through Zarify too.
+    // The venue calls the customer through Shaeen Adolt too.
     await partner.post(`/v1/orders/${id}/call`).expect(200);
     expect(calls.outbox.at(-1)).toEqual({ from: DEMO.partner, to: CUSTOMER });
 

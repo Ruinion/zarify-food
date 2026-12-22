@@ -394,25 +394,25 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     return { ...order, courier: c ? { user: { name: c.user.name }, vehicle: c.vehicle, location: live ? { lat: c.lat, lng: c.lng, at: c.locationAt } : null } : null, canCall: this.canCall(order) };
   }
 
-  // ---------- calls through Zarify's number ----------
+  // ---------- calls through Shaeen Adolt's number ----------
 
-  /** Whether phone numbers are hidden: the customer, the courier and the venue call each other through Zarify. */
+  /** Whether phone numbers are hidden: the customer, the courier and the venue call each other through Shaeen Adolt. */
   get numbersHidden(): boolean {
     return this.calls.masked;
   }
 
-  /** Whether the customer and the courier can call each other through Zarify's number now. */
+  /** Whether the customer and the courier can call each other through Shaeen Adolt's number now. */
   canCall(o: Pick<Order, "courierId" | "status" | "fulfillment">): boolean {
     return this.calls.masked && !!o.courierId && o.fulfillment === "delivery" && TRACKED.includes(o.status);
   }
 
-  /** Whether the venue's staff can call the customer through Zarify's number now (they do not see it then). */
+  /** Whether the venue's staff can call the customer through Shaeen Adolt's number now (they do not see it then). */
   canStaffCall(o: Pick<Order, "status">): boolean {
     return this.calls.masked && STAFF_CALL.includes(o.status);
   }
 
   /**
-   * The customer calls the courier, the courier the customer, or the venue's staff the customer: Zarify's number
+   * The customer calls the courier, the courier the customer, or the venue's staff the customer: Shaeen Adolt's number
    * rings the caller and connects them, so neither sees the other's number. At most CALLS_PER_WINDOW calls a caller
    * per order in CALL_WINDOW_MS.
    */
@@ -471,7 +471,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     return o;
   }
 
-  /** Pay for the delivery, by the tariff the order was priced with (older orders: the city's), when a Zarify courier made it. */
+  /** Pay for the delivery, by the tariff the order was priced with (older orders: the city's), when a Shaeen Adolt courier made it. */
   private async courierPayFor(order: Order) {
     if (order.fulfillment !== "delivery" || !order.courierId) return 0;
     const courier = await this.prisma.courier.findUnique({ where: { userId: order.courierId }, select: { kind: true } });
@@ -535,7 +535,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       discount: order.discount, tip: order.tip, commissionPercent: partner.commissionPercent,
     });
     const idOf = (p: "courier" | "store" | "platform") => (p === "courier" ? order.courierId : p === "store" ? order.storeId : null);
-    // What Zarify owes its courier for this delivery (venue couriers are paid by their venue: courierPay is 0).
+    // What Shaeen Adolt owes its courier for this delivery (venue couriers are paid by their venue: courierPay is 0).
     const owed = courierPay > 0 ? [{ amount: courierPay, reason: "courier_pay" }, { amount: order.courierBonus, reason: "courier_bonus" }].filter((e) => e.amount > 0) : [];
     await tx.ledgerEntry.createMany({
       data: [
@@ -678,10 +678,10 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     const busy = await this.prisma.order.count({ where: { courierId: user.id, status: { in: COURIER_ACTIVE } } });
     if (busy) throw bad("courier_has_active_order");
     await this.assertCashCapacity(c, o);
-    // Zarify couriers take orders offered to them by dispatch; venue couriers pick from their venue's list.
+    // Shaeen Adolt couriers take orders offered to them by dispatch; venue couriers pick from their venue's list.
     const offer = o.deliveryMode === "platform" ? await this.dispatch.liveOffer(user.id, id) : null;
     if (o.deliveryMode === "platform" && !offer) throw bad("offer_expired");
-    // A Zarify courier's peak-hour and bad-weather bonus is fixed now: what they saw on the offer is what they get.
+    // A Shaeen Adolt courier's peak-hour and bad-weather bonus is fixed now: what they saw on the offer is what they get.
     const bonus = c.kind === "platform" ? await this.bonuses.bonusFor(o.cityId) : 0;
     const { count } = await this.prisma.order.updateMany({
       where: { id, courierId: null, status: { in: ["cooking", "ready"] } },
@@ -721,7 +721,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
 
   /** Orders a courier may accept now: accepted by the store, unassigned, nearest first. */
   /**
-   * What a courier may take now. Zarify couriers: the order dispatch offered them, with its deadline.
+   * What a courier may take now. Shaeen Adolt couriers: the order dispatch offered them, with its deadline.
    * Venue couriers: their venue's orders waiting for a courier.
    */
   async offers(user: User) {

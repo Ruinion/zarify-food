@@ -40,10 +40,10 @@ export interface PartnerOrder {
   createdAt: string;
   updatedAt: string;
   items: { id: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; lineTotal: number; options?: { name: LocalizedText }[] }[];
-  /** No phone while calls go through Zarify: the venue calls with `canCall` then. */
+  /** No phone while calls go through Shaeen Adolt: the venue calls with `canCall` then. */
   customer: { name: string; phone?: string };
   courier: { userId: string; user: { name: string; phone: string } } | null;
-  /** The venue can call the customer through Zarify's number now. */
+  /** The venue can call the customer through Shaeen Adolt's number now. */
   canCall: boolean;
 }
 
@@ -53,7 +53,7 @@ export interface PartnerSummary {
   today: { orders: number; revenue: number; averageCheck: number };
   rating: number;
   ratingCount: number;
-  /** Per currency: positive means Zarify owes the venue. */
+  /** Per currency: positive means Shaeen Adolt owes the venue. */
   balance: Partial<Record<CurrencyCode, number>>;
   /** Approved venues' documents expired or running out; new ones are sent on the partner web. */
   documentsDue: { kind: string; expiresAt: string; expired: boolean }[];

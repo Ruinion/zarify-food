@@ -38,7 +38,7 @@ afterAll(async () => {
 });
 
 describe("moves from every state", () => {
-  /** What each person can press, and the states it is allowed from (delivery by a Zarify courier). */
+  /** What each person can press, and the states it is allowed from (delivery by a Shaeen Adolt courier). */
   const ACTIONS: { name: string; from: OrderStatus[]; to: OrderStatus; run: (id: string, me: Session) => PromiseLike<{ status: number }> }[] = [
     { name: "venue accepts", from: ["placed"], to: "cooking", run: (id) => at(id, "accept") },
     { name: "venue rejects", from: ["placed"], to: "rejected", run: (id) => at(id, "reject", { reason: "x" }) },
@@ -88,15 +88,15 @@ describe("every way an order can end", () => {
     const holder = o.fulfillment === "pickup" ? "store" : "courier";
     const held = o.total - o.tip;
     expect(net.store + (holder === "store" ? held : 0)).toBe(venueShare);
-    // Zarify pays its own couriers per delivery (and nothing for the others).
+    // Shaeen Adolt pays its own couriers per delivery (and nothing for the others).
     const pay = o.deliveryMode === "platform" && holder === "courier" ? o.courierPay + o.courierBonus : 0;
     if (o.deliveryMode === "platform" && holder === "courier") expect(o.courierPay).toBeGreaterThan(0);
     expect(net.platform).toBe(held - venueShare - pay);
     if (holder === "courier") expect(-net.courier).toBe(held - pay);
   }
 
-  for (const [title, promo, tip] of [["", undefined, 0], [" with a tip", undefined, 150], [" with a percent code and a tip", "ZARIFY10", 70]] as const) {
-    it(`delivered by a Zarify courier${title}`, async () => {
+  for (const [title, promo, tip] of [["", undefined, 0], [" with a tip", undefined, 150], [" with a percent code and a tip", "SHAEEN10", 70]] as const) {
+    it(`delivered by a Shaeen Adolt courier${title}`, async () => {
       const { me, id } = await place("platan", { promoCode: promo, tip });
       await at(id, "accept").expect(200);
       await admin.post(`/v1/admin/orders/${id}/assign`, { courierId: rider.user.id }).expect(200);
@@ -120,7 +120,7 @@ describe("every way an order can end", () => {
   }
 
   it("collected at the venue", async () => {
-    const { id } = await place("platan", { fulfillment: "pickup", address: undefined, promoCode: "ZARIFY10" });
+    const { id } = await place("platan", { fulfillment: "pickup", address: undefined, promoCode: "SHAEEN10" });
     await at(id, "accept").expect(200);
     await at(id, "ready").expect(200);
     await at(id, "handover").expect(200);

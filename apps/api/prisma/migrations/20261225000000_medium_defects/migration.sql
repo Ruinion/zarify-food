@@ -15,9 +15,9 @@ ALTER TABLE "City" ADD COLUMN "maxDeliveryKm" INTEGER NOT NULL DEFAULT 15;
 ALTER TABLE "Promo" ADD COLUMN "firstOrder" BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE "Promo" ADD COLUMN "perCustomer" INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE "Promo" ADD COLUMN "listed" BOOLEAN NOT NULL DEFAULT false;
--- The codes the app has advertised so far; ZARIFY10 was offered "on your first order".
-UPDATE "Promo" SET "listed" = true WHERE "code" IN ('ZARIFY10', 'DOSTAVKA', 'JUMA15');
-UPDATE "Promo" SET "firstOrder" = true WHERE "code" = 'ZARIFY10';
+-- The codes the app has advertised so far, under the old brand and the new; the 10% one was offered "on your first order".
+UPDATE "Promo" SET "listed" = true WHERE "code" IN ('ZARIFY10', 'SHAEEN10', 'DOSTAVKA', 'JUMA15');
+UPDATE "Promo" SET "firstOrder" = true WHERE "code" IN ('ZARIFY10', 'SHAEEN10');
 
 -- Invitations to join a venue's staff.
 CREATE TABLE "StaffInvite" (

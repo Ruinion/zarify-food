@@ -1,5 +1,5 @@
 /**
- * Order lifecycle, aligned with the prototype (docs/prototype/ZarifyFood.html):
+ * Order lifecycle, aligned with the prototype (docs/prototype/Shaeen AdoltFood.html):
  * placed → cooking → ready → picked_up → delivered   (delivery)
  * placed → cooking → ready → delivered               (pickup: store hands over)
  */

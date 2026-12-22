@@ -92,7 +92,7 @@ export class AdminCouriersController {
     return this.documents.review(user, userId, parse(docKind, kind), body);
   }
 
-  /** Pay a Zarify courier what Zarify owes them, or part of it: in cash at the hub, or by transfer. */
+  /** Pay a Shaeen Adolt courier what Shaeen Adolt owes them, or part of it: in cash at the hub, or by transfer. */
   @Post("couriers/:userId/payouts")
   async payout(@CurrentUser() user: User, @Param("userId") userId: string, @Body() body: unknown) {
     const b = parse(z.object({ currency: z.enum(Currency), amount: money, method: z.enum(["cash", "transfer"]), note: z.string().trim().max(200).default("") }), body);
@@ -176,7 +176,7 @@ export class AdminCouriersController {
           : { cityId, kind: "weather", amount: b.amount, weekdays: [], startsAt: now, endsAt: b.hours ? new Date(now.getTime() + b.hours * 3600_000) : null },
     });
     if (rule.kind === "weather") {
-      // Bring couriers online: every approved Zarify courier of the city hears about it.
+      // Bring couriers online: every approved Shaeen Adolt courier of the city hears about it.
       const couriers = await this.prisma.courier.findMany({ where: { kind: "platform", status: "active", cityId, user: { blocked: false } }, select: { userId: true } });
       this.push.notify(couriers.map((c) => c.userId), "courier_weather_bonus", { amount: { minor: rule.amount, currency: city.currency } }, "/courier");
     }

@@ -20,7 +20,7 @@ variable "selectel_password" {
 }
 
 variable "pool" {
-  description = "Selectel pool (region), e.g. uz-1 (Tashkent) or ru-9 (Moscow)."
+  description = "Selectel pool (region), e.g. uz-2 (Tashkent), ru-7 or ru-2 (Moscow), ru-9 (St Petersburg)."
   type        = string
 }
 

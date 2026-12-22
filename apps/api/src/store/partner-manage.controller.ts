@@ -232,7 +232,7 @@ export class PartnerManageController {
     const existing = await this.prisma.user.findUnique({ where: { phone: b.phone } });
     if (existing && existing.role !== "customer" && existing.role !== "store_staff") throw bad("user_has_other_role");
     if (!existing) {
-      // Nobody has this number on Zarify yet: the account is theirs from the start.
+      // Nobody has this number on Shaeen Adolt yet: the account is theirs from the start.
       const u = await this.prisma.user.create({ data: { phone: b.phone, name: b.name, role: "store_staff" } });
       return this.prisma.storeStaff.create({ data: { userId: u.id, storeId, role: b.role } });
     }

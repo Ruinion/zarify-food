@@ -23,7 +23,7 @@ export default function Track() {
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const [cancelOpen, setCancelOpen] = useState(false);
-  // Zarify's number rings the customer, then connects them with the courier.
+  // Shaeen Adolt's number rings the customer, then connects them with the courier.
   const callCourier = useMutation({ mutationFn: () => callThroughZarify(id) });
   const [rateOpen, setRateOpen] = useState(false);
   const q = useQuery({

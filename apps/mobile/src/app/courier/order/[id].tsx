@@ -169,7 +169,7 @@ export default function CourierOrder() {
               {o.comment || a?.comment ? <IconText icon="chat-circle-dots" style={{ marginTop: 6 }}>{[a?.comment, o.comment].filter(Boolean).join(" · ")}</IconText> : null}
               <Row gap={8} style={{ marginTop: 12 }}>
                 {o.canCall ? (
-                  // Zarify's number rings the courier, then connects them: neither sees the other's number.
+                  // Shaeen Adolt's number rings the courier, then connects them: neither sees the other's number.
                   <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} icon="phone" title={t("courier.common.call")} loading={callCustomer.isPending} onPress={() => callCustomer.mutate()} />
                 ) : o.customer?.phone ? (
                   <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} icon="phone" title={t("courier.common.call")} onPress={() => call(o.customer!.phone!)} />

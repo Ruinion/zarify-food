@@ -121,7 +121,7 @@ function OrderCard({ order: o }: { order: PartnerOrder }) {
       setDialog(null);
     },
   });
-  // Zarify's number rings the staff member's phone, then connects them to the customer.
+  // Shaeen Adolt's number rings the staff member's phone, then connects them to the customer.
   const callCustomer = useMutation({ mutationFn: () => api<{ ok: true }>(`/orders/${o.id}/call`, { method: "POST" }) });
   const busy = (p: string) => act.isPending && act.variables?.path === p;
   const own = o.fulfillment === "delivery" && o.deliveryMode === "own";

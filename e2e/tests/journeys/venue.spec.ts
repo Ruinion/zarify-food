@@ -28,7 +28,7 @@ test("Own delivery: the manager sends the venue's courier, who delivers and hand
   const app = await phone(customer, `/order/${o.id}`);
   await sees(app, P("order.rateTitle"));
 
-  // The cash goes to the venue, not to Zarify.
+  // The cash goes to the venue, not to Shaeen Adolt.
   await board.goto("/partner/couriers");
   await expect(board.getByRole("main")).toContainText(usd(o.total));
   await button(board, "partner.couriers.accept").click();

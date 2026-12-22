@@ -190,7 +190,7 @@ export interface Order {
   courier?: { user: { name: string }; vehicle?: string; location?: { lat: number; lng: number; at: string } | null } | null;
   /** The road from the venue to the address, [[lat, lng], ...], when the router found one. */
   route?: [number, number][] | null;
-  /** Whether the customer can call the courier now, through Zarify's number. */
+  /** Whether the customer can call the courier now, through Shaeen Adolt's number. */
   canCall?: boolean;
 }
 
@@ -211,7 +211,7 @@ export interface OrderInput {
   key?: string;
 }
 
-/** Call the other side of an order (the courier, or the customer) through Zarify's number: it rings you back and connects you. */
+/** Call the other side of an order (the courier, or the customer) through Shaeen Adolt's number: it rings you back and connects you. */
 export function callThroughZarify(orderId: string) {
   return api<{ ok: true }>(`/orders/${orderId}/call`, { method: "POST" });
 }

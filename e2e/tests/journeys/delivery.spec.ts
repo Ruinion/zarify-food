@@ -2,7 +2,7 @@ import { admin, button, CITY, courier, dialog, expect, HOME, newNumber, order, P
 import { call } from "../../support/api";
 
 /**
- * Orders Zarify delivers. One courier for the whole file: orders are offered to the best free courier in the
+ * Orders Shaeen Adolt delivers. One courier for the whole file: orders are offered to the best free courier in the
  * city, so a second one online would get this file's offers.
  */
 test.describe.configure({ mode: "serial" });
@@ -125,7 +125,7 @@ test("An order from a guest's first visit to the rating: customer, cashier, cour
   await button(dialog(office), "couriers.handIn").click();
   await expect(row).not.toContainText(usd(o.total));
 
-  // And the money adds up: the courier owes nothing, Zarify owes the venue the dishes less its 15%.
+  // And the money adds up: the courier owes nothing, Shaeen Adolt owes the venue the dishes less its 15%.
   expect((await call<{ cashToHandIn: number }>("/courier/me", rider.token)).cashToHandIn).toBe(0);
   const dishes = 2 * 1200 + 550;
   const stores = await call<{ id: string; balance: Record<string, number> }[]>("/admin/stores", await admin());

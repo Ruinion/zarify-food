@@ -1,0 +1,37 @@
+# Puts the store listing from docs/google-play into Google Play: texts, icon, feature graphic and screenshots in
+# English, Russian, Persian and Uzbek, and the contact details. Needs GOOGLE_PLAY_SERVICE_ACCOUNT, and the app
+# created in Play Console with its first bundle uploaded by hand: until then it uploads nothing and says so.
+# Runs by hand, or when this workflow or its script changes on a Google Play branch. Setup: docs/GOOGLE_PLAY.md.
+name: Google Play store listing
+
+on:
+  push:
+    branches: ["claude/google-play-*"]
+    paths: [".github/workflows/play-listing.yml", ".github/scripts/google-play/listing.mjs"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play-listing
+  cancel-in-progress: false
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    env:
+      GOOGLE_PLAY_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT }}
+      SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
+      WEB_URL: ${{ vars.MOBILE_WEB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the files
+        run: node .github/scripts/google-play/listing.mjs "$(jq -r .expo.android.package apps/mobile/app.json)" --dry-run
+      - name: Upload to Google Play
+        run: node .github/scripts/google-play/listing.mjs "$(jq -r .expo.android.package apps/mobile/app.json)"

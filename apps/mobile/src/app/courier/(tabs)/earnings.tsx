@@ -19,7 +19,7 @@ export default function Earnings() {
   const me = useCourierMe().data;
   const currency = me?.currency ?? "USD";
   const q = useQuery({ queryKey: ["courier", "earnings"], queryFn: () => api<Earning[]>("/courier/earnings") });
-  // Zarify couriers: what Zarify owes them for deliveries, bonuses and card tips, and what it has paid out.
+  // Shaeen Adolt couriers: what Shaeen Adolt owes them for deliveries, bonuses and card tips, and what it has paid out.
   const pay = useQuery({ queryKey: ["courier", "payouts"], queryFn: () => api<Payouts>("/courier/payouts"), enabled: me?.kind === "platform" });
   const owed = Object.entries(pay.data?.balance ?? {}).filter(([, v]) => v > 0) as [Earning["currency"], number][];
   const available = Object.entries(pay.data?.available ?? {}).filter(([, v]) => v > 0) as [CurrencyCode, number][];

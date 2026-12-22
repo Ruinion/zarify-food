@@ -1,6 +1,7 @@
 import { tokenStorage } from "@zarify/app-kit";
 import * as Location from "expo-location";
 import * as TaskManager from "expo-task-manager";
+import { Platform } from "react-native";
 import { API_URL } from "./api";
 
 /**
@@ -30,14 +31,28 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(TASK, async ({ 
 });
 
 /**
- * Ask for "always" access and start the task. Returns false when background access was refused;
- * the caller then tracks in the foreground only.
+ * Start the task. Returns false when it can't run; the caller then tracks while the app is open only.
+ * Android: a location foreground service started while the app is open keeps "while using the app" access
+ * in the background, so the app never asks for "all the time" (ACCESS_BACKGROUND_LOCATION, which Google Play
+ * reviews separately). iOS asks for "always".
  */
 export async function startBackgroundLocation(notification: { title: string; body: string }): Promise<boolean> {
-  const bg = await Location.requestBackgroundPermissionsAsync();
-  if (bg.status !== "granted") return false;
+  if (Platform.OS !== "android") {
+    const bg = await Location.requestBackgroundPermissionsAsync();
+    if (bg.status !== "granted") return false;
+  }
   if (await Location.hasStartedLocationUpdatesAsync(TASK)) return true;
-  await Location.startLocationUpdatesAsync(TASK, {
+  try {
+    await startTask(notification);
+    return true;
+  } catch {
+    // Android refuses to start the service from the background; the next start from the open app works.
+    return false;
+  }
+}
+
+function startTask(notification: { title: string; body: string }) {
+  return Location.startLocationUpdatesAsync(TASK, {
     accuracy: Location.Accuracy.Balanced,
     timeInterval: 30_000,
     distanceInterval: 50,
@@ -46,7 +61,6 @@ export async function startBackgroundLocation(notification: { title: string; bod
     showsBackgroundLocationIndicator: true,
     foregroundService: { notificationTitle: notification.title, notificationBody: notification.body, notificationColor: "#147A99", killServiceOnDestroy: false },
   });
-  return true;
 }
 
 export async function stopBackgroundLocation() {

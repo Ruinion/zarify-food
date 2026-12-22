@@ -170,7 +170,7 @@ function OrderCard({ o, store }: { o: PartnerOrder; store: PartnerStore }) {
             {o.customer.phone ? <T muted size={13} style={{ marginTop: 2 }}>{o.customer.phone}</T> : null}
           </View>
           {o.canCall ? (
-            // Zarify's number rings the venue, then connects it: neither side sees the other's number.
+            // Shaeen Adolt's number rings the venue, then connects it: neither side sees the other's number.
             <Btn kind="secondary" icon="phone" label={t("courier.common.call")} style={{ paddingVertical: 8 }} loading={callCustomer.isPending} onPress={() => callCustomer.mutate()} />
           ) : (
             <Btn kind="secondary" icon="phone" label={t("courier.common.call")} style={{ paddingVertical: 8 }} onPress={() => call(o.customer.phone!)} />
