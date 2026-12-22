@@ -13,7 +13,7 @@ import data from "./seed-data.json";
 import { categoryName, cuisine, itemTexts, items, optionText, position, text, type Venue } from "./seed";
 import i18n from "./seed-i18n.json";
 
-type Money = {
+export type Money = {
   /** Minor units per US cent, roughly. */
   rate: number;
   /** Round prices to this many minor units. */
@@ -23,7 +23,7 @@ type Money = {
 };
 
 /** By currency; cities in other currencies are skipped. Amounts in minor units. */
-const MONEY: Record<string, Money> = {
+export const MONEY: Record<string, Money> = {
   UZS: {
     rate: 8000, // about 12 000 so'm to the dollar, set lower so menus read like local prices
     step: 100_000, // 1 000 so'm
@@ -56,7 +56,39 @@ export const DEMO_COURIERS: Record<string, string> = {
 const OWNER_PHONE = "+998000000003";
 const OWNED = ["tashkent-platan", "tashkent-korzinka"];
 
-const price = (cents: number, m: Money) => (cents <= 0 ? 0 : Math.max(m.step, Math.round((cents * m.rate) / m.step) * m.step));
+export const price = (cents: number, m: Money) => (cents <= 0 ? 0 : Math.max(m.step, Math.round((cents * m.rate) / m.step) * m.step));
+
+/** A venue's menu from seed-data.json items (ids), with the demo sizes and extras on dishes that have them. */
+export async function addMenu(prisma: PrismaClient, storeId: string, menu: string[], multiplier: number, m: Money) {
+  const cats: string[] = [];
+  for (const id of menu) if (!cats.includes(items[id]!.category)) cats.push(items[id]!.category);
+  for (const [ci, cat] of cats.entries()) {
+    const category = await prisma.menuCategory.create({ data: { storeId, name: categoryName(cat), sort: ci } });
+    await prisma.menuItem.createMany({
+      data: menu
+        .filter((id) => items[id]!.category === cat)
+        .map((id, sort) => {
+          const it = items[id]!;
+          return {
+            storeId, categoryId: category.id, ...itemTexts(id), unit: it.unit as "pcs" | "kg",
+            price: price(it.price * multiplier, m), imageUrl: it.imageUrl, emoji: it.emoji, tag: it.tag, sort,
+          };
+        }),
+    });
+  }
+  const byTag = data.options as Record<string, { name: string; min: number; max: number; options: { name: string; price: number }[] }[]>;
+  const dishes = await prisma.menuItem.findMany({ where: { storeId, unit: "pcs", tag: { in: Object.keys(byTag) } } });
+  for (const dish of dishes) {
+    for (const [sort, g] of byTag[dish.tag]!.entries()) {
+      await prisma.menuOptionGroup.create({
+        data: {
+          itemId: dish.id, name: optionText(g.name), min: g.min, max: g.max, sort,
+          options: { create: g.options.map((o, oi) => ({ name: optionText(o.name), price: price(o.price * multiplier, m), sort: oi })) },
+        },
+      });
+    }
+  }
+}
 
 async function addVenue(prisma: PrismaClient, city: { id: string; lat: number; lng: number }, v: Venue, i: number, m: Money) {
   const slug = `${city.id}-${v.slug}`;
@@ -75,34 +107,7 @@ async function addVenue(prisma: PrismaClient, city: { id: string; lat: number; l
       hours: normalizeHours({ daily: [["08:00", "23:00"]], fri_break: ["12:30", "13:30"] }) as Prisma.InputJsonValue,
     },
   });
-  const cats: string[] = [];
-  for (const id of v.menu) if (!cats.includes(items[id]!.category)) cats.push(items[id]!.category);
-  for (const [ci, cat] of cats.entries()) {
-    const category = await prisma.menuCategory.create({ data: { storeId: store.id, name: categoryName(cat), sort: ci } });
-    await prisma.menuItem.createMany({
-      data: v.menu
-        .filter((id) => items[id]!.category === cat)
-        .map((id, sort) => {
-          const it = items[id]!;
-          return {
-            storeId: store.id, categoryId: category.id, ...itemTexts(id), unit: it.unit as "pcs" | "kg",
-            price: price(it.price * v.priceMultiplier, m), imageUrl: it.imageUrl, emoji: it.emoji, tag: it.tag, sort,
-          };
-        }),
-    });
-  }
-  const byTag = data.options as Record<string, { name: string; min: number; max: number; options: { name: string; price: number }[] }[]>;
-  const dishes = await prisma.menuItem.findMany({ where: { storeId: store.id, unit: "pcs", tag: { in: Object.keys(byTag) } } });
-  for (const dish of dishes) {
-    for (const [sort, g] of byTag[dish.tag]!.entries()) {
-      await prisma.menuOptionGroup.create({
-        data: {
-          itemId: dish.id, name: optionText(g.name), min: g.min, max: g.max, sort,
-          options: { create: g.options.map((o, oi) => ({ name: optionText(o.name), price: price(o.price * v.priceMultiplier, m), sort: oi })) },
-        },
-      });
-    }
-  }
+  await addMenu(prisma, store.id, v.menu, v.priceMultiplier, m);
   return true;
 }
 

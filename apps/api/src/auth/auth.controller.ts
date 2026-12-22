@@ -4,12 +4,10 @@ import type { User } from "@prisma/client";
 import { LOCALES } from "@zarify/shared";
 import { z } from "zod";
 import { parse } from "../common/http";
+import { phone } from "../common/phone";
 import { PrismaService } from "../common/prisma.service";
 import { Auth, CurrentUser } from "./auth.guard";
 import { AuthService } from "./auth.service";
-
-/** E.164 phone: + and 8–15 digits. */
-const phone = z.string().regex(/^\+[1-9]\d{7,14}$/, "phone_invalid");
 
 @Controller()
 export class AuthController {
