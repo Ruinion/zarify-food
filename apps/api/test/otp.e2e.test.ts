@@ -24,6 +24,14 @@ describe("which provider sends a code", () => {
     expect(otpRoute("+79161234567", { ...env, OTP_PROVIDER_RU: "prelude" })).toBe("prelude");
   });
 
+  it("sends OTP_PRELUDE_PHONES through Prelude even from Russia, and no other Russian number", () => {
+    const env = { NODE_ENV: "production", PRELUDE_API_KEY: "k", OTP_PRELUDE_PHONES: "+79161234567" };
+    expect(otpRoute("+79161234567", env)).toBe("prelude");
+    expect(otpRoute("+79161234568", env)).toBe("off");
+    expect(otpRoute("+79161234567", { ...env, PRELUDE_API_KEY: "" })).toBe("off");
+    expect(otpRoute("+79161234568", { ...env, OTP_PRELUDE_PHONES: "" })).toBe("off");
+  });
+
   it("asks for WhatsApp first in Afghanistan, or what OTP_PREFERRED_CHANNELS says", () => {
     expect(preferredChannel("+93701234567", {})).toBe("whatsapp");
     expect(preferredChannel("+998901234567", {})).toBeUndefined();

@@ -130,7 +130,8 @@ Where they go depends on the number (`src/auth/otp.ts`):
   Prelude's `preferred_channel`; it still falls back to the others. Setting it all up: `docs/SIGN_IN_CODES.md`.
 - **Russia (+7, except Kazakhstan's +7 6xx/7xx): off** (`OTP_PROVIDER_RU`): WhatsApp is blocked there and
   law 41-FZ keeps aggregators from sending codes through foreign messengers, so Russia needs its own SMS
-  provider, not chosen yet. Until then Russian numbers get `503 otp_unavailable` in production.
+  provider, not chosen yet. Until then Russian numbers get `503 otp_unavailable` in production, except those in
+  `OTP_PRELUDE_PHONES` (the deploy puts `ADMIN_PHONE` there, so an admin with a Russian number can sign in).
 - **Development: `log`.** With `OTP_DEV_CODE` set (never in production) every number gets that code and
   nothing is sent. Without it and without a Prelude key, codes are written to the API log. `log` is refused in
   production, except for the numbers in `OTP_LOG_PHONES` while there is no Prelude key yet: whoever runs the

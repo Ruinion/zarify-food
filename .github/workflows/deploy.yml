@@ -102,6 +102,12 @@ jobs:
             if [ -n "$d" ] && [[ ! "$d" =~ $host ]]; then echo "::error::Not a domain name: $d"; exit 1; fi
           done
 
+      # Before anything changes on the server: with a wrong key nobody could sign in.
+      - name: Check the Prelude key
+        env:
+          PRELUDE_API_KEY: ${{ secrets.PRELUDE_API_KEY }}
+        run: bash .github/scripts/prelude-check.sh
+
       - name: Deploy key
         run: |
           install -m 700 -d ~/.ssh
@@ -216,6 +222,8 @@ jobs:
             TWILIO_AUTH_TOKEN CALLS_FROM EXPO_ACCESS_TOKEN OSM_TILE_URL NOMINATIM_URL OSRM_URL GEOCODER_USER_AGENT; do
             if [ -n "${!k}" ]; then printf '%s=%s\n' "$k" "${!k}" >> "$app"; fi
           done
+          # The admin gets codes through Prelude in any country, Russia included (off for everyone else).
+          if [ -n "$PRELUDE_API_KEY" ]; then printf 'OTP_PRELUDE_PHONES=%s\n' "$ADMIN_PHONE" >> "$app"; fi
           if [ -n "$APP_ENV" ]; then printf '%s\n' "$APP_ENV" >> "$app"; fi
           if [ -z "$PRELUDE_API_KEY" ]; then
             # No codes go out without Prelude: the admin gets ADMIN_CODE, or a code written to the API log.

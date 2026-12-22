@@ -9,7 +9,8 @@ account with no further code; Prelude picks the channel there. Russia stays off.
 
 **Once the key is set, the placeholder numbers (`+998000000000` …) and `ADMIN_CODE` stop working**, because every
 number then gets a real code. So first set the `ADMIN_PHONE` variable to a phone you hold, with its country
-code, or nobody can open `/admin`.
+code, or nobody can open `/admin`. It may be a Russian number: the admin's gets codes through Prelude in any
+country, while Russia stays off for everyone else.
 
 ## 2. The Prelude account
 
@@ -34,9 +35,13 @@ Ask Prelude's support before paying:
 ## 3. Switch it on
 
 1. GitHub → Settings → Environments → `production` → add the **secret** `PRELUDE_API_KEY`.
-2. Run Deploy. The delivery webhook is set up by the deploy itself.
-3. Sign in with a real Afghan number that has WhatsApp, then with one that has not, on each operator.
-4. Admin → overview shows per channel how many codes arrived, led to a sign-in, and what they cost.
+2. Optional: Actions → **Prelude check** → Run workflow tells whether the key and `ADMIN_PHONE` are right, without deploying.
+3. Run Deploy. It asks Prelude about the key first (no message is sent) and stops, with the server unchanged, if
+   Prelude refuses it. The delivery webhook is set up by the deploy itself.
+4. Sign in with a real Afghan number that has WhatsApp, then with one that has not, on each operator.
+5. Locked out? Delete the secret `PRELUDE_API_KEY` and run Deploy again: `ADMIN_PHONE` then signs in with
+   `ADMIN_CODE`.
+6. Admin → overview shows per channel how many codes arrived, led to a sign-in, and what they cost.
 
 To change which channel comes first, add a line to the `APP_ENV` secret and deploy again:
 
