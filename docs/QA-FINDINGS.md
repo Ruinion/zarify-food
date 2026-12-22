@@ -2,7 +2,7 @@
 
 Tested on 22 December 2026 against `main` at `20d4255`: the API, the phone app (its web build, in English) and the web panel.
 
-**41 open defects: 13 high, 20 medium, 8 low.** The main path works for every role: ordering,
+**42 open defects: 13 high, 20 medium, 9 low.** The main path works for every role: ordering,
 delivery, cash, pickup, joining as a courier or a venue, and support. The high ones should be fixed before a launch
 in a new city.
 
@@ -64,6 +64,7 @@ Every defect below was reproduced by an automated test whose name starts with it
 | [UI-07](#ui-07) | Low | No waiting time shown when a code is asked for too soon |
 | [UI-11](#ui-11) | Low | New venues show a rating of 0 |
 | [UI-12](#ui-12) | Low | Couriers without documents read that one has expired |
+| [UI-13](#ui-13) | Low | Clicking an order right after searching returns to the list |
 
 ## High
 
@@ -234,7 +235,7 @@ Every defect below was reproduced by an automated test whose name starts with it
 <a id="sec-10"></a>
 ### SEC-10: The limit of five code tries can be bypassed
 
-**What happens.** 40 guesses sent at once had 20 of them checked. In production the limit of 20 requests per 15 minutes per address reduces the risk, but a 4-digit code leaves little margin.
+**What happens.** Of 40 guesses sent at once, 20 were checked. In production the limit of 20 requests per 15 minutes per address reduces the risk, but a 4-digit code leaves little margin.
 
 **Where.** `apps/api/src/auth/auth.service.ts:95, 115`
 
@@ -439,6 +440,15 @@ Every defect below was reproduced by an automated test whose name starts with it
 **Where.** `apps/mobile/src/app/courier/(tabs)/index.tsx`
 
 **How to resolve.** Use separate texts for missing and expired documents.
+
+<a id="ui-13"></a>
+### UI-13: Clicking an order right after searching returns to the list
+
+**What happens.** On a slow connection, an admin who types a number and clicks the order within a third of a second is sent back to the list: the search rewrites the address while the order's page is loading, which cancels it.
+
+**Where.** `apps/web/src/app/admin/orders/page.tsx:49-54`
+
+**How to resolve.** Cancel the search timer when a row is opened, or keep the typed text in the address with `history.replaceState`.
 
 ## Seen in the code, not tested
 

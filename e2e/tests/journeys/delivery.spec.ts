@@ -171,6 +171,7 @@ test("Admin finds an order by its number, gives it to a courier by hand, then ca
 
   const office = await web(await admin(), "/admin/orders");
   await office.getByRole("searchbox").fill(String(o.number));
+  await office.waitForURL((u) => u.searchParams.get("q") === String(o.number)); // a click before that is lost: UI-13
   await office.getByRole("row").filter({ hasText: customer.name }).getByRole("link").first().click();
   await button(office, "orders.assign").click();
   await dialog(office).getByRole("listitem").filter({ hasText: rider.name }).getByRole("button").click();

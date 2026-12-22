@@ -1,8 +1,10 @@
 import type { INestApplication } from "@nestjs/common";
 import type { PrismaClient } from "@prisma/client";
 import request from "supertest";
-import { afterAll, beforeAll, describe, expect } from "vitest";
+import { afterAll, beforeAll, describe, expect, vi } from "vitest";
 import { DEMO } from "../prisma/seed";
+import { PrismaService } from "../src/common/prisma.service";
+import { CashService } from "../src/orders/cash.service";
 import { DispatchService } from "../src/orders/dispatch.service";
 import { OrdersService } from "../src/orders/orders.service";
 import { PushService } from "../src/push/push.service";
@@ -161,15 +163,21 @@ describe("access and privacy", () => {
   });
 
   knownDefect("SEC-10", "guesses sent at the same time count towards the five tries", async () => {
-    // One listening server, as in production. The race needs luck, so take the worst of a few rounds.
-    if (!app.getHttpServer().listening) await app.listen(0);
-    let checked = 0;
-    for (let round = 0; round < 5 && checked <= 5; round++) {
-      const phone = newPhone();
-      await http().post("/v1/auth/otp/request").send({ phone }).expect(200);
-      const answers = await Promise.all(Array.from({ length: 40 }, (_, i) => http().post("/v1/auth/otp/verify").send({ phone, code: String(2000 + i) })));
-      checked = Math.max(checked, answers.filter((r) => r.body.code === "otp_invalid").length);
-    }
+    // Reading the code takes a moment, so that the guesses really overlap on any machine.
+    const codes = app.get(PrismaService).otpCode;
+    const read = codes.findFirst.bind(codes);
+    const phone = newPhone();
+    await http().post("/v1/auth/otp/request").send({ phone }).expect(200);
+    Object.assign(codes, {
+      findFirst: async (args: Parameters<typeof read>[0]) => {
+        const otp = await read(args);
+        await new Promise((r) => setTimeout(r, 300));
+        return otp;
+      },
+    });
+    const answers = await Promise.all(Array.from({ length: 10 }, (_, i) => http().post("/v1/auth/otp/verify").send({ phone, code: String(2000 + i) })));
+    Object.assign(codes, { findFirst: read });
+    const checked = answers.filter((r) => r.body.code === "otp_invalid").length;
     return () => expect(checked).toBeLessThanOrEqual(5);
   });
 
@@ -191,7 +199,16 @@ describe("money", () => {
     const owed = (await owner.get(`/v1/partner/stores/${s.id}/balance`).expect(200)).body.USD as number;
     expect(owed).toBeGreaterThan(0);
     const pay = () => admin.post(`/v1/admin/stores/${s.id}/settlements`, { direction: "to_store", amount: owed, currency: "USD" });
+    // The balance takes a moment to read, so that the payments really overlap on any machine.
+    const cash = app.get(CashService);
+    const read = cash.storeBalance.bind(cash);
+    const slow = vi.spyOn(cash, "storeBalance").mockImplementation(async (id) => {
+      const balance = await read(id);
+      await new Promise((r) => setTimeout(r, 300));
+      return balance;
+    });
     await Promise.all([pay(), pay(), pay(), pay()]);
+    slow.mockRestore();
     const left = (await owner.get(`/v1/partner/stores/${s.id}/balance`).expect(200)).body.USD as number;
     await prisma.ledgerEntry.deleteMany({ where: { reason: "payout_paid" } });
     return () => expect(left).toBe(0);

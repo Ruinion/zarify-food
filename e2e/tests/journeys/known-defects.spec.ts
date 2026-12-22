@@ -173,3 +173,22 @@ knownDefect("ORD-02", "the venue moves an order from one of its couriers to anot
   await dialog(board).getByRole("listitem").filter({ hasText: free.name }).getByRole("button").click();
   return () => expect(card.getByRole("button", { name: free.name })).toBeVisible(SOON);
 });
+
+knownDefect("UI-13", "an order clicked right after typing in the search opens, on a slow connection too", async ({ web }) => {
+  const customer = await person("QA QUICK");
+  const o = await order(customer, await venue("platform"));
+  const office = await web(await admin(), "/admin/orders");
+  // The order's page takes a second to arrive.
+  await office.route((u) => u.pathname === `/admin/orders/${o.id}`, async (r) => {
+    await new Promise((done) => setTimeout(done, 1000));
+    await r.continue().catch(() => undefined); // the page may have given up on it
+  });
+  const row = office.getByRole("row").filter({ hasText: customer.name });
+  await expect(row).toBeVisible();
+  await office.getByRole("searchbox").fill(String(o.number));
+  await row.getByRole("link").first().click();
+  await office.waitForTimeout(3000);
+  const path = new URL(office.url()).pathname;
+  await call(`/admin/orders/${o.id}/cancel`, await admin(), { reason: "QA" });
+  return async () => expect(path).toBe(`/admin/orders/${o.id}`);
+});

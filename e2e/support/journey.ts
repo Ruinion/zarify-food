@@ -25,7 +25,7 @@ export const W = (key: string) => dictText("web", "en", key);
 
 const digits = (n: number) => String(Math.floor(Math.random() * 10 ** n)).padStart(n, "0");
 /** Something no other test or run has. */
-export const unique = (name: string) => `${name} ${digits(5)}`;
+export const unique = (name: string) => `${name} ${digits(8)}`;
 /** A phone number nobody has used, without the country code +998. */
 export const newNumber = () => `97${digits(7)}`;
 
