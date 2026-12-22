@@ -1,5 +1,5 @@
 import { call } from "../../support/api";
-import { admin, button, expect, order, P, person, sees, seen, staff, tap, test, usd, venue, type Venue } from "../../support/journey";
+import { admin, button, digits, expect, order, P, person, sees, seen, staff, tap, test, usd, venue, W, type Venue } from "../../support/journey";
 
 let v: Venue;
 test.beforeAll(async () => {
@@ -122,4 +122,19 @@ test("Signing out leaves a guest: no orders, and the cart asks to sign in before
   await tap(app, new RegExp(`·\\s*${v.name}`));
   await tap(app, P("cart.next"));
   await expect(app.getByTestId("phone")).toBeVisible();
+});
+
+test("An Afghan customer types their number as 070… in Persian digits and deletes the account on the web", async ({ web }) => {
+  const persian = (n: string) => n.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]!);
+  const local = `70${digits(7)}`;
+
+  const page = await web(null, "/delete-account");
+  await page.getByLabel(W("login.phone")).fill(persian(`+93 0${local}`));
+  await button(page, "login.getCode").click();
+  await page.getByLabel(W("login.code")).pressSequentially(persian("1234"));
+  await button(page, "login.signIn").click();
+  // The account is +93 70…, without the 0.
+  await expect(page.getByText(`+93${local}`)).toBeVisible();
+  await button(page, "legal.deleteButton").click();
+  await expect(page.getByText(W("legal.deleted"))).toBeVisible();
 });
