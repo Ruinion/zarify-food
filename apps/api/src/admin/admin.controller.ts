@@ -1,8 +1,9 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from "@nestjs/common";
 import type { Currency, OrderStatus, Prisma, User } from "@prisma/client";
 import { ACTIVE_STATUSES, courierCashLimit, CURRENCIES } from "@zarify/shared";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
+import { amount, sum } from "../common/amount";
 import { bad, notFound, parse } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
 import { CashService } from "../orders/cash.service";
@@ -10,7 +11,6 @@ import { DispatchService } from "../orders/dispatch.service";
 import { OrdersService } from "../orders/orders.service";
 import { localized } from "../common/localized";
 import { PushService } from "../push/push.service";
-import { AuditInterceptor } from "./audit.interceptor";
 import { RealtimeService } from "../realtime/realtime.service";
 import { DocumentsService } from "../courier/documents.service";
 import { PayoutsService } from "../courier/payouts.service";
@@ -19,13 +19,12 @@ import { DOC_TO_CHECK } from "../store/application.service";
 
 const phone = z.string().regex(/^\+\d{7,15}$/, "phone_invalid");
 /** null: back to their city's limit. */
-const cashLimit = z.number().int().positive().max(2_000_000_000).nullable();
+const cashLimit = sum.nullable();
 const ORDER_STATUSES = ["awaiting_payment", "placed", "cooking", "ready", "picked_up", "delivered", "failed_delivery", "rejected", "cancelled"] as const;
 
 /** Admin web: the platform's operators. */
 @Controller("admin")
 @Auth("admin")
-@UseInterceptors(AuditInterceptor)
 export class AdminController {
   constructor(
     private readonly prisma: PrismaService,
@@ -318,7 +317,7 @@ export class AdminController {
    */
   @Post("couriers/:courierId/hand-in")
   handIn(@CurrentUser() user: User, @Param("courierId") courierId: string, @Body() body: unknown) {
-    const { amount, payout } = parse(z.object({ amount: z.number().int().positive(), payout: z.number().int().positive().optional() }), body);
+    const { amount, payout } = parse(z.object({ amount: sum, payout: sum.optional() }), body);
     if (payout) return this.payouts.handInKeepingPay(user, courierId, amount, payout);
     return this.cash.handIn(user, courierId, "platform", null, amount);
   }
@@ -342,7 +341,7 @@ export class AdminController {
         isOpen: z.boolean().optional(),
         deliveryMode: z.enum(["platform", "own"]).optional(),
         platformFallback: z.boolean().optional(),
-        minOrder: z.number().int().min(0).optional(),
+        minOrder: amount.optional(),
         commissionPercent: z.number().int().min(0).max(100).optional(),
       }),
       body,
@@ -392,7 +391,7 @@ export class AdminController {
   @Post("stores/:storeId/settlements")
   async settle(@CurrentUser() user: User, @Param("storeId") storeId: string, @Body() body: unknown) {
     const b = parse(
-      z.object({ direction: z.enum(["to_store", "from_store"]), amount: z.number().int().positive(), currency: z.enum(Object.keys(CURRENCIES) as [Currency, ...Currency[]]) }),
+      z.object({ direction: z.enum(["to_store", "from_store"]), amount: sum, currency: z.enum(Object.keys(CURRENCIES) as [Currency, ...Currency[]]) }),
       body,
     );
     await this.prisma.$transaction(async (tx) => {
@@ -438,7 +437,7 @@ export class AdminController {
         title: localized,
         kind: z.enum(["percent", "free_delivery"]),
         percent: z.number().int().min(0).max(90).default(0),
-        maxDiscount: z.number().int().min(0).default(0),
+        maxDiscount: amount.default(0),
         weekday: z.number().int().min(0).max(6).nullable().default(null),
         firstOrder: z.boolean().default(false),
         perCustomer: z.number().int().min(0).max(1000).default(0),
@@ -453,18 +452,23 @@ export class AdminController {
 
   @Patch("promos/:code")
   updatePromo(@Param("code") code: string, @Body() body: unknown) {
-    const b = parse(z.object({ active: z.boolean().optional(), percent: z.number().int().min(0).max(90).optional(), maxDiscount: z.number().int().min(0).optional(), firstOrder: z.boolean().optional(), perCustomer: z.number().int().min(0).max(1000).optional(), listed: z.boolean().optional() }), body);
+    const b = parse(z.object({ active: z.boolean().optional(), percent: z.number().int().min(0).max(90).optional(), maxDiscount: amount.optional(), firstOrder: z.boolean().optional(), perCustomer: z.number().int().min(0).max(1000).optional(), listed: z.boolean().optional() }), body);
     return this.prisma.promo.update({ where: { code }, data: b });
   }
 
   // ---------- users ----------
 
+  /**
+   * Block someone, or make them an admin and back. Couriers and venue staff are added on their own pages, which
+   * create what their part of the app needs.
+   */
   @Patch("users/:id")
   async updateUser(@CurrentUser() me: User, @Param("id") id: string, @Body() body: unknown) {
-    const b = parse(z.object({ role: z.enum(["customer", "courier", "store_staff", "admin"]).optional(), blocked: z.boolean().optional() }), body);
+    const b = parse(z.object({ role: z.enum(["customer", "admin"]).optional(), blocked: z.boolean().optional() }), body);
     // An admin can't lock themselves out.
     if (id === me.id && (b.blocked || (b.role && b.role !== "admin"))) throw bad("cannot_change_self");
-    const user = await this.prisma.user.update({ where: { id }, data: b });
+    const role = b.role && (await this.newRole(id, b.role));
+    const user = await this.prisma.user.update({ where: { id }, data: { ...b, role } });
     if (b.blocked) {
       // A blocked courier can't open the app: off the line, and the order offered to them goes to the next one.
       await this.prisma.courier.updateMany({ where: { userId: id }, data: { online: false } });
@@ -472,5 +476,15 @@ export class AdminController {
       for (const h of held) await this.dispatch.decline(id, h.orderId);
     }
     return user;
+  }
+
+  /** The role that leaves a working account: an admin who still is on a venue's staff goes back to that. */
+  private async newRole(id: string, role: "customer" | "admin") {
+    const u = await this.prisma.user.findUnique({ where: { id }, select: { role: true, courier: { select: { userId: true } }, _count: { select: { staff: true } } } });
+    if (!u) throw notFound("user_not_found");
+    if (u.role === role) return role;
+    if (u.role === "courier" || (role === "customer" && u.role === "store_staff")) throw bad("user_has_other_role", { role: u.role });
+    if (role === "admin") return role;
+    return u.courier ? "courier" : u._count.staff ? "store_staff" : "customer";
   }
 }

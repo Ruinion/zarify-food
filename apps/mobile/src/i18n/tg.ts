@@ -7,7 +7,7 @@ const tg: Dict = {
     zoomIn: "Наздик кардан", zoomOut: "Дур кардан",
     back: "Бозгашт", close: "Пӯшидан", retry: "Такрор", save: "Нигоҳ доштан", cancel: "Бекор кардан", min: "дақ",
     free: "Ройгон", halal: "Ҳалол", outOfStock: "Мавҷуд нест", add: "Илова",
-    loading: "Боргирӣ…", error: "Хатое рух дод", ratings: "баҳо", all: "Ҳама", kg: "кг", thousands: "{{n}} ҳаз.",
+    loading: "Боргирӣ…", error: "Хатое рух дод", ratings: "баҳо", all: "Ҳама", kg: "кг", newVenue: "Нав", noRatings: "Ҳоло баҳо нест", thousands: "{{n}} ҳаз.",
   },
   home: {
     outOfZone: "Ба ин ҷо ҳоло намерасонем", outOfZoneText: "Суроға берун аз минтақаи расонидан аст. Фармоишро худатон гирифта метавонед ё суроғаи дигар интихоб кунед.", changeAddress: "Суроғаи дигар",
@@ -114,7 +114,7 @@ const tg: Dict = {
     themes: { registan: "Регистон", emerald: "Зумуррад", garnet: "Ёқут" },
   },
   errors: {
-    promo_first_order: "Ин промокод танҳо барои фармоиши аввал аст", promo_used_up: "Шумо ин промокодро аллакай истифода кардаед", invite_not_found: "Даъватнома дигар нест", courier_other_city: "Ин курер дар шаҳри дигар кор мекунад",
+    order_too_large: "Маблағи фармоиш аз ҳад зиёд аст. Онро ба якчанд қисм ҷудо кунед", promo_first_order: "Ин промокод танҳо барои фармоиши аввал аст", promo_used_up: "Шумо ин промокодро аллакай истифода кардаед", invite_not_found: "Даъватнома дигар нест", courier_other_city: "Ин курер дар шаҳри дигар кор мекунад",
     venue_not_approved: "Муассиса ҳанӯз тасдиқ нашудааст", document_kind_invalid: "Ин файлро чунин иваз кардан мумкин нест", document_expiry_required: "Мӯҳлати эътибори ҳуҷҷатро нишон диҳед", renewal_not_pending: "Ҳуҷҷати нав аллакай санҷида шудааст",
     payout_requests_none: "Дархосте, ки пардохтро интизор аст, нест", payout_currencies_mixed: "Дар файли бонк танҳо як асъор мешавад", payout_batch_not_found: "Файли пардохт ёфт нашуд", payout_request_not_found: "Дархости пардохт ёфт нашуд", payout_request_closed: "Дархост аллакай пӯшида шудааст", payout_account_invalid: "Рақами ҳисоб ва рамзи бонкро санҷед", not_platform_courier: "Ба курерҳои муассиса худи муассиса пардохт мекунад", payout_account_required: "Аввал маълумоти ҳисобро барои пардохт илова кунед", payout_request_open: "Дар ин асъор аллакай дархости интизорӣ ҳаст", payout_request_not_waiting: "Дархост ба бонк фиристода шуд, онро бекор кардан мумкин нест",
     cash_blocked: "Пас аз фармоишҳои гирифтанашуда пардохти нақд барои шумо баста шуд. Ба дастгирӣ нависед", cash_order_limit: "Маблағи фармоиши нақдии шумо ҳоло маҳдуд аст",

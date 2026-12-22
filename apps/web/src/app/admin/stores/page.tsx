@@ -61,7 +61,13 @@ export default function StoresPage() {
                   <td className="end num">{money(s.minOrder, s.city.currency)}</td>
                   <td className="end num">{num(s.partner.commissionPercent)}%</td>
                   <td className="end num">
-                    {num(s.rating)} <span className="muted small">({num(s.ratingCount)})</span>
+                    {s.ratingCount ? (
+                      <>
+                        {num(s.rating)} <span className="muted small">({num(s.ratingCount)})</span>
+                      </>
+                    ) : (
+                      <span className="muted">—</span>
+                    )}
                   </td>
                   <td className="end num">{num(s._count.staff)}</td>
                   <td className="end">

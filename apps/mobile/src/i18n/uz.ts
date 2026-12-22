@@ -7,7 +7,7 @@ const uz: Dict = {
     zoomIn: "Yaqinlashtirish", zoomOut: "Uzoqlashtirish",
     back: "Orqaga", close: "Yopish", retry: "Qayta urinish", save: "Saqlash", cancel: "Bekor qilish", min: "daq",
     free: "Bepul", halal: "Halol", outOfStock: "Mavjud emas", add: "Qo'shish",
-    loading: "Yuklanmoqda…", error: "Xatolik yuz berdi", ratings: "baho", all: "Hammasi", kg: "kg", thousands: "{{n}} ming",
+    loading: "Yuklanmoqda…", error: "Xatolik yuz berdi", ratings: "baho", all: "Hammasi", kg: "kg", newVenue: "Yangi", noRatings: "Hali baho yo'q", thousands: "{{n}} ming",
   },
   home: {
     outOfZone: "Bu yerga hozircha yetkazmaymiz", outOfZoneText: "Manzil yetkazish hududidan tashqarida. Buyurtmani o'zingiz olib ketishingiz yoki boshqa manzil tanlashingiz mumkin.", changeAddress: "Boshqa manzil",
@@ -114,7 +114,7 @@ const uz: Dict = {
     themes: { registan: "Registon", emerald: "Zumrad", garnet: "Anor" },
   },
   errors: {
-    promo_first_order: "Bu promokod faqat birinchi buyurtma uchun", promo_used_up: "Siz bu promokoddan foydalanib bo'lgansiz", invite_not_found: "Taklif endi mavjud emas", courier_other_city: "Bu kuryer boshqa shaharda ishlaydi",
+    order_too_large: "Buyurtma summasi juda katta. Uni bir nechtaga bo'ling", promo_first_order: "Bu promokod faqat birinchi buyurtma uchun", promo_used_up: "Siz bu promokoddan foydalanib bo'lgansiz", invite_not_found: "Taklif endi mavjud emas", courier_other_city: "Bu kuryer boshqa shaharda ishlaydi",
     venue_not_approved: "Muassasa hali tasdiqlanmagan", document_kind_invalid: "Bu faylni bunday almashtirib bo'lmaydi", document_expiry_required: "Hujjatning amal qilish muddatini kiriting", renewal_not_pending: "Yangi hujjat allaqachon tekshirilgan",
     payout_requests_none: "To'lovni kutayotgan so'rovlar yo'q", payout_currencies_mixed: "Bank faylida faqat bitta valyuta bo'ladi", payout_batch_not_found: "To'lov fayli topilmadi", payout_request_not_found: "To'lov so'rovi topilmadi", payout_request_closed: "So'rov allaqachon yopilgan", payout_account_invalid: "Hisob raqami va bank kodini tekshiring", not_platform_courier: "Muassasa kuryerlariga muassasaning o'zi to'laydi", payout_account_required: "Avval to'lov rekvizitlarini qo'shing", payout_request_open: "Bu valyutada kutilayotgan so'rov allaqachon bor", payout_request_not_waiting: "So'rov bankka yuborilgan, uni bekor qilib bo'lmaydi",
     cash_blocked: "O'tkazib yuborilgan buyurtmalardan keyin siz uchun naqd to'lov yopilgan. Qo'llab-quvvatlash xizmatiga yozing", cash_order_limit: "Naqd buyurtma summangiz hozircha cheklangan",

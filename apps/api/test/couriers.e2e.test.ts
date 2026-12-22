@@ -83,7 +83,7 @@ describe("courier documents", () => {
     // A scooter needs a driving licence on top of the ID and the selfie.
     let docs = (await u.get("/v1/courier/documents").expect(200)).body;
     expect(docs).toMatchObject({ required: ["id_card", "selfie", "driver_license"], missing: ["id_card", "selfie", "driver_license"], documents: [] });
-    expect((await u.get("/v1/courier/me").expect(200)).body.documents).toEqual({ missing: ["id_card", "selfie", "driver_license"], rejected: [], pending: [] });
+    expect((await u.get("/v1/courier/me").expect(200)).body.documents).toEqual({ missing: ["id_card", "selfie", "driver_license"], expired: [], rejected: [], pending: [] });
 
     for (const kind of ["id_card", "selfie", "driver_license"]) expect((await upload(u, `/v1/courier/documents/${kind}`, await jpeg()).expect(200)).body).toEqual({ kind, status: "pending" });
     expect((await upload(u, "/v1/courier/documents/passport_of_cat", await jpeg()).expect(400)).body.code).toBe("validation_error");
@@ -123,7 +123,7 @@ describe("courier documents", () => {
     await admin.post(`/v1/admin/couriers/${u.user.id}/documents/driver_license/review`, { status: "rejected", reason: "Фото размыто" }).expect(200);
     await wait();
     expect(push.outbox.find((m) => m.to === "ExponentPushToken[docs]")?.data).toEqual({ kind: "courier_document_rejected", path: "/courier/documents" });
-    expect((await u.get("/v1/courier/me").expect(200)).body.documents).toEqual({ missing: ["driver_license"], rejected: ["driver_license"], pending: [] });
+    expect((await u.get("/v1/courier/me").expect(200)).body.documents).toEqual({ missing: ["driver_license"], expired: [], rejected: ["driver_license"], pending: [] });
     expect((await admin.patch(`/v1/admin/couriers/${u.user.id}`, { status: "active" }).expect(400)).body).toMatchObject({ code: "courier_documents_missing", missing: ["driver_license"] });
     expect((await admin.post(`/v1/admin/couriers/${u.user.id}/documents/vehicle_registration/review`, { status: "approved" }).expect(404)).body.code).toBe("document_not_found");
 
@@ -138,6 +138,7 @@ describe("courier documents", () => {
 
     // An expired licence shows in the admin list.
     await prisma.courierDocument.updateMany({ where: { courierId: u.user.id, kind: "driver_license" }, data: { expiresAt: new Date(Date.now() - 1000) } });
+    expect((await u.get("/v1/courier/me").expect(200)).body.documents).toEqual({ missing: ["driver_license"], expired: ["driver_license"], rejected: [], pending: [] });
     expect(((await admin.get("/v1/admin/couriers").expect(200)).body as { userId: string; documents: unknown }[]).find((c) => c.userId === u.user.id)?.documents).toEqual({ missing: 1, pending: 0, expired: 1 });
   });
 

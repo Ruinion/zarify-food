@@ -54,7 +54,7 @@ export default function VenueProfile() {
               ))}
             </Row>
             <Card style={{ marginTop: 12 }}>
-              <SumRow icon="star" iconColor={th.accent} label={t("partner.profile.rating")} value={`${num(s.rating, 1)} (${num(s.ratingCount)})`} />
+              <SumRow icon="star" iconColor={th.accent} label={t("partner.profile.rating")} value={s.ratingCount ? `${num(s.rating, 1)} (${num(s.ratingCount)})` : t("common.noRatings")} />
               <T bold style={{ marginTop: 8 }}>{t("partner.profile.balance")}</T>
               {balances.length === 0 || balances.every(([, v]) => v === 0) ? <T muted>{t("partner.profile.settled")}</T> : null}
               {balances.filter(([, v]) => v !== 0).map(([cur, v]) => (

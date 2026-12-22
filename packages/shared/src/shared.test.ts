@@ -133,6 +133,13 @@ describe("opening hours", () => {
     expect(validateHours({ ...legacy, mon: [["08:00", "12:00"], ["11:00", "15:00"]] })).toBe("hours_overlap");
     expect(validateHours({ ...legacy, tue: [["08:00", "08:00"]] })).toBe("hours_invalid");
     expect(validateHours(legacy)).toBeNull();
+    const closed = Object.fromEntries(Object.keys(legacy).map((d) => [d, []])) as unknown as typeof legacy;
+    expect(validateHours(closed)).toBeNull();
+    // Past midnight: on the day itself, into the next day, and from the week's last day into its first.
+    expect(validateHours({ ...closed, mon: [["18:00", "02:00"], ["20:00", "23:00"]] })).toBe("hours_overlap");
+    expect(validateHours({ ...closed, mon: [["18:00", "02:00"]], tue: [["01:00", "05:00"]] })).toBe("hours_overlap");
+    expect(validateHours({ ...closed, sat: [["18:00", "02:00"]], sun: [["01:00", "05:00"]] })).toBe("hours_overlap");
+    expect(validateHours({ ...closed, mon: [["10:00", "14:00"], ["18:00", "02:00"]], tue: [["02:00", "05:00"], ["09:00", "00:00"]] })).toBeNull();
   });
 });
 

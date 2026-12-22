@@ -26,6 +26,7 @@ import {
   UNANSWERED_MINUTES,
 } from "@zarify/shared";
 import { z } from "zod";
+import { MAX_SUM, sum } from "../common/amount";
 import { distanceKm, etaMinutes, weekdayIn } from "../common/geo";
 import { bad, forbidden, notFound } from "../common/http";
 import { courierStore, orderStore } from "../common/public";
@@ -70,7 +71,7 @@ export const orderInput = z.object({
   comment: z.string().max(500).default(""),
   tip: z.number().int().min(0).max(100_000_00).default(0),
   promoCode: z.string().trim().toUpperCase().optional(),
-  changeFrom: z.number().int().positive().optional(),
+  changeFrom: sum.optional(),
   /** Made up by the app for one checkout: the same key again returns the order it placed. */
   key: z.string().min(8).max(64).optional(),
 });
@@ -194,6 +195,8 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       subtotal, distanceKm: km, mode: input.fulfillment, storeFreeDelivery: store.freeDelivery,
       minOrder: store.minOrder, tip: input.tip, promo: pricingPromo, tariff: zone.tariff,
     });
+    // More than the database can hold, in a currency of small value.
+    if (Math.max(price.subtotal, price.total) > MAX_SUM) throw bad("order_too_large");
     if (input.changeFrom != null && input.changeFrom < price.total) throw bad("change_from_less_than_total");
     if (input.scheduledFor) {
       const ms = input.scheduledFor.getTime() - Date.now();

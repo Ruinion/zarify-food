@@ -67,7 +67,7 @@ function Menu({ store, itemId }: { store: StoreDetail; itemId?: string }) {
           <T bold={800} size={25}>{store.name}</T>
           <T muted size={14} style={{ marginTop: 3 }}>{tr(store.cuisine)} · {tr(store.address)}</T>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginTop: 12 }}>
-            <Stat icon="star" iconColor={th.accent} big={String(store.rating)} small={`${store.ratingCount} ${t("common.ratings")}`} />
+            <Stat icon="star" iconColor={th.accent} big={store.ratingCount ? String(store.rating) : t("common.newVenue")} small={store.ratingCount ? `${store.ratingCount} ${t("common.ratings")}` : t("common.noRatings")} />
             <Stat icon="timer" big={`${etaFrom}–${etaTo} ${t("common.min")}`} small={t("store.delivery")} />
             <Stat icon="moped" big={store.freeDelivery ? t("common.free") : `${money(deliveryFee(0, km, false, store.city.tariff), cur)}`} small={t("store.deliveryFee")} />
             <Stat icon="basket" big={money(store.minOrder, cur)} small={t("store.minOrder")} />

@@ -19,7 +19,8 @@ const listQuery = z.object({
   lat: z.coerce.number().optional(),
   lng: z.coerce.number().optional(),
   sort: z.enum(["rec", "rating", "time", "price"]).default("rec"),
-  freeDelivery: z.coerce.boolean().optional(),
+  /** "true": only venues with free delivery; "false" is the same as leaving it out. */
+  freeDelivery: z.enum(["true", "false"]).optional(),
 });
 
 const addressBody = z.object({
@@ -69,7 +70,7 @@ export class CatalogController {
         verification: "approved",
         partner: q.type ? { type: q.type } : undefined,
         items: q.tag ? { some: { tag: q.tag } } : undefined,
-        freeDelivery: q.freeDelivery || undefined,
+        freeDelivery: q.freeDelivery === "true" || undefined,
         id: q.q ? { in: await this.search(q.q) } : undefined,
       },
       include: { partner: { select: { type: true } } },

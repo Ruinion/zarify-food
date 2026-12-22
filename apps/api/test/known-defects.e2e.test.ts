@@ -10,11 +10,10 @@ import { DispatchService } from "../src/orders/dispatch.service";
 import { OrdersService } from "../src/orders/orders.service";
 import { PushService } from "../src/push/push.service";
 import { login, setupApp } from "./helpers";
-import { knownDefect } from "./known-defect";
 
 /**
- * Defects found in the QA pass, by the ids of docs/QA-FINDINGS.md. Each test states the correct behaviour:
- * `knownDefect` ones are still open, ordinary ones are fixed and stay fixed.
+ * Defects found in the QA pass, by the ids of docs/QA-FINDINGS.md: each fixed one has a test here that keeps it
+ * fixed. A new one still open is a `knownDefect` (known-defect.ts), which states the correct behaviour.
  */
 
 let app: INestApplication;
@@ -188,24 +187,63 @@ describe("access and privacy", () => {
     expect(theirs.status).toBe(400);
   });
 
-  knownDefect("SEC-07", "changing a user's role leaves a working account", async () => {
+  it("SEC-07: changing a user's role always leaves a working account", async () => {
+    const roleOf = async (id: string) => (await prisma.user.findUniqueOrThrow({ where: { id } })).role;
+    const set = (id: string, role: string) => admin.patch(`/v1/admin/users/${id}`, { role });
     const u = await login(app, newPhone());
-    const res = await admin.patch(`/v1/admin/users/${u.user.id}`, { role: "courier" });
-    const me = await u.get("/v1/courier/me");
-    return () => expect([res.status, me.status]).toEqual([200, 200]);
+    // Couriers and venue staff need more than a role: they are added on their own pages.
+    for (const role of ["courier", "store_staff"]) await set(u.user.id, role).expect(400);
+    expect(await roleOf(u.user.id)).toBe("customer");
+    await set(u.user.id, "admin").expect(200);
+    await set(u.user.id, "customer").expect(200);
+    expect(await roleOf(u.user.id)).toBe("customer");
+    // Nor does it take a courier's or a venue's own part of the app away.
+    for (const [id, role] of [[rider.user.id, "customer"], [rider.user.id, "admin"], [owner.user.id, "customer"]] as const) {
+      const res = await set(id, role);
+      expect([res.status, res.body.code]).toEqual([400, "user_has_other_role"]);
+    }
+    await rider.get("/v1/courier/me").expect(200);
+    // An admin who is on a venue's staff goes back to that.
+    const s = await store("platan");
+    const { userId } = (await owner.post(`/v1/partner/stores/${s.id}/staff`, { phone: newPhone(), name: "Up and down", role: "manager" }).expect(201)).body;
+    await set(userId, "admin").expect(200);
+    await set(userId, "customer").expect(200);
+    expect(await roleOf(userId)).toBe("store_staff");
+    await owner.delete(`/v1/partner/stores/${s.id}/staff/${userId}`).expect(200);
+    await set("nobody", "admin").expect(404);
   });
 
-  knownDefect("SEC-08", "the audit log records support assignments and changes admins make to a venue", async () => {
+  it("SEC-08: the audit log records support assignments and changes admins make to a venue or an order", async () => {
     const customer = await login(app, newPhone());
     await customer.post("/v1/me/support", { body: "help" }).expect(201);
     const thread = await prisma.chatThread.findFirstOrThrow({ where: { userId: customer.user.id } });
     const s = await store("platan");
-    const before = await prisma.auditEntry.count();
+    const { order } = await placeOrder("platan");
+    const since = new Date();
     await admin.patch(`/v1/admin/support/${thread.id}`, { assigneeId: admin.user.id }).expect(200);
     await admin.put(`/v1/partner/stores/${s.id}/items/${s.items[0]!.id}`, { price: s.items[0]!.price }).expect(200);
+    await admin.post(`/v1/orders/${order.id}/cancel`, { reason: "asked by phone" }).expect(200);
+    // Not what an admin does for themselves, nor a venue's own changes, nor what was refused.
+    await admin.post("/v1/me/addresses", ADDRESS).expect(201);
+    await owner.put(`/v1/partner/stores/${s.id}/items/${s.items[0]!.id}`, { price: s.items[0]!.price }).expect(200);
+    await admin.put(`/v1/partner/stores/${s.id}/items/${s.items[0]!.id}`, { price: -1 }).expect(400);
     await new Promise((r) => setTimeout(r, 200)); // entries are written after the answer
-    const after = await prisma.auditEntry.count();
-    return () => expect(after - before).toBe(2);
+    const log = await prisma.auditEntry.findMany({ where: { createdAt: { gte: since } }, orderBy: { createdAt: "asc" } });
+    expect(log.map((e) => [e.action, e.entityId, e.actorId])).toEqual([
+      ["PATCH /admin/support/:threadId", thread.id, admin.user.id],
+      ["PUT /partner/stores/:storeId/items/:id", s.id, admin.user.id],
+      ["POST /orders/:id/cancel", order.id, admin.user.id],
+    ]);
+  });
+
+  it("UI-07: asked for a code too soon, the API says how many seconds are left", async () => {
+    const phone = newPhone();
+    await http().post("/v1/auth/otp/request").send({ phone }).expect(200);
+    await prisma.otpCode.updateMany({ where: { phone }, data: { createdAt: new Date(Date.now() - 20_000) } });
+    const { body } = await http().post("/v1/auth/otp/request").send({ phone }).expect(429);
+    expect(body.code).toBe("otp_too_soon");
+    expect(body.resendAfterSec).toBeGreaterThan(30);
+    expect(body.resendAfterSec).toBeLessThanOrEqual(40);
   });
 
   it("SEC-09: an older sign-in code stops working once a newer one was used", async () => {
@@ -570,27 +608,41 @@ describe("orders and dispatch", () => {
     await prisma.order.updateMany({ where: { customerId: customer.user.id }, data: { status: "cancelled" } });
   });
 
-  knownDefect("ORD-07", "an amount too large to store is refused with a message, not a server error", async () => {
+  it("ORD-07: an amount too large to store is refused with a message, not a server error", async () => {
     const s = await store("platan");
     const price = await owner.put(`/v1/partner/stores/${s.id}/items/${s.items[0]!.id}`, { price: 3_000_000_000 });
     const minOrder = await admin.patch(`/v1/admin/stores/${s.id}`, { minOrder: 3_000_000_000 });
     const promo = await admin.post("/v1/admin/promos", { code: "HUGE", title: { ru: "x", en: "x" }, kind: "percent", percent: 5, maxDiscount: 3_000_000_000 });
-    return () => expect([price.status, minOrder.status, promo.status]).toEqual([400, 400, 400]);
+    const card = await admin.patch(`/v1/admin/stores/${s.id}/profile`, { minOrder: 3_000_000_000 });
+    const place = await owner.put(`/v1/partner/stores/${s.id}/items/${s.items[0]!.id}`, { sort: 3_000_000_000 });
+    expect([price, minOrder, promo, card, place].map((r) => [r.status, r.body.code])).toEqual(Array(5).fill([400, "validation_error"]));
+    // Nor can allowed prices add up to more than an order can hold.
+    const item = s.items[0]!;
+    const customer = await login(app, newPhone());
+    await withPhone(customer);
+    await prisma.menuItem.update({ where: { id: item.id }, data: { price: 1_000_000_000 } });
+    const order = (quantity: number, path = "") => customer.post(`/v1/orders${path}`, { storeId: s.id, items: [{ menuItemId: item.id, quantity }], address: ADDRESS });
+    const [quoted, placed, one] = [await order(3, "/quote"), await order(3), await order(1, "/quote")];
+    await prisma.menuItem.update({ where: { id: item.id }, data: { price: item.price } });
+    expect([quoted, placed].map((r) => [r.status, r.body.code])).toEqual(Array(2).fill([400, "order_too_large"]));
+    expect(one.status).toBe(200);
   });
 
-  knownDefect("ORD-08", "opening hours that overlap after midnight are refused", async () => {
+  it("ORD-08: opening hours that overlap after midnight are refused", async () => {
     const s = await store("platan");
-    const day = [["18:00", "02:00"], ["20:00", "23:00"]];
-    const hours = Object.fromEntries(["sun", "mon", "tue", "wed", "thu", "fri", "sat"].map((d) => [d, day]));
-    const res = await owner.put(`/v1/partner/stores/${s.id}/hours`, { hours });
+    const save = (day: string[][]) => owner.put(`/v1/partner/stores/${s.id}/hours`, { hours: Object.fromEntries(["sun", "mon", "tue", "wed", "thu", "fri", "sat"].map((d) => [d, day])) });
+    const answers = [await save([["18:00", "02:00"], ["20:00", "23:00"]]), await save([["01:00", "03:00"], ["18:00", "02:00"]]), await save([["09:00", "14:00"], ["18:00", "02:00"]])];
     await owner.put(`/v1/partner/stores/${s.id}/hours`, { hours: null }).expect(200);
-    return () => expect(res.status).toBe(400);
+    expect(answers.map((r) => r.body.code ?? r.status)).toEqual(["hours_overlap", "hours_overlap", 200]);
   });
 
-  knownDefect("ORD-09", "asking for venues without free delivery does not list only those with it", async () => {
+  it("ORD-09: asking for venues without free delivery does not list only those with it", async () => {
     const all = await http().get("/v1/stores").expect(200);
     const off = await http().get("/v1/stores?freeDelivery=false").expect(200);
-    return () => expect(off.body.filter((s: { freeDelivery: boolean }) => !s.freeDelivery).length).toBe(all.body.filter((s: { freeDelivery: boolean }) => !s.freeDelivery).length);
+    expect(off.body.length).toBe(all.body.length);
+    const on = (await http().get("/v1/stores?freeDelivery=true").expect(200)).body as { freeDelivery: boolean }[];
+    expect(on.length).toBe(all.body.filter((s: { freeDelivery: boolean }) => s.freeDelivery).length);
+    await http().get("/v1/stores?freeDelivery=maybe").expect(400);
   });
 
   it("ORD-10: an order the venue does not answer: a reminder, then the admins, then it is cancelled", async () => {

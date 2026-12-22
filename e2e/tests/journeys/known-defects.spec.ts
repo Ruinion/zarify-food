@@ -1,14 +1,12 @@
 import { call } from "../../support/api";
 import { API } from "../../support/env";
-import { admin, courier, dialog, expect, HOME, knownDefect, newNumber, order, P, person, sees, seen, tap, test, unique, usd, venue, W } from "../../support/journey";
+import { admin, courier, dialog, expect, HOME, newNumber, order, P, person, sees, seen, tap, test, unique, usd, venue, W } from "../../support/journey";
 import { dictText } from "../../support/texts";
 
 /**
- * Defects of the apps' own screens, listed in docs/QA-FINDINGS.md: `knownDefect` ones are still open,
- * ordinary ones are fixed and stay fixed. Those of the API are in apps/api/test.
+ * Defects of the apps' own screens, listed in docs/QA-FINDINGS.md: each fixed one has a test here that keeps it
+ * fixed; a new one still open is a `knownDefect`. Those of the API are in apps/api/test.
  */
-
-const SOON = { timeout: 5000 };
 
 test("UI-01: every delivery time the checkout offers can be ordered", async ({ phone }) => {
   const v = await venue("platform");
@@ -161,14 +159,15 @@ test("UI-06: a moment without connection does not sign the web panel out", async
   await expect(board.getByText(W("app.offline"))).toHaveCount(0);
 });
 
-knownDefect("UI-07", "asked for a code too soon, the app says how long to wait", async ({ phone }) => {
+test("UI-07: asked for a code too soon, the app says how long to wait", async ({ phone }) => {
   const number = newNumber();
   await call("/auth/otp/request", undefined, { phone: `+998${number}` });
   const app = await phone(null, "/login");
   await app.getByTestId("phone").fill(number);
   await tap(app, P("login.getCode"));
   await sees(app, P("login.codeTitle"));
-  return () => expect(seen(app, P("login.resend"))).toHaveCount(0, SOON);
+  await expect(app.getByText(new RegExp(P("login.resendIn").replace("{{s}}", "\\d+")))).toBeVisible();
+  await expect(seen(app, P("login.resend"))).toHaveCount(0);
 });
 
 test("UI-08: the next person on the same phone does not see the last one's orders", async ({ phone }) => {
@@ -244,20 +243,30 @@ test("UI-10: with only the street typed, the app puts the pin there, or asks to"
   await sees(app, "REGISTAN 5");
 });
 
-knownDefect("UI-11", "a venue without ratings does not show a rating of 0", async ({ phone }) => {
+test("UI-11: a venue without ratings does not show a rating of 0", async ({ phone }) => {
   const v = await venue("platform");
   const app = await phone(null, `/store/${v.slug}`);
   await sees(app, "QA PLOV");
-  return () => expect(app.getByText("0", { exact: true }).filter({ visible: true })).toHaveCount(0, SOON);
+  await sees(app, P("common.newVenue"));
+  await sees(app, P("common.noRatings"));
+  await expect(app.getByText("0", { exact: true }).filter({ visible: true })).toHaveCount(0);
 });
 
-knownDefect("UI-12", "a courier who now needs another document is not told that one has expired", async ({ phone }) => {
+test("UI-12: a courier who now needs another document is not told that one has expired", async ({ phone }) => {
   const rider = await courier();
   // A car needs its registration too, which nobody has asked for yet.
   await call(`/admin/couriers/${rider.id}`, await admin(), { vehicle: "car" }, "PATCH");
   const app = await phone(rider, "/courier");
   await sees(app, P("courier.work.goOnline"));
-  return () => expect(seen(app, P("courier.docs.renew"))).toHaveCount(0, SOON);
+  await sees(app, P("courier.docs.needed"));
+  await expect(seen(app, P("courier.docs.renew"))).toHaveCount(0);
+
+  // One whose document has run out is told so.
+  const other = await courier();
+  await call(`/admin/couriers/${other.id}/documents/id_card/review`, await admin(), { status: "approved", expiresAt: new Date(Date.now() - 86_400_000).toISOString() });
+  const theirs = await phone(other, "/courier");
+  await sees(theirs, P("courier.docs.renew"));
+  await expect(seen(theirs, P("courier.docs.needed"))).toHaveCount(0);
 });
 
 test("ORD-03: a venue's courier given two orders sees and opens both", async ({ phone }) => {
@@ -293,7 +302,7 @@ test("ORD-02: the venue moves an order from one of its couriers to another", asy
   await expect(card.getByRole("button", { name: free.name })).toBeVisible();
 });
 
-knownDefect("UI-13", "an order clicked right after typing in the search opens, on a slow connection too", async ({ web }) => {
+test("UI-13: an order clicked right after typing in the search opens, on a slow connection too", async ({ web }) => {
   const customer = await person("QA QUICK");
   const o = await order(customer, await venue("platform"));
   const office = await web(await admin(), "/admin/orders");
@@ -307,7 +316,12 @@ knownDefect("UI-13", "an order clicked right after typing in the search opens, o
   await office.getByRole("searchbox").fill(String(o.number));
   await row.getByRole("link").first().click();
   await office.waitForTimeout(3000);
-  const path = new URL(office.url()).pathname;
+  expect(new URL(office.url()).pathname).toBe(`/admin/orders/${o.id}`);
+  await expect(office.getByRole("heading", { name: new RegExp(String(o.number)) })).toBeVisible();
+  // The search itself still works.
+  await office.goto("/admin/orders");
+  await office.getByRole("searchbox").fill(String(o.number));
+  await expect(office).toHaveURL(new RegExp(`q=${o.number}`));
+  await expect(row).toBeVisible();
   await call(`/admin/orders/${o.id}/cancel`, await admin(), { reason: "QA" });
-  return async () => expect(path).toBe(`/admin/orders/${o.id}`);
 });

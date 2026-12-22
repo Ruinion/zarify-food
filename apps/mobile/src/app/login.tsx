@@ -64,10 +64,12 @@ export default function Login() {
       setStep("code");
       setTimeout(() => codeInput.current?.focus(), 300);
     } catch (e) {
-      const c = (e as ApiError).code;
-      // A code was already sent within the last minute: go on and let the user type it.
-      if (c === "otp_too_soon") setStep("code");
-      else setErr(c);
+      const { code: c, body } = e as ApiError;
+      // A code was already sent within the last minute: go on, let the user type it and say when to ask for another.
+      if (c === "otp_too_soon") {
+        setWait(Number(body.resendAfterSec) || 60);
+        setStep("code");
+      } else setErr(c);
     } finally {
       setBusy(false);
     }

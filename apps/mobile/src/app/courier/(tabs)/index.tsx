@@ -58,6 +58,7 @@ export default function Work() {
   const km = (n: number) => t("courier.common.km", { n: num(n, 1) });
   const used = me.cashLimit ? Math.min(1, me.cashOnHand / me.cashLimit) : 0;
   const full = me.cashOnHand >= me.cashLimit;
+  const docsTodo = me.documents?.missing.filter((k) => !me.documents!.pending.includes(k));
 
   return (
     <ScrollView
@@ -105,9 +106,9 @@ export default function Work() {
       {accept.error ? <Hint icon="warning-circle" tone="warn" style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (accept.error as ApiError).code)}</Hint> : null}
       {full ? <Hint icon="money" style={{ margin: 16, marginBottom: 0 }}>{t("courier.work.limitReached")}</Hint> : null}
 
-      {me.status === "active" && me.documents?.missing.length ? (
-        // An approved courier whose licence (or another document) has expired: send a new one.
-        <Hint icon="identification-card" tone="warn" style={{ margin: 16, marginBottom: 0 }}>{t("courier.docs.renew")}</Hint>
+      {me.status === "active" && docsTodo?.length ? (
+        // An approved courier whose licence (or another document) has expired, or who needs one more: send it.
+        <Hint icon="identification-card" tone="warn" style={{ margin: 16, marginBottom: 0 }}>{t(me.documents?.expired.length ? "courier.docs.renew" : "courier.docs.needed")}</Hint>
       ) : null}
       {me.status === "active" && me.bonuses.length ? (
         <Card style={{ marginTop: 14, backgroundColor: th.tint }}>

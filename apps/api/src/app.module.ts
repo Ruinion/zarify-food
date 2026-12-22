@@ -1,5 +1,6 @@
 import { CallsService } from "./calls/calls.service";
 import { Global, Module } from "@nestjs/common";
+import { APP_INTERCEPTOR } from "@nestjs/core";
 import { AdminController } from "./admin/admin.controller";
 import { AdminApplicationsController } from "./admin/admin-applications.controller";
 import { AdminCouriersController } from "./admin/admin-couriers.controller";
@@ -42,6 +43,6 @@ class PrismaModule {}
 @Module({
   imports: [PrismaModule, AuthModule],
   controllers: [CatalogController, OrdersController, StoreController, PartnerManageController, CourierController, AdminController, PushController, CourierApplyController, ChatController, FilesController, AdminManageController, GeoController, AdminCouriersController, ApplicationController, AdminApplicationsController, StaffInvitesController],
-  providers: [OrdersService, CashService, RealtimeService, DispatchService, PushService, ChatService, FilesService, AuditInterceptor, GeocoderService, MapProviders, BonusService, DocumentsService, PayoutsService, RouterService, ApplicationService, CallsService],
+  providers: [OrdersService, CashService, RealtimeService, DispatchService, PushService, ChatService, FilesService, { provide: APP_INTERCEPTOR, useClass: AuditInterceptor }, GeocoderService, MapProviders, BonusService, DocumentsService, PayoutsService, RouterService, ApplicationService, CallsService],
 })
 export class AppModule {}

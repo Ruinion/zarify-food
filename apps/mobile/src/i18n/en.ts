@@ -6,7 +6,7 @@ const en: Dict = {
     zoomIn: "Zoom in", zoomOut: "Zoom out",
     back: "Back", close: "Close", retry: "Retry", save: "Save", cancel: "Cancel", min: "min",
     free: "Free", halal: "Halal", outOfStock: "Out of stock", add: "Add",
-    loading: "Loading…", error: "Something went wrong", ratings: "ratings", all: "All", kg: "kg", thousands: "{{n}}K",
+    loading: "Loading…", error: "Something went wrong", ratings: "ratings", all: "All", kg: "kg", newVenue: "New", noRatings: "No ratings yet", thousands: "{{n}}K",
   },
   home: {
     outOfZone: "We don't deliver here yet", outOfZoneText: "This address is outside the delivery area. You can pick up your order or choose another address.", changeAddress: "Another address",
@@ -113,7 +113,7 @@ const en: Dict = {
     themes: { registan: "Registan", emerald: "Emerald", garnet: "Garnet" },
   },
   errors: {
-    promo_first_order: "This promo code is for the first order only", promo_used_up: "You've already used this promo code", invite_not_found: "The invitation is no longer there", courier_other_city: "This courier works in another city",
+    order_too_large: "The order total is too large. Split it into several orders", promo_first_order: "This promo code is for the first order only", promo_used_up: "You've already used this promo code", invite_not_found: "The invitation is no longer there", courier_other_city: "This courier works in another city",
     venue_not_approved: "The venue is not approved yet", document_kind_invalid: "This file cannot be replaced this way", document_expiry_required: "Give the document's expiry date", renewal_not_pending: "The new document has already been checked",
     payout_requests_none: "No requests waiting to be paid", payout_currencies_mixed: "A bank file can hold one currency only", payout_batch_not_found: "Payout file not found", payout_request_not_found: "Payout request not found", payout_request_closed: "This request is already closed", payout_account_invalid: "Check the account number and bank code", not_platform_courier: "Venue couriers are paid by their venue", payout_account_required: "Add your payout details first", payout_request_open: "You already have a request waiting in this currency", payout_request_not_waiting: "The request is already at the bank and cannot be withdrawn",
     cash_blocked: "Cash payment is closed for you after missed orders. Write to support", cash_order_limit: "Your cash order total is limited for now",

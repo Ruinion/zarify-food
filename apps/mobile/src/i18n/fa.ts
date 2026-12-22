@@ -7,7 +7,7 @@ const fa: Dict = {
     zoomIn: "بزرگ‌نمایی", zoomOut: "کوچک‌نمایی",
     back: "بازگشت", close: "بستن", retry: "تلاش دوباره", save: "ذخیره", cancel: "لغو", min: "دقیقه",
     free: "رایگان", halal: "حلال", outOfStock: "ناموجود", add: "افزودن",
-    loading: "در حال بارگذاری…", error: "مشکلی پیش آمد", ratings: "امتیاز", all: "همه", kg: "کیلو", thousands: "{{n}} هزار",
+    loading: "در حال بارگذاری…", error: "مشکلی پیش آمد", ratings: "امتیاز", all: "همه", kg: "کیلو", newVenue: "جدید", noRatings: "هنوز امتیازی ندارد", thousands: "{{n}} هزار",
   },
   home: {
     outOfZone: "فعلاً به اینجا ارسال نداریم", outOfZoneText: "این نشانی بیرون از محدودهٔ ارسال است. می‌توانید سفارش را خودتان بردارید یا نشانی دیگری انتخاب کنید.", changeAddress: "نشانی دیگر",
@@ -114,7 +114,7 @@ const fa: Dict = {
     themes: { registan: "ریگستان", emerald: "زمرد", garnet: "انار" },
   },
   errors: {
-    promo_first_order: "این کد فقط برای اولین سفارش است", promo_used_up: "شما قبلاً از این کد استفاده کرده‌اید", invite_not_found: "این دعوت دیگر وجود ندارد", courier_other_city: "این پیک در شهر دیگری کار می‌کند",
+    order_too_large: "مبلغ سفارش بیش از حد زیاد است. آن را به چند سفارش تقسیم کنید", promo_first_order: "این کد فقط برای اولین سفارش است", promo_used_up: "شما قبلاً از این کد استفاده کرده‌اید", invite_not_found: "این دعوت دیگر وجود ندارد", courier_other_city: "این پیک در شهر دیگری کار می‌کند",
     venue_not_approved: "رستوران هنوز تأیید نشده است", document_kind_invalid: "این فایل را این‌گونه نمی‌توان جایگزین کرد", document_expiry_required: "تاریخ انقضای مدرک را وارد کنید", renewal_not_pending: "مدرک جدید قبلاً بررسی شده است",
     payout_requests_none: "درخواستی در انتظار پرداخت نیست", payout_currencies_mixed: "فایل بانک فقط یک ارز می‌تواند داشته باشد", payout_batch_not_found: "فایل پرداخت پیدا نشد", payout_request_not_found: "درخواست پرداخت پیدا نشد", payout_request_closed: "این درخواست قبلاً بسته شده است", payout_account_invalid: "شماره حساب و کد بانک را بررسی کنید", not_platform_courier: "پیک‌های رستوران را خود رستوران پرداخت می‌کند", payout_account_required: "ابتدا مشخصات حساب پرداخت را وارد کنید", payout_request_open: "در این ارز درخواستی در انتظار دارید", payout_request_not_waiting: "درخواست به بانک رفته و لغو نمی‌شود",
     cash_blocked: "پس از سفارش‌های تحویل‌نگرفته، پرداخت نقدی برای شما بسته شده است. به پشتیبانی پیام دهید", cash_order_limit: "مبلغ سفارش نقدی شما فعلاً محدود است",

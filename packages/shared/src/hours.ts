@@ -45,13 +45,21 @@ function splitBy(day: Interval[], [from, to]: Interval): Interval[] {
   return out;
 }
 
-/** Problems with hours entered by a venue: bad time format, empty or overlapping intervals. */
+/** Problems with hours entered by a venue: bad time format, empty or overlapping intervals (also past midnight). */
 export function validateHours(h: WeeklyHours): string | null {
-  for (const d of WEEKDAYS) {
+  const DAY = 24 * 60;
+  const all: { from: number; to: number }[] = [];
+  for (const [n, d] of WEEKDAYS.entries()) {
     const day = h[d] ?? [];
     for (const [a, b] of day) if (!isTime(a) || !isTime(b) || a === b) return "hours_invalid";
-    const sorted = [...day].sort((x, y) => minutes(x[0]) - minutes(y[0]));
-    for (let i = 1; i < sorted.length; i++) if (minutes(sorted[i]![0]) < minutes(sorted[i - 1]![1])) return "hours_overlap";
+    // Minutes since the week began; an end at or before its start is on the next day.
+    for (const [a, b] of day) all.push({ from: n * DAY + minutes(a), to: n * DAY + minutes(b) + (minutes(b) <= minutes(a) ? DAY : 0) });
+  }
+  all.sort((x, y) => x.from - y.from);
+  // Each against the one after it, and the week's last against its first.
+  for (const [i, x] of all.entries()) {
+    const next = all[i + 1] ?? { from: all[0]!.from + 7 * DAY };
+    if (next.from < x.to) return "hours_overlap";
   }
   return null;
 }

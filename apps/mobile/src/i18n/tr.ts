@@ -7,7 +7,7 @@ const tr: Dict = {
     zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır",
     back: "Geri", close: "Kapat", retry: "Tekrar dene", save: "Kaydet", cancel: "İptal", min: "dk",
     free: "Ücretsiz", halal: "Helal", outOfStock: "Stokta yok", add: "Ekle",
-    loading: "Yükleniyor…", error: "Bir şeyler ters gitti", ratings: "değerlendirme", all: "Tümü", kg: "kg", thousands: "{{n}} B",
+    loading: "Yükleniyor…", error: "Bir şeyler ters gitti", ratings: "değerlendirme", all: "Tümü", kg: "kg", newVenue: "Yeni", noRatings: "Henüz değerlendirme yok", thousands: "{{n}} B",
   },
   home: {
     outOfZone: "Buraya henüz teslimat yok", outOfZoneText: "Adres teslimat bölgesinin dışında. Siparişi gelip alabilir veya başka bir adres seçebilirsiniz.", changeAddress: "Başka adres",
@@ -114,7 +114,7 @@ const tr: Dict = {
     themes: { registan: "Registan", emerald: "Zümrüt", garnet: "Lal" },
   },
   errors: {
-    promo_first_order: "Bu promosyon kodu yalnızca ilk sipariş için", promo_used_up: "Bu promosyon kodunu zaten kullandınız", invite_not_found: "Davet artık yok", courier_other_city: "Bu kurye başka bir şehirde çalışıyor",
+    order_too_large: "Sipariş tutarı çok yüksek. Birkaç siparişe bölün", promo_first_order: "Bu promosyon kodu yalnızca ilk sipariş için", promo_used_up: "Bu promosyon kodunu zaten kullandınız", invite_not_found: "Davet artık yok", courier_other_city: "Bu kurye başka bir şehirde çalışıyor",
     venue_not_approved: "Mekan henüz onaylanmadı", document_kind_invalid: "Bu dosya bu şekilde değiştirilemez", document_expiry_required: "Belgenin geçerlilik tarihini girin", renewal_not_pending: "Yeni belge zaten incelendi",
     payout_requests_none: "Ödeme bekleyen talep yok", payout_currencies_mixed: "Banka dosyası tek para birimi içerebilir", payout_batch_not_found: "Ödeme dosyası bulunamadı", payout_request_not_found: "Ödeme talebi bulunamadı", payout_request_closed: "Talep zaten kapatıldı", payout_account_invalid: "Hesap numarasını ve banka kodunu kontrol edin", not_platform_courier: "Mekan kuryelerine ödemeyi mekan yapar", payout_account_required: "Önce ödeme bilgilerinizi ekleyin", payout_request_open: "Bu para biriminde bekleyen bir talebiniz zaten var", payout_request_not_waiting: "Talep bankaya gitti, geri çekilemez",
     cash_blocked: "Teslim alınmayan siparişlerden sonra nakit ödeme size kapatıldı. Destek ekibine yazın", cash_order_limit: "Nakit sipariş tutarınız şimdilik sınırlı",

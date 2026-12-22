@@ -4,6 +4,7 @@ import { MAX_GROUP_OPTIONS, MAX_OPTION_GROUPS, normalizeHours, storePayout, vali
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, forbidden, notFound, parse } from "../common/http";
+import { amount, position } from "../common/amount";
 import { clean, localized } from "../common/localized";
 import { PrismaService } from "../common/prisma.service";
 import { PushService } from "../push/push.service";
@@ -22,14 +23,14 @@ const itemFields = {
   description: longText.nullable(),
   weightLabel: localized.nullable(),
   unit: z.enum(["pcs", "kg"]),
-  price: z.number().int().positive(),
+  price: amount.min(1),
   imageUrl: z.union([z.literal(""), z.string().url().max(500)]),
   emoji: z.string().max(8),
   available: z.boolean(),
-  sort: z.number().int(),
+  sort: position,
 };
 
-const optionBody = z.object({ id: z.string().optional(), name: localized, price: z.number().int().min(0).max(100_000_00), available: z.boolean().default(true) });
+const optionBody = z.object({ id: z.string().optional(), name: localized, price: amount, available: z.boolean().default(true) });
 const optionGroupBody = z.object({
   id: z.string().optional(),
   name: localized,
@@ -110,7 +111,7 @@ export class PartnerManageController {
   @Patch("categories/:id")
   async updateCategory(@CurrentUser() user: User, @Param("storeId") storeId: string, @Param("id") id: string, @Body() body: unknown) {
     await this.require(user, storeId, "owner", "manager");
-    const b = parse(z.object({ name: localized.optional(), sort: z.number().int().optional() }), body);
+    const b = parse(z.object({ name: localized.optional(), sort: position.optional() }), body);
     const { count } = await this.prisma.menuCategory.updateMany({ where: { id, storeId }, data: { ...b, name: b.name && clean(b.name) } });
     if (!count) throw notFound("category_not_found");
     return this.prisma.menuCategory.findUniqueOrThrow({ where: { id } });

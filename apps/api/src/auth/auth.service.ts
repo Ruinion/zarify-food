@@ -41,9 +41,8 @@ export class AuthService {
    */
   async requestCode(phone: string, signals: OtpSignals = {}): Promise<{ resendAfterSec: number; channel?: string; requestId?: string }> {
     const last = await this.prisma.otpCode.findFirst({ where: { phone }, orderBy: { createdAt: "desc" } });
-    if (last && Date.now() - last.createdAt.getTime() < RESEND_AFTER_MS) {
-      throw new HttpException({ code: "otp_too_soon" }, HttpStatus.TOO_MANY_REQUESTS);
-    }
+    const wait = last ? last.createdAt.getTime() + RESEND_AFTER_MS - Date.now() : 0;
+    if (wait > 0) throw new HttpException({ code: "otp_too_soon", resendAfterSec: Math.ceil(wait / 1000) }, HttpStatus.TOO_MANY_REQUESTS);
     const dev = this.devCode();
     // The daily cap limits what codes cost; development codes send nothing.
     if (!dev) {

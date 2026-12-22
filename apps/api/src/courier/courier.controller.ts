@@ -3,7 +3,7 @@ import { Body, Controller, Get, HttpCode, Param, Post, Put, Req, UploadedFile, U
 import { FileInterceptor } from "@nestjs/platform-express";
 import { Currency, type User } from "@prisma/client";
 import type { Request } from "express";
-import { courierCashLimit, FAIL_CODES, missingCourierDocs, type PayoutAccount } from "@zarify/shared";
+import { courierCashLimit, expiredCourierDocs, FAIL_CODES, missingCourierDocs, type PayoutAccount } from "@zarify/shared";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, forbidden, parse } from "../common/http";
@@ -106,7 +106,7 @@ export class CourierController {
     return {
       ...courier,
       // What is left before an admin can approve them (Zarify couriers), and documents sent back.
-      documents: c.kind === "platform" ? { missing: missingCourierDocs(c.vehicle, documents), rejected: documents.filter((d) => d.status === "rejected").map((d) => d.kind), pending: documents.filter((d) => d.status === "pending").map((d) => d.kind) } : null,
+      documents: c.kind === "platform" ? { missing: missingCourierDocs(c.vehicle, documents), expired: expiredCourierDocs(c.vehicle, documents), rejected: documents.filter((d) => d.status === "rejected").map((d) => d.kind), pending: documents.filter((d) => d.status === "pending").map((d) => d.kind) } : null,
       // Peak-hour and bad-weather bonuses running now in their city.
       bonuses: c.kind === "platform" ? await this.bonuses.live(c.cityId) : [],
       user: { name: user.name, phone: user.phone },

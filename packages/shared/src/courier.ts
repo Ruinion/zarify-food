@@ -18,12 +18,24 @@ export function requiredCourierDocs(vehicle: string): CourierDocKind[] {
   return ["id_card", "selfie"];
 }
 
+interface CourierDoc {
+  kind: string;
+  status: DocStatus;
+  expiresAt?: Date | string | null;
+}
+const hasExpired = (d: CourierDoc, now: Date) => d.expiresAt != null && new Date(d.expiresAt).getTime() <= now.getTime();
+
 /** Required documents not approved (or approved but expired) yet. */
-export function missingCourierDocs(vehicle: string, docs: { kind: string; status: DocStatus; expiresAt?: Date | string | null }[], now = new Date()): CourierDocKind[] {
+export function missingCourierDocs(vehicle: string, docs: CourierDoc[], now = new Date()): CourierDocKind[] {
   return requiredCourierDocs(vehicle).filter((k) => {
     const d = docs.find((x) => x.kind === k);
-    return !d || d.status !== "approved" || (d.expiresAt != null && new Date(d.expiresAt).getTime() <= now.getTime());
+    return !d || d.status !== "approved" || hasExpired(d, now);
   });
+}
+
+/** Those of the missing ones that were approved and have run out. */
+export function expiredCourierDocs(vehicle: string, docs: CourierDoc[], now = new Date()): CourierDocKind[] {
+  return requiredCourierDocs(vehicle).filter((k) => docs.some((d) => d.kind === k && d.status === "approved" && hasExpired(d, now)));
 }
 
 /**

@@ -87,8 +87,8 @@ export interface CourierMe {
   activeOrders: CourierOrder[];
   cashOnHand: number;
   cashToHandIn: number;
-  /** Zarify couriers: documents still needed before approval (missing or expired), sent back, and waiting for review. */
-  documents: { missing: DocKind[]; rejected: DocKind[]; pending: DocKind[] } | null;
+  /** Zarify couriers: documents still needed before approval (never sent, sent back, waiting for review or expired), and which of them are which. */
+  documents: { missing: DocKind[]; expired: DocKind[]; rejected: DocKind[]; pending: DocKind[] } | null;
   bonuses: LiveBonus[];
 }
 

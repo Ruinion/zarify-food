@@ -4,7 +4,7 @@ const ru = {
     zoomIn: "Приблизить", zoomOut: "Отдалить",
     back: "Назад", close: "Закрыть", retry: "Повторить", save: "Сохранить", cancel: "Отмена", min: "мин",
     free: "Бесплатно", halal: "Халяль", outOfStock: "Нет в наличии", add: "Добавить",
-    loading: "Загрузка…", error: "Что-то пошло не так", ratings: "оценок", all: "Все", kg: "кг", thousands: "{{n}} тыс.",
+    loading: "Загрузка…", error: "Что-то пошло не так", ratings: "оценок", all: "Все", kg: "кг", newVenue: "Новое", noRatings: "Пока нет оценок", thousands: "{{n}} тыс.",
   },
   home: {
     outOfZone: "Сюда пока не доставляем", outOfZoneText: "Адрес вне зоны доставки. Заказ можно забрать самому или выбрать другой адрес.", changeAddress: "Другой адрес",
@@ -111,7 +111,7 @@ const ru = {
     themes: { registan: "Регистан", emerald: "Изумруд", garnet: "Гранат" },
   },
   errors: {
-    promo_first_order: "Этот промокод только для первого заказа", promo_used_up: "Вы уже использовали этот промокод", invite_not_found: "Приглашения больше нет", courier_other_city: "Этот курьер работает в другом городе",
+    order_too_large: "Сумма заказа слишком большая. Разделите его на несколько", promo_first_order: "Этот промокод только для первого заказа", promo_used_up: "Вы уже использовали этот промокод", invite_not_found: "Приглашения больше нет", courier_other_city: "Этот курьер работает в другом городе",
     venue_not_approved: "Заведение ещё не одобрено", document_kind_invalid: "Этот файл нельзя заменить так", document_expiry_required: "Укажите срок действия документа", renewal_not_pending: "Новый документ уже проверен",
     payout_requests_none: "Нет запросов, ожидающих выплаты", payout_currencies_mixed: "В одном файле для банка — только одна валюта", payout_batch_not_found: "Файл выплат не найден", payout_request_not_found: "Запрос выплаты не найден", payout_request_closed: "Запрос уже закрыт", payout_account_invalid: "Проверьте номер счёта и код банка", not_platform_courier: "Курьерам заведения платит заведение", payout_account_required: "Сначала добавьте реквизиты для выплат", payout_request_open: "В этой валюте уже есть запрос, ожидающий выплаты", payout_request_not_waiting: "Запрос уже отправлен в банк, отменить его нельзя",
     cash_blocked: "Оплата наличными для вас закрыта после пропущенных заказов. Напишите в поддержку", cash_order_limit: "Сумма заказа наличными для вас пока ограничена",

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { VENUE_REASONS, venueDocsDue } from "@zarify/shared";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, notFound, parse } from "../common/http";
+import { sum } from "../common/amount";
 import { PrismaService } from "../common/prisma.service";
 import { roundRating } from "../common/public";
 import { CashService } from "../orders/cash.service";
@@ -182,7 +183,7 @@ export class StoreController {
   @Post("partner/stores/:storeId/couriers/:courierId/hand-in")
   async handIn(@CurrentUser() user: User, @Param("storeId") storeId: string, @Param("courierId") courierId: string, @Body() body: unknown) {
     await this.orders.assertStaff(user, storeId);
-    const { amount } = parse(z.object({ amount: z.number().int().positive() }), body);
+    const { amount } = parse(z.object({ amount: sum }), body);
     return this.cash.handIn(user, courierId, "store", storeId, amount);
   }
 

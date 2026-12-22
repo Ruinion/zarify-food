@@ -152,7 +152,7 @@ export default function Home() {
                       <Icon name="timer" size={14} color={th.muted} />
                       <T size={13}>{s.etaMinutes[0]}–{s.etaMinutes[1]}</T>
                       <Icon name="star" weight="fill" size={14} color={th.accent} style={{ marginStart: 6 }} />
-                      <T size={13}>{s.rating}</T>
+                      <T size={13}>{s.ratingCount ? s.rating : t("common.newVenue")}</T>
                     </Row>
                   </View>
                 </Pressable>

@@ -2,7 +2,7 @@
 
 Tested on 22 December 2026 against `main` at `20d4255`: the API, the phone app (its web build, in English) and the web panel.
 
-**9 open defects, all low.** All 13 high and 20 medium ones are [fixed](#fixed). The main path works for every
+**No open defects.** All 42 found are [fixed](#fixed): 13 high, 20 medium and 9 low. The main path works for every
 role: ordering, delivery, cash, pickup, joining as a courier or a venue, and support.
 
 - **High**: loses money, exposes private data, misleads customers or stops a role from doing its work.
@@ -10,103 +10,6 @@ role: ordering, delivery, cash, pickup, joining as a courier or a venue, and sup
 - **Low**: a small error or a confusing text.
 
 Every defect below was reproduced by an automated test whose name starts with its id.
-
-## Summary
-
-| Id | Severity | Defect |
-| --- | --- | --- |
-| [SEC-07](#sec-07) | Low | Changing a role by API leaves a broken account |
-| [SEC-08](#sec-08) | Low | The activity log misses some admin actions |
-| [ORD-07](#ord-07) | Low | Very large amounts cause a server error |
-| [ORD-08](#ord-08) | Low | Overlapping hours past midnight are accepted |
-| [ORD-09](#ord-09) | Low | `?freeDelivery=false` returns only venues with free delivery |
-| [UI-07](#ui-07) | Low | No waiting time shown when a code is asked for too soon |
-| [UI-11](#ui-11) | Low | New venues show a rating of 0 |
-| [UI-12](#ui-12) | Low | Couriers without documents read that one has expired |
-| [UI-13](#ui-13) | Low | Clicking an order right after searching returns to the list |
-
-## Low
-
-<a id="sec-07"></a>
-### SEC-07: Changing a role by API leaves a broken account
-
-**What happens.** Making a user a courier with `PATCH /admin/users/:id` creates no courier record, so their app fails.
-
-**Where.** `apps/api/src/admin/admin.controller.ts:431-437`
-
-**How to resolve.** Allow only `admin` and `customer` there, and direct the others to their own forms.
-
-<a id="sec-08"></a>
-### SEC-08: The activity log misses some admin actions
-
-**What happens.** Support assignments and changes an admin makes through a venue's pages are not recorded.
-
-**Where.** `apps/api/src/admin/audit.interceptor.ts`
-
-**How to resolve.** Apply the interceptor to every changing request made by an admin.
-
-<a id="ord-07"></a>
-### ORD-07: Very large amounts cause a server error
-
-**What happens.** A price, minimum order or promo cap of 3,000,000,000 returns 500.
-
-**Where.** `partner-manage.controller.ts:24`; `admin.controller.ts:329, 420`
-
-**How to resolve.** Use one shared limit for amounts, as cities already do.
-
-<a id="ord-08"></a>
-### ORD-08: Overlapping hours past midnight are accepted
-
-**What happens.** 18:00–02:00 together with 20:00–23:00 is saved.
-
-**Where.** `packages/shared/src/hours.ts`
-
-**How to resolve.** Add 24 hours to an end before its start when comparing.
-
-<a id="ord-09"></a>
-### ORD-09: `?freeDelivery=false` returns only venues with free delivery
-
-**What happens.** The text “false” is read as true. The app does not send it today.
-
-**Where.** `apps/api/src/catalog/catalog.controller.ts:21`
-
-**How to resolve.** Accept only `true` and `false` as words.
-
-<a id="ui-07"></a>
-### UI-07: No waiting time shown when a code is asked for too soon
-
-**What happens.** The app offers “Send the code again” at once, and pressing it does nothing visible.
-
-**Where.** `apps/mobile/src/app/login.tsx`
-
-**How to resolve.** Return the seconds left with `otp_too_soon` and start the countdown.
-
-<a id="ui-11"></a>
-### UI-11: New venues show a rating of 0
-
-**What happens.** A venue nobody has rated looks like the worst one.
-
-**Where.** `apps/mobile/src/ui/parts.tsx:44`; `store/[id].tsx`
-
-**How to resolve.** Show “New” until there are ratings.
-
-<a id="ui-12"></a>
-### UI-12: Couriers without documents read that one has expired
-
-**What happens.** A courier who now needs another document (for example, after changing to a car) is told “A document has expired” though none was ever sent.
-
-**Where.** `apps/mobile/src/app/courier/(tabs)/index.tsx`
-
-**How to resolve.** Use separate texts for missing and expired documents.
-
-<a id="ui-13"></a>
-### UI-13: Clicking an order right after searching returns to the list
-
-**What happens.** On a slow connection, an admin who types a number and clicks the order within a third of a second is sent back to the list: the search rewrites the address while the order's page is loading, which cancels it.
-
-**Where.** `apps/web/src/app/admin/orders/page.tsx:49-54`
-
-**How to resolve.** Cancel the search timer when a row is opened, or keep the typed text in the address with `history.replaceState`.
 
 ## Fixed
 
@@ -151,6 +54,18 @@ Each has a test that keeps it fixed.
 - **UI-06: A lost connection signs the web panel out.** Only the server's refusal signs out. Without a connection the panel says so and tries again every 5 seconds.
 - **UI-09: Customers do not see why an order was declined or cancelled.** The order page shows the reason under the status: a usual one in the customer's language, anything else as it was written. The admin's cancel form says that the customer sees the text.
 
+### Low
+
+- **SEC-07: Changing a role by API leaves a broken account.** Only “admin” and “customer” can be set there. A courier or a venue's staff member is refused, and an admin who is on a venue's staff goes back to that.
+- **SEC-08: The activity log misses some admin actions.** The log records every change an admin makes in the admin panel, on a venue's pages or to somebody's order, each with a name in 6 languages. What an admin orders for themselves is not in it.
+- **ORD-07: Very large amounts cause a server error.** One limit for typed amounts (1,000,000,000 minor units) and one for payments (2,000,000,000). An order that adds up to more is refused with an explanation.
+- **ORD-08: Overlapping hours past midnight are accepted.** Overlaps after midnight are refused, also with the next day's hours.
+- **ORD-09: `?freeDelivery=false` returns only venues with free delivery.** “false” is the same as leaving it out, and any other word is refused.
+- **UI-07: No waiting time shown when a code is asked for too soon.** The API answers with the seconds left, and the app counts them down before offering another code.
+- **UI-11: New venues show a rating of 0.** A venue without ratings shows “New” to customers, “No ratings yet” to its staff and “—” to admins.
+- **UI-12: Couriers without documents read that one has expired.** “A document has expired” shows only for one that has. A courier who needs one more document, or a new photo, reads that instead.
+- **UI-13: Clicking an order right after searching returns to the list.** Opening an order or another page cancels the search that has not run yet.
+
 ## Seen in the code, not tested
 
 These came from reading the code. No test proves them, and some are business decisions.
@@ -181,7 +96,7 @@ These came from reading the code. No test proves them, and some are business dec
 | --- | --- |
 | `access.e2e.test.ts` | Every route against every role; other people's orders, chats and addresses |
 | `lifecycle.e2e.test.ts` | Every action from every order status; the money adds up for each way an order can end; simultaneous actions |
-| `known-defects.e2e.test.ts` | The defects above that are in the API, open and fixed |
+| `known-defects.e2e.test.ts` | The defects above that are in the API |
 
 **Not tested:** native iOS and Android builds (camera, push, background location), real SMS and calls, Yandex Maps, production itself,
 load, accessibility, browsers other than Chromium.

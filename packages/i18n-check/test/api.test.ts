@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { LOCALES, type Locale } from "@zarify/shared";
+import { isAudited, LOCALES, type Locale } from "@zarify/shared";
 import { MESSAGES } from "../../../apps/api/src/push/messages";
 import mobileRu from "../../../apps/mobile/src/i18n/ru";
 import webRu from "../../../apps/web/src/i18n/ru";
@@ -19,11 +19,12 @@ describe("push notifications", () => {
   });
 });
 
-/** `METHOD /path` of every change an admin can make, as the audit log records it. */
+/** `METHOD /path` of every change the audit log records, from all the API's controllers. */
 function adminChanges(): string[] {
   const out: string[] = [];
-  for (const file of ["apps/api/src/admin/admin.controller.ts", "apps/api/src/admin/admin-manage.controller.ts", "apps/api/src/admin/admin-couriers.controller.ts", "apps/api/src/admin/admin-applications.controller.ts"]) {
-    const src = ts.createSourceFile(file, readFileSync(join(ROOT, file), "utf8"), ts.ScriptTarget.Latest, true);
+  const dir = join(ROOT, "apps/api/src");
+  for (const file of readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".controller.ts"))) {
+    const src = ts.createSourceFile(file, readFileSync(join(dir, file), "utf8"), ts.ScriptTarget.Latest, true);
     const arg = (d: ts.Decorator) => {
       const call = d.expression as ts.CallExpression;
       const a = call.arguments[0];
@@ -32,13 +33,13 @@ function adminChanges(): string[] {
     const name = (d: ts.Decorator) => ((d.expression as ts.CallExpression).expression as ts.Identifier).text;
     src.forEachChild((cls) => {
       if (!ts.isClassDeclaration(cls)) return;
-      const decorators = ts.getDecorators(cls) ?? [];
-      const controller = decorators.find((d) => name(d) === "Controller");
-      if (!controller || !decorators.some((d) => name(d) === "UseInterceptors" && d.getText().includes("AuditInterceptor"))) return;
+      const controller = (ts.getDecorators(cls) ?? []).find((d) => name(d) === "Controller");
+      if (!controller) return;
       for (const m of cls.members) {
         for (const d of (ts.canHaveDecorators(m) && ts.getDecorators(m)) || []) {
-          const method = name(d);
-          if (["Post", "Put", "Patch", "Delete"].includes(method)) out.push(`${method.toUpperCase()} ${["", arg(controller), arg(d)].filter((p, i) => i === 0 || p).join("/")}`);
+          const method = name(d).toUpperCase();
+          const route = ["", arg(controller), arg(d)].filter((p, i) => i === 0 || p).join("/");
+          if (["POST", "PUT", "PATCH", "DELETE"].includes(method) && isAudited(method, route)) out.push(`${method} ${route}`);
         }
       }
     });
@@ -49,9 +50,10 @@ function adminChanges(): string[] {
 describe("audit log", () => {
   it("names every change an admin can make", () => {
     const changes = adminChanges();
-    expect(changes.length).toBeGreaterThan(10);
-    const named = Object.keys(webRu.audit.actions);
-    expect(changes.filter((c) => !named.includes(c))).toEqual([]);
+    expect(changes).toContain("PATCH /admin/support/:threadId");
+    expect(changes).toContain("PUT /partner/stores/:storeId/items/:id");
+    // And no name is left over for a route that has gone.
+    expect(Object.keys(webRu.audit.actions).sort()).toEqual(changes);
   });
 });
 

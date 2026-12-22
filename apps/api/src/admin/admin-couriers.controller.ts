@@ -6,6 +6,7 @@ import type { Request } from "express";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, notFound, parse } from "../common/http";
+import { amount } from "../common/amount";
 import { PrismaService } from "../common/prisma.service";
 import { BonusService } from "../courier/bonus.service";
 import { DocumentsService, docKind } from "../courier/documents.service";
@@ -14,9 +15,8 @@ import { MAX_UPLOAD_BYTES, publicBase } from "../files/files.service";
 import { CashService } from "../orders/cash.service";
 import { PushService } from "../push/push.service";
 import { RealtimeService } from "../realtime/realtime.service";
-import { AuditInterceptor } from "./audit.interceptor";
 
-const money = z.number().int().positive().max(1_000_000_000);
+const money = amount.min(1);
 const weekdays = z.array(z.number().int().min(0).max(6)).min(1).max(7);
 const fromMin = z.number().int().min(0).max(1439);
 const toMin = z.number().int().min(1).max(1440);
@@ -28,7 +28,6 @@ const weatherBody = z.object({ kind: z.literal("weather"), amount: money, hours:
 /** Admin web: a courier's documents and pay, and the cities' courier bonuses. */
 @Controller("admin")
 @Auth("admin")
-@UseInterceptors(AuditInterceptor)
 export class AdminCouriersController {
   constructor(
     private readonly prisma: PrismaService,
