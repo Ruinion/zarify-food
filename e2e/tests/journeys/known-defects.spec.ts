@@ -36,12 +36,10 @@ knownDefect("UI-02", "a venue that is not halal is not shown as halal", async ({
 
 knownDefect("UI-03", "a customer in another city sees that city's venues", async ({ phone }) => {
   const a = await admin();
-  const id = `zz-qa-${Math.floor(Math.random() * 1e6)}`;
-  const at = { lat: 34.5553, lng: 69.2075 };
-  await call("/admin/cities", a, {
-    id, name: { ru: "QA CITY" }, currency: "AFN", timezone: "Asia/Kabul", phoneCode: "+93", ...at, active: true,
-    tariff: { baseDeliveryFee: 5000, includedKm: 2, perKmFee: 1000, freeDeliveryFrom: 0, serviceFee: 1000, courierBasePay: 4000, courierPerKm: 500 },
-  });
+  // One of the fixtures' cities, open for this test only: a new one each time would pile up in the admin lists.
+  const id = "istanbul";
+  const at = { lat: 41.0082, lng: 28.9784 };
+  await call(`/admin/cities/${id}`, a, { active: true }, "PATCH");
   try {
     const v = await venue("platform", { cityId: id, ...at });
     const app = await phone(null, "/", { address: { ...HOME, ...at } });
