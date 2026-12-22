@@ -5,13 +5,13 @@ import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, forbidden, notFound, parse } from "../common/http";
 import { amount, position } from "../common/amount";
+import { phone } from "../common/phone";
 import { clean, localized } from "../common/localized";
 import { PrismaService } from "../common/prisma.service";
 import { PushService } from "../push/push.service";
 import { ApplicationService } from "./application.service";
 
 type StaffRole = "owner" | "manager" | "cashier";
-const phone = z.string().regex(/^\+\d{7,15}$/, "phone_invalid");
 const longText = localized.extend({ ru: z.string().trim().max(1000), en: z.string().trim().max(1000).optional(), uz: z.string().trim().max(1000).optional(), fa: z.string().trim().max(1000).optional() });
 const interval = z.tuple([z.string(), z.string()]);
 const hoursBody = z.object({

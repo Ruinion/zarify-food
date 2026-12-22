@@ -31,7 +31,7 @@ Repository → Settings → Environments → `production`:
 | `SUPPORT_EMAIL` | variable | optional: contact email on those pages (default zashrafi@bk.ru) |
 | `GOOGLE_PLAY_SERVICE_ACCOUNT` | secret | optional, later: lets the workflow upload builds to Play itself (step 8) |
 
-While you are there, move `ADMIN_CODE` from variables to secrets: GitHub shows variables in plain text.
+`ADMIN_CODE` and `ADMIN_PHONE` must be secrets, not variables: the deploy refuses variables, which its log would show.
 
 Then run **Deploy** once, so the server picks up `REVIEW_CODE`, `LEGAL_OPERATOR` and `SUPPORT_EMAIL`.
 

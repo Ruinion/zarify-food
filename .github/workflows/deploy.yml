@@ -39,8 +39,9 @@ jobs:
       TF_VAR_pool: ${{ inputs.pool || vars.SELECTEL_POOL }}
       COPY_DATA_FROM: ${{ inputs.copy_data_from }}
       DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-      # Until a real number is set, a placeholder no phone can have becomes the first admin.
-      ADMIN_PHONE: ${{ vars.ADMIN_PHONE || '+998000000000' }}
+      # Until a real number is set, a placeholder no phone can have becomes the first admin. A secret, never a
+      # variable: GitHub prints variables in this log, which anyone can read once the repository is public.
+      ADMIN_PHONE: ${{ secrets.ADMIN_PHONE || '+998000000000' }}
       # Test accounts (deploy/server/test-users.sql) that sign in with ADMIN_CODE until Prelude is set up.
       # On by default; set the variable TEST_USERS to off to stop them signing in.
       TEST_USERS: ${{ vars.TEST_USERS || 'on' }}
@@ -61,7 +62,30 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Check settings
+        env:
+          HAS_PRELUDE: ${{ secrets.PRELUDE_API_KEY != '' }}
+          HAS_ADMIN_PHONE: ${{ secrets.ADMIN_PHONE != '' }}
+          HAS_ADMIN_CODE: ${{ secrets.ADMIN_CODE != '' }}
+          PHONE_AS_VARIABLE: ${{ vars.ADMIN_PHONE != '' && secrets.ADMIN_PHONE == '' }}
+          CODE_AS_VARIABLE: ${{ vars.ADMIN_CODE != '' && secrets.ADMIN_CODE == '' && secrets.PRELUDE_API_KEY == '' }}
         run: |
+          if [ "$PHONE_AS_VARIABLE" = true ]; then
+            echo "::error::ADMIN_PHONE is a variable: save it as a secret of the production environment instead, so that no log shows it"
+            exit 1
+          fi
+          if [ "$CODE_AS_VARIABLE" = true ]; then
+            echo "::error::ADMIN_CODE is a variable: save it as a secret of the production environment instead, so that no log shows it"
+            exit 1
+          fi
+          # The placeholder number is in the code for everyone to read.
+          if [ "$HAS_ADMIN_PHONE" != true ] && [ "$HAS_PRELUDE" = true ]; then
+            echo "::error::Set the secret ADMIN_PHONE to a phone you hold: with a Prelude key the placeholder number cannot sign in"
+            exit 1
+          fi
+          if [ "$HAS_ADMIN_PHONE" != true ] && [ "$HAS_ADMIN_CODE" = true ]; then
+            echo "::error::Set the secret ADMIN_PHONE to a phone you hold: anyone could try codes for the placeholder number"
+            exit 1
+          fi
           missing=()
           need() { [ -n "${!1}" ] || missing+=("$2"); }
           need DEPLOY_SSH_KEY "secret DEPLOY_SSH_KEY"
@@ -101,6 +125,12 @@ jobs:
           for d in "$API_DOMAIN" "$WEB_DOMAIN" $old; do
             if [ -n "$d" ] && [[ ! "$d" =~ $host ]]; then echo "::error::Not a domain name: $d"; exit 1; fi
           done
+
+      # Before anything changes on the server: with a wrong key nobody could sign in.
+      - name: Check the Prelude key
+        env:
+          PRELUDE_API_KEY: ${{ secrets.PRELUDE_API_KEY }}
+        run: bash .github/scripts/prelude-check.sh
 
       - name: Deploy key
         run: |
@@ -198,9 +228,8 @@ jobs:
           # Any other API setting, one KEY=value per line (see apps/api/.env.example).
           APP_ENV: ${{ secrets.APP_ENV }}
           # Before Prelude: ADMIN_PHONE's fixed 4-digit sign-in code (else it is read from the API log).
-          # A secret is meant; a variable of that name is used too, with a warning.
-          ADMIN_CODE: ${{ secrets.ADMIN_CODE || vars.ADMIN_CODE }}
-          ADMIN_CODE_FROM: ${{ secrets.ADMIN_CODE != '' && 'secret' || vars.ADMIN_CODE != '' && 'variable' || 'none' }}
+          # Only as a secret: a variable would be shown in this log.
+          ADMIN_CODE: ${{ secrets.ADMIN_CODE }}
           # Store review accounts (Google Play, App Store): these numbers sign in with REVIEW_CODE, also once
           # Prelude is set up; never an admin's number. Unset REVIEW_CODE to turn them off.
           REVIEW_CODE: ${{ secrets.REVIEW_CODE }}
@@ -216,26 +245,24 @@ jobs:
             TWILIO_AUTH_TOKEN CALLS_FROM EXPO_ACCESS_TOKEN OSM_TILE_URL NOMINATIM_URL OSRM_URL GEOCODER_USER_AGENT; do
             if [ -n "${!k}" ]; then printf '%s=%s\n' "$k" "${!k}" >> "$app"; fi
           done
+          # The admin gets codes through Prelude in any country, Russia included (off for everyone else).
+          if [ -n "$PRELUDE_API_KEY" ]; then printf 'OTP_PRELUDE_PHONES=%s\n' "$ADMIN_PHONE" >> "$app"; fi
           if [ -n "$APP_ENV" ]; then printf '%s\n' "$APP_ENV" >> "$app"; fi
           if [ -z "$PRELUDE_API_KEY" ]; then
             # No codes go out without Prelude: the admin gets ADMIN_CODE, or a code written to the API log.
             phones=$ADMIN_PHONE
-            if [ "$TEST_USERS" = on ]; then phones="$phones,$TEST_PHONES"; fi
+            who="ADMIN_PHONE"
+            if [ "$TEST_USERS" = on ]; then phones="$phones,$TEST_PHONES"; who="$who and the test numbers"; fi
             printf 'OTP_LOG_PHONES=%s\n' "$phones" >> "$app"
-            echo "ADMIN_CODE found as: $ADMIN_CODE_FROM"
-            if [ "$ADMIN_CODE_FROM" = variable ]; then
-              echo "::add-mask::$ADMIN_CODE"
-              echo "::warning::ADMIN_CODE is a variable, whose value GitHub shows in plain text: move it to the production environment's secrets"
-            fi
             if [ -n "$ADMIN_CODE" ]; then
               if [[ ! "$ADMIN_CODE" =~ ^[0-9]{4}$ ]]; then
                 echo "::error::ADMIN_CODE must be 4 digits"
                 exit 1
               fi
               printf 'OTP_FIXED_CODE=%s\n' "$ADMIN_CODE" >> "$app"
-              echo "::warning::PRELUDE_API_KEY is not set: only $phones can sign in, with the code in ADMIN_CODE"
+              echo "::warning::PRELUDE_API_KEY is not set: only $who can sign in, with the code in ADMIN_CODE"
             else
-              echo "::warning::PRELUDE_API_KEY is not set: only $phones can sign in, with the code from the server's API log"
+              echo "::warning::PRELUDE_API_KEY is not set: only $who can sign in, with the code from the server's API log"
             fi
           fi
           if [ -n "$REVIEW_CODE" ]; then
@@ -292,7 +319,7 @@ jobs:
           WEB_HOST: ${{ steps.hosts.outputs.web }}
           IP: ${{ steps.hosts.outputs.ip }}
           PRELUDE_API_KEY: ${{ secrets.PRELUDE_API_KEY }}
-          HAS_ADMIN_CODE: ${{ secrets.ADMIN_CODE != '' || vars.ADMIN_CODE != '' }}
+          HAS_ADMIN_CODE: ${{ secrets.ADMIN_CODE != '' }}
         run: |
           # This server's own sslip.io name always points here; the domain only once its A records do.
           dashed=${IP//./-}
@@ -320,9 +347,9 @@ jobs:
             echo "- Server: \`ssh deploy@$IP\` (pool $TF_VAR_pool); before DNS points here: https://$dashed.sslip.io"
             [ "$dns_ok" = true ] || echo "- **DNS:** point A records for $WEB_HOST, www.$WEB_HOST and $API_HOST to \`$IP\`, then run Deploy again"
             if [ -z "$PRELUDE_API_KEY" ] && [ "$HAS_ADMIN_CODE" = true ]; then
-              echo "- No Prelude key yet: sign in as \`$ADMIN_PHONE\` with the code in ADMIN_CODE"
+              echo "- No Prelude key yet: sign in with the number in ADMIN_PHONE and the code in ADMIN_CODE"
             elif [ -z "$PRELUDE_API_KEY" ]; then
-              echo "- No Prelude key yet: sign in as \`$ADMIN_PHONE\` and read the code with"
+              echo "- No Prelude key yet: sign in with the number in ADMIN_PHONE and read the code with"
               echo "  \`ssh -i zarify-deploy deploy@$IP 'sudo docker logs zarify-api-1 2>&1 | grep \"Shaeen Adolt:\" | tail -n 1'\`"
             fi
           } >> "$GITHUB_STEP_SUMMARY"

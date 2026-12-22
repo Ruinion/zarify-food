@@ -7,6 +7,7 @@ import { courierCashLimit, expiredCourierDocs, FAIL_CODES, missingCourierDocs, t
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, forbidden, parse } from "../common/http";
+import { phone } from "../common/phone";
 import { PrismaService } from "../common/prisma.service";
 import { courierStore } from "../common/public";
 import { CashService } from "../orders/cash.service";
@@ -33,7 +34,7 @@ const payoutAccount = z.discriminatedUnion("kind", [
     kind: z.literal("phone"),
     holder: text(100),
     bank: text(80),
-    phone: z.string().transform((v) => v.replace(/[\s()-]/g, "")).pipe(z.string().regex(/^\+[1-9]\d{7,14}$/, "phone_invalid")),
+    phone,
   }),
 ]);
 

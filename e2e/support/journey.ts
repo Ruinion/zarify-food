@@ -23,7 +23,7 @@ const VENUE_POINT = { lat: 39.65, lng: 66.965 };
 export const P = (key: string) => dictText("phone", "en", key);
 export const W = (key: string) => dictText("web", "en", key);
 
-const digits = (n: number) => String(Math.floor(Math.random() * 10 ** n)).padStart(n, "0");
+export const digits = (n: number) => String(Math.floor(Math.random() * 10 ** n)).padStart(n, "0");
 /** Something no other test or run has. */
 export const unique = (name: string) => `${name} ${digits(8)}`;
 /** A phone number nobody has used, without the country code +998. */

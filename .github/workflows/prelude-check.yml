@@ -1,0 +1,40 @@
+# Checks the sign-in code settings of the production environment without deploying: whether Prelude accepts
+# PRELUDE_API_KEY, and whether ADMIN_PHONE is a real number. Sends no message and changes nothing.
+# Setup: docs/SIGN_IN_CODES.md.
+name: Prelude check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Admin phone
+        env:
+          ADMIN_PHONE: ${{ secrets.ADMIN_PHONE }}
+        run: |
+          if [ -z "$ADMIN_PHONE" ] || [ "$ADMIN_PHONE" = "+998000000000" ]; then
+            echo "::error::Set the secret ADMIN_PHONE to a phone you hold: with a Prelude key the placeholder number cannot sign in"
+            exit 1
+          elif [[ ! "$ADMIN_PHONE" =~ ^\+[1-9][0-9]{7,14}$ ]]; then
+            echo "::error::ADMIN_PHONE must be a full number with + and no spaces, e.g. +998901234567"
+            exit 1
+          fi
+          echo "ADMIN_PHONE is set"
+      - name: Prelude key
+        if: always()
+        env:
+          PRELUDE_API_KEY: ${{ secrets.PRELUDE_API_KEY }}
+        run: |
+          if [ -z "$PRELUDE_API_KEY" ]; then
+            echo "::error::The secret PRELUDE_API_KEY is not in the production environment"
+            exit 1
+          fi
+          bash .github/scripts/prelude-check.sh

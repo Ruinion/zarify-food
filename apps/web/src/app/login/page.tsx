@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { LOCALES, LOCALE_NAMES, type Locale } from "@zarify/shared";
+import { latinDigits, LOCALES, LOCALE_NAMES, normalizePhone, type Locale } from "@zarify/shared";
 import { type StaffInvite, StaffInvites, useStaffInvites } from "@/components/staff-invites";
 import { Button, Field } from "@/components/ui";
 import { api, ApiError, tokenStore } from "@/lib/api";
@@ -45,12 +45,12 @@ export default function LoginPage() {
     setBusy(true);
     try {
       if (step === "phone") {
-        const r = await api<{ channel?: string; requestId?: string }>("/auth/otp/request", { body: { phone: phone.replace(/[\s()-]/g, ""), locale, platform: "web" } });
+        const r = await api<{ channel?: string; requestId?: string }>("/auth/otp/request", { body: { phone: normalizePhone(phone), locale, platform: "web" } });
         setChannel(r.channel);
         setRequestId(r.requestId);
         setStep("code");
       } else {
-        const r = await api<{ token: string; user: User }>("/auth/otp/verify", { body: { phone: phone.replace(/[\s()-]/g, ""), code } });
+        const r = await api<{ token: string; user: User }>("/auth/otp/verify", { body: { phone: normalizePhone(phone), code } });
         tokenStore.set(r.token);
         const allowed = r.user.role === "admin" || r.user.role === "store_staff" || (r.user.role === "customer" && !!(await api<StaffInvite[]>("/me/staff-invites")).length);
         if (!allowed) {
@@ -111,7 +111,7 @@ export default function LoginPage() {
               via && via in VIA && <p style={{ margin: 0 }}>{t(VIA[via as keyof typeof VIA])}</p>
             )}
             <Field label={t("login.code")}>
-              <input inputMode="numeric" dir="ltr" autoComplete="one-time-code" autoFocus required maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
+              <input inputMode="numeric" dir="ltr" autoComplete="one-time-code" autoFocus required maxLength={6} value={code} onChange={(e) => setCode(latinDigits(e.target.value).replace(/\D/g, ""))} />
             </Field>
           </>
         )}

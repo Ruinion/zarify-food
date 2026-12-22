@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Platform, Pressable, TextInput, type TextInputInstance, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { latinDigits, normalizePhone } from "@zarify/shared";
 import { api, ApiError, type User } from "../lib/api";
 import { useCodeDelivery } from "../lib/code-delivery";
 import { errorText, useT } from "../lib/i18n";
@@ -36,7 +37,7 @@ export default function Login() {
   const delivery = useCodeDelivery(step === "code" ? requestId : undefined);
   const via = delivery?.channel ?? channel;
   const codeInput = useRef<TextInputInstance>(null);
-  const phone = `${cc}${digits}`;
+  const phone = normalizePhone(`${cc}${digits}`);
 
   useEffect(() => {
     if (wait <= 0) return;
@@ -129,7 +130,7 @@ export default function Login() {
               <TextInput
                 testID="phone"
                 value={digits}
-                onChangeText={(v) => setDigits(v.replace(/\D/g, "").slice(0, 12))}
+                onChangeText={(v) => setDigits(latinDigits(v).replace(/\D/g, "").slice(0, 12))}
                 keyboardType="phone-pad"
                 autoFocus
                 placeholder="90 123 45 67"
@@ -164,7 +165,7 @@ export default function Login() {
               testID="code"
               value={code}
               onChangeText={(v) => {
-                const c = v.replace(/\D/g, "").slice(0, 4);
+                const c = latinDigits(v).replace(/\D/g, "").slice(0, 4);
                 setCode(c);
                 if (c.length === 4 && c !== code) void verify(c);
               }}

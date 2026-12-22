@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { DEMO } from "../prisma/seed";
-import { fixedOtpCode, isRussianNumber, otpRoute, readHistory, reviewOtpCode, verificationIdIn, type PreludeHistory } from "../src/auth/otp";
+import { fixedOtpCode, isRussianNumber, otpRoute, preferredChannel, readHistory, reviewOtpCode, verificationIdIn, type PreludeHistory } from "../src/auth/otp";
 import { setupApp } from "./helpers";
 
 describe("which provider sends a code", () => {
@@ -22,6 +22,24 @@ describe("which provider sends a code", () => {
     for (const phone of ["+998901234567", "+992901234567", "+93701234567", "+905321234567", "+77011234567"]) expect(otpRoute(phone, env)).toBe("prelude");
     expect(otpRoute("+79161234567", env)).toBe("off");
     expect(otpRoute("+79161234567", { ...env, OTP_PROVIDER_RU: "prelude" })).toBe("prelude");
+  });
+
+  it("sends OTP_PRELUDE_PHONES through Prelude even from Russia, and no other Russian number", () => {
+    const env = { NODE_ENV: "production", PRELUDE_API_KEY: "k", OTP_PRELUDE_PHONES: "+79161234567" };
+    expect(otpRoute("+79161234567", env)).toBe("prelude");
+    expect(otpRoute("+79161234568", env)).toBe("off");
+    expect(otpRoute("+79161234567", { ...env, PRELUDE_API_KEY: "" })).toBe("off");
+    expect(otpRoute("+79161234568", { ...env, OTP_PRELUDE_PHONES: "" })).toBe("off");
+  });
+
+  it("asks for WhatsApp first in Afghanistan, or what OTP_PREFERRED_CHANNELS says", () => {
+    expect(preferredChannel("+93701234567", {})).toBe("whatsapp");
+    expect(preferredChannel("+998901234567", {})).toBeUndefined();
+    const env = { OTP_PREFERRED_CHANNELS: "+99=viber, +992=telegram,+93=pigeon,junk" };
+    expect(preferredChannel("+992901234567", env)).toBe("telegram");
+    expect(preferredChannel("+998901234567", env)).toBe("viber");
+    expect(preferredChannel("+93701234567", env)).toBeUndefined();
+    expect(preferredChannel("+93701234567", { OTP_PREFERRED_CHANNELS: "" })).toBeUndefined();
   });
 
   it("never logs codes in production", () => {
@@ -44,8 +62,8 @@ describe("which provider sends a code", () => {
   });
 
   it("gives OTP_LOG_PHONES the fixed OTP_FIXED_CODE, and nobody else", () => {
-    const env = { NODE_ENV: "production", OTP_LOG_PHONES: "+998000000000", OTP_FIXED_CODE: "3535" };
-    expect(fixedOtpCode("+998000000000", env)).toBe("3535");
+    const env = { NODE_ENV: "production", OTP_LOG_PHONES: "+998000000000", OTP_FIXED_CODE: "7391" };
+    expect(fixedOtpCode("+998000000000", env)).toBe("7391");
     expect(fixedOtpCode("+998901234567", env)).toBeUndefined();
     expect(fixedOtpCode("+998000000000", { ...env, PRELUDE_API_KEY: "k" })).toBeUndefined();
     expect(fixedOtpCode("+998000000000", { ...env, NODE_ENV: "development" })).toBeUndefined();
@@ -65,7 +83,7 @@ describe("the operator's fixed code before Prelude", () => {
     ({ app, prisma } = await setupApp());
     delete process.env.OTP_DEV_CODE;
     delete process.env.PRELUDE_API_KEY;
-    Object.assign(process.env, { NODE_ENV: "production", OTP_LOG_PHONES: phone, OTP_FIXED_CODE: "3535" });
+    Object.assign(process.env, { NODE_ENV: "production", OTP_LOG_PHONES: phone, OTP_FIXED_CODE: "7391" });
   });
   afterAll(async () => {
     process.env = saved;
@@ -76,7 +94,7 @@ describe("the operator's fixed code before Prelude", () => {
   it("signs the operator's number in with it in production, while other numbers get no code", async () => {
     await http().post("/v1/auth/otp/request").send({ phone }).expect(200);
     expect((await http().post("/v1/auth/otp/verify").send({ phone, code: "1234" }).expect(400)).body.code).toBe("otp_invalid");
-    const ok = await http().post("/v1/auth/otp/verify").send({ phone, code: "3535" }).expect(200);
+    const ok = await http().post("/v1/auth/otp/verify").send({ phone, code: "7391" }).expect(200);
     expect(ok.body.token).toBeTruthy();
     expect((await http().post("/v1/auth/otp/request").send({ phone: "+998901112255" }).expect(503)).body.code).toBe("otp_unavailable");
   });
@@ -260,6 +278,17 @@ describe("sign-in codes through Prelude", () => {
     expect(tr.body.channel).toBe("whatsapp");
     await http().post("/v1/auth/otp/request").send({ phone: "+77011112233" }).expect(200);
     expect(prelude.calls).toHaveLength(2);
+  });
+
+  it("signs an Afghan number in however it is typed, WhatsApp first", async () => {
+    await http().post("/v1/auth/otp/request").send({ phone: "+93 070 111 2233", locale: "fa" }).expect(200);
+    expect(prelude.calls[0]!.body.target.value).toBe("+93701112233");
+    expect(prelude.calls[0]!.body.options).toMatchObject({ preferred_channel: "whatsapp", locale: "fa" });
+    const ok = await http().post("/v1/auth/otp/verify").send({ phone: "+۹۳۷۰۱۱۱۲۲۳۳", code: "4321" }).expect(200);
+    expect(ok.body.user.phone).toBe("+93701112233");
+    // Elsewhere Prelude picks the channel.
+    await http().post("/v1/auth/otp/request").send({ phone: "+992901112233" }).expect(200);
+    expect(prelude.calls.at(-1)!.body.options.preferred_channel).toBeUndefined();
   });
 
   it("keeps Russian numbers away from Prelude", async () => {
