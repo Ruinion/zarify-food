@@ -31,6 +31,8 @@ kind() {
     *PRELUDE_API_KEY* | *=*[!=]*) echo "looks like NAME=value" ;;
     http*) echo "is a web address" ;;
     *BEGIN*) echo "is a signing key" ;;
+    key_*) echo "is the key's ID, not the key (Prelude shows the key itself only when it is generated)" ;;
+    app_*) echo "is the app's ID, not a key" ;;
     whsec_* | pk_*) echo "is a webhook or public key" ;;
     eyJ*.*.*) echo "is a token (JWT)" ;;
     sk_*) echo "starts with sk_" ;;
