@@ -41,6 +41,10 @@ export function IconText({ icon, children, color, iconColor, size = 15, bold, mu
   );
 }
 
+// Plain ranges: the phones' JavaScript engine may not know \p{Script=…}.
+const FARSI = /[\u0600-\u06FF]/;
+const LATIN_OR_CYRILLIC_FIRST = /^[^A-Za-z\u00C0-\u04FF\u0600-\u06FF]*[A-Za-z\u00C0-\u04FF]/;
+
 /**
  * Each text runs in the direction of its first letter, so a Farsi sentence that starts with a Latin name would run
  * left to right. An invisible mark at its start keeps it right to left.
@@ -50,7 +54,7 @@ function inUiDirection(children: ReactNode, rtl: boolean): ReactNode {
   const parts = Array.isArray(children) ? (children as ReactNode[]) : [children];
   if (!parts.every((c) => typeof c === "string" || typeof c === "number")) return children;
   const text = parts.join("");
-  return /^\P{L}*\p{Script=Latin}/u.test(text) && /\p{Script=Arabic}/u.test(text) ? `\u200F${text}` : children;
+  return LATIN_OR_CYRILLIC_FIRST.test(text) && FARSI.test(text) ? `\u200F${text}` : children;
 }
 
 /** Text that follows the UI direction (right-aligned in Farsi). */
