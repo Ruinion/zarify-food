@@ -6,6 +6,10 @@ import type { Locale } from "@zarify/shared";
  */
 export type PushKind =
   | "store_new_order"
+  | "store_order_waiting"
+  | "admin_order_unanswered"
+  | "order_unanswered"
+  | "staff_invite"
   | "courier_offer"
   | "courier_assigned"
   | "order_cooking"
@@ -13,6 +17,9 @@ export type PushKind =
   | "order_on_the_way"
   | "order_delivered"
   | "order_cancelled"
+  | "order_rejected"
+  | "order_failed"
+  | "courier_unassigned"
   | "courier_approved"
   | "courier_document_rejected"
   | "courier_payout"
@@ -32,9 +39,9 @@ const TEXT: Text = { ru: "{{text}}", en: "{{text}}", uz: "{{text}}", fa: "{{text
 export const MESSAGES: Record<PushKind, { title: Text; body: Text }> = {
   chat_from_courier: { title: { ru: "Курьер · заказ №{{n}}", en: "Courier · order #{{n}}", uz: "Kuryer · №{{n}} buyurtma", fa: "پیک · سفارش شماره {{n}}", tg: "Курер · фармоиши №{{n}}", tr: "Kurye · sipariş №{{n}}" }, body: TEXT },
   chat_from_customer: { title: { ru: "Клиент · заказ №{{n}}", en: "Customer · order #{{n}}", uz: "Mijoz · №{{n}} buyurtma", fa: "مشتری · سفارش شماره {{n}}", tg: "Мизоҷ · фармоиши №{{n}}", tr: "Müşteri · sipariş №{{n}}" }, body: TEXT },
-  chat_from_support: { title: { ru: "Поддержка Zarify", en: "Zarify support", uz: "Zarify qo'llab-quvvatlash", fa: "پشتیبانی زریفای", tg: "Дастгирии Zarify", tr: "Zarify destek" }, body: TEXT },
+  chat_from_support: { title: { ru: "Поддержка Shaeen Adolt", en: "Shaeen Adolt support", uz: "Shaeen Adolt qo'llab-quvvatlash", fa: "پشتیبانی شاهین ادولت", tg: "Дастгирии Shaeen Adolt", tr: "Shaeen Adolt destek" }, body: TEXT },
   courier_approved: {
-    title: { ru: "Вы курьер Zarify!", en: "You're a Zarify courier!", uz: "Siz Zarify kuryerisiz!", fa: "شما پیک زریفای هستید!", tg: "Шумо курери Zarify ҳастед!", tr: "Artık Zarify kuryesisiniz!" },
+    title: { ru: "Вы курьер Shaeen Adolt!", en: "You're a Shaeen Adolt courier!", uz: "Siz Shaeen Adolt kuryerisiz!", fa: "شما پیک شاهین ادولت هستید!", tg: "Шумо курери Shaeen Adolt ҳастед!", tr: "Artık Shaeen Adolt kuryesisiniz!" },
     body: { ru: "Заявка одобрена. Выходите на линию, чтобы получать заказы", en: "Your application is approved. Go online to get orders", uz: "Ariza tasdiqlandi. Buyurtma olish uchun liniyaga chiqing", fa: "درخواست شما تأیید شد. برای گرفتن سفارش آنلاین شوید", tg: "Ариза тасдиқ шуд. Барои гирифтани фармоиш ба хат бароед", tr: "Başvurunuz onaylandı. Sipariş almak için çevrimiçi olun" },
   },
   courier_document_rejected: {
@@ -42,7 +49,7 @@ export const MESSAGES: Record<PushKind, { title: Text; body: Text }> = {
     body: { ru: "Причина — в приложении. Загрузите документ ещё раз", en: "Open the app to see why, and upload it again", uz: "Sababini ilovada ko'ring va hujjatni qaytadan yuklang", fa: "دلیل را در برنامه ببینید و مدرک را دوباره بارگذاری کنید", tg: "Сабабашро дар барнома бинед ва ҳуҷҷатро аз нав бор кунед", tr: "Nedenini uygulamada görün ve belgeyi yeniden yükleyin" },
   },
   courier_payout: {
-    title: { ru: "Выплата от Zarify", en: "Payout from Zarify", uz: "Zarify to'lovi", fa: "پرداخت از زریفای", tg: "Пардохт аз Zarify", tr: "Zarify ödemesi" },
+    title: { ru: "Выплата от Shaeen Adolt", en: "Payout from Shaeen Adolt", uz: "Shaeen Adolt to'lovi", fa: "پرداخت از شاهین ادولت", tg: "Пардохт аз Shaeen Adolt", tr: "Shaeen Adolt ödemesi" },
     body: { ru: "Вам выплачено {{amount}}", en: "You were paid {{amount}}", uz: "Sizga {{amount}} to'landi", fa: "{{amount}} به شما پرداخت شد", tg: "Ба шумо {{amount}} пардохт шуд", tr: "Size {{amount}} ödendi" },
   },
   courier_payout_failed: {
@@ -56,6 +63,22 @@ export const MESSAGES: Record<PushKind, { title: Text; body: Text }> = {
   store_new_order: {
     title: { ru: "Новый заказ №{{n}}", en: "New order #{{n}}", uz: "Yangi buyurtma №{{n}}", fa: "سفارش جدید شماره {{n}}", tg: "Фармоиши нав №{{n}}", tr: "Yeni sipariş №{{n}}" },
     body: { ru: "{{store}}: примите заказ", en: "{{store}}: please accept it", uz: "{{store}}: buyurtmani qabul qiling", fa: "{{store}}: سفارش را بپذیرید", tg: "{{store}}: фармоишро қабул кунед", tr: "{{store}}: siparişi kabul edin" },
+  },
+  store_order_waiting: {
+    title: { ru: "Заказ №{{n}} ждёт ответа", en: "Order #{{n}} is waiting", uz: "№{{n}} buyurtma javob kutmoqda", fa: "سفارش شماره {{n}} منتظر پاسخ است", tg: "Фармоиши №{{n}} мунтазири ҷавоб аст", tr: "Sipariş №{{n}} yanıt bekliyor" },
+    body: { ru: "{{store}}: примите или отклоните его, иначе он отменится", en: "{{store}}: accept or decline it, or it will be cancelled", uz: "{{store}}: qabul qiling yoki rad eting, aks holda u bekor bo'ladi", fa: "{{store}}: آن را بپذیرید یا رد کنید، وگرنه لغو می‌شود", tg: "{{store}}: онро қабул ё рад кунед, вагарна бекор мешавад", tr: "{{store}}: kabul edin ya da reddedin, yoksa iptal olacak" },
+  },
+  admin_order_unanswered: {
+    title: { ru: "{{store}} не отвечает", en: "{{store}} is not answering", uz: "{{store}} javob bermayapti", fa: "{{store}} پاسخ نمی‌دهد", tg: "{{store}} ҷавоб намедиҳад", tr: "{{store}} yanıt vermiyor" },
+    body: { ru: "Заказ №{{n}} ещё не принят. Позвоните в заведение", en: "Order #{{n}} has not been accepted yet. Call the venue", uz: "№{{n}} buyurtma hali qabul qilinmadi. Muassasaga qo'ng'iroq qiling", fa: "سفارش شماره {{n}} هنوز پذیرفته نشده است. با رستوران تماس بگیرید", tg: "Фармоиши №{{n}} ҳоло қабул нашудааст. Ба муассиса занг занед", tr: "Sipariş №{{n}} henüz kabul edilmedi. İşletmeyi arayın" },
+  },
+  order_unanswered: {
+    title: { ru: "Заказ №{{n}} отменён", en: "Order #{{n}} cancelled", uz: "№{{n}} buyurtma bekor qilindi", fa: "سفارش شماره {{n}} لغو شد", tg: "Фармоиши №{{n}} бекор шуд", tr: "Sipariş №{{n}} iptal edildi" },
+    body: { ru: "{{store}} не ответило вовремя. Платить ничего не нужно, выберите другое заведение", en: "{{store}} did not answer in time. There is nothing to pay: try another place", uz: "{{store}} o'z vaqtida javob bermadi. Hech narsa to'lash shart emas, boshqa muassasani tanlang", fa: "{{store}} به موقع پاسخ نداد. لازم نیست چیزی بپردازید، جای دیگری را انتخاب کنید", tg: "{{store}} сари вақт ҷавоб надод. Чизе пардохтан лозим нест, муассисаи дигарро интихоб кунед", tr: "{{store}} zamanında yanıt vermedi. Ödeme yapmanız gerekmiyor, başka bir yer seçin" },
+  },
+  staff_invite: {
+    title: { ru: "Вас приглашают в команду", en: "You're invited to a team", uz: "Sizni jamoaga taklif qilishmoqda", fa: "به یک تیم دعوت شده‌اید", tg: "Шуморо ба даста даъват мекунанд", tr: "Bir ekibe davet edildiniz" },
+    body: { ru: "{{store}} приглашает вас работать в заведении. Ответьте в профиле", en: "{{store}} invites you to work there. Answer in your profile", uz: "{{store}} sizni ishga taklif qilmoqda. Profilda javob bering", fa: "{{store}} شما را به کار دعوت می‌کند. در پروفایل پاسخ دهید", tg: "{{store}} шуморо ба кор даъват мекунад. Дар профил ҷавоб диҳед", tr: "{{store}} sizi çalışmaya davet ediyor. Profilinizden yanıtlayın" },
   },
   courier_offer: {
     title: { ru: "Заказ для вас", en: "An order for you", uz: "Siz uchun buyurtma", fa: "سفارشی برای شما", tg: "Фармоиш барои шумо", tr: "Size bir sipariş" },
@@ -84,6 +107,18 @@ export const MESSAGES: Record<PushKind, { title: Text; body: Text }> = {
   order_cancelled: {
     title: { ru: "Заказ №{{n}} отменён", en: "Order #{{n}} cancelled", uz: "№{{n}} buyurtma bekor qilindi", fa: "سفارش شماره {{n}} لغو شد", tg: "Фармоиши №{{n}} бекор шуд", tr: "Sipariş №{{n}} iptal edildi" },
     body: { ru: "{{store}}", en: "{{store}}", uz: "{{store}}", fa: "{{store}}", tg: "{{store}}", tr: "{{store}}" },
+  },
+  order_rejected: {
+    title: { ru: "Заказ №{{n}} не принят", en: "Order #{{n}} was declined", uz: "№{{n}} buyurtma qabul qilinmadi", fa: "سفارش شماره {{n}} پذیرفته نشد", tg: "Фармоиши №{{n}} қабул нашуд", tr: "Sipariş №{{n}} kabul edilmedi" },
+    body: { ru: "{{store}} сейчас не может его приготовить. Выберите другое заведение", en: "{{store}} can't make it right now. Try another place", uz: "{{store}} hozir uni tayyorlay olmaydi. Boshqa muassasani tanlang", fa: "{{store}} الان نمی‌تواند آن را آماده کند. جای دیگری را انتخاب کنید", tg: "{{store}} ҳоло онро тайёр карда наметавонад. Муассисаи дигарро интихоб кунед", tr: "{{store}} şu anda hazırlayamıyor. Başka bir yer seçin" },
+  },
+  order_failed: {
+    title: { ru: "Заказ №{{n}} закрыт", en: "Order #{{n}} is closed", uz: "№{{n}} buyurtma yopildi", fa: "سفارش شماره {{n}} بسته شد", tg: "Фармоиши №{{n}} баста шуд", tr: "Sipariş №{{n}} kapatıldı" },
+    body: { ru: "{{store}}: заказ не удалось вам передать. Если это ошибка, напишите в поддержку", en: "{{store}}: it could not be handed to you. If this is a mistake, write to support", uz: "{{store}}: buyurtmani sizga topshirib bo'lmadi. Xato bo'lsa, qo'llab-quvvatlashga yozing", fa: "{{store}}: سفارش به شما تحویل داده نشد. اگر اشتباه است، به پشتیبانی پیام دهید", tg: "{{store}}: фармоишро ба шумо супурда нашуд. Агар ин хато бошад, ба дастгирӣ нависед", tr: "{{store}}: sipariş size teslim edilemedi. Bir yanlışlık varsa destek ekibine yazın" },
+  },
+  courier_unassigned: {
+    title: { ru: "Заказ №{{n}} передан другому курьеру", en: "Order #{{n}} went to another courier", uz: "№{{n}} buyurtma boshqa kuryerga berildi", fa: "سفارش شماره {{n}} به پیک دیگری سپرده شد", tg: "Фармоиши №{{n}} ба курери дигар дода шуд", tr: "Sipariş №{{n}} başka bir kuryeye verildi" },
+    body: { ru: "{{store}}: забирать его не нужно", en: "{{store}}: you don't need to pick it up", uz: "{{store}}: uni olish shart emas", fa: "{{store}}: لازم نیست آن را بگیرید", tg: "{{store}}: онро гирифтан лозим нест", tr: "{{store}}: teslim almanıza gerek yok" },
   },
   venue_approved: {
     title: { ru: "Заведение одобрено", en: "Your venue is approved", uz: "Muassasa tasdiqlandi", fa: "مکان شما تأیید شد", tg: "Муассиса тасдиқ шуд", tr: "İşletmeniz onaylandı" },

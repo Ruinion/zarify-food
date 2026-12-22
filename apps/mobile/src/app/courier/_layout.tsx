@@ -9,8 +9,9 @@ import { useAuth } from "../../lib/state";
 
 /**
  * While online, send the courier's position about every 30 s or 50 m, so nearby orders come first and
- * customers see the courier coming. With "always" access this goes on in the background; otherwise
- * only while the app is open.
+ * customers see the courier coming. It goes on in the background through a location service with a
+ * notification (Android: with "while using the app" access; iOS: with "always" access), otherwise only
+ * while the app is open.
  */
 function useShareLocation(online: boolean) {
   const { t } = useT();

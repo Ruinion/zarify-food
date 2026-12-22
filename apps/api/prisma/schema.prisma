@@ -1,4 +1,4 @@
-// Zarify Food database schema.
+// Shaeen Adolt database schema.
 // Money: integer minor units in the order's/zone's currency. Localized text: JSON { ru, fa?, uz?, en? }.
 
 generator client {
@@ -105,6 +105,10 @@ model City {
   /// order yet or recently missed a delivery (0 = no limit), and missed deliveries that close cash (0 = never).
   newCustomerCashMax Int            @default(0)
   noShowsToBlockCash Int            @default(2)
+  /// Cash its couriers may hold, unless a courier has a limit of their own; null = usual for the currency.
+  courierCashLimit   Int?
+  /// Without delivery zones: the farthest address (km, straight line from the venue) that gets deliveries.
+  maxDeliveryKm      Int            @default(15)
   couriers           Courier[]
   bonuses            CourierBonus[]
 }
@@ -121,6 +125,7 @@ model User {
   orders          Order[]        @relation("CustomerOrders")
   courier         Courier?
   staff           StoreStaff[]
+  staffInvites    StaffInvite[]
   pushTokens      PushToken[]
   supportThread   ChatThread?    @relation("SupportThread")
   supportAssigned ChatThread[]   @relation("SupportAssignee")
@@ -197,7 +202,7 @@ model Partner {
   name              String
   type              PartnerType
   commissionPercent Int         @default(15)
-  /// Legal details and the bank account Zarify pays to, filled in by the partner when they sign up.
+  /// Legal details and the bank account Shaeen Adolt pays to, filled in by the partner when they sign up.
   legalForm         String      @default("") // llc | sole
   legalName         String      @default("")
   taxId             String      @default("")
@@ -286,6 +291,7 @@ model Store {
   lat              Float
   lng              Float
   imageUrl         String            @default("")
+  /// Customers' ratings: the exact average (rounded only where it is shown) and how many.
   rating           Float             @default(0)
   ratingCount      Int               @default(0)
   priceLevel       Int               @default(2)
@@ -314,6 +320,7 @@ model Store {
   items            MenuItem[]
   orders           Order[]
   staff            StoreStaff[]
+  staffInvites     StaffInvite[]
   couriers         Courier[]
   favoritedBy      Favorite[]
   documents        StoreDocument[]
@@ -328,6 +335,19 @@ model StoreStaff {
   store   Store  @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
   @@id([userId, storeId])
+}
+
+/// An offer to join a venue's staff, for a person who already has an account: nothing changes until they accept.
+model StaffInvite {
+  userId    String
+  storeId   String
+  role      String   @default("cashier") // owner | manager | cashier
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, storeId])
+  @@index([storeId])
 }
 
 model MenuCategory {
@@ -404,8 +424,9 @@ model Courier {
   lat            Float?
   lng            Float?
   locationAt     DateTime?
-  cashLimit      Int               @default(10000)
-  /// Customers' ratings of their deliveries (1–5): average to one decimal, and how many. Dispatch weighs it.
+  /// Most cash they may hold, set by an admin for this courier; null = their city's.
+  cashLimit      Int?
+  /// Customers' ratings of their deliveries (1–5): the exact average, and how many. Dispatch weighs it.
   rating         Float             @default(0)
   ratingCount    Int               @default(0)
   /// The delivery zone admins assigned them to: dispatch offers them that zone's orders first. Null: anywhere.
@@ -416,7 +437,7 @@ model Courier {
   offers         CourierOffer[]
   documents      CourierDocument[]
   payouts        CourierPayout[]
-  /// Where transfers go (Zarify couriers): { kind: "bank", holder, bank, account, bankCode } or { kind: "phone", holder, bank, phone }.
+  /// Where transfers go (Shaeen Adolt couriers): { kind: "bank", holder, bank, account, bankCode } or { kind: "phone", holder, bank, phone }.
   payoutAccount  Json?
   payoutRequests PayoutRequest[]
 }
@@ -460,7 +481,7 @@ enum PayoutMethod {
   from_cash // kept from the cash the courier handed in
 }
 
-/// Money Zarify paid a courier for deliveries, bonuses and card tips (what the ledger says Zarify owes them).
+/// Money Shaeen Adolt paid a courier for deliveries, bonuses and card tips (what the ledger says Shaeen Adolt owes them).
 model CourierPayout {
   id        String       @id @default(cuid())
   courierId String
@@ -485,7 +506,7 @@ enum PayoutRequestStatus {
   cancelled // by the courier, before it was sent
 }
 
-/// A Zarify courier asks to be paid by transfer to their payout account. Admins put waiting requests into a
+/// A Shaeen Adolt courier asks to be paid by transfer to their payout account. Admins put waiting requests into a
 /// bank file (CSV) for the bank, then mark them paid (a CourierPayout is recorded) or failed.
 model PayoutRequest {
   id         String              @id @default(cuid())
@@ -515,7 +536,7 @@ enum BonusKind {
   weather // switched on by an admin while the weather is bad
 }
 
-/// Extra pay per delivery for Zarify couriers of a city. Fixed on an order when a courier takes it.
+/// Extra pay per delivery for Shaeen Adolt couriers of a city. Fixed on an order when a courier takes it.
 model CourierBonus {
   id        String    @id @default(cuid())
   cityId    String
@@ -537,60 +558,71 @@ model CourierBonus {
 }
 
 model Order {
-  id               String          @id @default(cuid())
-  chat             ChatThread?
-  number           Int             @unique @default(autoincrement())
-  customerId       String
-  customer         User            @relation("CustomerOrders", fields: [customerId], references: [id])
-  storeId          String
-  store            Store           @relation(fields: [storeId], references: [id])
-  cityId           String
-  city             City            @relation(fields: [cityId], references: [id])
-  currency         Currency
-  status           OrderStatus
-  fulfillment      FulfillmentMode
-  deliveryMode     DeliveryMode
-  payment          PaymentMethod
-  scheduledFor     DateTime?
+  id                String          @id @default(cuid())
+  chat              ChatThread?
+  number            Int             @unique @default(autoincrement())
+  customerId        String
+  customer          User            @relation("CustomerOrders", fields: [customerId], references: [id])
+  storeId           String
+  store             Store           @relation(fields: [storeId], references: [id])
+  cityId            String
+  city              City            @relation(fields: [cityId], references: [id])
+  currency          Currency
+  status            OrderStatus
+  fulfillment       FulfillmentMode
+  deliveryMode      DeliveryMode
+  payment           PaymentMethod
+  scheduledFor      DateTime?
   /// Scheduled orders: when the venue gets it as a new order. Null once released (or for orders placed for now).
-  releaseAt        DateTime?
-  address          Json? // snapshot of the delivery address
-  leaveAtDoor      Boolean         @default(false)
-  replacePolicy    ReplacePolicy   @default(call)
-  comment          String          @default("")
-  changeFrom       Int?
-  promoCode        String?
-  subtotal         Int
-  deliveryFee      Int
-  serviceFee       Int
-  discount         Int
-  tip              Int
-  total            Int
-  distanceKm       Float           @default(0)
-  courierPay       Int             @default(0) // fixed at delivery from the city tariff; 0 for venue couriers
-  /// Peak-hour and bad-weather bonus, fixed when a Zarify courier takes the order and paid on delivery.
-  courierBonus     Int             @default(0)
+  releaseAt         DateTime?
+  /// When the venue got it: on ordering, or when a scheduled one was released. Unanswered orders are counted from here.
+  venueAt           DateTime?
+  /// How far an unanswered order has gone: 0 nothing yet, 1 the venue was reminded, 2 the admins were alerted.
+  unanswered        Int             @default(0)
+  /// Made up by the customer's app for one checkout, so a double tap or a retry does not order twice.
+  clientKey         String?
+  address           Json? // snapshot of the delivery address
+  leaveAtDoor       Boolean         @default(false)
+  replacePolicy     ReplacePolicy   @default(call)
+  comment           String          @default("")
+  changeFrom        Int?
+  promoCode         String?
+  subtotal          Int
+  deliveryFee       Int
+  /// The delivery fee a Shaeen Adolt promo code waived (deliveryFee is 0 then): Shaeen Adolt owes it to a venue that delivers itself.
+  waivedDeliveryFee Int             @default(0)
+  serviceFee        Int
+  discount          Int
+  tip               Int
+  total             Int
+  distanceKm        Float           @default(0)
+  courierPay        Int             @default(0) // fixed at delivery from the city tariff; 0 for venue couriers
+  /// Peak-hour and bad-weather bonus, fixed when a Shaeen Adolt courier takes the order and paid on delivery.
+  courierBonus      Int             @default(0)
   /// Road route from the venue to the address, [[lat, lng], ...], when the router answered at checkout.
-  route            Json?
+  route             Json?
   /// distanceKm is the road route's length (priced by road); false: a straight line (the router was off or down).
-  distanceByRoad   Boolean         @default(false)
-  tariff           Json? // the delivery tariff the order was priced with (its zone's or its city's)
-  zoneId           String? // the delivery zone of the address, if the city has zones
-  courierId        String?
-  courier          Courier?        @relation(fields: [courierId], references: [userId])
-  courierArrivedAt DateTime?
-  cancelReason     String?
+  distanceByRoad    Boolean         @default(false)
+  tariff            Json? // the delivery tariff the order was priced with (its zone's or its city's)
+  zoneId            String? // the delivery zone of the address, if the city has zones
+  courierId         String?
+  courier           Courier?        @relation(fields: [courierId], references: [userId])
+  courierArrivedAt  DateTime?
+  cancelReason      String?
+  /// The reason as a code, which the customer's app says in their language (packages/shared/src/order.ts).
+  cancelCode        String?
   /// The customer did not answer or refused the order at the door, or never collected a pickup order.
-  noShowAt         DateTime?
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
-  items            OrderItem[]
-  events           OrderEvent[]
-  ledger           LedgerEntry[]
-  rating           Rating?
-  offers           CourierOffer[]
-  calls            CallLog[]
+  noShowAt          DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  items             OrderItem[]
+  events            OrderEvent[]
+  ledger            LedgerEntry[]
+  rating            Rating?
+  offers            CourierOffer[]
+  calls             CallLog[]
 
+  @@unique([customerId, clientKey])
   @@index([storeId, status])
   @@index([status, releaseAt])
   @@index([customerId, createdAt])
@@ -662,12 +694,18 @@ model Promo {
   title       Json
   kind        String // percent | free_delivery
   percent     Int     @default(0)
-  maxDiscount Int     @default(0)
+  maxDiscount Int     @default(0) // 0 = no cap
   weekday     Int? // 0-6 (Sun-Sat), e.g. 5 = Friday
+  /// Only for customers who have not ordered yet.
+  firstOrder  Boolean @default(false)
+  /// How many orders one customer may use it on; 0 = any number.
+  perCustomer Int     @default(0)
+  /// Shown in the app: on the home screen and as a suggestion at checkout.
+  listed      Boolean @default(false)
   active      Boolean @default(true)
 }
 
-/// A call between an order's customer and courier through Zarify's number, so neither sees the other's.
+/// A call between an order's customer and courier through Shaeen Adolt's number, so neither sees the other's.
 model CallLog {
   id         String   @id @default(cuid())
   orderId    String
@@ -720,7 +758,7 @@ model CourierOffer {
 
 enum ChatKind {
   order // customer ↔ courier of one order
-  support // one user ↔ Zarify support
+  support // one user ↔ Shaeen Adolt support
 }
 
 /// A conversation: about one order, or a user's support thread.

@@ -3,13 +3,14 @@ import { Body, Controller, Get, HttpCode, Param, Post, Put, Req, UploadedFile, U
 import { FileInterceptor } from "@nestjs/platform-express";
 import { Currency, type User } from "@prisma/client";
 import type { Request } from "express";
-import { missingCourierDocs, type PayoutAccount } from "@zarify/shared";
+import { courierCashLimit, expiredCourierDocs, FAIL_CODES, missingCourierDocs, type PayoutAccount } from "@zarify/shared";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, forbidden, parse } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
+import { courierStore } from "../common/public";
 import { CashService } from "../orders/cash.service";
-import { FAIL_CODES, OrdersService } from "../orders/orders.service";
+import { OrdersService } from "../orders/orders.service";
 import { RealtimeService } from "../realtime/realtime.service";
 import { DispatchService } from "../orders/dispatch.service";
 import { distanceKm } from "../common/geo";
@@ -90,27 +91,39 @@ export class CourierController {
       where: { userId: user.id },
       include: { store: { include: { city: true } }, city: true, zone: { select: { name: true } }, documents: { select: { kind: true, status: true, expiresAt: true } } },
     });
-    const active = await this.prisma.order.findFirst({
+    // A venue may give its courier several orders to take in one go; a Shaeen Adolt courier has one at a time.
+    const active = await this.prisma.order.findMany({
       where: { courierId: user.id, status: { in: ["placed", "cooking", "ready", "picked_up"] } },
-      // With masked calls the courier calls through Zarify's number and never sees the customer's.
-      include: { store: true, items: true, customer: { select: { name: true, phone: !this.calls.masked } } },
+      orderBy: { createdAt: "asc" },
+      // With masked calls the courier calls through Shaeen Adolt's number and never sees the customer's.
+      include: { store: { select: courierStore }, items: true, customer: { select: { name: true, phone: !this.calls.masked } } },
     });
     const { toParty, toId } = this.cashParty(c);
-    const open = await this.cash.openCash(user.id, toParty, toId);
+    const currency = await this.currency(c);
+    const open = await this.cash.openCash(user.id, toParty, toId, currency);
+    const activeOrders = active.map((o) => ({ ...o, canCall: this.orders.canCall(o) }));
     const { store, documents, ...courier } = c;
     return {
       ...courier,
-      // What is left before an admin can approve them (Zarify couriers), and documents sent back.
-      documents: c.kind === "platform" ? { missing: missingCourierDocs(c.vehicle, documents), rejected: documents.filter((d) => d.status === "rejected").map((d) => d.kind), pending: documents.filter((d) => d.status === "pending").map((d) => d.kind) } : null,
+      // What is left before an admin can approve them (Shaeen Adolt couriers), and documents sent back.
+      documents: c.kind === "platform" ? { missing: missingCourierDocs(c.vehicle, documents), expired: expiredCourierDocs(c.vehicle, documents), rejected: documents.filter((d) => d.status === "rejected").map((d) => d.kind), pending: documents.filter((d) => d.status === "pending").map((d) => d.kind) } : null,
       // Peak-hour and bad-weather bonuses running now in their city.
       bonuses: c.kind === "platform" ? await this.bonuses.live(c.cityId) : [],
       user: { name: user.name, phone: user.phone },
       storeName: store?.name ?? null,
-      currency: await this.currency(c),
-      activeOrder: active && { ...active, canCall: this.orders.canCall(active) },
-      cashOnHand: await this.orders.courierCashOnHand(user.id),
+      currency,
+      cashLimit: await this.cashLimit(c),
+      activeOrders,
+      /** The oldest of them, for app versions that show one. */
+      activeOrder: activeOrders[0] ?? null,
+      cashOnHand: await this.orders.courierCashOnHand(user.id, currency),
       cashToHandIn: open.amount,
     };
+  }
+
+  /** The most cash they may hold: their own limit, else their city's. */
+  private async cashLimit(c: Parameters<CourierController["currency"]>[0] & { cashLimit: number | null; city: { courierCashLimit: number | null } | null; store: { city: { courierCashLimit: number | null } } | null }) {
+    return courierCashLimit(c.cashLimit, (c.city ?? c.store?.city)?.courierCashLimit, await this.currency(c));
   }
 
   /** Cash not yet handed in, by order, and past hand-ins. */
@@ -119,6 +132,7 @@ export class CourierController {
     await this.me(user);
     const c = await this.prisma.courier.findUniqueOrThrow({ where: { userId: user.id }, include: { store: { include: { city: true } }, city: true } });
     const { toParty, toId } = this.cashParty(c);
+    const currency = await this.currency(c);
     const [open, handIns] = await Promise.all([
       this.prisma.ledgerEntry.findMany({
         where: { fromParty: "courier", fromId: user.id, reason: "cash_collected", handInId: null, toParty, toId },
@@ -130,11 +144,11 @@ export class CourierController {
     return {
       to: toParty,
       storeName: c.store?.name ?? null,
-      currency: await this.currency(c),
-      cashLimit: c.cashLimit,
-      cashOnHand: await this.orders.courierCashOnHand(user.id),
+      currency,
+      cashLimit: await this.cashLimit(c),
+      cashOnHand: await this.orders.courierCashOnHand(user.id, currency),
       open: open.map((e) => ({ id: e.id, amount: e.amount, currency: e.currency, createdAt: e.createdAt, orderNumber: e.order?.number ?? null, storeName: e.order?.store.name ?? null })),
-      openTotal: open.reduce((a, e) => a + e.amount, 0),
+      openTotal: open.filter((e) => e.currency === currency).reduce((a, e) => a + e.amount, 0),
       handIns: handIns.map((h) => ({ id: h.id, amount: h.amount, currency: h.currency, createdAt: h.createdAt })),
     };
   }
@@ -161,9 +175,9 @@ export class CourierController {
     const c = await this.me(user);
     const p = parse(z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }), body);
     await this.prisma.courier.update({ where: { userId: user.id }, data: { ...p, locationAt: new Date() } });
-    // The customer's tracking screen refreshes the courier's position.
-    const active = await this.prisma.order.findFirst({ where: { courierId: user.id, status: { in: ["cooking", "ready", "picked_up"] } }, select: { customerId: true } });
-    if (active) this.live.publish([`user:${active.customerId}`], { type: "changed", scope: "location" });
+    // The customers' tracking screens refresh the courier's position.
+    const active = await this.prisma.order.findMany({ where: { courierId: user.id, status: { in: ["cooking", "ready", "picked_up"] } }, select: { customerId: true } });
+    if (active.length) this.live.publish(active.map((o) => `user:${o.customerId}`), { type: "changed", scope: "location" });
     // The app's background location task stops itself once this is false.
     return { ok: true, online: c.online };
   }
@@ -201,7 +215,7 @@ export class CourierController {
 
   // ---------- money ----------
 
-  /** What Zarify owes the courier (pay, bonuses, card tips, less payouts), by currency, and their payouts. */
+  /** What Shaeen Adolt owes the courier (pay, bonuses, card tips, less payouts), by currency, and their payouts. */
   @Get("payouts")
   async payoutList(@CurrentUser() user: User) {
     const c = await this.me(user);
@@ -214,14 +228,14 @@ export class CourierController {
     return { balance, available, account: c.payoutAccount as PayoutAccount | null, payouts, requests };
   }
 
-  /** Save where transfers go (Zarify couriers; venue couriers are paid by their venue). */
+  /** Save where transfers go (Shaeen Adolt couriers; venue couriers are paid by their venue). */
   @Put("payout-account")
   async setPayoutAccount(@CurrentUser() user: User, @Body() body: unknown) {
     await this.platform(user);
     return this.payouts.setAccount(user.id, parse(payoutAccount, body));
   }
 
-  /** Ask for (part of) what Zarify owes, by transfer to the saved account. */
+  /** Ask for (part of) what Shaeen Adolt owes, by transfer to the saved account. */
   @Post("payout-requests")
   async requestPayout(@CurrentUser() user: User, @Body() body: unknown) {
     await this.platform(user);
@@ -274,7 +288,7 @@ export class CourierController {
     return this.orders.courierFail(user, id, b.reason, b.code);
   }
 
-  /** Earnings: pay fixed at delivery by the city's tariff (Zarify couriers), bonuses and tips, from delivered orders. */
+  /** Earnings: pay fixed at delivery by the city's tariff (Shaeen Adolt couriers), bonuses and tips, from delivered orders. */
   @Get("earnings")
   async earnings(@CurrentUser() user: User) {
     await this.me(user);

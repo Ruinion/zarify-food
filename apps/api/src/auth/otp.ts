@@ -78,6 +78,17 @@ export function fixedOtpCode(phone: string, env: NodeJS.ProcessEnv = process.env
   return operatorPhone(phone, env) && new RegExp(`^\\d{${CODE_LENGTH}}$`).test(code) ? code : undefined;
 }
 
+/**
+ * Store review accounts: Google Play and App Store reviewers can't receive our codes, so the numbers in
+ * OTP_REVIEW_PHONES sign in with OTP_REVIEW_CODE in production, with or without Prelude. The sign-in code
+ * refuses it for admins (see AuthService.requestCode), so a review number can't open the admin panel.
+ */
+export function reviewOtpCode(phone: string, env: NodeJS.ProcessEnv = process.env): string | undefined {
+  const code = (env.OTP_REVIEW_CODE ?? "").trim();
+  if (env.NODE_ENV !== "production" || !new RegExp(`^\\d{${CODE_LENGTH}}$`).test(code)) return undefined;
+  return (env.OTP_REVIEW_PHONES ?? "").split(",").some((p) => p.trim() === phone) ? code : undefined;
+}
+
 /** Where a code's message stands, as the apps are told. */
 export type OtpDelivery = "pending" | "delivered" | "undeliverable";
 

@@ -1,0 +1,36 @@
+# Refreshes apps/api/prisma/real-venues/real-venues.json (real places from OpenStreetMap) and commits it to the
+# branch it ran on. Runs by hand, or on a push that changes the fetch script.
+name: Real venues from OpenStreetMap
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - apps/api/prisma/real-venues/fetch.mjs
+      - .github/workflows/real-venues.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: real-venues-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node apps/api/prisma/real-venues/fetch.mjs
+      - name: Commit the list
+        run: |
+          git add apps/api/prisma/real-venues/real-venues.json
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Real venues: refresh from OpenStreetMap"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

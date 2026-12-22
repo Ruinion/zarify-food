@@ -19,6 +19,8 @@ export default defineConfig({
     { name: "setup", testMatch: /fixtures\.setup\.ts/ },
     { name: "phone", testMatch: /phone\.spec\.ts/, dependencies: ["setup"], use: { ...devices["Pixel 7"], baseURL: PHONE } },
     { name: "web", testMatch: /web\.spec\.ts/, dependencies: ["setup"], use: { viewport: { width: 1400, height: 900 }, baseURL: WEB } },
+    // After the translation checks, so that the people and venues these tests make are not on the checked screens.
+    { name: "journeys", testMatch: /journeys\/.*\.spec\.ts/, dependencies: ["phone", "web"] },
   ],
   webServer: [
     { command: "node support/servers/phone.mjs", url: `${PHONE}/index.html`, env, reuseExistingServer: reuse, timeout: 600_000 },

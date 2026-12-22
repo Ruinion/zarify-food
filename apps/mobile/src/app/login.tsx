@@ -64,16 +64,23 @@ export default function Login() {
       setStep("code");
       setTimeout(() => codeInput.current?.focus(), 300);
     } catch (e) {
-      const c = (e as ApiError).code;
-      // A code was already sent within the last minute: go on and let the user type it.
-      if (c === "otp_too_soon") setStep("code");
-      else setErr(c);
+      const { code: c, body } = e as ApiError;
+      // A code was already sent within the last minute: go on, let the user type it and say when to ask for another.
+      if (c === "otp_too_soon") {
+        setWait(Number(body.resendAfterSec) || 60);
+        setStep("code");
+      } else setErr(c);
     } finally {
       setBusy(false);
     }
   };
 
+  // The code being checked now: some Android keyboards report the same text twice, and a second check of a
+  // code the first one already used would answer "expired".
+  const checking = useRef<string | null>(null);
   const verify = async (value: string) => {
+    if (checking.current === value) return;
+    checking.current = value;
     setBusy(true);
     setErr(null);
     try {
@@ -82,9 +89,13 @@ export default function Login() {
       if (r.isNew) setStep("name");
       else finish(r.user);
     } catch (e) {
-      setErr((e as ApiError).code);
+      const c = (e as ApiError).code;
+      setErr(c);
       setCode("");
+      // The code is used up or too old: offer a new one at once.
+      if (c === "otp_expired") setWait(0);
     } finally {
+      checking.current = null;
       setBusy(false);
     }
   };
@@ -155,7 +166,7 @@ export default function Login() {
               onChangeText={(v) => {
                 const c = v.replace(/\D/g, "").slice(0, 4);
                 setCode(c);
-                if (c.length === 4) void verify(c);
+                if (c.length === 4 && c !== code) void verify(c);
               }}
               keyboardType="number-pad"
               textContentType="oneTimeCode"

@@ -5,7 +5,7 @@ export const VEHICLES = ["foot", "bike", "scooter", "car"] as const;
 export type Vehicle = (typeof VEHICLES)[number];
 
 /**
- * Documents a Zarify courier uploads and an admin checks before the courier may work: an ID and a photo of
+ * Documents a Shaeen Adolt courier uploads and an admin checks before the courier may work: an ID and a photo of
  * the courier holding it for everyone; a driving licence for motor vehicles; the vehicle's registration for cars.
  */
 export const COURIER_DOC_KINDS = ["id_card", "selfie", "driver_license", "vehicle_registration"] as const;
@@ -18,16 +18,28 @@ export function requiredCourierDocs(vehicle: string): CourierDocKind[] {
   return ["id_card", "selfie"];
 }
 
+interface CourierDoc {
+  kind: string;
+  status: DocStatus;
+  expiresAt?: Date | string | null;
+}
+const hasExpired = (d: CourierDoc, now: Date) => d.expiresAt != null && new Date(d.expiresAt).getTime() <= now.getTime();
+
 /** Required documents not approved (or approved but expired) yet. */
-export function missingCourierDocs(vehicle: string, docs: { kind: string; status: DocStatus; expiresAt?: Date | string | null }[], now = new Date()): CourierDocKind[] {
+export function missingCourierDocs(vehicle: string, docs: CourierDoc[], now = new Date()): CourierDocKind[] {
   return requiredCourierDocs(vehicle).filter((k) => {
     const d = docs.find((x) => x.kind === k);
-    return !d || d.status !== "approved" || (d.expiresAt != null && new Date(d.expiresAt).getTime() <= now.getTime());
+    return !d || d.status !== "approved" || hasExpired(d, now);
   });
 }
 
+/** Those of the missing ones that were approved and have run out. */
+export function expiredCourierDocs(vehicle: string, docs: CourierDoc[], now = new Date()): CourierDocKind[] {
+  return requiredCourierDocs(vehicle).filter((k) => docs.some((d) => d.kind === k && d.status === "approved" && hasExpired(d, now)));
+}
+
 /**
- * Extra pay per delivery for Zarify couriers. `peak`: every week on `weekdays` (0 = Sunday) from `fromMin`
+ * Extra pay per delivery for Shaeen Adolt couriers. `peak`: every week on `weekdays` (0 = Sunday) from `fromMin`
  * to `toMin` minutes after midnight, city time; `toMin <= fromMin` runs past midnight (the part after
  * midnight belongs to the day it started). `weather`: from `startsAt` until `endsAt` (null: until switched off).
  */
@@ -58,7 +70,7 @@ export function bonusActive(r: BonusRule, at: Date, timeZone: string): boolean {
   return (r.weekdays.includes(d) && m >= r.fromMin) || (r.weekdays.includes((d + 6) % 7) && m < r.toMin);
 }
 
-/** The bonus per delivery a Zarify courier gets for an order taken at `at`: every active rule counts. */
+/** The bonus per delivery a Shaeen Adolt courier gets for an order taken at `at`: every active rule counts. */
 export function courierBonus(rules: BonusRule[], at: Date, timeZone: string): number {
   return rules.filter((r) => bonusActive(r, at, timeZone)).reduce((a, r) => a + r.amount, 0);
 }
@@ -66,11 +78,11 @@ export function courierBonus(rules: BonusRule[], at: Date, timeZone: string): nu
 /** "HH:MM" of minutes after midnight (24:00 for the end of the day). */
 export const minutesToTime = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
-/** Ledger reasons for money Zarify owes a courier (their balance for payouts). */
+/** Ledger reasons for money Shaeen Adolt owes a courier (their balance for payouts). */
 export const COURIER_EARNING_REASONS = ["courier_pay", "courier_bonus", "tip"] as const;
 
 /**
- * Where a Zarify courier's transfers go: a bank account (account number or IBAN, and the bank's code where the
+ * Where a Shaeen Adolt courier's transfers go: a bank account (account number or IBAN, and the bank's code where the
  * country uses one: BIK, MFO, SWIFT), or a phone number the bank or wallet pays to (fast payments, Payme, Alif…).
  */
 export type PayoutAccount =

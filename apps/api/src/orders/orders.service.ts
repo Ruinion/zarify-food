@@ -1,5 +1,5 @@
-import { Injectable, type OnModuleDestroy, type OnModuleInit } from "@nestjs/common";
-import { type Order, type OrderStatus, Prisma, type Promo, type User } from "@prisma/client";
+import { HttpException, Injectable, type OnModuleDestroy, type OnModuleInit } from "@nestjs/common";
+import { type Currency, type Order, type OrderStatus, Prisma, type Promo, type User } from "@prisma/client";
 import {
   isOpenNow,
   normalizeHours,
@@ -12,18 +12,25 @@ import {
   NO_SHOW_DAYS,
   initialOrderStatus,
   lineTotal,
+  type CloseCode,
   cityTariff,
   courierPay,
+  discountedPrice,
+  type FailCode,
+  MIN_SCHEDULE_MINUTES,
   priceOrder,
   type Promo as PricingPromo,
   quantityStep,
   settle,
   type Tariff,
+  UNANSWERED_MINUTES,
 } from "@zarify/shared";
 import { z } from "zod";
+import { MAX_SUM, sum } from "../common/amount";
 import { distanceKm, etaMinutes, weekdayIn } from "../common/geo";
 import { bad, forbidden, notFound } from "../common/http";
-import { deliveryTariffAt } from "../common/zones";
+import { courierStore, orderStore } from "../common/public";
+import { deliveryTariffAt, reaches } from "../common/zones";
 import { PrismaService } from "../common/prisma.service";
 import { CallFailed, CallsService } from "../calls/calls.service";
 import { BonusService } from "../courier/bonus.service";
@@ -64,13 +71,15 @@ export const orderInput = z.object({
   comment: z.string().max(500).default(""),
   tip: z.number().int().min(0).max(100_000_00).default(0),
   promoCode: z.string().trim().toUpperCase().optional(),
-  changeFrom: z.number().int().positive().optional(),
+  changeFrom: sum.optional(),
+  /** Made up by the app for one checkout: the same key again returns the order it placed. */
+  key: z.string().min(8).max(64).optional(),
 });
 export type OrderInput = z.infer<typeof orderInput>;
 
-/** Why a courier could not deliver (the phone app's choices). */
-export const FAIL_CODES = ["noAnswer", "wrongAddress", "refused", "other"] as const;
-export type FailCode = (typeof FAIL_CODES)[number];
+/** Orders that count as used by the customer: not those that came to nothing. */
+const NOT_PLACED: OrderStatus[] = ["cancelled", "rejected", "failed_delivery"];
+const minutesBefore = (now: Date, min: number) => new Date(now.getTime() - min * 60_000);
 
 /** A caller may make this many calls on one order in this long. */
 const CALLS_PER_WINDOW = 3;
@@ -82,7 +91,13 @@ const STAFF_CALL: OrderStatus[] = ["placed", "cooking", "ready"];
 /** An older position is hidden: the courier's phone has stopped reporting. */
 const LOCATION_FRESH_MS = 10 * 60_000;
 
-const orderInclude = { items: true, events: { orderBy: { createdAt: "asc" } }, store: true, rating: true } as const;
+/** Why an order was closed: what the person wrote or chose, and its code when it is one of the usual reasons. */
+interface Reason {
+  reason: string;
+  code?: CloseCode;
+}
+
+const orderInclude = { items: true, events: { orderBy: { createdAt: "asc" } }, store: { select: orderStore }, rating: true } as const;
 
 @Injectable()
 export class OrdersService implements OnModuleInit, OnModuleDestroy {
@@ -99,10 +114,14 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   onModuleInit() {
-    if (process.env.BACKGROUND_TICKS !== "off") this.timer = setInterval(() => void this.releaseDue().catch(() => undefined), 30_000);
+    if (process.env.BACKGROUND_TICKS !== "off") this.timer = setInterval(() => void this.tick().catch(() => undefined), 30_000);
   }
   onModuleDestroy() {
     if (this.timer) clearInterval(this.timer);
+  }
+  private async tick() {
+    await this.releaseDue();
+    if (process.env.UNANSWERED_ORDERS !== "off") await this.chaseUnanswered();
   }
 
   // ---------- pricing & creation ----------
@@ -134,8 +153,10 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
         if (picked.code === "option_unavailable") throw bad("option_unavailable", at);
         throw bad("options_invalid", at);
       }
-      const unitPrice = item.price + picked.price;
-      const options = picked.chosen.map(({ group, option }) => ({ groupId: group.id, group: group.name, id: option.id, name: option.name, price: option.price }));
+      // As the menu shows them: with the venue's discount.
+      const now = (price: number) => discountedPrice(price, store.discountPercent, store.city.currency);
+      const options = picked.chosen.map(({ group, option }) => ({ groupId: group.id, group: group.name, id: option.id, name: option.name, price: now(option.price) }));
+      const unitPrice = now(item.price) + options.reduce((a, x) => a + x.price, 0);
       return { item, options, unitPrice, quantity: i.quantity, lineTotal: lineTotal(unitPrice, i.quantity) };
     });
     const subtotal = lines.reduce((a, l) => a + l.lineTotal, 0);
@@ -153,15 +174,16 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     // (PRICE_BY_ROAD=off or ROUTING=off) or the router does not answer.
     const road = address && process.env.PRICE_BY_ROAD !== "off" ? await this.router.route([store, address], "driving") : null;
     const km = !address ? 0 : road ? road.distanceKm : distanceKm(store, address);
-    // The address's delivery zone sets the tariff; outside the city's zones there is no delivery.
-    const zone = address ? await deliveryTariffAt(this.prisma, store.city, address) : { tariff: cityTariff(store.city.tariff as Partial<Tariff> | null), zoneId: null };
-    if (!zone) throw bad("out_of_delivery_zone");
+    // The address's delivery zone sets the tariff; outside the city's zones, or too far from the venue in a city
+    // without them, there is no delivery.
+    const zone = address ? await deliveryTariffAt(this.prisma, store.city, address) : { tariff: cityTariff(store.city.tariff as Partial<Tariff> | null), zoneId: null, maxKm: null };
+    if (!reaches(zone, address ? distanceKm(store, address) : 0)) throw bad("out_of_delivery_zone");
 
     let promo: Promo | null = null;
     if (input.promoCode) {
       promo = await this.prisma.promo.findUnique({ where: { code: input.promoCode } });
-      if (!promo || !promo.active) throw bad("promo_not_found");
-      if (promo.weekday != null && weekdayIn(store.city.timezone) !== promo.weekday) throw bad("promo_not_today");
+      const problem = promo ? await this.promoProblem(this.prisma, promo, user.id, store.city.timezone) : "promo_not_found";
+      if (problem) throw bad(problem);
     }
     const pricingPromo: PricingPromo | undefined = !promo
       ? undefined
@@ -173,14 +195,35 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       subtotal, distanceKm: km, mode: input.fulfillment, storeFreeDelivery: store.freeDelivery,
       minOrder: store.minOrder, tip: input.tip, promo: pricingPromo, tariff: zone.tariff,
     });
+    // More than the database can hold, in a currency of small value.
+    if (Math.max(price.subtotal, price.total) > MAX_SUM) throw bad("order_too_large");
     if (input.changeFrom != null && input.changeFrom < price.total) throw bad("change_from_less_than_total");
     if (input.scheduledFor) {
       const ms = input.scheduledFor.getTime() - Date.now();
-      if (ms < 30 * 60_000 || ms > MAX_SCHEDULE_HOURS * 3600_000) throw bad("invalid_schedule_time");
+      if (ms < MIN_SCHEDULE_MINUTES * 60_000 || ms > MAX_SCHEDULE_HOURS * 3600_000) throw bad("invalid_schedule_time");
     }
     // What this customer may pay in cash in this city: limited while new or after a missed delivery.
     const cash = input.payment === "cash" ? cashAllowance(store.city, await this.cashRecord(user.id)) : null;
     return { store, lines, address, distanceKm: km, distanceByRoad: !!road, route: road?.points ?? null, price, promo, tariff: zone.tariff, zoneId: zone.zoneId, cash };
+  }
+
+  /** Why this customer cannot use this promo code now, or null when they can. */
+  private async promoProblem(db: Prisma.TransactionClient, promo: Promo, customerId: string, timezone: string) {
+    if (!promo.active) return "promo_not_found";
+    if (promo.weekday != null && weekdayIn(timezone) !== promo.weekday) return "promo_not_today";
+    const used = { customerId, status: { notIn: NOT_PLACED } };
+    if (promo.firstOrder && (await db.order.count({ where: used }))) return "promo_first_order";
+    if (promo.perCustomer > 0 && (await db.order.count({ where: { ...used, promoCode: promo.code } })) >= promo.perCustomer) return "promo_used_up";
+    return null;
+  }
+
+  /** Advertised promo codes this customer can use at this venue now, for the checkout to suggest. */
+  async promosFor(user: User, storeId: string) {
+    const store = await this.prisma.store.findUnique({ where: { id: storeId }, select: { city: { select: { timezone: true } } } });
+    if (!store) throw notFound("store_not_found");
+    const promos = await this.prisma.promo.findMany({ where: { active: true, listed: true }, orderBy: { code: "asc" } });
+    const problems = await Promise.all(promos.map((p) => this.promoProblem(this.prisma, p, user.id, store.city.timezone)));
+    return promos.filter((_, i) => !problems[i]);
   }
 
   /** Orders the customer received, and missed deliveries still counting against their cash orders. */
@@ -207,7 +250,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
   async releaseDue(now = new Date()) {
     const due = await this.prisma.order.findMany({ where: { status: "placed", releaseAt: { lte: now } }, select: { id: true } });
     for (const { id } of due) {
-      const { count } = await this.prisma.order.updateMany({ where: { id, status: "placed", releaseAt: { not: null } }, data: { releaseAt: null } });
+      const { count } = await this.prisma.order.updateMany({ where: { id, status: "placed", releaseAt: { not: null } }, data: { releaseAt: null, venueAt: now } });
       if (!count) continue;
       const o = await this.prisma.order.findUniqueOrThrow({ where: { id }, include: { store: { select: { name: true } } } });
       this.live.orderChanged(o);
@@ -216,27 +259,69 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     return due.length;
   }
 
-  private async notifyStaff(o: { storeId: string; number: number; store: { name: string } }, kind: "store_new_order" | "order_cancelled") {
+  /**
+   * Orders the venue has not answered: it is reminded, then the admins are alerted, and at last the order is
+   * cancelled and the customer told, so nobody waits for ever.
+   */
+  async chaseUnanswered(now = new Date()) {
+    const { remind, alert, cancel } = UNANSWERED_MINUTES;
+    const waiting = (min: number) => ({ status: "placed" as const, releaseAt: null, venueAt: { lte: minutesBefore(now, min) } });
+    for (const o of await this.prisma.order.findMany({ where: waiting(cancel) })) {
+      // Answered at this very moment: the venue's answer stands.
+      await this.apply(o, "cancelled", "system", null, { cancelReason: "", cancelCode: "unanswered" satisfies CloseCode }).catch((e) => {
+        if (!(e instanceof HttpException)) throw e;
+      });
+    }
+    // Each step is taken once, whichever server gets to it first.
+    for (const [step, min] of [[2, alert], [1, remind]] as const) {
+      const late = await this.prisma.order.findMany({ where: { ...waiting(min), unanswered: { lt: step } }, select: { id: true, storeId: true, number: true, store: { select: { name: true } } } });
+      for (const o of late) {
+        const { count } = await this.prisma.order.updateMany({ where: { id: o.id, status: "placed", unanswered: { lt: step } }, data: { unanswered: step } });
+        if (!count) continue;
+        if (step === 1) await this.notifyStaff(o, "store_order_waiting");
+        else {
+          const admins = await this.prisma.user.findMany({ where: { role: "admin", blocked: false }, select: { id: true } });
+          this.push.notify(admins.map((a) => a.id), "admin_order_unanswered", { n: o.number, store: o.store.name }, "/");
+        }
+      }
+    }
+  }
+
+  private async notifyStaff(o: { storeId: string; number: number; store: { name: string } }, kind: "store_new_order" | "store_order_waiting" | "order_cancelled") {
     const staff = await this.prisma.storeStaff.findMany({ where: { storeId: o.storeId }, select: { userId: true } });
     this.push.notify(staff.map((s) => s.userId), kind, { n: o.number, store: o.store.name }, "/partner");
   }
 
+  /** Place an order. The same `key` twice (a double tap, a retry on a bad connection) gives the order already placed. */
   async create(user: User, input: OrderInput) {
+    const placed = () => (input.key ? this.prisma.order.findUnique({ where: { customerId_clientKey: { customerId: user.id, clientKey: input.key } }, include: orderInclude }) : null);
+    const before = await placed();
+    if (before) return before;
+    try {
+      return await this.place(user, input);
+    } catch (e) {
+      // Sent twice at once: the other one won, whatever this one stumbled on.
+      const other = await placed();
+      if (other) return other;
+      throw e;
+    }
+  }
+
+  private async place(user: User, input: OrderInput) {
     const q = await this.quote(user, input);
     if (q.price.belowMinimumBy > 0) throw bad("below_minimum_order", { missing: q.price.belowMinimumBy });
     const refused = q.cash && cashRefusal(q.cash, q.price.total);
     if (refused?.code === "cash_blocked") throw bad("cash_blocked");
     if (refused?.code === "cash_order_limit") throw bad("cash_order_limit", { limit: refused.limit, reason: refused.reason, currency: q.store.city.currency });
     const status = initialOrderStatus(input.payment);
-    const order = await this.prisma.order.create({
-      data: {
+    const data = {
         customerId: user.id, storeId: q.store.id, cityId: q.store.cityId, currency: q.store.city.currency, status,
         fulfillment: input.fulfillment, deliveryMode: q.store.deliveryMode, payment: input.payment,
-        scheduledFor: input.scheduledFor,
+        scheduledFor: input.scheduledFor, clientKey: input.key, venueAt: input.scheduledFor ? null : new Date(),
         releaseAt: input.scheduledFor ? this.releaseTime(input.scheduledFor, input.fulfillment, q.distanceKm) : null,
         address: q.address ?? undefined, leaveAtDoor: input.leaveAtDoor,
         replacePolicy: input.replacePolicy, comment: input.comment, changeFrom: input.changeFrom,
-        promoCode: q.promo?.code, subtotal: q.price.subtotal, deliveryFee: q.price.deliveryFee,
+        promoCode: q.promo?.code, subtotal: q.price.subtotal, deliveryFee: q.price.deliveryFee, waivedDeliveryFee: q.price.waivedDeliveryFee,
         serviceFee: q.price.serviceFee, discount: q.price.discount, tip: q.price.tip, total: q.price.total,
         distanceKm: q.distanceKm, distanceByRoad: q.distanceByRoad, route: q.route ?? undefined, tariff: input.fulfillment === "delivery" ? (q.tariff as unknown as Prisma.InputJsonValue) : undefined, zoneId: q.zoneId,
         items: {
@@ -246,8 +331,16 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
           })),
         },
         events: { create: { to: status, actor: "customer", actorUserId: user.id } },
-      },
-      include: orderInclude,
+    } satisfies Prisma.OrderUncheckedCreateInput;
+    const { promo } = q;
+    const order = await this.prisma.$transaction(async (tx) => {
+      if (promo && (promo.firstOrder || promo.perCustomer > 0)) {
+        // One order at a time for this customer, so two at once cannot both use the code.
+        await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${user.id} FOR NO KEY UPDATE`;
+        const problem = await this.promoProblem(tx, promo, user.id, q.store.city.timezone);
+        if (problem) throw bad(problem);
+      }
+      return tx.order.create({ data, include: orderInclude });
     });
     this.live.orderChanged(order);
     // Scheduled orders reach the venue's "new" list (and alert staff) at their release time.
@@ -279,7 +372,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
   }
 
   async getVisible(user: User, id: string) {
-    const order = await this.prisma.order.findUnique({ where: { id }, include: { ...orderInclude, courier: { include: { user: { select: { name: true } } } } } });
+    const order = await this.prisma.order.findUnique({ where: { id }, include: { ...orderInclude, courier: { include: { user: { select: { name: true, phone: true } } } } } });
     if (!order) throw notFound("order_not_found");
     // An order placed while the router was down gets its road route once it answers again.
     if (order.address && !order.route && TRACKED.concat("placed").includes(order.status)) order.route = await this.attachRoute(order.id);
@@ -290,32 +383,36 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       (await this.isStaff(user.id, order.storeId));
     if (!allowed) throw notFound("order_not_found");
     if (user.role === "admin" || order.courierId === user.id) return order;
-    if (order.customerId !== user.id) return { ...order, canCall: this.canStaffCall(order) };
+    if (order.customerId !== user.id) {
+      // The venue sees who brings the order, not the courier's bank account, cash or position.
+      const { courier: by } = order;
+      return { ...order, courier: by && { userId: by.userId, vehicle: by.vehicle, user: by.user }, canCall: this.canStaffCall(order) };
+    }
     // The customer sees who brings the order and, only while it is on its way and the fix is fresh, where they are.
     const c = order.courier;
     const live = c && TRACKED.includes(order.status) && c.lat != null && c.lng != null && c.locationAt && Date.now() - c.locationAt.getTime() < LOCATION_FRESH_MS;
-    return { ...order, courier: c ? { user: c.user, vehicle: c.vehicle, location: live ? { lat: c.lat, lng: c.lng, at: c.locationAt } : null } : null, canCall: this.canCall(order) };
+    return { ...order, courier: c ? { user: { name: c.user.name }, vehicle: c.vehicle, location: live ? { lat: c.lat, lng: c.lng, at: c.locationAt } : null } : null, canCall: this.canCall(order) };
   }
 
-  // ---------- calls through Zarify's number ----------
+  // ---------- calls through Shaeen Adolt's number ----------
 
-  /** Whether phone numbers are hidden: the customer, the courier and the venue call each other through Zarify. */
+  /** Whether phone numbers are hidden: the customer, the courier and the venue call each other through Shaeen Adolt. */
   get numbersHidden(): boolean {
     return this.calls.masked;
   }
 
-  /** Whether the customer and the courier can call each other through Zarify's number now. */
+  /** Whether the customer and the courier can call each other through Shaeen Adolt's number now. */
   canCall(o: Pick<Order, "courierId" | "status" | "fulfillment">): boolean {
     return this.calls.masked && !!o.courierId && o.fulfillment === "delivery" && TRACKED.includes(o.status);
   }
 
-  /** Whether the venue's staff can call the customer through Zarify's number now (they do not see it then). */
+  /** Whether the venue's staff can call the customer through Shaeen Adolt's number now (they do not see it then). */
   canStaffCall(o: Pick<Order, "status">): boolean {
     return this.calls.masked && STAFF_CALL.includes(o.status);
   }
 
   /**
-   * The customer calls the courier, the courier the customer, or the venue's staff the customer: Zarify's number
+   * The customer calls the courier, the courier the customer, or the venue's staff the customer: Shaeen Adolt's number
    * rings the caller and connects them, so neither sees the other's number. At most CALLS_PER_WINDOW calls a caller
    * per order in CALL_WINDOW_MS.
    */
@@ -374,7 +471,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     return o;
   }
 
-  /** Pay for the delivery, by the tariff the order was priced with (older orders: the city's), when a Zarify courier made it. */
+  /** Pay for the delivery, by the tariff the order was priced with (older orders: the city's), when a Shaeen Adolt courier made it. */
   private async courierPayFor(order: Order) {
     if (order.fulfillment !== "delivery" || !order.courierId) return 0;
     const courier = await this.prisma.courier.findUnique({ where: { userId: order.courierId }, select: { kind: true } });
@@ -389,7 +486,10 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
    * buttons at once cannot both win. Delivery writes the settlement ledger in the same transaction.
    */
   private async move(order: Order, to: OrderStatus, actor: Actor, user: User, extra: Prisma.OrderUpdateManyMutationInput = {}) {
-    const as: Actor = user.role === "admin" ? "admin" : actor;
+    return this.apply(order, to, user.role === "admin" ? "admin" : actor, user.id, extra);
+  }
+
+  private async apply(order: Order, to: OrderStatus, as: Actor, userId: string | null, extra: Prisma.OrderUpdateManyMutationInput) {
     if (!canTransition(order.status, to, as, order.fulfillment)) throw bad("invalid_transition", { from: order.status, to });
     const pay = to === "delivered" ? await this.courierPayFor(order) : null;
     const updated = await this.prisma.$transaction(async (tx) => {
@@ -399,7 +499,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
         data: { ...extra, status: to, ...(to !== "placed" ? { releaseAt: null } : {}), ...(pay != null ? { courierPay: pay } : {}) },
       });
       if (!count) throw bad("order_changed_concurrently");
-      await tx.orderEvent.create({ data: { orderId: order.id, from: order.status, to, actor: as, actorUserId: user.id } });
+      await tx.orderEvent.create({ data: { orderId: order.id, from: order.status, to, actor: as, actorUserId: userId } });
       if (to === "delivered") await this.writeLedger(tx, order, pay ?? 0);
       return tx.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
     });
@@ -418,8 +518,10 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     else if (o.status === "ready" && o.fulfillment === "pickup") this.push.notify([o.customerId], "order_ready_pickup", vars, customer);
     else if (o.status === "picked_up") this.push.notify([o.customerId], "order_on_the_way", vars, customer);
     else if (o.status === "delivered") this.push.notify([o.customerId], "order_delivered", vars, customer);
+    else if (o.status === "rejected") this.push.notify([o.customerId], "order_rejected", vars, customer);
+    else if (o.status === "failed_delivery") this.push.notify([o.customerId], "order_failed", vars, customer);
     else if (o.status === "cancelled") {
-      if (by !== "customer") this.push.notify([o.customerId], "order_cancelled", vars, customer);
+      if (by !== "customer") this.push.notify([o.customerId], o.cancelCode === "unanswered" ? "order_unanswered" : "order_cancelled", vars, customer);
       if (o.courierId) this.push.notify([o.courierId], "order_cancelled", vars, "/courier");
       if (by !== "store" && !o.releaseAt) await this.notifyStaff(o, "order_cancelled");
     }
@@ -429,11 +531,11 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     const partner = await tx.partner.findFirstOrThrow({ where: { stores: { some: { id: order.storeId } } } });
     const entries = settle({
       payment: order.payment, fulfillment: order.fulfillment, deliveryMode: order.deliveryMode,
-      subtotal: order.subtotal, deliveryFee: order.deliveryFee, serviceFee: order.serviceFee,
+      subtotal: order.subtotal, deliveryFee: order.deliveryFee, waivedDeliveryFee: order.waivedDeliveryFee, serviceFee: order.serviceFee,
       discount: order.discount, tip: order.tip, commissionPercent: partner.commissionPercent,
     });
     const idOf = (p: "courier" | "store" | "platform") => (p === "courier" ? order.courierId : p === "store" ? order.storeId : null);
-    // What Zarify owes its courier for this delivery (venue couriers are paid by their venue: courierPay is 0).
+    // What Shaeen Adolt owes its courier for this delivery (venue couriers are paid by their venue: courierPay is 0).
     const owed = courierPay > 0 ? [{ amount: courierPay, reason: "courier_pay" }, { amount: order.courierBonus, reason: "courier_bonus" }].filter((e) => e.amount > 0) : [];
     await tx.ledgerEntry.createMany({
       data: [
@@ -460,27 +562,21 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     if (await this.prisma.rating.findUnique({ where: { orderId: id } })) throw bad("already_rated");
     return this.prisma.$transaction(async (tx) => {
       const rating = await tx.rating.create({ data: { orderId: id, ...r } });
-      const s = await tx.store.findUniqueOrThrow({ where: { id: o.storeId } });
-      const n = s.ratingCount + 1;
-      await tx.store.update({ where: { id: s.id }, data: { ratingCount: n, rating: Math.round(((s.rating * s.ratingCount + r.food) / n) * 10) / 10 } });
+      // The averages are kept exact, and worked out by the database, so ratings given at once all count.
+      await tx.$executeRaw`UPDATE "Store" SET "rating" = ("rating" * "ratingCount" + ${r.food}::int) / ("ratingCount" + 1), "ratingCount" = "ratingCount" + 1 WHERE "id" = ${o.storeId}`;
       // The courier's rating, which dispatch weighs.
-      if (r.courier != null && o.courierId) {
-        const c = await tx.courier.findUnique({ where: { userId: o.courierId } });
-        if (c) {
-          const k = c.ratingCount + 1;
-          await tx.courier.update({ where: { userId: c.userId }, data: { ratingCount: k, rating: Math.round(((c.rating * c.ratingCount + r.courier) / k) * 10) / 10 } });
-        }
-      }
+      if (r.courier != null && o.courierId)
+        await tx.$executeRaw`UPDATE "Courier" SET "rating" = ("rating" * "ratingCount" + ${r.courier}::int) / ("ratingCount" + 1), "ratingCount" = "ratingCount" + 1 WHERE "userId" = ${o.courierId}`;
       return rating;
     });
   }
 
   // store
-  async storeAction(user: User, id: string, action: "accept" | "reject" | "ready" | "handover", reason?: string) {
+  async storeAction(user: User, id: string, action: "accept" | "reject" | "ready" | "handover", why?: Reason) {
     const o = await this.load(id);
     await this.assertStaff(user, o.storeId);
     const to: Record<typeof action, OrderStatus> = { accept: "cooking", reject: "rejected", ready: "ready", handover: "delivered" };
-    return this.move(o, to[action], "store", user, action === "reject" ? { cancelReason: reason ?? "" } : {});
+    return this.move(o, to[action], "store", user, action === "reject" ? { cancelReason: why?.reason ?? "", cancelCode: why?.code } : {});
   }
 
   /** A ready pickup order the customer never collected: closed as not handed over, and a no-show. */
@@ -488,30 +584,34 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     const o = await this.load(id);
     await this.assertStaff(user, o.storeId);
     if (o.fulfillment !== "pickup") throw bad("invalid_transition", { from: o.status, to: "failed_delivery" });
-    return this.move(o, "failed_delivery", "store", user, { cancelReason: reason, noShowAt: new Date() });
+    return this.move(o, "failed_delivery", "store", user, { cancelReason: reason, cancelCode: "notCollected" satisfies CloseCode, noShowAt: new Date() });
   }
 
-  async storeCancel(user: User, id: string, reason: string) {
+  async storeCancel(user: User, id: string, why: Reason) {
     const o = await this.load(id);
     await this.assertStaff(user, o.storeId);
-    return this.move(o, "cancelled", "store", user, { cancelReason: reason });
+    return this.move(o, "cancelled", "store", user, { cancelReason: why.reason, cancelCode: why.code });
   }
 
-  /** Own-delivery stores assign one of their couriers. */
+  /** Own-delivery stores assign one of their couriers, or give the order to another one before it is picked up. */
   async assignOwnCourier(user: User, id: string, courierId: string) {
     const o = await this.load(id);
     await this.assertStaff(user, o.storeId);
     if (o.fulfillment !== "delivery" || o.deliveryMode !== "own") throw bad("not_own_delivery_order");
-    const c = await this.prisma.courier.findUnique({ where: { userId: courierId } });
-    if (!c || c.storeId !== o.storeId || c.status !== "active") throw bad("courier_not_in_store");
-    await this.assertCashCapacity(c.userId, c.cashLimit, o);
+    const c = await this.prisma.courier.findUnique({ where: { userId: courierId }, include: { user: { select: { blocked: true } } } });
+    if (!c || c.storeId !== o.storeId || c.status !== "active" || c.user.blocked) throw bad("courier_not_in_store");
+    if (courierId === o.courierId) return o;
+    await this.assertCashCapacity(c, o);
     const { count } = await this.prisma.order.updateMany({
-      where: { id: o.id, courierId: null, status: { in: ["cooking", "ready"] } },
-      data: { courierId },
+      // Still with the courier we read: two people reassigning at once cannot both win.
+      where: { id: o.id, courierId: o.courierId, status: { in: ["cooking", "ready"] } },
+      data: { courierId, courierArrivedAt: null },
     });
     if (!count) throw bad("order_not_assignable");
-    this.push.notify([courierId], "courier_assigned", { n: o.number, store: await this.storeName(o.storeId) }, `/courier/order/${o.id}`);
-    return this.changed(o.id);
+    const vars = { n: o.number, store: await this.storeName(o.storeId) };
+    this.push.notify([courierId], "courier_assigned", vars, `/courier/order/${o.id}`);
+    if (o.courierId) this.push.notify([o.courierId], "courier_unassigned", vars, "/courier");
+    return this.changed(o.id, o.courierId);
   }
 
   private async storeName(storeId: string): Promise<string> {
@@ -531,13 +631,16 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     if (!["placed", "cooking", "ready"].includes(o.status)) throw bad("order_not_assignable");
     let bonus = 0;
     if (courierId) {
-      const c = await this.prisma.courier.findUnique({ where: { userId: courierId } });
-      if (!c || c.status !== "active") throw bad("courier_not_active");
+      const c = await this.prisma.courier.findUnique({ where: { userId: courierId }, include: { user: { select: { blocked: true } } } });
+      // Someone blocked cannot open the app: the order would be stuck with them.
+      if (!c || c.status !== "active" || c.user.blocked) throw bad("courier_not_active");
       const fits = o.deliveryMode === "own" ? c.storeId === o.storeId : c.kind === "platform";
       if (!fits) throw bad("courier_not_eligible");
+      // Older accounts without a city work anywhere, as in dispatch.
+      if (c.cityId && c.cityId !== o.cityId) throw bad("courier_other_city");
       const busy = await this.prisma.order.count({ where: { courierId, status: { in: COURIER_ACTIVE }, id: { not: o.id } } });
       if (busy) throw bad("courier_has_active_order");
-      await this.assertCashCapacity(c.userId, c.cashLimit, o);
+      await this.assertCashCapacity(c, o);
       // Handing an order to the same courier again keeps the bonus they took it with.
       bonus = courierId === o.courierId ? o.courierBonus : c.kind === "platform" ? await this.bonuses.bonusFor(o.cityId) : 0;
     }
@@ -554,14 +657,14 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
   }
 
   // courier
-  courierCashOnHand(courierId: string): Promise<number> {
-    return this.cash.cashOnHand(courierId);
+  courierCashOnHand(courierId: string, currency: Currency): Promise<number> {
+    return this.cash.cashOnHand(courierId, currency);
   }
 
-  private async assertCashCapacity(courierId: string, cashLimit: number, o: Order) {
+  private async assertCashCapacity(courier: { userId: string; cashLimit: number | null }, o: Order) {
     if (o.payment !== "cash") return;
-    const { ok, onHand } = await this.cash.canCarry({ userId: courierId, cashLimit }, o);
-    if (!ok) throw bad("courier_cash_limit_reached", { onHand, limit: cashLimit });
+    const { ok, onHand, limit } = await this.cash.canCarry(courier, o);
+    if (!ok) throw bad("courier_cash_limit_reached", { onHand, limit });
   }
 
   async courierAccept(user: User, id: string) {
@@ -574,11 +677,11 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     if (!eligible) throw forbidden("order_not_offered");
     const busy = await this.prisma.order.count({ where: { courierId: user.id, status: { in: COURIER_ACTIVE } } });
     if (busy) throw bad("courier_has_active_order");
-    await this.assertCashCapacity(c.userId, c.cashLimit, o);
-    // Zarify couriers take orders offered to them by dispatch; venue couriers pick from their venue's list.
+    await this.assertCashCapacity(c, o);
+    // Shaeen Adolt couriers take orders offered to them by dispatch; venue couriers pick from their venue's list.
     const offer = o.deliveryMode === "platform" ? await this.dispatch.liveOffer(user.id, id) : null;
     if (o.deliveryMode === "platform" && !offer) throw bad("offer_expired");
-    // A Zarify courier's peak-hour and bad-weather bonus is fixed now: what they saw on the offer is what they get.
+    // A Shaeen Adolt courier's peak-hour and bad-weather bonus is fixed now: what they saw on the offer is what they get.
     const bonus = c.kind === "platform" ? await this.bonuses.bonusFor(o.cityId) : 0;
     const { count } = await this.prisma.order.updateMany({
       where: { id, courierId: null, status: { in: ["cooking", "ready"] } },
@@ -613,12 +716,12 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
   /** Not delivered. "No answer" and "refused" count as the customer's no-show (cash rules). */
   async courierFail(user: User, id: string, reason: string, code?: FailCode) {
     const noShow = code === "noAnswer" || code === "refused";
-    return this.move(await this.assigned(user, id), "failed_delivery", "courier", user, { cancelReason: reason, ...(noShow ? { noShowAt: new Date() } : {}) });
+    return this.move(await this.assigned(user, id), "failed_delivery", "courier", user, { cancelReason: reason, cancelCode: code, ...(noShow ? { noShowAt: new Date() } : {}) });
   }
 
   /** Orders a courier may accept now: accepted by the store, unassigned, nearest first. */
   /**
-   * What a courier may take now. Zarify couriers: the order dispatch offered them, with its deadline.
+   * What a courier may take now. Shaeen Adolt couriers: the order dispatch offered them, with its deadline.
    * Venue couriers: their venue's orders waiting for a courier.
    */
   async offers(user: User) {
@@ -633,7 +736,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
         status: { in: ["cooking", "ready"] },
         ...(c.kind === "store" ? { storeId: c.storeId ?? "-", deliveryMode: "own" } : { deliveryMode: "platform", id: { in: live.map((o) => o.orderId) } }),
       },
-      include: { store: true, items: true },
+      include: { store: { select: courierStore }, items: true },
       orderBy: { createdAt: "asc" },
       take: 50,
     });

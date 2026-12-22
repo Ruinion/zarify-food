@@ -21,16 +21,23 @@ export default function StaffPage() {
   const isOwner = profile?.role === "owner";
   const key = ["partner", "staff", store.id];
   const staff = useQuery({ queryKey: key, queryFn: () => api<StaffMember[]>(`/partner/stores/${store.id}/staff`) });
+  const invitesKey = ["partner", "staff-invites", store.id];
+  const invites = useQuery({ queryKey: invitesKey, queryFn: () => api<{ userId: string; role: StaffRole; user: { phone: string } }[]>(`/partner/stores/${store.id}/staff-invites`), enabled: isOwner });
+  const withdraw = useMutation({
+    mutationFn: (userId: string) => api(`/partner/stores/${store.id}/staff-invites/${userId}`, { method: "DELETE" }),
+    onSettled: () => qc.invalidateQueries({ queryKey: invitesKey }),
+  });
   const [form, setForm] = useState({ phone: "+", name: "", role: "cashier" as StaffRole });
   const [removing, setRemoving] = useState<StaffMember | null>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: key });
 
   const add = useMutation({
-    mutationFn: () => api(`/partner/stores/${store.id}/staff`, { body: { ...form, phone: form.phone.replace(/[\s()-]/g, ""), name: form.name.trim() } }),
-    onSuccess: () => {
+    mutationFn: () => api<{ invited?: true }>(`/partner/stores/${store.id}/staff`, { body: { ...form, phone: form.phone.replace(/[\s()-]/g, ""), name: form.name.trim() } }),
+    onSuccess: (r) => {
       refresh();
+      qc.invalidateQueries({ queryKey: invitesKey });
       setForm({ phone: "+", name: "", role: "cashier" });
-      toast(t("partner.staff.added"));
+      toast(t(r.invited ? "partner.staff.invited" : "partner.staff.added"));
     },
   });
   const setRole = useMutation({
@@ -84,12 +91,25 @@ export default function StaffPage() {
                 )}
               </li>
             ))}
+            {invites.data?.map((i) => (
+              <li key={i.userId}>
+                <span className="grow">
+                  <span className="ltr">{i.user.phone}</span>
+                  <div className="small muted">{t("partner.staff.waiting")}</div>
+                </span>
+                <span className="muted">{t(`partner.roles.${i.role}`)}</span>
+                <Button variant="ghost" disabled={withdraw.isPending} onClick={() => withdraw.mutate(i.userId)}>
+                  {t("partner.staff.withdraw")}
+                </Button>
+              </li>
+            ))}
           </ul>
         )}
       </Card>
 
       {isOwner && (
         <Card title={t("partner.staff.add")}>
+          <p className="muted small" style={{ marginTop: 0 }}>{t("partner.staff.inviteHint")}</p>
           <form
             className="form"
             onSubmit={(e) => {

@@ -1,10 +1,12 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from "@nestjs/common";
 import type { OrderStatus, User } from "@prisma/client";
 import { z } from "zod";
-import { venueDocsDue } from "@zarify/shared";
+import { VENUE_REASONS, venueDocsDue } from "@zarify/shared";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, notFound, parse } from "../common/http";
+import { sum } from "../common/amount";
 import { PrismaService } from "../common/prisma.service";
+import { roundRating } from "../common/public";
 import { CashService } from "../orders/cash.service";
 import { OrdersService } from "../orders/orders.service";
 import { RealtimeService } from "../realtime/realtime.service";
@@ -16,7 +18,7 @@ const TABS: Record<string, OrderStatus[]> = {
   ready: ["ready"],
   done: ["picked_up", "delivered", "failed_delivery", "rejected", "cancelled"],
 };
-const reasonBody = z.object({ reason: z.string().max(200).default("") });
+const reasonBody = z.object({ reason: z.string().max(200).default(""), code: z.enum(VENUE_REASONS).optional() });
 
 /** Partner app / partner web: one store's orders, open/closed switch, stop-list, own couriers, cash. */
 @Controller()
@@ -60,7 +62,7 @@ export class StoreController {
       isOpen: store.isOpen,
       counts: { new: count("placed"), work: count("cooking"), ready: count("ready"), scheduled },
       today: { orders: today._count, revenue, averageCheck: today._count ? Math.round(revenue / today._count) : 0 },
-      rating: store.rating,
+      rating: roundRating(store.rating),
       ratingCount: store.ratingCount,
       /** Documents expired or running out: the owners send new ones on the partner web; the venue stays live. */
       documentsDue: store.verification === "approved" ? venueDocsDue(store.documents) : [],
@@ -93,9 +95,10 @@ export class StoreController {
       },
       include: {
         items: true,
-        // While calls go through Zarify the venue does not get the customer's number: it calls through Zarify too.
+        // While calls go through Shaeen Adolt the venue does not get the customer's number: it calls through Shaeen Adolt too.
         customer: { select: { name: true, phone: !hidden } },
-        courier: { include: { user: { select: { name: true, phone: true } } } },
+        // Not the whole row: it holds their bank account, cash limit and position.
+        courier: { select: { userId: true, vehicle: true, user: { select: { name: true, phone: true } } } },
       },
       orderBy: tab === "scheduled" ? { scheduledFor: "asc" } : { createdAt: tab === "done" ? "desc" : "asc" },
       take: 200,
@@ -118,7 +121,8 @@ export class StoreController {
   @Patch("partner/stores/:storeId/items/:itemId")
   async updateItem(@CurrentUser() user: User, @Param("storeId") storeId: string, @Param("itemId") itemId: string, @Body() body: unknown) {
     await this.orders.assertStaff(user, storeId);
-    const data = parse(z.object({ available: z.boolean().optional(), price: z.number().int().positive().optional() }), body);
+    // Prices are changed in the menu editor, by owners and managers only.
+    const data = parse(z.object({ available: z.boolean() }), body);
     const { count } = await this.prisma.menuItem.updateMany({ where: { id: itemId, storeId }, data });
     if (!count) throw notFound("item_not_found");
     return this.prisma.menuItem.findUniqueOrThrow({ where: { id: itemId } });
@@ -133,7 +137,7 @@ export class StoreController {
   @Post("partner/orders/:id/reject")
   @HttpCode(200)
   reject(@CurrentUser() user: User, @Param("id") id: string, @Body() body: unknown) {
-    return this.orders.storeAction(user, id, "reject", parse(reasonBody, body ?? {}).reason);
+    return this.orders.storeAction(user, id, "reject", parse(reasonBody, body ?? {}));
   }
 
   @Post("partner/orders/:id/ready")
@@ -152,7 +156,7 @@ export class StoreController {
   @Post("partner/orders/:id/cancel")
   @HttpCode(200)
   cancel(@CurrentUser() user: User, @Param("id") id: string, @Body() body: unknown) {
-    return this.orders.storeCancel(user, id, parse(reasonBody, body ?? {}).reason);
+    return this.orders.storeCancel(user, id, parse(reasonBody, body ?? {}));
   }
 
   /** A ready pickup order the customer never came for. */
@@ -171,7 +175,7 @@ export class StoreController {
   @Get("partner/stores/:storeId/couriers")
   async couriers(@CurrentUser() user: User, @Param("storeId") storeId: string) {
     await this.orders.assertStaff(user, storeId);
-    const list = await this.prisma.courier.findMany({ where: { storeId }, include: { user: { select: { name: true, phone: true } } } });
+    const list = await this.prisma.courier.findMany({ where: { storeId }, select: { userId: true, status: true, online: true, vehicle: true, user: { select: { name: true, phone: true } } } });
     return Promise.all(list.map(async (c) => ({ ...c, openCash: (await this.cash.openCash(c.userId, "store", storeId)).amount })));
   }
 
@@ -179,7 +183,7 @@ export class StoreController {
   @Post("partner/stores/:storeId/couriers/:courierId/hand-in")
   async handIn(@CurrentUser() user: User, @Param("storeId") storeId: string, @Param("courierId") courierId: string, @Body() body: unknown) {
     await this.orders.assertStaff(user, storeId);
-    const { amount } = parse(z.object({ amount: z.number().int().positive() }), body);
+    const { amount } = parse(z.object({ amount: sum }), body);
     return this.cash.handIn(user, courierId, "store", storeId, amount);
   }
 

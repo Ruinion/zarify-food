@@ -16,8 +16,12 @@ Everything that must survive is on a separate data disk mounted at `/srv/zarify`
 files, generated secrets, TLS certificates. The server itself can be rebuilt without losing data. Every night
 the database and new uploads are copied to the ops bucket (`backups/`, database dumps kept 30 days).
 
-Until the domain is ready the site runs on `sslip.io` names made from the IP (for IP `1.2.3.4`:
-`https://1-2-3-4.sslip.io` and `https://api.1-2-3-4.sslip.io`), with real certificates.
+The site runs on `https://shaeen-adolt.online` (also `www.`) and the API on `https://api.shaeen-adolt.online`.
+At the domain registrar, point A records for `shaeen-adolt.online`, `www.shaeen-adolt.online` and
+`api.shaeen-adolt.online` at the server IP; Caddy then gets the certificates by itself. Variables `WEB_DOMAIN` and
+`API_DOMAIN` override the names. The earlier domain `shaeen-adolt.shop` (with `www.` and `api.`) is still served
+while its DNS points at the server; the variable `OLD_DOMAINS` (space-separated, or `none`) changes that list. The `sslip.io` names made from the IP (for IP `1.2.3.4`: `https://1-2-3-4.sslip.io`
+and `https://api.1-2-3-4.sslip.io`) keep working beside them, so app builds made against them still connect.
 
 ## Setup
 
@@ -102,7 +106,7 @@ The workflows show up under Actions once this is merged into `main`. Then:
    set, or read the code on the server:
 
    ```bash
-   ssh -i zarify-deploy deploy@<IP> 'sudo docker logs zarify-api-1 2>&1 | grep "Zarify Food:" | tail -n 1'
+   ssh -i zarify-deploy deploy@<IP> 'sudo docker logs zarify-api-1 2>&1 | grep "Shaeen Adolt:" | tail -n 1'
    ```
 
    This stops by itself once the Prelude key is set and Deploy has run.

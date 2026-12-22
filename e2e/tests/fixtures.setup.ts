@@ -1,12 +1,12 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { test as setup } from "@playwright/test";
 import { cartLineKey } from "@zarify/shared";
-import { API } from "../support/env";
+import { call, DEMO, login, saveSessions, upload } from "../support/api";
 import { FIXTURES, type Fixtures } from "../support/fixtures";
 
 /** Demo accounts of the seed (apps/api/prisma/seed.ts) and customers of this suite. */
-const PHONES = { admin: "+998111111111", courier: "+998222222222", partner: "+998333333333", customer: "+998901110001", other: "+998901110002", applicant: "+998901110003", venue: "+998901110004" };
+const PHONES = { ...DEMO, customer: "+998901110001", other: "+998901110002", applicant: "+998901110003", venue: "+998901110004" };
 /**
  * People's names, in Latin letters and not words of any dictionary, so they read the same in every language
  * and the text checks can tell them from the app's own words.
@@ -39,44 +39,6 @@ const MORE_CITIES = [
     tariff: { baseDeliveryFee: 2500, includedKm: 2, perKmFee: 1000, freeDeliveryFrom: 50000, serviceFee: 500, courierBasePay: 6000, courierPerKm: 500 },
   },
 ];
-
-async function call<T = any>(path: string, token?: string, body?: unknown, method = body === undefined ? "GET" : "POST"): Promise<T> {
-  const res = await fetch(API + path, {
-    method,
-    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const json = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(`${method} ${path}: ${res.status} ${JSON.stringify(json)}`);
-  return json as T;
-}
-
-/** Sessions of an earlier run, reused while they are valid: a new code can be asked for only once a minute. */
-const SESSIONS = join(dirname(FIXTURES), "sessions.json");
-const sessions: Record<string, string> = existsSync(SESSIONS) ? JSON.parse(readFileSync(SESSIONS, "utf8")) : {};
-
-async function login(phone: string): Promise<string> {
-  const saved = sessions[phone];
-  if (saved && (await call("/me", saved).then(() => true, () => false))) return saved;
-  for (;;) {
-    const sent = await fetch(`${API}/auth/otp/request`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone }) });
-    if (sent.status !== 429) break;
-    await new Promise((r) => setTimeout(r, 5000)); // a code was sent less than a minute ago
-  }
-  return (sessions[phone] = (await call<{ token: string }>("/auth/otp/verify", undefined, { phone, code: "1234" })).token);
-}
-
-/** A small PNG (a 4×4 grey square), standing in for a photo of a document. */
-const PHOTO = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAAAAACMmsGiAAAADklEQVR4nGNoAAIGVAIAUBQIAXAlrj8AAAAASUVORK5CYII=", "base64");
-
-async function upload<T = unknown>(path: string, token: string, fields: Record<string, string> = {}): Promise<T> {
-  const form = new FormData();
-  form.append("file", new Blob([PHOTO], { type: "image/png" }), "photo.png");
-  for (const [k, v] of Object.entries(fields)) form.append(k, v);
-  const res = await fetch(API + path, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form });
-  if (!res.ok) throw new Error(`POST ${path}: ${res.status} ${await res.text()}`);
-  return (await res.json()) as T;
-}
 
 type Option = { id: string; name: Record<string, string>; price: number; available: boolean };
 type Item = { id: string; name: Record<string, string>; price: number; unit: "pcs" | "kg"; emoji: string; imageUrl: string; weightLabel: unknown; available: boolean; optionGroups?: { options: Option[] }[] };
@@ -134,7 +96,7 @@ setup("demo data for every screen", async () => {
   const cities = await call<{ id: string }[]>("/admin/cities", t.admin);
   for (const c of MORE_CITIES) {
     if (!cities.some((x) => x.id === c.id)) await call("/admin/cities", t.admin, c);
-    await call(`/admin/cities/${c.id}`, t.admin, { active: false }, "PATCH");
+    await call(`/admin/cities/${c.id}`, t.admin, { active: c.id === "dushanbe" }, "PATCH");
   }
 
   // Cash rules in Samarkand: cash orders up to $200 for new customers and after a missed delivery.
@@ -153,6 +115,11 @@ setup("demo data for every screen", async () => {
   const missed = await order(t.customer, platan);
   await deliverUpTo(missed.id, "pickup");
   await call(`/courier/orders/${missed.id}/fail`, t.courier, { reason: "🚪", code: "noAnswer" });
+  // One the venue declined: the customer reads why.
+  const declined = await order(t.customer, platan);
+  await call(`/partner/orders/${declined.id}/reject`, t.partner, { reason: "🍅", code: "noItems" });
+  // The venue has invited the customer to its staff; they have not answered.
+  await call(`/partner/stores/${kyzyl.id}/staff`, t.partner, { phone: PHONES.customer, role: "cashier" });
   const active = await order(t.customer, platan, { tip: 100 });
   await deliverUpTo(active.id, "pickup");
   await call(`/orders/${active.id}/chat`, t.customer, { body: "👍" });
@@ -224,12 +191,19 @@ setup("demo data for every screen", async () => {
   }
   if (!docs.some((d) => d.kind === "lease")) await upload(`/partner/stores/${platan.id}/documents/lease/renew`, t.partner);
 
-  const people = (await call<{ rows: { name: string | null }[] }>("/admin/users", t.admin)).rows.map((u) => u.name ?? "").filter(Boolean);
+  // All pages: people of earlier journeys may have pushed the demo's own off the first one.
+  const people: string[] = [];
+  for (let page = 1; ; page++) {
+    const { rows } = await call<{ rows: { name: string | null }[] }>(`/admin/users?page=${page}`, t.admin);
+    if (!rows.length) break;
+    people.push(...rows.map((u) => u.name ?? "").filter(Boolean));
+  }
   const fixtures: Fixtures = {
     tokens: { admin: t.admin, partner: t.partner, courier: t.courier, customer: t.customer, venue: t.venue },
     platanId: platan.id,
     activeOrderId: active.id,
     deliveredOrderId: delivered.id,
+    declinedOrderId: declined.id,
     supportThreadId: thread.id,
     courierId: before.userId,
     applicantId,
@@ -255,5 +229,5 @@ setup("demo data for every screen", async () => {
   };
   mkdirSync(dirname(FIXTURES), { recursive: true });
   writeFileSync(FIXTURES, JSON.stringify(fixtures, null, 2));
-  writeFileSync(SESSIONS, JSON.stringify(sessions, null, 2));
+  saveSessions();
 });

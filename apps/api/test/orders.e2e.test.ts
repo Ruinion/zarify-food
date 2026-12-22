@@ -8,7 +8,7 @@ import { DEMO } from "../prisma/seed";
 import { DispatchService } from "../src/orders/dispatch.service";
 import { PushService } from "../src/push/push.service";
 import { OrdersService } from "../src/orders/orders.service";
-import { login, setupApp } from "./helpers";
+import { login, setupApp, zarifyCourier } from "./helpers";
 
 let app: INestApplication;
 let prisma: PrismaClient;
@@ -71,7 +71,7 @@ describe("delivery order with a platform courier, cash", () => {
     await customer.patch("/v1/me", { name: "Дилноза" }).expect(200);
     const store = await storeWithItems("platan");
     const plov = store.items.find((i) => i.tag === "plov" && i.price === 650)!;
-    const body = { storeId: store.id, items: [{ menuItemId: plov.id, quantity: 2 }], address: ADDRESS, tip: 100, promoCode: "ZARIFY10" };
+    const body = { storeId: store.id, items: [{ menuItemId: plov.id, quantity: 2 }], address: ADDRESS, tip: 100, promoCode: "SHAEEN10" };
 
     const quote = await customer.post("/v1/orders/quote", body).expect(200);
     expect(quote.body).toMatchObject({ subtotal: 1300, serviceFee: 29, discount: 130, tip: 100 });
@@ -110,7 +110,7 @@ describe("delivery order with a platform courier, cash", () => {
     const cash = created.body.total - 100;
     expect(ledger.map((e) => [e.fromParty, e.toParty, e.amount, e.reason])).toEqual([
       ["courier", "platform", cash, "cash_collected"],
-      // What Zarify owes its courier for the delivery.
+      // What Shaeen Adolt owes its courier for the delivery.
       ["platform", "courier", 150, "courier_pay"],
       ["platform", "store", 1300 - 195, "store_payout"],
     ]);
@@ -188,7 +188,7 @@ describe("partner section data", () => {
     expect(after).toMatchObject({ isOpen: true, today: expect.any(Object), balance: expect.any(Object) });
 
     const list = (await partner.get(`/v1/partner/stores/${platan.id}/orders?tab=new`).expect(200)).body;
-    // Calls go through Zarify here (CALLS=log): the venue gets the customer's name, not their number, and a way to call.
+    // Calls go through Shaeen Adolt here (CALLS=log): the venue gets the customer's name, not their number, and a way to call.
     const row = list.find((o: { id: string }) => o.id === order.id);
     expect(row).toMatchObject({ canCall: true, customer: { name: expect.any(String) } });
     expect(row.customer.phone).toBeUndefined();
@@ -259,7 +259,7 @@ describe("admin", () => {
     await admin.delete(`/v1/admin/stores/${kyzyl.id}/staff/${cashier.userId}`).expect(200);
     expect((await admin.post(`/v1/admin/stores/${kyzyl.id}/staff`, { phone: DEMO.courier }).expect(400)).body.code).toBe("user_has_other_role");
 
-    const owed = -(kyzyl.balance.USD ?? 0); // the own-courier test left the venue owing Zarify
+    const owed = -(kyzyl.balance.USD ?? 0); // the own-courier test left the venue owing Shaeen Adolt
     expect(owed).toBeGreaterThan(0);
     expect((await admin.post(`/v1/admin/stores/${kyzyl.id}/settlements`, { direction: "from_store", amount: owed + 1, currency: "USD" }).expect(400)).body.code).toBe("amount_exceeds_balance");
     const after = (await admin.post(`/v1/admin/stores/${kyzyl.id}/settlements`, { direction: "from_store", amount: owed, currency: "USD" }).expect(201)).body;
@@ -443,8 +443,8 @@ describe("live updates", () => {
 describe("dispatch", () => {
   it("offers to the nearest free courier, then the next on skip or timeout", async () => {
     const admin = await login(app, DEMO.admin);
-    await admin.post("/v1/admin/couriers", { phone: "+998905551001", name: "Near", kind: "platform", cashLimit: 10_000_000 }).expect(201);
-    await admin.post("/v1/admin/couriers", { phone: "+998905551002", name: "Far", kind: "platform", cashLimit: 10_000_000 }).expect(201);
+    await zarifyCourier(admin, prisma, { phone: "+998905551001", name: "Near", kind: "platform", cashLimit: 10_000_000 });
+    await zarifyCourier(admin, prisma, { phone: "+998905551002", name: "Far", kind: "platform", cashLimit: 10_000_000 });
     const near = await login(app, "+998905551001");
     const far = await login(app, "+998905551002");
     // Other platform couriers off the road for this test.
@@ -489,8 +489,8 @@ describe("dispatch", () => {
   it("prefers couriers in the order's delivery zones, and better-rated ones", async () => {
     const admin = await login(app, DEMO.admin);
     const store = await storeWithItems("platan");
-    await admin.post("/v1/admin/couriers", { phone: "+998905551011", name: "Across the line", kind: "platform", cashLimit: 10_000_000 }).expect(201);
-    await admin.post("/v1/admin/couriers", { phone: "+998905551012", name: "In the zone", kind: "platform", cashLimit: 10_000_000 }).expect(201);
+    await zarifyCourier(admin, prisma, { phone: "+998905551011", name: "Across the line", kind: "platform", cashLimit: 10_000_000 });
+    await zarifyCourier(admin, prisma, { phone: "+998905551012", name: "In the zone", kind: "platform", cashLimit: 10_000_000 });
     const across = await login(app, "+998905551011");
     const inside = await login(app, "+998905551012");
     await prisma.courier.updateMany({ where: { kind: "platform", userId: { notIn: [across.user.id, inside.user.id] } }, data: { online: false } });
@@ -540,8 +540,8 @@ describe("dispatch", () => {
   it("offers couriers their assigned zone's orders first, and weighs skipped offers and vehicles", async () => {
     const admin = await login(app, DEMO.admin);
     const store = await storeWithItems("platan");
-    await admin.post("/v1/admin/couriers", { phone: "+998905551021", name: "Visitor", kind: "platform", cashLimit: 10_000_000 }).expect(201);
-    await admin.post("/v1/admin/couriers", { phone: "+998905551022", name: "Local", kind: "platform", cashLimit: 10_000_000 }).expect(201);
+    await zarifyCourier(admin, prisma, { phone: "+998905551021", name: "Visitor", kind: "platform", cashLimit: 10_000_000 });
+    await zarifyCourier(admin, prisma, { phone: "+998905551022", name: "Local", kind: "platform", cashLimit: 10_000_000 });
     const visitor = await login(app, "+998905551021");
     const local = await login(app, "+998905551022");
     await prisma.courier.updateMany({ where: { kind: "platform", userId: { notIn: [visitor.user.id, local.user.id] } }, data: { online: false } });
@@ -603,7 +603,7 @@ describe("dispatch", () => {
     const store = await storeWithItems("platan");
     await prisma.city.upsert({ where: { id: "termez" }, create: { id: "termez", name: { ru: "Термез" }, currency: "UZS", timezone: "Asia/Tashkent", phoneCode: "+998", lat: 37.22, lng: 67.28 }, update: {} });
     expect((await admin.post("/v1/admin/couriers", { phone: "+998905551004", name: "Elsewhere", cityId: "nowhere" }).expect(400)).body.code).toBe("city_not_found");
-    await admin.post("/v1/admin/couriers", { phone: "+998905551004", name: "Elsewhere", kind: "platform", cityId: "termez", cashLimit: 10_000_000 }).expect(201);
+    await zarifyCourier(admin, prisma, { phone: "+998905551004", name: "Elsewhere", kind: "platform", cityId: "termez", cashLimit: 10_000_000 });
     const c = await login(app, "+998905551004");
     await prisma.courier.updateMany({ where: { kind: "platform", userId: { not: c.user.id } }, data: { online: false } });
     await prisma.courierOffer.updateMany({ where: { status: "offered" }, data: { status: "cancelled" } });
@@ -1098,10 +1098,13 @@ describe("delivery zones", () => {
     await admin.patch(`/v1/admin/zones/${zone.id}`, { sort: 1 }).expect(200);
     expect((await customer.post("/v1/orders/quote", order(near)).expect(200)).body.deliveryFee).not.toBe(77_00);
 
-    // Switched-off zones don't count: a city with no active zone delivers anywhere.
+    // Switched-off zones don't count: a city with no active zone delivers as far as its limit (here 15 km, `far` is 28).
     await admin.patch(`/v1/admin/zones/${outer.id}`, { active: false }).expect(200);
     await admin.patch(`/v1/admin/zones/${zone.id}`, { active: false, tariff: null }).expect(200);
+    expect((await customer.post("/v1/orders/quote", order(far)).expect(400)).body.code).toBe("out_of_delivery_zone");
+    await admin.patch("/v1/admin/cities/samarkand", { maxDeliveryKm: 40 }).expect(200);
     await customer.post("/v1/orders/quote", order(far)).expect(200);
+    await admin.patch("/v1/admin/cities/samarkand", { maxDeliveryKm: 15 }).expect(200);
     expect((await admin.get("/v1/admin/cities/samarkand/zones").expect(200)).body.map((z: { id: string; tariff: unknown }) => [z.id, z.tariff])).toEqual([[outer.id, null], [zone.id, null]]);
     expect((await admin.get(`/v1/admin/audit?entityId=${zone.id}`).expect(200)).body.rows.length).toBeGreaterThan(0);
     await admin.delete(`/v1/admin/zones/${zone.id}`).expect(200);

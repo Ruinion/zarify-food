@@ -3,7 +3,7 @@
 import { pollMs } from "@zarify/shared";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { ACTIVE_STATUSES, ORDER_STATUSES } from "@zarify/shared";
 import { Button, Empty, ErrorBox, Loading, StatusBadge } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -41,12 +41,22 @@ function Orders() {
     router.replace(`${path}?${p}`);
   };
 
+  const typing = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => {
     if (search === q) return;
-    const id = setTimeout(() => setParams({ q: search.trim() }), 350);
-    return () => clearTimeout(id);
+    typing.current = setTimeout(() => setParams({ q: search.trim() }), 350);
+    return () => clearTimeout(typing.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
+  // Opening an order or another page right after typing: the search must not rewrite the address meanwhile, which
+  // would cancel the page being opened.
+  useEffect(() => {
+    const leave = (e: MouseEvent) => {
+      if ((e.target as Element).closest("a[href], tr.click")) clearTimeout(typing.current);
+    };
+    document.addEventListener("click", leave, true);
+    return () => document.removeEventListener("click", leave, true);
+  }, []);
 
   const query = new URLSearchParams({ ...(status && { status }), ...(storeId && { storeId }), ...(q && { q }), page: String(page) });
   const list = useQuery({

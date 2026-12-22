@@ -2,7 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 
 /**
  * How a customer and a courier call each other without seeing each other's number.
- * - `twilio`: Twilio calls the person who tapped "Call" from Zarify's number (CALLS_FROM) and, once they
+ * - `twilio`: Twilio calls the person who tapped "Call" from Shaeen Adolt's number (CALLS_FROM) and, once they
  *   answer, dials the other side from the same number. Needs TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, CALLS_FROM.
  * - `log`: no real call; the bridge is written to the log (and kept in `outbox`). Development and tests.
  * - `off`: no masked calls: couriers see the customer's number and call it themselves, as before.
@@ -33,12 +33,12 @@ export class CallsService {
     return callRoute();
   }
 
-  /** Whether numbers are hidden: calls go through Zarify's number. */
+  /** Whether numbers are hidden: calls go through Shaeen Adolt's number. */
   get masked(): boolean {
     return this.route !== "off";
   }
 
-  /** Ring `from` (the person who asked) and connect them to `to`; both see only Zarify's number. Returns the provider's id. */
+  /** Ring `from` (the person who asked) and connect them to `to`; both see only Shaeen Adolt's number. Returns the provider's id. */
   async bridge(from: string, to: string): Promise<string> {
     const route = this.route;
     if (route === "off") throw new CallFailed("calls are off");

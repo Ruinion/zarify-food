@@ -8,7 +8,8 @@ import { useT } from "../../../lib/i18n";
 import { usePartnerStores, usePartnerSummary } from "../../../lib/partner";
 import { useAuth, useSettings } from "../../../lib/state";
 import { SupportBadge } from "../../../ui/chat";
-import { LanguageSheet, ThemeSheet } from "../../../ui/settings";
+import { AccountCard, LanguageSheet, ThemeSheet } from "../../../ui/settings";
+import { StaffInvites } from "../../../ui/staff-invites";
 
 export default function VenueProfile() {
   const th = useTheme();
@@ -36,6 +37,7 @@ export default function VenueProfile() {
             <Text style={{ color: "rgba(255,255,255,.7)", fontSize: 13, textAlign: start }}>{user?.name || user?.phone}</Text>
           </Row>
         </View>
+        <StaffInvites />
         {s ? (
           <>
             <T bold size={18} style={{ marginHorizontal: 16, marginTop: 16 }}>{t("partner.profile.today")}</T>
@@ -52,7 +54,7 @@ export default function VenueProfile() {
               ))}
             </Row>
             <Card style={{ marginTop: 12 }}>
-              <SumRow icon="star" iconColor={th.accent} label={t("partner.profile.rating")} value={`${num(s.rating, 1)} (${num(s.ratingCount)})`} />
+              <SumRow icon="star" iconColor={th.accent} label={t("partner.profile.rating")} value={s.ratingCount ? `${num(s.rating, 1)} (${num(s.ratingCount)})` : t("common.noRatings")} />
               <T bold style={{ marginTop: 8 }}>{t("partner.profile.balance")}</T>
               {balances.length === 0 || balances.every(([, v]) => v === 0) ? <T muted>{t("partner.profile.settled")}</T> : null}
               {balances.filter(([, v]) => v !== 0).map(([cur, v]) => (
@@ -70,6 +72,7 @@ export default function VenueProfile() {
           <Li icon="lifebuoy" title={t("support.entry")} right={<SupportBadge />} onPress={() => router.push("/support")} />
           <Li icon="fork-knife" title={t("partner.profile.orderFood")} onPress={() => { setCustomerMode(true); router.replace("/"); }} last />
         </Card>
+        <AccountCard />
         <Btn kind="danger" title={t("partner.profile.logout")} style={{ marginHorizontal: 16, marginTop: 6 }} onPress={() => void signOut().then(() => router.replace("/"))} />
       </ScrollView>
       <LanguageSheet visible={sheet === "lang"} onClose={() => setSheet(null)} />

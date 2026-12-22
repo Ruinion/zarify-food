@@ -4,11 +4,14 @@ import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { api, type Address, type City } from "../lib/api";
+import { api, type Address } from "../lib/api";
+import { useCity } from "../lib/city";
+import { nearest } from "../lib/geo";
 import { useT } from "../lib/i18n";
 import { useAuth, useSettings } from "../lib/state";
-import { Bar, Btn, Card, Chip, Icon, Li, Row, T, useTheme } from "@zarify/app-kit";
+import { Bar, Btn, Card, Chip, Hint, Icon, Li, Row, T, useTheme } from "@zarify/app-kit";
 import { Map, type MapPoint } from "../ui/map";
+import { CitySheet } from "../ui/settings";
 
 type Draft = Omit<Address, "id">;
 type Place = { street: string; label: string; lat: number; lng: number };
@@ -16,14 +19,17 @@ const EMPTY: Draft = { street: "", lat: 0, lng: 0, entrance: "", floor: "", flat
 
 export default function AddressScreen() {
   const th = useTheme();
-  const { t, start, locale } = useT();
+  const { t, tr, start, locale } = useT();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
-  const { address, setAddress, city } = useSettings();
+  const { address, setAddress, setCity } = useSettings();
+  const { city: centre, id: city, cities } = useCity();
+  const [cityOpen, setCityOpen] = useState(false);
   const signedIn = !!useAuth((s) => s.token);
-  const cities = useQuery({ queryKey: ["cities"], queryFn: () => api<City[]>("/cities") });
-  const centre = cities.data?.find((c) => c.id === city);
   const [d, setD] = useState<Draft>(address ?? EMPTY);
+  // As it is now, for steps that wait for a lookup while the user goes on.
+  const latest = useRef(d);
+  latest.current = d;
   const [locErr, setLocErr] = useState(false);
   // Where the map is told to go; the pin's position is d.lat/d.lng.
   const [view, setView] = useState<MapPoint | null>(address ? { lat: address.lat, lng: address.lng } : null);
@@ -32,14 +38,21 @@ export default function AddressScreen() {
   }, [view, centre]);
   const [looking, setLooking] = useState(false);
   const lookup = useRef(0);
+  // A street typed by hand is kept when the pin moves.
+  const typed = useRef(false);
+  /** What is missing or needs a look before this address can be used. */
+  const [note, setNote] = useState<"needStreet" | "checkPin" | "movePin" | null>(null);
+  /** The city an address in this place belongs to. */
+  const cityAt = (p: MapPoint) => nearest(cities, p)?.id ?? city;
   /** The pin moved: fill in the street from the map, unless the user has since moved it again. */
   const pinAt = async (p: MapPoint, street?: string) => {
     setD((x) => ({ ...x, lat: p.lat, lng: p.lng, ...(street ? { street } : {}) }));
-    if (street) return;
+    setNote(null);
     const n = ++lookup.current;
+    if (street || typed.current) return setLooking(false);
     setLooking(true);
     try {
-      const r = await api<Place>(`/geo/reverse?lat=${p.lat}&lng=${p.lng}&lang=${locale}${city ? `&city=${city}` : ""}`);
+      const r = await api<Place>(`/geo/reverse?lat=${p.lat}&lng=${p.lng}&lang=${locale}&city=${cityAt(p)}`);
       if (n === lookup.current && r.street) setD((x) => ({ ...x, street: r.street }));
     } catch {
       // No geocoder: the user types the street.
@@ -48,6 +61,7 @@ export default function AddressScreen() {
     }
   };
   const goTo = (p: MapPoint, street?: string) => {
+    typed.current = false;
     setView(p);
     void pinAt(p, street);
   };
@@ -59,13 +73,13 @@ export default function AddressScreen() {
   }, [q]);
   const found = useQuery({
     queryKey: ["geo", "search", qDebounced, city, locale],
-    queryFn: () => api<Place[]>(`/geo/search?q=${encodeURIComponent(qDebounced)}&lang=${locale}${city ? `&city=${city}` : ""}`),
+    queryFn: () => api<Place[]>(`/geo/search?q=${encodeURIComponent(qDebounced)}&lang=${locale}&city=${city}`),
     enabled: qDebounced.length >= 3,
     staleTime: 600_000,
   });
   const saved = useQuery({ queryKey: ["addresses"], queryFn: () => api<Address[]>("/me/addresses"), enabled: signedIn });
   const save = useMutation({
-    mutationFn: (label: string) => api<Address>("/me/addresses", { body: { ...d, label } }),
+    mutationFn: (label: string) => api<Address>("/me/addresses", { body: { ...latest.current, label } }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["addresses"] }),
   });
 
@@ -80,13 +94,52 @@ export default function AddressScreen() {
   const field = (k: keyof Draft, label: string, props: Partial<React.ComponentProps<typeof TextInput>> = {}, grow = false) => (
     <View style={{ backgroundColor: th.background, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 14, marginBottom: 10, flex: grow ? 1 : undefined }}>
       <T muted size={12}>{label}</T>
-      <TextInput value={String(d[k] ?? "")} onChangeText={(v) => setD({ ...d, [k]: v })} placeholderTextColor={th.muted} style={{ fontSize: 16, color: th.text, paddingVertical: 2, textAlign: start }} {...props} />
+      <TextInput value={String(d[k] ?? "")} onChangeText={(v) => {
+          if (k === "street") {
+            typed.current = !!v.trim();
+            setNote(null);
+          }
+          setD({ ...d, [k]: v });
+        }} placeholderTextColor={th.muted} style={{ fontSize: 16, color: th.text, paddingVertical: 2, textAlign: start }} {...props} />
     </View>
   );
-  const ok = d.street.trim().length > 2 && !!d.lat;
-  const apply = () => {
-    setAddress(d);
+  const choose = (a: Address) => {
+    lookup.current++; // an answer still on its way is about the place before
+    typed.current = false;
+    setNote(null);
+    setLooking(false);
+    setD({ ...a });
+    setView({ lat: a.lat, lng: a.lng });
+  };
+  const [placing, setPlacing] = useState(false);
+  /** Is the address complete? Without a pin, puts it on the typed street for the user to check, or asks them to. */
+  const complete = async () => {
+    const street = d.street.trim();
+    if (street.length < 3) {
+      setNote("needStreet");
+      return false;
+    }
+    if (d.lat) return true;
+    setPlacing(true);
+    const [at] = await api<Place[]>(`/geo/search?q=${encodeURIComponent(street)}&lang=${locale}&city=${city}`).catch(() => []);
+    setPlacing(false);
+    if (latest.current.lat) return true; // the user moved the map meanwhile
+    if (!at) {
+      setNote("movePin");
+      return false;
+    }
+    setView({ lat: at.lat, lng: at.lng });
+    setD((x) => ({ ...x, lat: at.lat, lng: at.lng }));
+    setNote("checkPin");
+    return false;
+  };
+  const apply = async () => {
+    if (!(await complete())) return;
+    setAddress(latest.current, cityAt(latest.current));
     router.back();
+  };
+  const saveAs = async (label: string) => {
+    if (await complete()) save.mutate(label);
   };
 
   return (
@@ -94,6 +147,11 @@ export default function AddressScreen() {
       <Bar title={t("address.title")} />
       <ScrollView contentContainerStyle={{ paddingBottom: 6 }} keyboardShouldPersistTaps="handled">
         {view ? <Map height={260} center={view} picker onCenter={(p) => void pinAt(p)} /> : <View style={{ height: 260, backgroundColor: th.line }} />}
+        {cities.length > 1 && centre ? (
+          <Card style={{ paddingVertical: 2 }}>
+            <Li icon="map-pin" title={tr(centre.name)} sub={t("address.city")} onPress={() => setCityOpen(true)} last />
+          </Card>
+        ) : null}
         <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
           <T muted size={13} style={{ textAlign: start }}>{t("address.mapHint")}</T>
           <View style={{ backgroundColor: th.card, borderRadius: 14, borderWidth: 1, borderColor: th.line, paddingHorizontal: 14, marginTop: 8, flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -136,7 +194,7 @@ export default function AddressScreen() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 8 }}>
           <Chip icon="crosshair" label={t("address.myLocation")} onPress={useMyLocation} />
           {(saved.data ?? []).slice(0, 8).map((a) => (
-            <Chip key={a.id} label={`${a.label ? `${a.label} · ` : ""}${a.street.split(",")[0]}`} onPress={() => { setD({ ...a }); setView({ lat: a.lat, lng: a.lng }); }} />
+            <Chip key={a.id} label={`${a.label ? `${a.label} · ` : ""}${a.street.split(",")[0]}`} onPress={() => choose(a)} />
           ))}
         </ScrollView>
         {locErr ? <T style={{ color: th.danger, paddingHorizontal: 16 }}>{t("address.locationDenied")}</T> : null}
@@ -151,8 +209,8 @@ export default function AddressScreen() {
           {field("comment", t("address.comment"), { placeholder: t("address.commentPh") })}
           {signedIn ? (
             <Row gap={8}>
-              <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} icon="house" title={t("address.saveHome")} disabled={!ok} onPress={() => save.mutate(t("address.home"))} />
-              <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} icon="briefcase" title={t("address.saveWork")} disabled={!ok} onPress={() => save.mutate(t("address.work"))} />
+              <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} icon="house" title={t("address.saveHome")} onPress={() => void saveAs(t("address.home"))} />
+              <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} icon="briefcase" title={t("address.saveWork")} onPress={() => void saveAs(t("address.work"))} />
             </Row>
           ) : null}
         </Card>
@@ -160,14 +218,27 @@ export default function AddressScreen() {
           <Card>
             <T bold size={17}>{t("address.saved")}</T>
             {saved.data.map((a, i) => (
-              <Li key={a.id} icon={i === 0 ? "house" : "briefcase"} title={a.label || a.street} sub={a.street} onPress={() => { setD({ ...a }); setView({ lat: a.lat, lng: a.lng }); }} last={i === saved.data!.length - 1} />
+              <Li key={a.id} icon={i === 0 ? "house" : "briefcase"} title={a.label || a.street} sub={a.street} onPress={() => choose(a)} last={i === saved.data!.length - 1} />
             ))}
           </Card>
         ) : null}
       </ScrollView>
       <View style={{ padding: 16, paddingBottom: insets.bottom + 12, backgroundColor: th.card, borderTopWidth: 1, borderTopColor: th.line }}>
-        <Btn title={t("address.deliverHere")} disabled={!ok} onPress={apply} />
+        {note ? <Hint icon="map-pin" tone="warn" style={{ marginBottom: 10 }}>{t(`address.${note}`)}</Hint> : null}
+        <Btn title={t("address.deliverHere")} loading={placing} onPress={() => void apply()} />
       </View>
+      <CitySheet
+        visible={cityOpen}
+        cities={cities}
+        value={city}
+        onPick={(c) => {
+          if (c.id === city) return;
+          setCity(c.id);
+          choose({ ...EMPTY });
+          setView({ lat: c.lat, lng: c.lng });
+        }}
+        onClose={() => setCityOpen(false)}
+      />
     </View>
   );
 }

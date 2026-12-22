@@ -6,6 +6,7 @@ import type { Request } from "express";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, notFound, parse } from "../common/http";
+import { amount } from "../common/amount";
 import { PrismaService } from "../common/prisma.service";
 import { BonusService } from "../courier/bonus.service";
 import { DocumentsService, docKind } from "../courier/documents.service";
@@ -14,9 +15,8 @@ import { MAX_UPLOAD_BYTES, publicBase } from "../files/files.service";
 import { CashService } from "../orders/cash.service";
 import { PushService } from "../push/push.service";
 import { RealtimeService } from "../realtime/realtime.service";
-import { AuditInterceptor } from "./audit.interceptor";
 
-const money = z.number().int().positive().max(1_000_000_000);
+const money = amount.min(1);
 const weekdays = z.array(z.number().int().min(0).max(6)).min(1).max(7);
 const fromMin = z.number().int().min(0).max(1439);
 const toMin = z.number().int().min(1).max(1440);
@@ -28,7 +28,6 @@ const weatherBody = z.object({ kind: z.literal("weather"), amount: money, hours:
 /** Admin web: a courier's documents and pay, and the cities' courier bonuses. */
 @Controller("admin")
 @Auth("admin")
-@UseInterceptors(AuditInterceptor)
 export class AdminCouriersController {
   constructor(
     private readonly prisma: PrismaService,
@@ -93,7 +92,7 @@ export class AdminCouriersController {
     return this.documents.review(user, userId, parse(docKind, kind), body);
   }
 
-  /** Pay a Zarify courier what Zarify owes them, or part of it: in cash at the hub, or by transfer. */
+  /** Pay a Shaeen Adolt courier what Shaeen Adolt owes them, or part of it: in cash at the hub, or by transfer. */
   @Post("couriers/:userId/payouts")
   async payout(@CurrentUser() user: User, @Param("userId") userId: string, @Body() body: unknown) {
     const b = parse(z.object({ currency: z.enum(Currency), amount: money, method: z.enum(["cash", "transfer"]), note: z.string().trim().max(200).default("") }), body);
@@ -177,7 +176,7 @@ export class AdminCouriersController {
           : { cityId, kind: "weather", amount: b.amount, weekdays: [], startsAt: now, endsAt: b.hours ? new Date(now.getTime() + b.hours * 3600_000) : null },
     });
     if (rule.kind === "weather") {
-      // Bring couriers online: every approved Zarify courier of the city hears about it.
+      // Bring couriers online: every approved Shaeen Adolt courier of the city hears about it.
       const couriers = await this.prisma.courier.findMany({ where: { kind: "platform", status: "active", cityId, user: { blocked: false } }, select: { userId: true } });
       this.push.notify(couriers.map((c) => c.userId), "courier_weather_bonus", { amount: { minor: rule.amount, currency: city.currency } }, "/courier");
     }

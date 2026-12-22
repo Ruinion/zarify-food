@@ -1,29 +1,35 @@
 import { useMutation } from "@tanstack/react-query";
-import { type ApiError, Bar, Btn, Card, Chip, Hint, Icon, type IconName, Row, T, useTheme } from "@zarify/app-kit";
+import { type ApiError, Bar, Btn, Card, Chip, Hint, Icon, type IconName, Li, Row, T, useTheme } from "@zarify/app-kit";
 import { router } from "expo-router";
 import { useState } from "react";
 import { ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { api, type User } from "../lib/api";
+import { api, type City, type User } from "../lib/api";
 import { errorText, useT } from "../lib/i18n";
+import { useCity } from "../lib/city";
 import { useAuth, useSettings } from "../lib/state";
+import { CitySheet } from "../ui/settings";
 
 const VEHICLES = ["foot", "bike", "scooter", "car"] as const;
 type Vehicle = (typeof VEHICLES)[number];
 const ICONS: Record<Vehicle, IconName> = { foot: "person-simple-walk", bike: "bicycle", scooter: "moped", car: "car" };
 const HOW: IconName[] = ["timer", "money", "coins"];
 
-/** A customer applies to deliver for Zarify; the account waits for an admin's approval. */
+/** A customer applies to deliver for Shaeen Adolt; the account waits for an admin's approval. */
 export default function CourierApply() {
   const th = useTheme();
-  const { t, start } = useT();
+  const { t, tr, start } = useT();
   const insets = useSafeAreaInsets();
   const user = useAuth((s) => s.user);
   const [name, setName] = useState(user?.name ?? "");
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
+  // Where they will work: the city they order in, unless they choose another; admins can change it.
+  const here = useCity();
+  const [picked, setPicked] = useState<City | null>(null);
+  const [cityOpen, setCityOpen] = useState(false);
+  const city = picked ?? here.city;
   const send = useMutation({
-    // The city chosen in the app is where they will work; admins can change it.
-    mutationFn: () => api<User>("/me/courier-application", { body: { name: name.trim(), vehicle, cityId: useSettings.getState().city } }),
+    mutationFn: () => api<User>("/me/courier-application", { body: { name: name.trim(), vehicle, cityId: city?.id } }),
     onSuccess: (u) => {
       useAuth.getState().setUser(u);
       useSettings.getState().setCustomerMode(false);
@@ -57,6 +63,7 @@ export default function CourierApply() {
               style={{ fontSize: 16, color: th.text, paddingVertical: 2, textAlign: start }}
             />
           </View>
+          {here.cities.length > 1 && city ? <Li icon="map-pin" title={tr(city.name)} sub={t("address.city")} onPress={() => setCityOpen(true)} last /> : null}
           <T bold style={{ marginTop: 16, marginBottom: 8 }}>{t("apply.vehicle")}</T>
           <Row gap={8} style={{ flexWrap: "wrap" }}>
             {VEHICLES.map((v) => (
@@ -68,6 +75,7 @@ export default function CourierApply() {
         {send.error ? <Hint icon="warning-circle" tone="warn" style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (send.error as ApiError).code)}</Hint> : null}
         <Btn title={t("apply.submit")} disabled={!ok} loading={send.isPending} style={{ margin: 16 }} onPress={() => send.mutate()} />
       </ScrollView>
+      <CitySheet visible={cityOpen} cities={here.cities} value={city?.id} onPick={setPicked} onClose={() => setCityOpen(false)} />
     </View>
   );
 }

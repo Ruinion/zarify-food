@@ -10,15 +10,15 @@ import { Button, Field } from "@/components/ui";
 import { api, ApiError, tokenStore } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import { STORE_KEY } from "@/lib/partner";
 import type { User } from "@/lib/types";
+import { Brand } from "@/components/brand";
 
 const STEPS: { key: string; icon: IconName }[] = [
   { key: "fill", icon: "note-pencil" },
   { key: "check", icon: "seal-check" },
   { key: "live", icon: "storefront" },
 ];
-/** The venue the partner web opens (see CurrentStoreProvider). */
-const STORE_KEY = "zarify-web-store";
 
 /**
  * A restaurant or shop signs up by itself: what it is, where, and the owner's phone. The owner then fills in the
@@ -78,9 +78,7 @@ export default function JoinPage() {
     <main className="join">
       <section className="join-intro">
         <div className="row">
-          <div className="brand grow">
-            Zarify<span>.</span>
-          </div>
+          <Brand className="brand grow" />
           <select aria-label={t("app.language")} value={locale} onChange={(e) => setLocale(e.target.value as Locale)}>
             {LOCALES.map((l) => (
               <option key={l} value={l}>

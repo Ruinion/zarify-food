@@ -4,7 +4,7 @@ import type { CurrencyCode } from "@zarify/shared";
 import { useI18n } from "@/lib/i18n";
 import type { AdminStore } from "@/lib/types";
 
-/** Venue balance per currency: positive means Zarify owes the venue, negative (red) the other way. */
+/** Venue balance per currency: positive means Shaeen Adolt owes the venue, negative (red) the other way. */
 export function BalanceCell({ balance }: { balance: AdminStore["balance"] }) {
   const { t, money } = useI18n();
   const rows = (Object.entries(balance) as [CurrencyCode, number][]).filter(([, v]) => v !== 0);

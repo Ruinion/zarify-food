@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Zarify Food",
-    "slug": "zarify-food",
+    "name": "Shaeen Adolt",
+    "slug": "shaeen-adolt",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -21,13 +21,18 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "app.zarify.food"
+      "package": "app.shaeen_adolt",
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
       "output": "single",
       "bundler": "metro",
-      "name": "Zarify Food",
+      "name": "Shaeen Adolt",
       "themeColor": "#147A99"
     },
     "plugins": [
@@ -43,18 +48,18 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Zarify Food uses your location to fill in the delivery address and, for couriers, to show nearby orders.",
-          "locationAlwaysAndWhenInUsePermission": "While you are online as a courier, Zarify Food shares your location so customers can see you coming, also when the app is in the background.",
+          "locationWhenInUsePermission": "Shaeen Adolt uses your location to fill in the delivery address and, for couriers, to show nearby orders.",
+          "locationAlwaysAndWhenInUsePermission": "While you are online as a courier, Shaeen Adolt shares your location so customers can see you coming, also when the app is in the background.",
           "isIosBackgroundLocationEnabled": true,
-          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": false,
           "isAndroidForegroundServiceEnabled": true
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Zarify Food lets you send photos from your library in order and support chats.",
-          "cameraPermission": "Zarify Food lets you take photos to send in order and support chats.",
+          "photosPermission": "Shaeen Adolt lets you send photos from your library in order and support chats.",
+          "cameraPermission": "Shaeen Adolt lets you take photos to send in order and support chats.",
           "microphonePermission": false
         }
       ],
@@ -76,6 +81,12 @@
       "tg": "./locales/tg.json",
       "tr": "./locales/tr.json",
       "en": "./locales/en.json"
+    },
+    "owner": "appmakerstech",
+    "extra": {
+      "eas": {
+        "projectId": "f6cdac5d-978c-4f41-8c3e-06ebf1c9ac43"
+      }
     }
   }
 }

@@ -72,6 +72,11 @@ export default function Dashboard() {
         <h1>{t("nav.dashboard")}</h1>
       </div>
 
+      {data.unanswered > 0 && (
+        <Link className="offline" href="/admin/orders?status=placed" role="status">
+          {t("dashboard.unanswered", { n: num(data.unanswered) })}
+        </Link>
+      )}
       <div className="grid grid-4">
         <Card className="stat">
           <div className="label">{t("dashboard.couriersOnline")}</div>

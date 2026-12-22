@@ -4,7 +4,7 @@ import { DEFAULT_THEME, THEMES, COLORS } from "@zarify/shared";
 import { Providers } from "./providers";
 import "./globals.css";
 
-export const metadata: Metadata = { title: "Zarify", robots: { index: false } };
+export const metadata: Metadata = { title: "Shaeen Adolt", robots: { index: false } };
 
 const theme = THEMES[DEFAULT_THEME];
 // Design tokens from @zarify/shared, so web and mobile use the same colours.

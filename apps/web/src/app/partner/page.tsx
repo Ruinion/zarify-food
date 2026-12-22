@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@zarify/icons/web";
-import { pollMs } from "@zarify/shared";
+import { pollMs, VENUE_REASONS } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { optionsLabel } from "@/components/menu-options";
@@ -14,7 +14,6 @@ import type { PartnerOrder, StoreCourier } from "@/lib/types";
 
 type Tab = "new" | "work" | "ready" | "done" | "scheduled";
 const COLUMNS: ("new" | "work" | "ready")[] = ["new", "work", "ready"];
-const REASONS = ["busy", "closing", "noItems", "other"] as const;
 
 function useOrders(storeId: string, tab: Tab, enabled = true) {
   return useQuery({
@@ -122,7 +121,7 @@ function OrderCard({ order: o }: { order: PartnerOrder }) {
       setDialog(null);
     },
   });
-  // Zarify's number rings the staff member's phone, then connects them to the customer.
+  // Shaeen Adolt's number rings the staff member's phone, then connects them to the customer.
   const callCustomer = useMutation({ mutationFn: () => api<{ ok: true }>(`/orders/${o.id}/call`, { method: "POST" }) });
   const busy = (p: string) => act.isPending && act.variables?.path === p;
   const own = o.fulfillment === "delivery" && o.deliveryMode === "own";
@@ -242,12 +241,12 @@ function OrderCard({ order: o }: { order: PartnerOrder }) {
         }
       >
         <div className="stack" style={{ gap: 8 }}>
-          {REASONS.map((r) => (
+          {VENUE_REASONS.map((r) => (
             <Button
               key={r}
               variant="secondary"
               busy={act.isPending}
-              onClick={() => act.mutate({ path: dialog === "cancel" ? "cancel" : "reject", body: { reason: t(`partner.orders.reasons.${r}`) } })}
+              onClick={() => act.mutate({ path: dialog === "cancel" ? "cancel" : "reject", body: { reason: t(`partner.orders.reasons.${r}`), code: r } })}
             >
               {t(`partner.orders.reasons.${r}`)}
             </Button>
@@ -328,7 +327,7 @@ function History() {
               <td className="num muted">{date(o.createdAt, true)}</td>
               <td>
                 {o.fulfillment === "pickup" ? t("partner.orders.pickup") : o.courier?.user.name ?? t("partner.orders.delivery")}
-                {o.cancelReason && <div className="small muted">{o.cancelReason}</div>}
+                {(o.cancelReason || o.cancelCode === "unanswered") && <div className="small muted">{o.cancelReason || t("orders.unanswered")}</div>}
               </td>
               <td>
                 <StatusBadge status={o.status} />

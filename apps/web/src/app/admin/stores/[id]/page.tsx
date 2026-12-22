@@ -377,7 +377,7 @@ function Ledger({ store }: { store: AdminStore }) {
             </thead>
             <tbody>
               {ledger.data.map((l) => {
-                // From the venue's side: platform → store raises what Zarify owes it.
+                // From the venue's side: platform → store raises what Shaeen Adolt owes it.
                 const sign = l.toParty === "store" && l.fromParty === "platform" ? 1 : l.fromParty === "store" && l.toParty === "platform" ? -1 : 0;
                 return (
                   <tr key={l.id}>

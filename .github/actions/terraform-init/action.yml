@@ -1,8 +1,9 @@
 name: Terraform init
 description: >
-  Installs Terraform and connects it to the state in the ops bucket (OPS_BUCKET and AWS_* keys). Exports
-  S3_ENDPOINT and S3_REGION for the later steps: S3_ENDPOINT_SETTING / S3_REGION_SETTING when given, else
-  the pool the bucket is found in.
+  Installs Terraform and connects it to the state of the server in pool TF_VAR_pool, kept in the ops bucket
+  (OPS_BUCKET and AWS_* keys) under tfstate/prod-<pool>.tfstate, so servers in two pools can live side by side
+  while production moves. Exports S3_ENDPOINT and S3_REGION for the later steps: S3_ENDPOINT_SETTING /
+  S3_REGION_SETTING when given, else the pool the bucket is found in.
 runs:
   using: composite
   steps:
@@ -15,12 +16,14 @@ runs:
         S3_ENDPOINT=$S3_ENDPOINT_SETTING
         S3_REGION=$S3_REGION_SETTING
         if [ -z "$S3_ENDPOINT" ]; then
-          # Selectel's S3 pools and their API domains; a bucket's virtual-hosted name exists only in its own pool.
-          for entry in ru-1:s3.ru-1.storage.selcloud.ru ru-3:s3.ru-3.storage.selcloud.ru \
-            ru-7:s3.ru-7.storage.selcloud.ru uz-2:s3.uz-2.srvstorage.uz; do
+          # Selectel's S3 pools and their API domains. Some pools answer DNS for any bucket name, so ask the
+          # pool itself: an unsigned request gets 404 (NoSuchBucket) everywhere but in the bucket's own pool.
+          for entry in uz-2:s3.uz-2.srvstorage.uz ru-1:s3.ru-1.storage.selcloud.ru ru-3:s3.ru-3.storage.selcloud.ru \
+            ru-7:s3.ru-7.storage.selcloud.ru; do
             pool=${entry%%:*}
             domain=${entry#*:}
-            if getent hosts "$OPS_BUCKET.$domain" >/dev/null; then
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "https://$OPS_BUCKET.$domain/" || true)
+            if [ "$code" != 404 ] && [ "$code" != 000 ]; then
               S3_ENDPOINT=https://$domain
               S3_REGION=$pool
               break
@@ -37,9 +40,34 @@ runs:
     - shell: bash
       working-directory: infra/terraform
       run: |
-        cat > backend.hcl <<EOF
+        if [[ ! "$TF_VAR_pool" =~ ^[a-z]+-[0-9]+$ ]]; then
+          echo "::error::Not a Selectel pool: '$TF_VAR_pool' (set the variable SELECTEL_POOL, e.g. ru-7)"
+          exit 1
+        fi
+        backend() {
+          cat > backend.hcl <<HCL
         bucket    = "${OPS_BUCKET}"
         region    = "${S3_REGION}"
         endpoints = { s3 = "${S3_ENDPOINT}" }
-        EOF
-        terraform init -input=false -backend-config=backend.hcl
+        key       = "$1"
+        HCL
+          terraform init -input=false -reconfigure -backend-config=backend.hcl >/dev/null
+        }
+        key="tfstate/prod-$TF_VAR_pool.tfstate"
+        backend "$key"
+        if [ -z "$(terraform state list 2>/dev/null || true)" ]; then
+          # Before states were kept per pool there was one, tfstate/prod.tfstate. Take it over when its server
+          # is in this pool (it stays where it is, unchanged).
+          backend tfstate/prod.tfstate
+          terraform state pull > "$RUNNER_TEMP/legacy.tfstate" 2>/dev/null || true
+          zones=$(jq -rs '[.[].resources[]? | select(.type == "openstack_compute_instance_v2") | .instances[].attributes.availability_zone] | join(" ")' "$RUNNER_TEMP/legacy.tfstate")
+          backend "$key"
+          if [ -n "$zones" ] && [[ "$zones" == "$TF_VAR_pool"* ]]; then
+            echo "Moving the state of the server in $zones to $key"
+            terraform state push -force "$RUNNER_TEMP/legacy.tfstate"
+          else
+            echo "No server in pool $TF_VAR_pool yet${zones:+ (the old state has a server in $zones)}"
+          fi
+          rm -f "$RUNNER_TEMP/legacy.tfstate"
+        fi
+        echo "Terraform state: $key"

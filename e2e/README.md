@@ -1,4 +1,9 @@
-# Translation coverage (end-to-end)
+# End-to-end tests
+
+Two suites in a real browser, run together by `test:e2e`: the translation coverage and, after it, the
+[journeys](#journeys) of each role.
+
+## Translation coverage
 
 Opens every screen of the phone app (customer, courier, venue staff) and of the web panel (admin, venue) in
 every language, in a real browser, and fails if any text on it is not in that language: a dictionary key
@@ -30,3 +35,19 @@ Adding a screen: add a line to `tests/phone.spec.ts` or `tests/web.spec.ts` with
 opens it and a dictionary key whose text shows once it has loaded. Static checks that need no browser
 (every key in every language, placeholders, API error codes, push texts, the demo catalog, hardcoded text in
 the source) are in `packages/i18n-check` and run with `pnpm test`.
+
+## Journeys
+
+`tests/journeys` acts as people of every role do, through the real screens: a customer orders, the venue cooks, a
+courier delivers and hands the cash in, an admin steps in; couriers and venues apply and are approved. Each test
+makes its own people and venues, so they run side by side and again on the same database.
+
+```bash
+pnpm --filter @zarify/e2e exec playwright test --project=journeys --no-deps
+```
+
+`--no-deps` skips the translation checks. A page error or a 5xx answer during a journey fails it. Only
+`delivery.spec.ts` may have a Shaeen Adolt courier online: orders go to the best free courier of the city.
+
+`known-defects.spec.ts` holds the defects of [docs/QA-FINDINGS.md](../docs/QA-FINDINGS.md). Each states the correct behaviour.
+An open one (`knownDefect`) passes while the defect is open and fails once it is fixed; `QA_STRICT=1` runs them as ordinary tests.

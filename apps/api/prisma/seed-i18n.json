@@ -51,7 +51,32 @@
     "Домашняя кухня": { "en": "Home cooking", "uz": "Uy taomlari", "fa": "غذای خانگی", "tg": "Таомҳои хонагӣ", "tr": "Ev yemekleri" },
     "Супермаркет": { "en": "Supermarket", "uz": "Supermarket", "fa": "سوپرمارکت", "tg": "Супермаркет", "tr": "Süpermarket" },
     "24/7": { "en": "24/7", "uz": "24/7", "fa": "شبانه‌روزی", "tg": "24/7", "tr": "24/7" },
-    "Дискаунтер": { "en": "Discount store", "uz": "Arzon do‘kon", "fa": "فروشگاه ارزان", "tg": "Мағозаи арзон", "tr": "İndirim marketi" }
+    "Дискаунтер": { "en": "Discount store", "uz": "Arzon do‘kon", "fa": "فروشگاه ارزان", "tg": "Мағозаи арзон", "tr": "İndirim marketi" },
+    "Национальная": { "en": "National", "uz": "Milliy", "fa": "محلی", "tg": "Миллӣ", "tr": "Ulusal" },
+    "Афганская": { "en": "Afghan", "uz": "Afg‘on", "fa": "افغانی", "tg": "Афғонӣ", "tr": "Afgan" },
+    "Персидская": { "en": "Persian", "uz": "Fors", "fa": "ایرانی", "tg": "Форсӣ", "tr": "İran" },
+    "Пакистанская": { "en": "Pakistani", "uz": "Pokiston", "fa": "پاکستانی", "tg": "Покистонӣ", "tr": "Pakistan" },
+    "Индийская": { "en": "Indian", "uz": "Hind", "fa": "هندی", "tg": "Ҳиндӣ", "tr": "Hint" },
+    "Ближневосточная": { "en": "Middle Eastern", "uz": "Yaqin Sharq", "fa": "خاورمیانه‌ای", "tg": "Шарқи Наздик", "tr": "Orta Doğu" },
+    "Кебаб": { "en": "Kebab", "uz": "Kabob", "fa": "کباب", "tg": "Кабоб", "tr": "Kebap" },
+    "Турецкая": { "en": "Turkish", "uz": "Turk", "fa": "ترکی", "tg": "Туркӣ", "tr": "Türk" },
+    "Итальянская": { "en": "Italian", "uz": "Italyan", "fa": "ایتالیایی", "tg": "Итолиёӣ", "tr": "İtalyan" },
+    "Курица": { "en": "Chicken", "uz": "Tovuq", "fa": "مرغ", "tg": "Мурғ", "tr": "Tavuk" },
+    "Десерты": { "en": "Desserts", "uz": "Desertlar", "fa": "دسر", "tg": "Шириниҳо", "tr": "Tatlılar" },
+    "Завтраки": { "en": "Breakfast", "uz": "Nonushta", "fa": "صبحانه", "tg": "Наҳорӣ", "tr": "Kahvaltı" },
+    "Международная": { "en": "International", "uz": "Xalqaro", "fa": "بین‌المللی", "tg": "Байналмилалӣ", "tr": "Uluslararası" },
+    "Русская": { "en": "Russian", "uz": "Rus", "fa": "روسی", "tg": "Русӣ", "tr": "Rus" },
+    "Корейская": { "en": "Korean", "uz": "Koreys", "fa": "کره‌ای", "tg": "Кореягӣ", "tr": "Kore" },
+    "Китайская": { "en": "Chinese", "uz": "Xitoy", "fa": "چینی", "tg": "Чинӣ", "tr": "Çin" },
+    "Японская": { "en": "Japanese", "uz": "Yapon", "fa": "ژاپنی", "tg": "Японӣ", "tr": "Japon" },
+    "Суши": { "en": "Sushi", "uz": "Sushi", "fa": "سوشی", "tg": "Суши", "tr": "Suşi" },
+    "Азиатская": { "en": "Asian", "uz": "Osiyo", "fa": "آسیایی", "tg": "Осиёӣ", "tr": "Asya" },
+    "Морепродукты": { "en": "Seafood", "uz": "Dengiz mahsulotlari", "fa": "غذای دریایی", "tg": "Маҳсулоти баҳрӣ", "tr": "Deniz ürünleri" },
+    "Ресторан": { "en": "Restaurant", "uz": "Restoran", "fa": "رستوران", "tg": "Тарабхона", "tr": "Restoran" },
+    "Кафе": { "en": "Cafe", "uz": "Kafe", "fa": "کافه", "tg": "Қаҳвахона", "tr": "Kafe" },
+    "Продукты": { "en": "Groceries", "uz": "Oziq-ovqat", "fa": "خواربار", "tg": "Хӯрокворӣ", "tr": "Gıda" },
+    "Магазин у дома": { "en": "Convenience store", "uz": "Mahalla do‘koni", "fa": "سوپرمارکت محله", "tg": "Мағозаи маҳалла", "tr": "Bakkal" },
+    "Овощи и фрукты": { "en": "Fruit and vegetables", "uz": "Meva va sabzavot", "fa": "میوه و سبزی", "tg": "Мева ва сабзавот", "tr": "Manav" }
   },
   "promoTexts": {
     "−15% на всё": { "en": "−15% on everything", "uz": "Hammasiga −15%", "fa": "۱۵٪ تخفیف روی همه", "tg": "−15% ба ҳама чиз", "tr": "Her şeye −%15" },
@@ -67,7 +92,7 @@
     "Низкие цены": { "en": "Low prices", "uz": "Arzon narxlar", "fa": "قیمت‌های پایین", "tg": "Нархҳои паст", "tr": "Düşük fiyatlar" }
   },
   "promos": {
-    "ZARIFY10": { "en": "−10% on your order", "uz": "Buyurtmaga −10%", "fa": "۱۰٪ تخفیف روی سفارش", "tg": "−10% ба фармоиш", "tr": "Siparişe −%10" },
+    "SHAEEN10": { "en": "−10% on your order", "uz": "Buyurtmaga −10%", "fa": "۱۰٪ تخفیف روی سفارش", "tg": "−10% ба фармоиш", "tr": "Siparişe −%10" },
     "DOSTAVKA": { "en": "Free delivery", "uz": "Bepul yetkazish", "fa": "ارسال رایگان", "tg": "Расонидани ройгон", "tr": "Ücretsiz teslimat" },
     "JUMA15": { "en": "−15% on Fridays", "uz": "Jumada −15%", "fa": "۱۵٪ تخفیف جمعه‌ها", "tg": "−15% дар рӯзҳои ҷумъа", "tr": "Cumaları −%15" }
   },

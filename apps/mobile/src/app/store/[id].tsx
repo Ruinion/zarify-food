@@ -67,11 +67,11 @@ function Menu({ store, itemId }: { store: StoreDetail; itemId?: string }) {
           <T bold={800} size={25}>{store.name}</T>
           <T muted size={14} style={{ marginTop: 3 }}>{tr(store.cuisine)} · {tr(store.address)}</T>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginTop: 12 }}>
-            <Stat icon="star" iconColor={th.accent} big={String(store.rating)} small={`${store.ratingCount} ${t("common.ratings")}`} />
+            <Stat icon="star" iconColor={th.accent} big={store.ratingCount ? String(store.rating) : t("common.newVenue")} small={store.ratingCount ? `${store.ratingCount} ${t("common.ratings")}` : t("common.noRatings")} />
             <Stat icon="timer" big={`${etaFrom}–${etaTo} ${t("common.min")}`} small={t("store.delivery")} />
             <Stat icon="moped" big={store.freeDelivery ? t("common.free") : `${money(deliveryFee(0, km, false, store.city.tariff), cur)}`} small={t("store.deliveryFee")} />
             <Stat icon="basket" big={money(store.minOrder, cur)} small={t("store.minOrder")} />
-            <Stat icon="seal-check" iconColor={th.primary} small={t("common.halal")} />
+            {store.halal ? <Stat icon="seal-check" iconColor={th.primary} small={t("common.halal")} /> : null}
           </ScrollView>
           {store.promoText ? (
             <Hint icon="gift" style={{ marginTop: 12 }}>
@@ -98,14 +98,13 @@ function Menu({ store, itemId }: { store: StoreDetail; itemId?: string }) {
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, paddingHorizontal: 16 }}>
               {c.items.map((it) => {
                 const qty = ctl.qty(it.id);
-                const old = store.discountPercent ? Math.round(it.price / (1 - store.discountPercent / 100)) : 0;
                 return (
                   <Pressable key={it.id} onPress={() => setOpen(it)} style={{ width: "48.4%", backgroundColor: th.card, borderRadius: 18, overflow: "hidden", opacity: it.available ? 1 : 0.45 }}>
                     <Photo uri={it.imageUrl} emoji={it.emoji} style={{ aspectRatio: 1 / 0.85 }} />
                     <View style={{ padding: 10, paddingTop: 8, flex: 1 }}>
                       <T bold={800} size={16}>
                         {money(it.price, cur)}
-                        {old ? <Text style={{ color: th.muted, fontWeight: "500", fontSize: 13, textDecorationLine: "line-through" }}> {money(old, cur)}</Text> : null}
+                        {it.oldPrice ? <Text style={{ color: th.muted, fontWeight: "500", fontSize: 13, textDecorationLine: "line-through" }}> {money(it.oldPrice, cur)}</Text> : null}
                       </T>
                       <T size={14} numberOfLines={2} style={{ marginVertical: 2, minHeight: 36 }}>{tr(it.name)}</T>
                       <T muted size={12} style={{ marginBottom: 8 }}>{tr(it.weightLabel)}{it.available ? "" : ` · ${t("common.outOfStock")}`}</T>
@@ -122,7 +121,7 @@ function Menu({ store, itemId }: { store: StoreDetail; itemId?: string }) {
         ))}
       </ScrollView>
       <CartBar currency={cur} />
-      <ItemSheet item={open} currency={cur} ctl={ctl} store={{ id: store.id, slug: store.slug, name: store.name, currency: cur, isOpen: store.isOpen }} onClose={() => setOpen(null)} />
+      <ItemSheet item={open} currency={cur} ctl={ctl} store={{ id: store.id, slug: store.slug, name: store.name, currency: cur, isOpen: store.isOpen, halal: store.halal }} onClose={() => setOpen(null)} />
       <SwapSheet ctl={ctl} />
     </View>
   );

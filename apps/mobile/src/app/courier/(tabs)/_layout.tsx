@@ -20,7 +20,7 @@ export default function CourierTabs() {
         sceneStyle: { backgroundColor: th.background },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t("courier.tabs.work"), tabBarIcon: tabIcon("moped"), tabBarBadge: me?.activeOrder ? 1 : undefined }} />
+      <Tabs.Screen name="index" options={{ title: t("courier.tabs.work"), tabBarIcon: tabIcon("moped"), tabBarBadge: me?.activeOrders.length || undefined }} />
       <Tabs.Screen name="cash" options={{ title: t("courier.tabs.cash"), tabBarIcon: tabIcon("money"), tabBarBadge: me?.cashToHandIn ? "!" : undefined }} />
       <Tabs.Screen name="earnings" options={{ title: t("courier.tabs.earnings"), tabBarIcon: tabIcon("chart-line-up") }} />
       <Tabs.Screen name="profile" options={{ title: t("courier.tabs.profile"), tabBarIcon: tabIcon("user") }} />

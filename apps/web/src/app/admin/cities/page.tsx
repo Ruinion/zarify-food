@@ -126,7 +126,7 @@ export default function CitiesPage() {
 }
 
 function CityDialog({ city, onClose }: { city: City | null; onClose: () => void }) {
-  const { t, error } = useI18n();
+  const { t, error, money } = useI18n();
   const qc = useQueryClient();
   const toast = useToast();
   const [name, setName] = useState(city ? toDraft(city.name) : emptyDraft());
@@ -143,12 +143,13 @@ function CityDialog({ city, onClose }: { city: City | null; onClose: () => void 
   const [tf, setTf] = useState<TariffDraft>(
     city?.tariff ?? EMPTY_TARIFF,
   );
-  const [cash, setCash] = useState({ newCustomerCashMax: city?.newCustomerCashMax ?? 0, noShowsToBlockCash: String(city?.noShowsToBlockCash ?? 2) });
+  const [cash, setCash] = useState({ newCustomerCashMax: city?.newCustomerCashMax ?? 0, noShowsToBlockCash: String(city?.noShowsToBlockCash ?? 2), courierCashLimit: (city?.courierCashLimit ?? "") as number | "" });
+  const [maxKm, setMaxKm] = useState(String(city?.maxDeliveryKm ?? 15));
   const save = useMutation({
     mutationFn: () => {
       const body = { name: fromDraft(name), currency: f.currency, timezone: f.timezone.trim(), phoneCode: f.phoneCode.trim(), lat: Number(f.lat), lng: Number(f.lng),
-        mapProvider: f.mapProvider, tariff: tariffFromDraft(tf),
-        newCustomerCashMax: cash.newCustomerCashMax, noShowsToBlockCash: Number(cash.noShowsToBlockCash) || 0 };
+        mapProvider: f.mapProvider, tariff: tariffFromDraft(tf), maxDeliveryKm: Number(maxKm),
+        newCustomerCashMax: cash.newCustomerCashMax, noShowsToBlockCash: Number(cash.noShowsToBlockCash) || 0, courierCashLimit: cash.courierCashLimit || null };
       return city ? api(`/admin/cities/${city.id}`, { method: "PATCH", body }) : api("/admin/cities", { body: { ...body, id: f.id.trim() } });
     },
     onSuccess: () => {
@@ -215,6 +216,9 @@ function CityDialog({ city, onClose }: { city: City | null; onClose: () => void 
             {t("cities.tariffHint")}
           </p>
           <TariffFields value={tf} onChange={setTf} />
+          <Field label={t("cities.maxKm")} hint={t("cities.maxKmHint")}>
+            <input type="number" dir="ltr" min={1} max={200} step={1} required inputMode="numeric" value={maxKm} onChange={(e) => setMaxKm(e.target.value)} />
+          </Field>
         </fieldset>
         <fieldset className="fieldset">
           <legend>{t("cities.cash")}</legend>
@@ -229,6 +233,9 @@ function CityDialog({ city, onClose }: { city: City | null; onClose: () => void 
               <input type="number" min={0} max={20} inputMode="numeric" value={cash.noShowsToBlockCash} onChange={(e) => setCash({ ...cash, noShowsToBlockCash: e.target.value })} />
             </Field>
           </div>
+          <Field label={`${t("cities.courierCash")} · ${f.currency}`} hint={t("cities.courierCashHint", { amount: money(CURRENCIES[f.currency].courierCashLimit, f.currency) })}>
+            <MoneyInput value={cash.courierCashLimit} onChange={(v) => setCash({ ...cash, courierCashLimit: v })} />
+          </Field>
         </fieldset>
         {save.error && <p className="form-error">{error(save.error)}</p>}
         <div className="dialog-foot">

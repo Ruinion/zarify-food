@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useState } from "react";
@@ -9,11 +9,8 @@ import { KitProvider, Loading, useTheme } from "@zarify/app-kit";
 import { useLiveUpdates } from "../lib/live";
 import "../lib/background-location"; // registers the courier location task at startup
 import { usePushNotifications } from "../lib/push";
+import { queryClient } from "../lib/query";
 import { useAuth, useSettings } from "../lib/state";
-
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
-});
 
 /**
  * Farsi is right-to-left. Instead of I18nManager.forceRTL (which needs an app restart), the whole

@@ -1,9 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { deliveryFee } from "@zarify/shared";
-import { api, type StoreDetail } from "../../lib/api";
+import { api, type Quote, type StoreDetail } from "../../lib/api";
 import { distanceKm } from "../../lib/geo";
 import { useT } from "../../lib/i18n";
 import { cartSubtotal, lineKey, useAuth, useCart, useSettings } from "../../lib/state";
@@ -26,6 +26,19 @@ export default function CartScreen() {
     enabled: !!cart.storeId,
   });
   const lines = Object.values(cart.items);
+  // The price the checkout will show: by the server, once it is known who orders and where to.
+  const input = {
+    storeId: cart.storeId,
+    items: lines.map((i) => ({ menuItemId: i.menuItemId, quantity: i.quantity, options: (i.options ?? []).map((o) => o.id) })),
+    address: address && { street: address.street, lat: address.lat, lng: address.lng },
+  };
+  const quote = useQuery({
+    queryKey: ["quote", input],
+    queryFn: () => api<Quote>("/orders/quote", { body: input }),
+    enabled: signedIn && !!address && !!cart.storeId && !!lines.length,
+    retry: false,
+    placeholderData: keepPreviousData,
+  });
 
   if (!cart.storeId || !lines.length) {
     return (
@@ -39,9 +52,13 @@ export default function CartScreen() {
 
   const s = store.data;
   const cur = s.city.currency;
-  const sub = cartSubtotal(cart.items);
+  // While a change is being priced: this cart, over the distance of the last answer.
+  const q = quote.isPlaceholderData ? undefined : quote.data;
+  const sub = q?.subtotal ?? cartSubtotal(cart.items);
   const tariff = s.city.tariff;
-  const fee = s.freeDelivery ? 0 : deliveryFee(sub, distanceKm(address ?? s.city, s), false, tariff);
+  const fee = q?.deliveryFee ?? (s.freeDelivery ? 0 : deliveryFee(sub, quote.data?.distanceKm ?? distanceKm(address ?? s.city, s), false, tariff));
+  const service = q?.serviceFee ?? tariff.serviceFee;
+  const total = q?.total ?? sub + fee + service;
   const lack = s.minOrder - sub;
   const storeRef = { id: s.id, name: s.name };
 
@@ -76,13 +93,15 @@ export default function CartScreen() {
         <Card>
           <SumRow label={t("cart.items")} value={money(sub, cur)} />
           <SumRow label={t("cart.delivery")} value={fee ? money(fee, cur) : t("common.free")} green={!fee} />
+          {service ? <SumRow label={t("checkout.serviceFee")} value={money(service, cur)} /> : null}
+          <SumRow total label={t("checkout.total")} value={money(total, cur)} />
         </Card>
       </ScrollView>
       <View style={{ padding: 16, paddingBottom: 12 + (router.canGoBack() ? insets.bottom : 0), backgroundColor: th.card, borderTopWidth: 1, borderTopColor: th.line, gap: 8 }}>
         {lack > 0 ? <T muted size={13} style={{ textAlign: "center" }}>{t("cart.minHint", { min: money(s.minOrder, cur), missing: money(lack, cur) })}</T> : null}
         <Btn
           title={t("cart.next")}
-          right={money(sub + fee, cur)}
+          right={money(total, cur)}
           disabled={lack > 0}
           onPress={() => router.push(signedIn ? "/checkout" : { pathname: "/login", params: { next: "/checkout" } })}
         />

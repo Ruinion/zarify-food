@@ -1,3 +1,4 @@
+import { CURRENCIES, type CurrencyCode } from "./currency.js";
 import type { Money } from "./money.js";
 import type { OrderStatus } from "./order.js";
 
@@ -25,6 +26,11 @@ export function changeDue(total: Money, details: CashDetails): Money | { error: 
  * Whether a courier can take a cash order without exceeding the cash they may hold.
  * `cashOnHand` is cash already collected and not yet handed in.
  */
+/** The courier's own cash limit, else their city's, else the currency's usual one. */
+export function courierCashLimit(own: number | null | undefined, city: number | null | undefined, currency: CurrencyCode): number {
+  return own ?? city ?? CURRENCIES[currency].courierCashLimit;
+}
+
 export function courierCanTakeCashOrder(cashOnHand: Money, orderTotal: Money, cashLimit: Money): boolean {
   return cashOnHand.amount + orderTotal.amount <= cashLimit.amount;
 }

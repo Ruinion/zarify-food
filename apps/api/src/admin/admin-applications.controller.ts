@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query, Req, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Param, Post, Query, Req } from "@nestjs/common";
 import type { User } from "@prisma/client";
 import type { Request } from "express";
 import { z } from "zod";
@@ -6,12 +6,10 @@ import { Auth, CurrentUser } from "../auth/auth.guard";
 import { parse } from "../common/http";
 import { publicBase } from "../files/files.service";
 import { ApplicationService, venueDocKind, venueSection } from "../store/application.service";
-import { AuditInterceptor } from "./audit.interceptor";
 
 /** Admin web: venues that signed up by themselves, and their checks (see ApplicationService). */
 @Controller("admin/applications")
 @Auth("admin")
-@UseInterceptors(AuditInterceptor)
 export class AdminApplicationsController {
   constructor(private readonly applications: ApplicationService) {}
 

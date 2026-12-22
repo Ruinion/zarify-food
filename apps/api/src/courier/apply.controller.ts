@@ -10,7 +10,7 @@ import { DocumentsService } from "./documents.service";
 import { VEHICLES } from "@zarify/shared";
 
 /**
- * Anyone signed in as a customer can apply to be a Zarify courier from the app. The application is a
+ * Anyone signed in as a customer can apply to be a Shaeen Adolt courier from the app. The application is a
  * pending courier account; the applicant uploads their documents (see DocumentsService), and an admin
  * checks them and approves (active) or declines (blocked) the courier in the admin web.
  */

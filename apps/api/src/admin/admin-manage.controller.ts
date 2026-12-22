@@ -1,13 +1,13 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from "@nestjs/common";
 import { Currency, Prisma } from "@prisma/client";
 import { ACTIVE_STATUSES, cityTariff, DEFAULT_CASH_RULES, NO_SHOW_DAYS, type Tariff } from "@zarify/shared";
 import { z } from "zod";
 import { Auth } from "../auth/auth.guard";
 import { bad, notFound, parse } from "../common/http";
+import { amount } from "../common/amount";
 import { clean, localized } from "../common/localized";
 import { PrismaService } from "../common/prisma.service";
 import { MapProviders } from "../geo/providers";
-import { AuditInterceptor } from "./audit.interceptor";
 
 const phone = z.string().regex(/^\+[1-9]\d{7,14}$/, "phone_invalid");
 const timezone = z.string().refine((tz) => {
@@ -22,16 +22,15 @@ const lat = z.number().min(-90).max(90);
 const lng = z.number().min(-180).max(180);
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "slug_invalid").min(2).max(60);
 
-const money = z.number().int().min(0).max(1_000_000_000);
 /** Delivery prices in the city's currency, minor units. */
 const tariff = z.object({
-  baseDeliveryFee: money,
+  baseDeliveryFee: amount,
   includedKm: z.number().min(0).max(50),
-  perKmFee: money,
-  freeDeliveryFrom: money,
-  serviceFee: money,
-  courierBasePay: money,
-  courierPerKm: money,
+  perKmFee: amount,
+  freeDeliveryFrom: amount,
+  serviceFee: amount,
+  courierBasePay: amount,
+  courierPerKm: amount,
 });
 
 /** No defaults: a PATCH changes only what it sends. */
@@ -54,8 +53,12 @@ const cityBody = z.object({
   active: z.boolean(),
   tariff,
   mapProvider: z.enum(["osm", "yandex"]),
-  newCustomerCashMax: money,
+  newCustomerCashMax: amount,
   noShowsToBlockCash: z.number().int().min(0).max(20),
+  /** null: the usual limit of the currency. */
+  courierCashLimit: amount.min(1).nullable(),
+  /** Where the city has no delivery zones: the farthest address from a venue. */
+  maxDeliveryKm: z.number().int().min(1).max(200),
 });
 
 const partnerBody = z.object({
@@ -74,7 +77,7 @@ const storeProfile = z.object({
   lng,
   imageUrl: z.union([z.string().url(), z.literal("")]),
   priceLevel: z.number().int().min(1).max(4),
-  minOrder: z.number().int().min(0),
+  minOrder: amount,
   freeDelivery: z.boolean(),
   discountPercent: z.number().int().min(0).max(90),
   promoText: localized.nullable(),
@@ -87,7 +90,6 @@ const newStore = storeProfile.partial().required({ name: true, cuisine: true, ad
 /** Admin web: cities, partners and new venues, users, and the audit log. */
 @Controller("admin")
 @Auth("admin")
-@UseInterceptors(AuditInterceptor)
 export class AdminManageController {
   constructor(
     private readonly prisma: PrismaService,
@@ -115,8 +117,10 @@ export class AdminManageController {
       cityBody.extend({
         active: z.boolean().default(true),
         mapProvider: cityBody.shape.mapProvider.default("osm"),
-        newCustomerCashMax: money.default(DEFAULT_CASH_RULES.newCustomerCashMax),
+        newCustomerCashMax: amount.default(DEFAULT_CASH_RULES.newCustomerCashMax),
         noShowsToBlockCash: cityBody.shape.noShowsToBlockCash.default(DEFAULT_CASH_RULES.noShowsToBlockCash),
+        courierCashLimit: cityBody.shape.courierCashLimit.default(null),
+        maxDeliveryKm: cityBody.shape.maxDeliveryKm.default(15),
       }),
       body,
     );

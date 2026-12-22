@@ -14,3 +14,4 @@ export * from "./venue.js";
 export * from "./options.js";
 export * from "./cash-rules.js";
 export * from "./dispatch.js";
+export * from "./audit.js";

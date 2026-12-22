@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Icon, type IconName } from "@zarify/icons/web";
 import { LOCALES, LOCALE_NAMES, type Locale } from "@zarify/shared";
+import { StaffInvites } from "@/components/staff-invites";
 import { ErrorBox, Loading, Switch } from "@/components/ui";
 import { DocsDue } from "@/components/venue";
 import { api } from "@/lib/api";
@@ -14,6 +15,7 @@ import { beep } from "@/lib/beep";
 import { useI18n } from "@/lib/i18n";
 import { CurrentStoreProvider, useCurrentStore, usePartnerSummary, useStoresQuery } from "@/lib/partner";
 import { useToast } from "@/lib/toast";
+import { Brand } from "@/components/brand";
 
 export default function PartnerLayout({ children }: { children: ReactNode }) {
   const { user } = useAuth();
@@ -31,6 +33,7 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
   if (!stores.data.length)
     return (
       <main className="login">
+        <StaffInvites />
         <div className="card">
           <h1>{t("partner.store.none")}</h1>
           <p className="muted">{t("partner.store.noneHint")}</p>
@@ -105,10 +108,8 @@ function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="shell">
-      <nav className="side" aria-label="Zarify">
-        <div className="brand">
-          Zarify<span>.</span>
-        </div>
+      <nav className="side" aria-label="Shaeen Adolt">
+        <Brand className="brand" />
         {stores.length > 1 ? (
           <select className="side-store" aria-label={t("partner.store.choose")} value={store.id} onChange={(e) => setStoreId(e.target.value)}>
             {stores.map((s) => (
@@ -168,6 +169,7 @@ function Shell({ children }: { children: ReactNode }) {
       </nav>
       <main className="main">
         {approved && !path.startsWith("/partner/application") && <DocsDue due={summary.data?.documentsDue ?? []} link />}
+        <StaffInvites />
         {children}
       </main>
     </div>

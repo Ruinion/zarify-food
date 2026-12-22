@@ -9,8 +9,10 @@ export interface Fixtures {
   platanId: string;
   activeOrderId: string;
   deliveredOrderId: string;
+  /** Declined by the venue for one of the usual reasons. */
+  declinedOrderId: string;
   supportThreadId: string;
-  /** The demo Zarify courier, and a courier applicant waiting for review. */
+  /** The demo Shaeen Adolt courier, and a courier applicant waiting for review. */
   courierId: string;
   applicantId: string;
   /** A venue that signed up by itself, its application sent and partly checked; `tokens.venue` is its owner. */

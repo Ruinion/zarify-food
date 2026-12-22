@@ -1,11 +1,12 @@
 import { Body, Controller, Delete, Get, Param, Post, Put, Query } from "@nestjs/common";
-import type { User } from "@prisma/client";
-import { cityTariff, deliveryFee, isOpenNow, normalizeHours, type Tariff } from "@zarify/shared";
+import type { Currency, User } from "@prisma/client";
+import { cityTariff, deliveryFee, discountedPrice, isOpenNow, normalizeHours, orderSlots, type Tariff } from "@zarify/shared";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { distanceKm, etaMinutes } from "../common/geo";
 import { notFound, parse } from "../common/http";
-import { deliveryTariffAt } from "../common/zones";
+import { publicCity, publicStore, roundRating } from "../common/public";
+import { deliveryTariffAt, reaches } from "../common/zones";
 import { PrismaService } from "../common/prisma.service";
 import { MapProviders } from "../geo/providers";
 
@@ -18,7 +19,8 @@ const listQuery = z.object({
   lat: z.coerce.number().optional(),
   lng: z.coerce.number().optional(),
   sort: z.enum(["rec", "rating", "time", "price"]).default("rec"),
-  freeDelivery: z.coerce.boolean().optional(),
+  /** "true": only venues with free delivery; "false" is the same as leaving it out. */
+  freeDelivery: z.enum(["true", "false"]).optional(),
 });
 
 const addressBody = z.object({
@@ -33,6 +35,15 @@ const addressBody = z.object({
   comment: z.string().max(300).default(""),
 });
 
+/** Shown as halal: the venue says so, and its certificate, if it has an end date, has not run out. */
+const isHalal = (s: { halal: boolean; halalCertUntil: Date | null }) => s.halal && (!s.halalCertUntil || s.halalCertUntil > new Date());
+
+/** A dish as customers see it: `price` (and its options') with the venue's discount; `oldPrice` without, when there is one. */
+function withDiscount<O extends { price: number }, G extends { options: O[] }, I extends { price: number; optionGroups: G[] }>(item: I, percent: number, currency: Currency) {
+  const now = (price: number) => discountedPrice(price, percent, currency);
+  return { ...item, price: now(item.price), oldPrice: percent > 0 ? item.price : null, optionGroups: item.optionGroups.map((g) => ({ ...g, options: g.options.map((o) => ({ ...o, price: now(o.price) })) })) };
+}
+
 @Controller()
 export class CatalogController {
   constructor(
@@ -44,7 +55,7 @@ export class CatalogController {
   async cities() {
     const cities = await this.prisma.city.findMany({ where: { active: true } });
     // `map` says how the apps draw this city's maps (provider, tiles, keys).
-    return cities.map((c) => ({ ...c, tariff: cityTariff(c.tariff as Partial<Tariff> | null), map: this.maps.client(c.mapProvider) }));
+    return cities.map((c) => ({ ...publicCity(c), tariff: cityTariff(c.tariff as Partial<Tariff> | null), map: this.maps.client(c.mapProvider) }));
   }
 
   @Get("stores")
@@ -59,21 +70,21 @@ export class CatalogController {
         verification: "approved",
         partner: q.type ? { type: q.type } : undefined,
         items: q.tag ? { some: { tag: q.tag } } : undefined,
-        freeDelivery: q.freeDelivery || undefined,
+        freeDelivery: q.freeDelivery === "true" || undefined,
         id: q.q ? { in: await this.search(q.q) } : undefined,
       },
       include: { partner: { select: { type: true } } },
     });
     // With the customer's point: their delivery zone's tariff, and whether anything delivers there at all.
-    const zone = q.lat != null && q.lng != null ? await deliveryTariffAt(this.prisma, city, { lat: q.lat, lng: q.lng }) : { tariff: cityTariff(city.tariff as Partial<Tariff> | null), zoneId: null };
+    const zone = q.lat != null && q.lng != null ? await deliveryTariffAt(this.prisma, city, { lat: q.lat, lng: q.lng }) : { tariff: cityTariff(city.tariff as Partial<Tariff> | null), zoneId: null, maxKm: null };
     const tariff = zone?.tariff ?? cityTariff(city.tariff as Partial<Tariff> | null);
     const out = stores.map((s) => {
       const km = distanceKm(from, s);
       return {
         id: s.id, slug: s.slug, name: s.name, type: s.partner.type, cuisine: s.cuisine, address: s.address,
-        imageUrl: s.imageUrl, rating: s.rating, ratingCount: s.ratingCount, priceLevel: s.priceLevel,
-        minOrder: s.minOrder, freeDelivery: s.freeDelivery, promoText: s.promoText, halal: s.halal, isOpen: s.isOpen && isOpenNow(normalizeHours(s.hours), city.timezone),
-        currency: city.currency, distanceKm: km, etaMinutes: etaMinutes(km), deliveryFeeFrom: deliveryFee(0, km, s.freeDelivery, tariff), delivers: !!zone,
+        imageUrl: s.imageUrl, rating: roundRating(s.rating), ratingCount: s.ratingCount, priceLevel: s.priceLevel,
+        minOrder: s.minOrder, freeDelivery: s.freeDelivery, promoText: s.promoText, halal: isHalal(s), isOpen: s.isOpen && isOpenNow(normalizeHours(s.hours), city.timezone),
+        currency: city.currency, distanceKm: km, etaMinutes: etaMinutes(km), deliveryFeeFrom: deliveryFee(0, km, s.freeDelivery, tariff), delivers: reaches(zone, km),
       };
     });
     const sorters = {
@@ -100,13 +111,27 @@ export class CatalogController {
     if (!store) throw notFound("store_not_found");
     const hours = normalizeHours(store.hours);
     const zone = at.lat != null && at.lng != null ? await deliveryTariffAt(this.prisma, store.city, { lat: at.lat, lng: at.lng }) : undefined;
-    const city = { ...store.city, tariff: zone?.tariff ?? cityTariff(store.city.tariff as Partial<Tariff> | null) };
-    return { ...store, city, hours, isOpen: store.isOpen && isOpenNow(hours, store.city.timezone), delivers: zone !== null };
+    const city = { ...publicCity(store.city), tariff: zone?.tariff ?? cityTariff(store.city.tariff as Partial<Tariff> | null) };
+    const categories = store.categories.map((c) => ({ ...c, items: c.items.map((i) => withDiscount(i, store.discountPercent, store.city.currency)) }));
+    const delivers = zone === undefined || reaches(zone, distanceKm({ lat: at.lat!, lng: at.lng! }, store));
+    return { ...publicStore(store), partner: store.partner, categories, halal: isHalal(store), city, hours, isOpen: store.isOpen && isOpenNow(hours, store.city.timezone), delivers };
   }
 
+  /** The hours a customer can order for now, in the venue's time and within its opening hours. */
+  @Get("stores/:idOrSlug/slots")
+  async slots(@Param("idOrSlug") idOrSlug: string) {
+    const store = await this.prisma.store.findFirst({
+      where: { OR: [{ id: idOrSlug }, { slug: idOrSlug }], verification: "approved" },
+      select: { hours: true, city: { select: { timezone: true } } },
+    });
+    if (!store) throw notFound("store_not_found");
+    return orderSlots(normalizeHours(store.hours), store.city.timezone);
+  }
+
+  /** Promo codes the app advertises. Those a customer can use now: GET orders/promos. */
   @Get("promos")
   promos() {
-    return this.prisma.promo.findMany({ where: { active: true } });
+    return this.prisma.promo.findMany({ where: { active: true, listed: true }, orderBy: { code: "asc" } });
   }
 
   /** Saved venues: ids, newest first. The app shows them from the venue list it already has. */
@@ -143,14 +168,14 @@ export class CatalogController {
         menuItem: {
           include: {
             optionGroups: { orderBy: { sort: "asc" }, include: { options: { orderBy: { sort: "asc" } } } },
-            store: { select: { id: true, slug: true, name: true, isOpen: true, hours: true, city: { select: { currency: true, timezone: true } } } },
+            store: { select: { id: true, slug: true, name: true, isOpen: true, hours: true, halal: true, halalCertUntil: true, discountPercent: true, city: { select: { currency: true, timezone: true } } } },
           },
         },
       },
     });
     return rows.map(({ menuItem: { store, ...item } }) => ({
-      ...item,
-      store: { id: store.id, slug: store.slug, name: store.name, currency: store.city.currency, isOpen: store.isOpen && isOpenNow(normalizeHours(store.hours), store.city.timezone) },
+      ...withDiscount(item, store.discountPercent, store.city.currency),
+      store: { id: store.id, slug: store.slug, name: store.name, halal: isHalal(store), currency: store.city.currency, isOpen: store.isOpen && isOpenNow(normalizeHours(store.hours), store.city.timezone) },
     }));
   }
 

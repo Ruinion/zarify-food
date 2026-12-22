@@ -1,0 +1,78 @@
+# Builds an installable Android APK of the phone app for manual testing (sideload, not for the store).
+# It talks to the production API. The APK is signed with the debug key, so a later build installs over it.
+name: Android test APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: "API the app talks to; empty means the production API"
+        required: false
+  push:
+    paths:
+      - .github/workflows/android-apk.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # The production names (see deploy.yml).
+      EXPO_PUBLIC_API_URL: ${{ inputs.api_url || vars.MOBILE_API_URL || 'https://api.shaeen-adolt.online/v1' }}
+      EXPO_PUBLIC_WEB_URL: ${{ vars.MOBILE_WEB_URL || 'https://shaeen-adolt.online' }}
+      NODE_ENV: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: pnpm install --frozen-lockfile
+        env:
+          NODE_ENV: development
+      # The app imports the compiled @zarify/shared (its dist/ is not kept in the repo).
+      - run: pnpm turbo run build --filter=@zarify/shared
+      # Generates android/ from app.json (it is not kept in the repo).
+      - name: Generate the Android project
+        working-directory: apps/mobile
+        run: pnpm exec expo prebuild --platform android --no-install --clean
+      # A release build has the JavaScript inside, so it runs without a dev server; Expo signs it with the debug key.
+      - name: Build the APK
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - name: List the permissions
+        run: |
+          aapt2="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2"
+          perms=$("$aapt2" dump permissions apps/mobile/android/app/build/outputs/apk/release/app-release.apk)
+          echo "$perms"
+          { echo "Permissions:"; echo '```'; echo "$perms"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Name the APK
+        id: apk
+        run: |
+          name="shaeen-adolt-$(date -u +%Y%m%d-%H%M)-${GITHUB_SHA::7}.apk"
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk "$name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Android test APK"
+            echo "- API: $EXPO_PUBLIC_API_URL"
+            echo "- File: $name ($(du -h "$name" | cut -f1)), under Artifacts below"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apk.outputs.name }}
+          path: ${{ steps.apk.outputs.name }}
+          retention-days: 30
+          compression-level: 0

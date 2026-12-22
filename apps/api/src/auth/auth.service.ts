@@ -3,7 +3,7 @@ import { JwtService } from "@nestjs/jwt";
 import { createHash, createHmac, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { bad, notFound } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
-import { CODE_LENGTH, fixedOtpCode, OtpProviderError, otpRoute, PreludeClient, readHistory, verificationIdIn, type OtpDelivery, type OtpSignals } from "./otp";
+import { CODE_LENGTH, fixedOtpCode, OtpProviderError, otpRoute, PreludeClient, readHistory, reviewOtpCode, verificationIdIn, type OtpDelivery, type OtpSignals } from "./otp";
 
 const CODE_TTL_MS = 5 * 60_000;
 const RESEND_AFTER_MS = 60_000;
@@ -41,9 +41,8 @@ export class AuthService {
    */
   async requestCode(phone: string, signals: OtpSignals = {}): Promise<{ resendAfterSec: number; channel?: string; requestId?: string }> {
     const last = await this.prisma.otpCode.findFirst({ where: { phone }, orderBy: { createdAt: "desc" } });
-    if (last && Date.now() - last.createdAt.getTime() < RESEND_AFTER_MS) {
-      throw new HttpException({ code: "otp_too_soon" }, HttpStatus.TOO_MANY_REQUESTS);
-    }
+    const wait = last ? last.createdAt.getTime() + RESEND_AFTER_MS - Date.now() : 0;
+    if (wait > 0) throw new HttpException({ code: "otp_too_soon", resendAfterSec: Math.ceil(wait / 1000) }, HttpStatus.TOO_MANY_REQUESTS);
     const dev = this.devCode();
     // The daily cap limits what codes cost; development codes send nothing.
     if (!dev) {
@@ -51,7 +50,8 @@ export class AuthService {
       if (today >= MAX_CODES_PER_DAY) throw new HttpException({ code: "otp_daily_limit" }, HttpStatus.TOO_MANY_REQUESTS);
     }
     const expiresAt = new Date(Date.now() + CODE_TTL_MS);
-    const route = dev ? "log" : otpRoute(phone);
+    const review = dev ? undefined : await this.reviewCode(phone);
+    const route = dev || review ? "log" : otpRoute(phone);
 
     if (route === "off") {
       this.log.warn(`no code provider for ${phone.slice(0, 4)}…: set OTP_PROVIDER / OTP_PROVIDER_RU`);
@@ -78,13 +78,21 @@ export class AuthService {
       return { resendAfterSec: RESEND_AFTER_MS / 1000, ...(r.channel ? { channel: r.channel } : {}), requestId: row.id };
     }
 
-    // "log": the API makes the code (the fixed development code when OTP_DEV_CODE is set, the operator's
-    // OTP_FIXED_CODE in production before Prelude).
-    const fixed = dev ? undefined : fixedOtpCode(phone);
+    // "log": the API makes the code (the fixed development code when OTP_DEV_CODE is set, a store review
+    // account's OTP_REVIEW_CODE, the operator's OTP_FIXED_CODE in production before Prelude).
+    const fixed = dev ? undefined : (review ?? fixedOtpCode(phone));
     const code = dev ?? fixed ?? String(randomInt(0, 10 ** CODE_LENGTH)).padStart(CODE_LENGTH, "0");
     await this.prisma.otpCode.create({ data: { phone, provider: "local", codeHash: this.hash(phone, code), expiresAt } });
-    this.log.log(fixed ? `to ${phone}: Zarify Food: the fixed code (OTP_FIXED_CODE)` : `to ${phone}: Zarify Food: ${code}`);
+    this.log.log(review ? `to ${phone}: store review account, OTP_REVIEW_CODE` : fixed ? `to ${phone}: Shaeen Adolt: the fixed code (OTP_FIXED_CODE)` : `to ${phone}: Shaeen Adolt: ${code}`);
     return { resendAfterSec: RESEND_AFTER_MS / 1000 };
+  }
+
+  /** A store review number's fixed code, never for an admin's number. */
+  private async reviewCode(phone: string): Promise<string | undefined> {
+    const code = reviewOtpCode(phone);
+    if (!code) return undefined;
+    const user = await this.prisma.user.findUnique({ where: { phone }, select: { role: true } });
+    return user?.role === "admin" ? undefined : code;
   }
 
   async verifyCode(phone: string, code: string) {
@@ -92,13 +100,17 @@ export class AuthService {
       where: { phone, consumedAt: null, expiresAt: { gt: new Date() } },
       orderBy: { createdAt: "desc" },
     });
-    if (!otp || otp.attempts >= MAX_ATTEMPTS) throw bad("otp_expired");
+    // The try is counted before the code is checked, by the database, so guesses sent at once cannot outrun the limit.
+    const tried = otp && (await this.prisma.otpCode.updateManyAndReturn({ where: { id: otp.id, consumedAt: null, attempts: { lt: MAX_ATTEMPTS } }, data: { attempts: { increment: 1 } } }))[0];
+    if (!otp || !tried) throw bad("otp_expired");
 
     let result: "success" | "failure" | "expired";
     if (otp.provider === "prelude") {
       try {
         result = await this.prelude.check(phone, code);
       } catch (e) {
+        // Not checked, so not a try.
+        await this.prisma.otpCode.update({ where: { id: otp.id }, data: { attempts: { decrement: 1 } } });
         if (e instanceof OtpProviderError) throw providerDown();
         throw e;
       }
@@ -111,11 +123,11 @@ export class AuthService {
       await this.prisma.otpCode.update({ where: { id: otp.id }, data: { consumedAt: new Date() } });
       throw bad("otp_expired");
     }
-    if (result === "failure") {
-      await this.prisma.otpCode.update({ where: { id: otp.id }, data: { attempts: { increment: 1 } } });
-      throw bad("otp_invalid", { attemptsLeft: MAX_ATTEMPTS - otp.attempts - 1 });
-    }
-    await this.prisma.otpCode.update({ where: { id: otp.id }, data: { consumedAt: new Date() } });
+    if (result === "failure") throw bad("otp_invalid", { attemptsLeft: MAX_ATTEMPTS - tried.attempts });
+    // Used once; every earlier code of this phone ends with it.
+    const { count } = await this.prisma.otpCode.updateMany({ where: { id: otp.id, consumedAt: null }, data: { consumedAt: new Date() } });
+    if (!count) throw bad("otp_expired");
+    await this.prisma.otpCode.updateMany({ where: { phone, consumedAt: null }, data: { expiresAt: new Date() } });
     const user = await this.prisma.user.upsert({ where: { phone }, create: { phone }, update: {} });
     if (user.blocked) throw bad("user_blocked");
     const token = await this.jwt.signAsync({ sub: user.id });

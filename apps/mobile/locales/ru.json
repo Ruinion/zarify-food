@@ -1,12 +1,12 @@
 {
   "ios": {
-    "CFBundleDisplayName": "Zarify Food",
-    "NSLocationWhenInUseUsageDescription": "Zarify Food использует ваше местоположение, чтобы заполнить адрес доставки, а курьерам — чтобы показывать заказы рядом.",
-    "NSLocationAlwaysAndWhenInUseUsageDescription": "Пока вы на линии как курьер, Zarify Food передаёт ваше местоположение, чтобы клиенты видели, что вы едете, в том числе когда приложение свёрнуто.",
-    "NSPhotoLibraryUsageDescription": "Zarify Food позволяет отправлять фото из галереи в чаты заказа и поддержки.",
-    "NSCameraUsageDescription": "Zarify Food позволяет снимать фото и отправлять их в чаты заказа и поддержки."
+    "CFBundleDisplayName": "Shaeen Adolt",
+    "NSLocationWhenInUseUsageDescription": "Shaeen Adolt использует ваше местоположение, чтобы заполнить адрес доставки, а курьерам — чтобы показывать заказы рядом.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Пока вы на линии как курьер, Shaeen Adolt передаёт ваше местоположение, чтобы клиенты видели, что вы едете, в том числе когда приложение свёрнуто.",
+    "NSPhotoLibraryUsageDescription": "Shaeen Adolt позволяет отправлять фото из галереи в чаты заказа и поддержки.",
+    "NSCameraUsageDescription": "Shaeen Adolt позволяет снимать фото и отправлять их в чаты заказа и поддержки."
   },
   "android": {
-    "app_name": "Zarify Food"
+    "app_name": "Shaeen Adolt"
   }
 }

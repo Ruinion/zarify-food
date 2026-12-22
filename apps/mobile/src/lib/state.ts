@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { api, type Address, setApiToken, setOnUnauthorized, type User } from "./api";
 import { deviceLocale, i18next } from "./i18n";
+import { queryClient } from "./query";
 import { jsonStorage, tokenStorage } from "@zarify/app-kit";
 
 // ---------- settings: language, theme, current address ----------
@@ -11,6 +12,7 @@ import { jsonStorage, tokenStorage } from "@zarify/app-kit";
 interface Settings {
   locale: Locale;
   theme: ThemeName;
+  /** The city they chose, or that of their address; `useCity` tells the one in use. */
   city: string;
   address: Omit<Address, "id"> | null;
   /** Couriers and partner staff can switch to ordering food like a customer. */
@@ -21,12 +23,15 @@ interface Settings {
   setPartnerStoreId: (id: string | null) => void;
   setLocale: (l: Locale) => void;
   setTheme: (t: ThemeName) => void;
-  setAddress: (a: Omit<Address, "id">) => void;
+  /** Look at another city: an address and a cart belong to the city they were made in. */
+  setCity: (id: string) => void;
+  /** `city`: the one the address is in. */
+  setAddress: (a: Omit<Address, "id">, city?: string) => void;
 }
 
 export const useSettings = create<Settings>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       locale: deviceLocale(),
       theme: "registan",
       city: "samarkand",
@@ -40,7 +45,14 @@ export const useSettings = create<Settings>()(
         set({ locale });
       },
       setTheme: (theme) => set({ theme }),
-      setAddress: (address) => set({ address }),
+      setCity: (city) => {
+        useCart.getState().clear();
+        set({ city, address: null });
+      },
+      setAddress: (address, city = get().city) => {
+        if (city !== get().city) useCart.getState().clear();
+        set({ address, city });
+      },
     }),
     {
       name: "settings",
@@ -112,6 +124,10 @@ export const useAuth = create<Auth>()((set) => ({
     if (push) await api("/me/push-token", { method: "DELETE", body: { token: push } }).catch(() => undefined);
     await tokenStorage.set(null);
     setApiToken(null);
+    // The next person on this phone starts afresh: no orders, address or cart of this one.
+    useSettings.setState({ address: null, partnerStoreId: null });
+    useCart.getState().clear();
+    queryClient.clear();
     set({ token: null, user: null });
   },
 }));

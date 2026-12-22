@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { LOCALES, LOCALE_NAMES, type Locale } from "@zarify/shared";
+import { type StaffInvite, StaffInvites, useStaffInvites } from "@/components/staff-invites";
 import { Button, Field } from "@/components/ui";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, tokenStore } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useCodeDelivery } from "@/lib/code-delivery";
 import { useI18n } from "@/lib/i18n";
 import type { User } from "@/lib/types";
+import { Brand } from "@/components/brand";
 
 /** Where the code went, as the API says (the provider picks Telegram, WhatsApp, Viber or SMS). */
 const VIA = { telegram: "login.viaTelegram", whatsapp: "login.viaWhatsapp", viber: "login.viaViber", sms: "login.viaSms", rcs: "login.viaSms" } as const;
@@ -17,6 +19,9 @@ const VIA = { telegram: "login.viaTelegram", whatsapp: "login.viaWhatsapp", vibe
 export default function LoginPage() {
   const { t, error, locale, setLocale } = useI18n();
   const { user, signIn, signOut } = useAuth();
+  // A customer has nothing to do here, unless a venue has invited them to its staff.
+  const invites = useStaffInvites();
+  const invited = user?.role === "customer" && !!invites.data?.length;
   const router = useRouter();
   const [phone, setPhone] = useState("+");
   const [code, setCode] = useState("");
@@ -46,7 +51,9 @@ export default function LoginPage() {
         setStep("code");
       } else {
         const r = await api<{ token: string; user: User }>("/auth/otp/verify", { body: { phone: phone.replace(/[\s()-]/g, ""), code } });
-        if (r.user.role !== "admin" && r.user.role !== "store_staff") {
+        tokenStore.set(r.token);
+        const allowed = r.user.role === "admin" || r.user.role === "store_staff" || (r.user.role === "customer" && !!(await api<StaffInvite[]>("/me/staff-invites")).length);
+        if (!allowed) {
           signOut();
           setErr(t("login.notAdmin"));
           return;
@@ -62,13 +69,22 @@ export default function LoginPage() {
     }
   }
 
+  if (invited)
+    return (
+      <main className="login">
+        <div className="stack">
+          <StaffInvites />
+          <Button variant="ghost" onClick={signOut}>
+            {t("nav.logout")}
+          </Button>
+        </div>
+      </main>
+    );
   return (
     <main className="login">
       <form className="card form" onSubmit={submit}>
         <div className="row">
-          <div className="brand grow">
-            Zarify<span>.</span>
-          </div>
+          <Brand className="brand grow" />
           <select aria-label={t("app.language")} value={locale} onChange={(e) => setLocale(e.target.value as Locale)}>
             {LOCALES.map((l) => (
               <option key={l} value={l}>
@@ -122,6 +138,9 @@ export default function LoginPage() {
         )}
         <p className="small muted" style={{ margin: 0, textAlign: "center" }}>
           {t("login.partnerQ")} <Link href="/join">{t("join.cta")}</Link>
+        </p>
+        <p className="small muted" style={{ margin: 0, textAlign: "center" }}>
+          <Link href="/privacy">{t("legal.privacy")}</Link>
         </p>
       </form>
     </main>

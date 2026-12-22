@@ -57,8 +57,8 @@ function under(node: unknown, locale: string, out: string[] = []): string[] {
 /** Identifiers shown as they are: venue slugs and city codes (in links, forms and tables). */
 export const IDENTIFIERS = [...data.venues.map((v) => v.slug), data.city.id];
 
-/** The logo "Zarify Food" sets "Food" in its own colour, as a separate text. */
-const WORDMARK = ["Food"];
+/** The logo sets "Adolt" of "Shaeen Adolt" in its own colour, as a separate text. */
+const WORDMARK = ["Shaeen", "Adolt"];
 
 /** Venue names: one name, in Latin letters, in every language. */
 const VENUES = data.venues.map((v) => (i18n.storeNames as Record<string, string>)[v.slug] ?? v.name);

@@ -41,7 +41,7 @@ export function StoreCard({ s }: { s: StoreCardT }) {
         <Row gap={4}>
           <T bold size={17} numberOfLines={1} style={{ flex: 1, marginEnd: 8 }}>{s.name}</T>
           <Icon name="star" weight="fill" size={15} color={th.accent} />
-          <T bold size={14}>{s.rating} <Text style={{ color: th.muted, fontWeight: "500" }}>({s.ratingCount > 999 ? t("common.thousands", { n: num(s.ratingCount / 1000, 1) }) : num(s.ratingCount)})</Text></T>
+          <T bold size={14}>{!s.ratingCount ? t("common.newVenue") : <>{s.rating} <Text style={{ color: th.muted, fontWeight: "500" }}>({s.ratingCount > 999 ? t("common.thousands", { n: num(s.ratingCount / 1000, 1) }) : num(s.ratingCount)})</Text></>}</T>
         </Row>
         <T muted size={13} style={{ marginTop: 3 }} numberOfLines={1}>
           {tr(s.cuisine)} · {"$".repeat(s.priceLevel)} · {s.freeDelivery ? `${t("cart.delivery")} ${t("common.free").toLowerCase()}` : `${t("cart.delivery")} ${money(s.deliveryFeeFrom, s.currency)}+`}
@@ -191,10 +191,11 @@ export function ItemSheet({ item, currency, ctl, store, onClose }: { item: MenuI
           <T bold size={22}>{tr(item.name)}</T>
           <T muted>{tr(item.weightLabel)}</T>
           {item.description ? <T style={{ lineHeight: 21, marginTop: 4 }}>{tr(item.description)}</T> : null}
-          <Row gap={8} style={{ marginTop: 8 }}>
-            <Tag icon="seal-check" text={t("common.halal")} bg={th.tint} fg={th.primaryDark} />
-            <Tag text={t("common.noAlcohol")} bg={th.background} fg={th.muted} />
-          </Row>
+          {store.halal ? (
+            <Row gap={8} style={{ marginTop: 8 }}>
+              <Tag icon="seal-check" text={t("common.halal")} bg={th.tint} fg={th.primaryDark} />
+            </Row>
+          ) : null}
           {item.available && groups.length ? (
             <>
               {groups.map((g) => (

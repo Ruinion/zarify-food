@@ -20,11 +20,12 @@ export default function Work() {
   const meQ = useCourierMe();
   const me = meQ.data;
   const denied = useLocationState((s) => s.denied);
-  const foregroundOnly = useLocationState((s) => s.foregroundOnly) && Platform.OS !== "web";
+  // Asks for "Always" location access: only iPhones offer it (on Android the service shares it while online).
+  const foregroundOnly = useLocationState((s) => s.foregroundOnly) && Platform.OS === "ios";
   const offers = useQuery({
     queryKey: ["courier", "offers"],
     queryFn: () => api<CourierOrder[]>("/courier/offers"),
-    enabled: !!me?.online && !me.activeOrder,
+    enabled: !!me?.online && !me.activeOrders.length,
     refetchInterval: () => pollMs(5000),
   });
   const online = useMutation({
@@ -58,6 +59,7 @@ export default function Work() {
   const km = (n: number) => t("courier.common.km", { n: num(n, 1) });
   const used = me.cashLimit ? Math.min(1, me.cashOnHand / me.cashLimit) : 0;
   const full = me.cashOnHand >= me.cashLimit;
+  const docsTodo = me.documents?.missing.filter((k) => !me.documents!.pending.includes(k));
 
   return (
     <ScrollView
@@ -70,7 +72,7 @@ export default function Work() {
           <View style={{ flex: 1 }}>
             <Text style={{ color: "#fff", fontSize: 22, fontWeight: "800", textAlign: start }}>{me.user.name || me.user.phone}</Text>
             <Text style={{ color: "rgba(255,255,255,.8)", fontSize: 13, textAlign: start }}>
-              {me.storeName ? t("courier.work.storeCourier", { name: me.storeName }) : "Zarify"}
+              {me.storeName ? t("courier.work.storeCourier", { name: me.storeName }) : "Shaeen Adolt"}
             </Text>
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "rgba(255,255,255,.16)", borderRadius: 20, paddingVertical: 6, paddingHorizontal: 12 }}>
@@ -83,7 +85,7 @@ export default function Work() {
             kind={me.online ? "outline" : "primary"}
             title={me.online ? t("courier.work.goOffline") : t("courier.work.goOnline")}
             loading={online.isPending}
-            disabled={me.online && !!me.activeOrder}
+            disabled={me.online && !!me.activeOrders.length}
             onPress={() => online.mutate(!me.online)}
             style={{ marginTop: 16, ...(me.online ? { borderWidth: 0 } : { backgroundColor: th.accent }) }}
           />
@@ -105,9 +107,9 @@ export default function Work() {
       {accept.error ? <Hint icon="warning-circle" tone="warn" style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (accept.error as ApiError).code)}</Hint> : null}
       {full ? <Hint icon="money" style={{ margin: 16, marginBottom: 0 }}>{t("courier.work.limitReached")}</Hint> : null}
 
-      {me.status === "active" && me.documents?.missing.length ? (
-        // An approved courier whose licence (or another document) has expired: send a new one.
-        <Hint icon="identification-card" tone="warn" style={{ margin: 16, marginBottom: 0 }}>{t("courier.docs.renew")}</Hint>
+      {me.status === "active" && docsTodo?.length ? (
+        // An approved courier whose licence (or another document) has expired, or who needs one more: send it.
+        <Hint icon="identification-card" tone="warn" style={{ margin: 16, marginBottom: 0 }}>{t(me.documents?.expired.length ? "courier.docs.renew" : "courier.docs.needed")}</Hint>
       ) : null}
       {me.status === "active" && me.bonuses.length ? (
         <Card style={{ marginTop: 14, backgroundColor: th.tint }}>
@@ -134,14 +136,16 @@ export default function Work() {
             ) : undefined
           }
         />
-      ) : me.activeOrder ? (
-        <Card style={{ marginTop: 14 }}>
-          <T muted size={13}>{t("courier.work.activeOrder")}</T>
-          <T bold size={20} style={{ marginVertical: 4 }}>{t("courier.order.title", { n: num(me.activeOrder.number) })}</T>
-          <IconText icon="storefront">{me.activeOrder.store.name} · {tr(me.activeOrder.store.address)}</IconText>
-          {me.activeOrder.address ? <IconText icon="map-pin" muted style={{ marginTop: 2 }}>{me.activeOrder.address.street}</IconText> : null}
-          <Btn title={t("courier.work.open")} style={{ marginTop: 12 }} onPress={() => router.push({ pathname: "/courier/order/[id]", params: { id: me.activeOrder!.id } })} />
-        </Card>
+      ) : me.activeOrders.length ? (
+        me.activeOrders.map((o) => (
+          <Card key={o.id} style={{ marginTop: 14 }}>
+            <T muted size={13}>{t("courier.work.activeOrder")}</T>
+            <T bold size={20} style={{ marginVertical: 4 }}>{t("courier.order.title", { n: num(o.number) })}</T>
+            <IconText icon="storefront">{o.store.name} · {tr(o.store.address)}</IconText>
+            {o.address ? <IconText icon="map-pin" muted style={{ marginTop: 2 }}>{o.address.street}</IconText> : null}
+            <Btn title={t("courier.work.open")} style={{ marginTop: 12 }} onPress={() => router.push({ pathname: "/courier/order/[id]", params: { id: o.id } })} />
+          </Card>
+        ))
       ) : !me.online ? (
         <Empty icon="moon" title={t("courier.work.offline")} text={t("courier.work.offlineHint")} />
       ) : (
@@ -202,7 +206,7 @@ export default function Work() {
   );
 }
 
-/** A Zarify courier waiting for approval: which documents are still needed, sent back or being checked. */
+/** A Shaeen Adolt courier waiting for approval: which documents are still needed, sent back or being checked. */
 function DocsChecklist({ docs }: { docs: NonNullable<CourierMe["documents"]> }) {
   const th = useTheme();
   const { t } = useT();

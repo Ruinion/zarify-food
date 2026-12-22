@@ -26,6 +26,11 @@ describe("settlement", () => {
     expect(b.store).toBe(8500);
     expect(b.platform).toBe(10108 - 500 - 8500);
   });
+  it("a delivery fee waived by a Shaeen Adolt code is still the venue's when it delivers itself", () => {
+    const waived = { ...base, deliveryFee: 0, waivedDeliveryFee: 79 };
+    expect(balances(settle({ ...waived, deliveryMode: "own" })).store).toBe(balances(settle({ ...base, deliveryMode: "own" })).store);
+    expect(balances(settle(waived)).store).toBe(8500);
+  });
   it("pickup cash: store owes platform commission", () => {
     expect(settle({ ...base, fulfillment: "pickup", deliveryFee: 0, serviceFee: 0, tip: 0 })).toEqual([
       { from: "store", to: "platform", amount: 1500, reason: "platform_fees" },

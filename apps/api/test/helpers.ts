@@ -24,7 +24,8 @@ export async function setupApp() {
   await prisma.$executeRawUnsafe(`TRUNCATE ${tables.map((t) => `"${t.tablename}"`).join(", ")} RESTART IDENTITY CASCADE`);
   await seed(prisma);
   // Tests run at any hour: venues are always open unless a test sets hours itself.
-  await prisma.store.updateMany({ data: { hours: Prisma.DbNull } });
+  // They also count with the menu's full prices, unless a test sets a discount.
+  await prisma.store.updateMany({ data: { hours: Prisma.DbNull, discountPercent: 0 } });
   sessions.clear();
   const app = await createApp();
   app.useLogger(["error"]);
@@ -57,6 +58,14 @@ export async function login(app: INestApplication, phone: string) {
     patch: (url: string, body: object = {}) => request(server).patch(url).set("Authorization", `Bearer ${token}`).send(body),
     delete: (url: string) => request(server).delete(url).set("Authorization", `Bearer ${token}`),
   };
+}
+
+/** A Shaeen Adolt courier an admin added and approved, with the documents that takes. */
+export async function zarifyCourier(admin: Awaited<ReturnType<typeof login>>, prisma: PrismaClient, body: object) {
+  const { userId } = (await admin.post("/v1/admin/couriers", body).expect(201)).body as { userId: string };
+  await prisma.courierDocument.createMany({ data: (["id_card", "selfie"] as const).map((kind) => ({ courierId: userId, kind, file: `${kind}.jpg`, status: "approved" as const })) });
+  await admin.patch(`/v1/admin/couriers/${userId}`, { status: "active" }).expect(200);
+  return userId;
 }
 
 export const TEST_REDIS = process.env.TEST_REDIS_URL ?? "redis://127.0.0.1:6379/15";

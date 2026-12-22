@@ -44,14 +44,14 @@ export interface CourierOrder {
   createdAt: string;
   store: StoreRef;
   items: { id: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; options?: { name: LocalizedText }[] }[];
-  /** The customer's phone is missing when calls go through Zarify's number (then `canCall`). */
+  /** The customer's phone is missing when calls go through Shaeen Adolt's number (then `canCall`). */
   customer?: { name: string; phone?: string };
   canCall?: boolean;
   /** Offers only: straight-line distance from the courier to the venue. */
   distanceToStoreKm?: number | null;
-  /** Offers made to this courier alone (Zarify couriers): when the offer passes to the next courier. */
+  /** Offers made to this courier alone (Shaeen Adolt couriers): when the offer passes to the next courier. */
   offerExpiresAt?: string | null;
-  /** Offers to Zarify couriers: the peak-hour or bad-weather bonus they get if they take it now. */
+  /** Offers to Shaeen Adolt couriers: the peak-hour or bad-weather bonus they get if they take it now. */
   bonus?: number;
   /** The road from the venue to the customer, [[lat, lng], ...], when the router found one. */
   route?: [number, number][] | null;
@@ -83,11 +83,12 @@ export interface CourierMe {
   user: { name: string; phone: string };
   storeName: string | null;
   currency: CurrencyCode;
-  activeOrder: CourierOrder | null;
+  /** Orders to deliver now, oldest first: one for Shaeen Adolt's couriers, maybe several for a venue's. */
+  activeOrders: CourierOrder[];
   cashOnHand: number;
   cashToHandIn: number;
-  /** Zarify couriers: documents still needed before approval (missing or expired), sent back, and waiting for review. */
-  documents: { missing: DocKind[]; rejected: DocKind[]; pending: DocKind[] } | null;
+  /** Shaeen Adolt couriers: documents still needed before approval (never sent, sent back, waiting for review or expired), and which of them are which. */
+  documents: { missing: DocKind[]; expired: DocKind[]; rejected: DocKind[]; pending: DocKind[] } | null;
   bonuses: LiveBonus[];
 }
 
@@ -108,7 +109,7 @@ export interface CourierDocuments {
 }
 
 export interface Payouts {
-  /** What Zarify owes now, by currency. */
+  /** What Shaeen Adolt owes now, by currency. */
   balance: Partial<Record<CurrencyCode, number>>;
   /** The balance less open payout requests: what can still be asked for. */
   available: Partial<Record<CurrencyCode, number>>;
@@ -158,7 +159,7 @@ export function useCourierMe() {
     queryKey: ["courier", "me"],
     queryFn: () => api<CourierMe>("/courier/me"),
     enabled: useAuth((s) => s.user?.role === "courier"),
-    refetchInterval: (q) => (q.state.data?.online || q.state.data?.activeOrder ? pollMs(5000) : false),
+    refetchInterval: (q) => (q.state.data?.online || q.state.data?.activeOrders.length ? pollMs(5000) : false),
   });
 }
 

@@ -112,10 +112,10 @@ export function Logo({ color = "#fff", size = 20 }: { color?: string; size?: num
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
       <Svg width={size + 2} height={size + 2} viewBox="0 0 100 100">
-        <Path fill={th.accent} d="M50 0L61 25L85 15L75 39L100 50L75 61L85 85L61 75L50 100L39 75L15 85L25 61L0 50L25 39L15 15L39 25Z" />
+        <Path fill={th.accent} d="M12 72C34 68 60 52 88 16C80 46 62 68 30 76Z M18 82C40 80 60 72 78 56C68 74 50 84 28 86Z M24 92C40 92 54 88 64 82C56 91 44 95 32 95Z" />
       </Svg>
       <Text style={{ fontWeight: "800", fontSize: size, color, letterSpacing: -0.3, writingDirection: "ltr" }}>
-        Zarify<Text style={{ color: th.accent }}>Food</Text>
+        Shaeen<Text style={{ color: th.accent }}> Adolt</Text>
       </Text>
     </View>
   );

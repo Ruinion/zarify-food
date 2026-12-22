@@ -30,14 +30,14 @@ const uz: PartnerDict = {
   },
   couriers: {
     hint: "Muassasa kuryerlari mijozlardan olgan naqd pulni sizga topshiradi. Olgan summangizni tasdiqlang.",
-    platform: "Bu muassasa buyurtmalarini Zarify kuryerlari yetkazadi.", none: "Muassasaning o‘z kuryerlari yo‘q",
+    platform: "Bu muassasa buyurtmalarini Shaeen Adolt kuryerlari yetkazadi.", none: "Muassasaning o‘z kuryerlari yo‘q",
     online: "Liniyada", offline: "Liniyada emas", openCash: "Topshirish kerak: {{amount}}", noCash: "Topshiriladigan naqd pul yo‘q",
     accept: "Naqd pulni qabul qilish", confirmTitle: "{{amount}} qabul qilinsinmi?", confirmText: "{{name}} sizga shu summani naqd topshirganini tasdiqlang.", confirm: "Ha, oldim",
     done: "{{name}} dan {{amount}} qabul qilindi",
   },
   profile: {
     switchStore: "Muassasani almashtirish", today: "Bugun", orders: "Buyurtmalar", revenue: "Tushum", avg: "O‘rtacha chek", rating: "Reyting",
-    balance: "Zarify bilan hisob-kitob", owesYou: "Zarify sizga qarzdor", youOwe: "Siz Zarify’ga qarzdorsiz", settled: "Hisob-kitob yopilgan",
+    balance: "Shaeen Adolt bilan hisob-kitob", owesYou: "Shaeen Adolt sizga qarzdor", youOwe: "Siz Shaeen Adolt’ga qarzdorsiz", settled: "Hisob-kitob yopilgan",
     orderFood: "O‘zingizga ovqat buyurtma qilish", logout: "Chiqish",
   },
 };

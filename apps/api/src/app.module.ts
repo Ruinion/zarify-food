@@ -1,5 +1,8 @@
 import { CallsService } from "./calls/calls.service";
+import { AccountController } from "./account/account.controller";
+import { AccountService } from "./account/account.service";
 import { Global, Module } from "@nestjs/common";
+import { APP_INTERCEPTOR } from "@nestjs/core";
 import { AdminController } from "./admin/admin.controller";
 import { AdminApplicationsController } from "./admin/admin-applications.controller";
 import { AdminCouriersController } from "./admin/admin-couriers.controller";
@@ -32,6 +35,7 @@ import { RealtimeService } from "./realtime/realtime.service";
 import { ApplicationController } from "./store/application.controller";
 import { ApplicationService } from "./store/application.service";
 import { PartnerManageController } from "./store/partner-manage.controller";
+import { StaffInvitesController } from "./store/staff-invites.controller";
 import { StoreController } from "./store/store.controller";
 
 @Global()
@@ -40,7 +44,7 @@ class PrismaModule {}
 
 @Module({
   imports: [PrismaModule, AuthModule],
-  controllers: [CatalogController, OrdersController, StoreController, PartnerManageController, CourierController, AdminController, PushController, CourierApplyController, ChatController, FilesController, AdminManageController, GeoController, AdminCouriersController, ApplicationController, AdminApplicationsController],
-  providers: [OrdersService, CashService, RealtimeService, DispatchService, PushService, ChatService, FilesService, AuditInterceptor, GeocoderService, MapProviders, BonusService, DocumentsService, PayoutsService, RouterService, ApplicationService, CallsService],
+  controllers: [AccountController, CatalogController, OrdersController, StoreController, PartnerManageController, CourierController, AdminController, PushController, CourierApplyController, ChatController, FilesController, AdminManageController, GeoController, AdminCouriersController, ApplicationController, AdminApplicationsController, StaffInvitesController],
+  providers: [AccountService, OrdersService, CashService, RealtimeService, DispatchService, PushService, ChatService, FilesService, { provide: APP_INTERCEPTOR, useClass: AuditInterceptor }, GeocoderService, MapProviders, BonusService, DocumentsService, PayoutsService, RouterService, ApplicationService, CallsService],
 })
 export class AppModule {}

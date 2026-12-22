@@ -115,9 +115,9 @@ export default function OrderPage() {
                 </li>
               ))}
             </ol>
-            {o.cancelReason && (
+            {(o.cancelReason || o.cancelCode === "unanswered") && (
               <p className="small" style={{ marginBottom: 0 }}>
-                <span className="muted">{t("orders.cancelReason")}:</span> {o.cancelReason}
+                <span className="muted">{t("orders.cancelReason")}:</span> {o.cancelReason || t("orders.unanswered")}
               </p>
             )}
             {o.noShowAt && (
@@ -292,7 +292,7 @@ function CancelDialog({ order, open, onClose }: { order: AdminOrder; open: boole
         </>
       }
     >
-      <Field label={t("orders.reason")}>
+      <Field label={t("orders.reason")} hint={t("orders.reasonSeen")}>
         <textarea rows={3} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} />
       </Field>
       {m.error && <p className="form-error">{error(m.error)}</p>}
@@ -310,7 +310,7 @@ function AssignDialog({ order, onClose }: { order: AdminOrder; onClose: () => vo
     onClose,
   );
   const storeId = order.store.id;
-  // Same eligibility as the server: own-delivery orders go to that venue's couriers, the rest to Zarify couriers.
+  // Same eligibility as the server: own-delivery orders go to that venue's couriers, the rest to Shaeen Adolt couriers.
   const candidates = (couriers.data ?? []).filter(
     (c) =>
       c.status === "active" &&

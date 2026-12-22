@@ -100,7 +100,7 @@ const SCREENS: Screen<Role>[] = [
   { name: "Venue: application", role: "venue", path: () => "/partner/application", shows: "partner.application.docsHint" },
   { name: "Venue: orders", role: "partner", path: () => "/partner", shows: "partner.orders.noShow" },
   {
-    // The venue does not see the customer's number: Zarify rings the staff member and connects them.
+    // The venue does not see the customer's number: Shaeen Adolt rings the staff member and connects them.
     name: "Venue: calling a customer",
     role: "partner",
     path: () => "/partner",
@@ -122,7 +122,7 @@ const SCREENS: Screen<Role>[] = [
     },
   },
   { name: "Venue: opening hours", role: "partner", path: () => "/partner/hours", shows: "partner.hours.title" },
-  { name: "Venue: staff", role: "partner", path: () => "/partner/staff", shows: "partner.nav.staff" },
+  { name: "Venue: staff", role: "partner", path: () => "/partner/staff", shows: "partner.staff.waiting" },
   { name: "Venue: couriers", role: "partner", path: () => "/partner/couriers", shows: "partner.couriers.hint" },
   { name: "Venue: reports", role: "partner", path: () => "/partner/reports", shows: "partner.reports.today" },
 ];
