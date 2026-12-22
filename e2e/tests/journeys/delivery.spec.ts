@@ -108,8 +108,8 @@ test("An order from a guest's first visit to the rating: customer, cashier, cour
 
   // The customer rates the food and the courier.
   await sees(customer, P("order.rateTitle"));
-  await customer.getByLabel("5", { exact: true }).nth(0).click();
-  await customer.getByLabel("4", { exact: true }).nth(1).click();
+  await customer.getByRole("radio", { name: `${P("order.rateTitle")} 5/5` }).click();
+  await customer.getByRole("radio", { name: `${P("order.rateCourier")} 4/5` }).click();
   await tap(customer, P("order.tags.tasty"));
   await tap(customer, P("order.send"));
   await sees(customer, P("order.yourRating"));

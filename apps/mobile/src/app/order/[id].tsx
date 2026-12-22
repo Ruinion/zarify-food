@@ -213,7 +213,7 @@ function RateSheet({ order, visible, onClose, onDone }: { order: Order; visible:
   const stars = (label: string, v: number, set: (n: number) => void) => (
     <Row gap={4} style={{ justifyContent: "center", marginVertical: 8 }}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Pressable key={i} accessibilityRole="radio" accessibilityLabel={`${label}: ${i}/5`} aria-checked={v === i} onPress={() => set(i)} style={{ padding: 4 }}>
+        <Pressable key={i} accessibilityRole="radio" accessibilityLabel={`${label} ${i}/5`} aria-checked={v === i} onPress={() => set(i)} style={{ padding: 4 }}>
           <Icon name="star" weight={v >= i ? "fill" : "regular"} size={40} color={v >= i ? th.accent : "#8B938E"} />
         </Pressable>
       ))}
