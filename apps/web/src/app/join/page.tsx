@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon, type IconName } from "@zarify/icons/web";
-import { LOCALES, LOCALE_NAMES, type Locale, type LocalizedText } from "@zarify/shared";
+import { latinDigits, LOCALES, LOCALE_NAMES, normalizePhone, type Locale, type LocalizedText } from "@zarify/shared";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -53,7 +53,7 @@ export default function JoinPage() {
     e.preventDefault();
     setErr(null);
     setBusy(true);
-    const tel = phone.replace(/[\s()-]/g, "");
+    const tel = normalizePhone(phone);
     try {
       if (step === "venue") {
         if (user) await start();
@@ -148,7 +148,7 @@ export default function JoinPage() {
               {t("login.codeSent", { phone: "⁦" + phone + "⁩" })}
             </p>
             <Field label={t("login.code")}>
-              <input inputMode="numeric" dir="ltr" autoComplete="one-time-code" autoFocus required maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
+              <input inputMode="numeric" dir="ltr" autoComplete="one-time-code" autoFocus required maxLength={6} value={code} onChange={(e) => setCode(latinDigits(e.target.value).replace(/\D/g, ""))} />
             </Field>
           </>
         )}

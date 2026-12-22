@@ -126,6 +126,8 @@ Where they go depends on the number (`src/auth/otp.ts`):
   `{ resendAfterSec, channel }` and the apps say where the code went ("The code was sent to Telegram").
   The request passes Prelude's anti-fraud checks the client IP, user agent, platform, whether the number
   already has an account, and the app's language for the message text (`locale`).
+  `OTP_PREFERRED_CHANNELS` (default `+93=whatsapp`) names the channel to try first by country code, sent as
+  Prelude's `preferred_channel`; it still falls back to the others. Setting it all up: `docs/SIGN_IN_CODES.md`.
 - **Russia (+7, except Kazakhstan's +7 6xx/7xx): off** (`OTP_PROVIDER_RU`): WhatsApp is blocked there and
   law 41-FZ keeps aggregators from sending codes through foreign messengers, so Russia needs its own SMS
   provider, not chosen yet. Until then Russian numbers get `503 otp_unavailable` in production.
@@ -134,6 +136,10 @@ Where they go depends on the number (`src/auth/otp.ts`):
   production, except for the numbers in `OTP_LOG_PHONES` while there is no Prelude key yet: whoever runs the
   server reads their code in the API log to sign in as the first admin (or, with `OTP_FIXED_CODE`, always gets
   that code).
+
+Numbers are normalized before anything else (`normalizePhone` in `@zarify/shared`): Persian and Arabic digits
+are read, and the 0 that Afghans and Turks write before a number is dropped, so `+93 070 123 4567` and
+`+93701234567` are one account.
 
 Errors: `phone_invalid` (Prelude says the number can't get messages), `otp_blocked` (its anti-fraud
 refused it), `rate_limited` (too many tries for the number), `otp_provider_error` (503: Prelude did not
