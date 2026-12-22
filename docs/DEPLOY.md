@@ -63,6 +63,7 @@ Repository → Settings → Environments → New environment → `production`.
 | `S3_SECRET_KEY` | Secret key from step 1.5 |
 | `DEPLOY_SSH_KEY` | the whole private file `zarify-deploy`, with its `BEGIN`/`END` lines |
 | `PRELUDE_API_KEY` | Prelude API key. Without it production sends no sign-in codes: only `ADMIN_PHONE` can sign in, with its code read from the server's log (below) |
+| `ADMIN_PHONE` | your phone with `+`, e.g. `+998901234567`: made an admin on every deploy. A secret, so that no log shows it. Unset: the placeholder `+998000000000`, refused once `ADMIN_CODE` or `PRELUDE_API_KEY` is set |
 
 **Environment variables**
 
@@ -74,7 +75,6 @@ Repository → Settings → Environments → New environment → `production`.
 | `SELECTEL_POOL` | `uz-1` (or the pool you chose) |
 | `OPS_BUCKET` | the bucket's name |
 | `DEPLOY_SSH_PUBLIC_KEY` | the one line from `zarify-deploy.pub` |
-| `ADMIN_PHONE` | your phone with `+`, e.g. `+998901234567`: made an admin on every deploy. Unset: the placeholder `+998000000000` |
 
 Optional, any time later (then run Deploy again):
 
@@ -86,7 +86,7 @@ Optional, any time later (then run Deploy again):
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` + `CALLS_FROM` | secrets + variable | masked calls |
 | `EXPO_ACCESS_TOKEN` | secret | only if push security is on in Expo |
 | `OSM_TILE_URL`, `NOMINATIM_URL`, `OSRM_URL` | variables | your own map, address and route servers |
-| `ADMIN_CODE` | secret | before Prelude: a fixed 4-digit sign-in code for `ADMIN_PHONE`, instead of reading it from the log. Anyone who knows the number and the code is admin, so for testing only. The deploy log's "Write settings" step says whether it found it as a secret, a variable (used, with a warning) or not at all |
+| `ADMIN_CODE` | secret | before Prelude: a fixed 4-digit sign-in code for `ADMIN_PHONE`, instead of reading it from the log. Anyone who knows the number and the code is admin, so for testing only. Only as a secret: the deploy refuses a variable, which its log would show |
 | `APP_ENV` | secret | any other API setting, one `KEY=value` per line (see `apps/api/.env.example`) |
 | `S3_ENDPOINT`, `S3_REGION` | variables | only if the workflows cannot find the bucket themselves: Endpoint (with `https://`) and Region from the bucket's Connection tab |
 | `SELECTEL_SEGMENT` | variable | availability zone, default `<pool>a` |

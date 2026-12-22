@@ -18,16 +18,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Admin phone
         env:
-          ADMIN_PHONE: ${{ vars.ADMIN_PHONE }}
+          ADMIN_PHONE: ${{ secrets.ADMIN_PHONE }}
         run: |
           if [ -z "$ADMIN_PHONE" ] || [ "$ADMIN_PHONE" = "+998000000000" ]; then
-            echo "::error::Set the variable ADMIN_PHONE to a phone you hold: with a Prelude key the placeholder number cannot sign in"
+            echo "::error::Set the secret ADMIN_PHONE to a phone you hold: with a Prelude key the placeholder number cannot sign in"
             exit 1
           elif [[ ! "$ADMIN_PHONE" =~ ^\+[1-9][0-9]{7,14}$ ]]; then
             echo "::error::ADMIN_PHONE must be a full number with + and no spaces, e.g. +998901234567"
             exit 1
           fi
-          echo "ADMIN_PHONE is set: ${ADMIN_PHONE:0:4}…${ADMIN_PHONE: -2}"
+          echo "ADMIN_PHONE is set"
       - name: Prelude key
         if: always()
         env:

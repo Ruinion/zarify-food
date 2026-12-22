@@ -103,7 +103,7 @@ if [ -n "${ADMIN_PHONE:-}" ]; then
     echo "ADMIN_PHONE must be a full number with +, e.g. +998901234567" >&2
     exit 1
   fi
-  log "making $ADMIN_PHONE an admin"
+  log "making ADMIN_PHONE an admin"
   docker exec -i zarify-postgres psql -q -U zarify -d zarify -v ON_ERROR_STOP=1 -v phone="$ADMIN_PHONE" <<'SQL'
 INSERT INTO "User" (id, phone, role) VALUES ('adm' || md5(random()::text), :'phone', 'admin')
 ON CONFLICT (phone) DO UPDATE SET role = 'admin';

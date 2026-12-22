@@ -62,8 +62,8 @@ describe("which provider sends a code", () => {
   });
 
   it("gives OTP_LOG_PHONES the fixed OTP_FIXED_CODE, and nobody else", () => {
-    const env = { NODE_ENV: "production", OTP_LOG_PHONES: "+998000000000", OTP_FIXED_CODE: "3535" };
-    expect(fixedOtpCode("+998000000000", env)).toBe("3535");
+    const env = { NODE_ENV: "production", OTP_LOG_PHONES: "+998000000000", OTP_FIXED_CODE: "7391" };
+    expect(fixedOtpCode("+998000000000", env)).toBe("7391");
     expect(fixedOtpCode("+998901234567", env)).toBeUndefined();
     expect(fixedOtpCode("+998000000000", { ...env, PRELUDE_API_KEY: "k" })).toBeUndefined();
     expect(fixedOtpCode("+998000000000", { ...env, NODE_ENV: "development" })).toBeUndefined();
@@ -83,7 +83,7 @@ describe("the operator's fixed code before Prelude", () => {
     ({ app, prisma } = await setupApp());
     delete process.env.OTP_DEV_CODE;
     delete process.env.PRELUDE_API_KEY;
-    Object.assign(process.env, { NODE_ENV: "production", OTP_LOG_PHONES: phone, OTP_FIXED_CODE: "3535" });
+    Object.assign(process.env, { NODE_ENV: "production", OTP_LOG_PHONES: phone, OTP_FIXED_CODE: "7391" });
   });
   afterAll(async () => {
     process.env = saved;
@@ -94,7 +94,7 @@ describe("the operator's fixed code before Prelude", () => {
   it("signs the operator's number in with it in production, while other numbers get no code", async () => {
     await http().post("/v1/auth/otp/request").send({ phone }).expect(200);
     expect((await http().post("/v1/auth/otp/verify").send({ phone, code: "1234" }).expect(400)).body.code).toBe("otp_invalid");
-    const ok = await http().post("/v1/auth/otp/verify").send({ phone, code: "3535" }).expect(200);
+    const ok = await http().post("/v1/auth/otp/verify").send({ phone, code: "7391" }).expect(200);
     expect(ok.body.token).toBeTruthy();
     expect((await http().post("/v1/auth/otp/request").send({ phone: "+998901112255" }).expect(503)).body.code).toBe("otp_unavailable");
   });

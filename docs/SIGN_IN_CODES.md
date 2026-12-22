@@ -8,7 +8,7 @@ account with no further code; Prelude picks the channel there. Russia stays off.
 ## 1. Before the key: a real admin number
 
 **Once the key is set, the placeholder numbers (`+998000000000` …) and `ADMIN_CODE` stop working**, because every
-number then gets a real code. So first set the `ADMIN_PHONE` variable to a phone you hold, with its country
+number then gets a real code. So first set the `ADMIN_PHONE` secret to a phone you hold, with its country
 code, or nobody can open `/admin`. It may be a Russian number: the admin's gets codes through Prelude in any
 country, while Russia stays off for everyone else.
 
