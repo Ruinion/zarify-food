@@ -1,6 +1,6 @@
 {
  "source": "© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright",
- "fetchedAt": "2026-12-17T10:30:18.230Z",
+ "fetchedAt": "2026-12-22T11:17:41.933Z",
  "cities": {
   "tashkent": [
    {
@@ -2018,19 +2018,6 @@
     "phone": "+998973966400"
    },
    {
-    "osm": "node/14236061273",
-    "name": "SPECTER MARKET",
-    "names": {},
-    "shop": "convenience",
-    "cuisine": [],
-    "street": "махаллинский сход граждан Панджоб гагарина",
-    "housenumber": "27",
-    "lat": 39.6426166,
-    "lng": 66.9380835,
-    "openingHours": "Пн-Вск с 09:00 до 23:00",
-    "website": "https://www.instagram.com/specter_uz"
-   },
-   {
     "osm": "way/423086785",
     "name": "Магнит",
     "names": {
@@ -2147,8 +2134,8 @@
     "shop": "supermarket",
     "cuisine": [],
     "street": "Amir Temur ko'chasi",
-    "lat": 39.6509955,
-    "lng": 66.9513977
+    "lat": 39.651004,
+    "lng": 66.9514011
    },
    {
     "osm": "way/276928157",
@@ -2193,28 +2180,19 @@
     "street": "Mirzo Ulug'bek ko'chasi",
     "lat": 39.6663962,
     "lng": 66.926551
+   },
+   {
+    "osm": "way/312946779",
+    "name": "ASR",
+    "names": {},
+    "shop": "supermarket",
+    "cuisine": [],
+    "street": "Rudakiy ko'chasi",
+    "lat": 39.6810466,
+    "lng": 66.9321588
    }
   ],
   "bukhara": [
-   {
-    "osm": "node/5044035123",
-    "name": "Belissimo Pizza",
-    "names": {
-     "uz": "Belissimo pitsa"
-    },
-    "amenity": "fast_food",
-    "cuisine": [
-     "pizza",
-     "burger"
-    ],
-    "street": "Mustaqillik ko'chasi",
-    "housenumber": "16",
-    "lat": 39.7660867,
-    "lng": 64.4303593,
-    "openingHours": "Mo-Su 09:00-18:00",
-    "phone": "1174",
-    "website": "https://bellissimo.uz/"
-   },
    {
     "osm": "node/6376190985",
     "name": "Смотровая площадка и ресторан Bukhara tower",
@@ -2842,25 +2820,6 @@
     "openingHours": "Mo-Su 12:00-12:00"
    },
    {
-    "osm": "node/13920731101",
-    "name": "Zahratun 7-Mikrarayon filiali",
-    "names": {},
-    "amenity": "restaurant",
-    "cuisine": [
-     "burger",
-     "coffee_shop",
-     "hotdog",
-     "kebab",
-     "pizza",
-     "shawarma",
-     "tea"
-    ],
-    "street": "Amir Temur ko'chasi",
-    "lat": 39.7421423,
-    "lng": 64.4063708,
-    "phone": "+998788887788"
-   },
-   {
     "osm": "way/308329319",
     "name": "Xurshid Fayz",
     "names": {},
@@ -2883,6 +2842,30 @@
     "lat": 39.8004942,
     "lng": 64.4107795,
     "openingHours": "07:00-23:00"
+   },
+   {
+    "osm": "way/1272148066",
+    "name": "Айван",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "russian"
+    ],
+    "lat": 39.7824454,
+    "lng": 64.4212691,
+    "openingHours": "Mo-Su 09:00-21:00"
+   },
+   {
+    "osm": "node/2950837667",
+    "name": "Minzifa",
+    "names": {},
+    "amenity": "restaurant",
+    "cuisine": [
+     "regional"
+    ],
+    "lat": 39.771983,
+    "lng": 64.4192012,
+    "openingHours": "Mo-Su 11:00-23:00"
    },
    {
     "osm": "node/5872365187",
