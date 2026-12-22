@@ -4,7 +4,7 @@ import { ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, type StoreCard as StoreCardT } from "../../lib/api";
 import { useT } from "../../lib/i18n";
-import { useSettings } from "../../lib/state";
+import { useCity } from "../../lib/city";
 import { Chip, Empty, Icon, Loading, T, useTheme } from "@zarify/app-kit";
 import { StoreCard } from "../../ui/parts";
 
@@ -15,7 +15,7 @@ export default function Search() {
   const th = useTheme();
   const { t, start } = useT();
   const insets = useSafeAreaInsets();
-  const city = useSettings((s) => s.city);
+  const { id: city } = useCity();
   const [q, setQ] = useState("");
   const term = q.trim();
   const res = useQuery({

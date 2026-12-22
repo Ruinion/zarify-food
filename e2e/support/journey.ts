@@ -13,7 +13,7 @@ import { dictText } from "./texts";
  * when these people show up in an admin list of a later run against the same database.
  */
 
-/** Samarkand, the only city the phone app shows. */
+/** Samarkand, where the demo venues are. */
 export const CITY = "samarkand";
 /** About a kilometre from the venues below. */
 export const HOME = { street: "REGISTAN 5", lat: 39.6548, lng: 66.9757, flat: "12" };

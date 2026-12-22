@@ -34,7 +34,7 @@ export function useToggleFavorite() {
 
 /** A saved dish, with its venue: whether it is open now and the currency of its prices. */
 export interface FavoriteDish extends MenuItem {
-  store: { id: string; slug: string; name: string; currency: string; isOpen: boolean };
+  store: { id: string; slug: string; name: string; currency: string; isOpen: boolean; halal: boolean };
 }
 
 const DISHES = ["favorites", "items"];

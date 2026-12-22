@@ -95,7 +95,8 @@ export class StoreController {
         items: true,
         // While calls go through Zarify the venue does not get the customer's number: it calls through Zarify too.
         customer: { select: { name: true, phone: !hidden } },
-        courier: { include: { user: { select: { name: true, phone: true } } } },
+        // Not the whole row: it holds their bank account, cash limit and position.
+        courier: { select: { userId: true, vehicle: true, user: { select: { name: true, phone: true } } } },
       },
       orderBy: tab === "scheduled" ? { scheduledFor: "asc" } : { createdAt: tab === "done" ? "desc" : "asc" },
       take: 200,
@@ -118,7 +119,8 @@ export class StoreController {
   @Patch("partner/stores/:storeId/items/:itemId")
   async updateItem(@CurrentUser() user: User, @Param("storeId") storeId: string, @Param("itemId") itemId: string, @Body() body: unknown) {
     await this.orders.assertStaff(user, storeId);
-    const data = parse(z.object({ available: z.boolean().optional(), price: z.number().int().positive().optional() }), body);
+    // Prices are changed in the menu editor, by owners and managers only.
+    const data = parse(z.object({ available: z.boolean() }), body);
     const { count } = await this.prisma.menuItem.updateMany({ where: { id: itemId, storeId }, data });
     if (!count) throw notFound("item_not_found");
     return this.prisma.menuItem.findUniqueOrThrow({ where: { id: itemId } });
@@ -171,7 +173,7 @@ export class StoreController {
   @Get("partner/stores/:storeId/couriers")
   async couriers(@CurrentUser() user: User, @Param("storeId") storeId: string) {
     await this.orders.assertStaff(user, storeId);
-    const list = await this.prisma.courier.findMany({ where: { storeId }, include: { user: { select: { name: true, phone: true } } } });
+    const list = await this.prisma.courier.findMany({ where: { storeId }, select: { userId: true, status: true, online: true, vehicle: true, user: { select: { name: true, phone: true } } } });
     return Promise.all(list.map(async (c) => ({ ...c, openCash: (await this.cash.openCash(c.userId, "store", storeId)).amount })));
   }
 

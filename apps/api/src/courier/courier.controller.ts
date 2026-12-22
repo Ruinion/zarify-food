@@ -3,7 +3,7 @@ import { Body, Controller, Get, HttpCode, Param, Post, Put, Req, UploadedFile, U
 import { FileInterceptor } from "@nestjs/platform-express";
 import { Currency, type User } from "@prisma/client";
 import type { Request } from "express";
-import { missingCourierDocs, type PayoutAccount } from "@zarify/shared";
+import { courierCashLimit, missingCourierDocs, type PayoutAccount } from "@zarify/shared";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, forbidden, parse } from "../common/http";
@@ -107,10 +107,16 @@ export class CourierController {
       user: { name: user.name, phone: user.phone },
       storeName: store?.name ?? null,
       currency: await this.currency(c),
+      cashLimit: await this.cashLimit(c),
       activeOrder: active && { ...active, canCall: this.orders.canCall(active) },
       cashOnHand: await this.orders.courierCashOnHand(user.id),
       cashToHandIn: open.amount,
     };
+  }
+
+  /** The most cash they may hold: their own limit, else their city's. */
+  private async cashLimit(c: Parameters<CourierController["currency"]>[0] & { cashLimit: number | null; city: { courierCashLimit: number | null } | null; store: { city: { courierCashLimit: number | null } } | null }) {
+    return courierCashLimit(c.cashLimit, (c.city ?? c.store?.city)?.courierCashLimit, await this.currency(c));
   }
 
   /** Cash not yet handed in, by order, and past hand-ins. */
@@ -131,7 +137,7 @@ export class CourierController {
       to: toParty,
       storeName: c.store?.name ?? null,
       currency: await this.currency(c),
-      cashLimit: c.cashLimit,
+      cashLimit: await this.cashLimit(c),
       cashOnHand: await this.orders.courierCashOnHand(user.id),
       open: open.map((e) => ({ id: e.id, amount: e.amount, currency: e.currency, createdAt: e.createdAt, orderNumber: e.order?.number ?? null, storeName: e.order?.store.name ?? null })),
       openTotal: open.reduce((a, e) => a + e.amount, 0),

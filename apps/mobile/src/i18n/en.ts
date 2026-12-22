@@ -5,7 +5,7 @@ const en: Dict = {
   common: {
     zoomIn: "Zoom in", zoomOut: "Zoom out",
     back: "Back", close: "Close", retry: "Retry", save: "Save", cancel: "Cancel", min: "min",
-    free: "Free", halal: "Halal", noAlcohol: "No alcohol", outOfStock: "Out of stock", add: "Add",
+    free: "Free", halal: "Halal", outOfStock: "Out of stock", add: "Add",
     loading: "Loading…", error: "Something went wrong", ratings: "ratings", all: "All", kg: "kg", thousands: "{{n}}K",
   },
   home: {
@@ -59,6 +59,9 @@ const en: Dict = {
     steps: { placed: "Sent", cooking: "Cooking", ready: "Ready", picked_up: "On the way", delivered: "Delivered" },
   },
   address: {
+    city: "City", chooseCity: "Choose a city", needStreet: "Enter the street and building",
+    checkPin: "We put the pin on this street. Check that it is at your door, then tap again",
+    movePin: "We couldn't find this street on the map. Move the map so the pin is at your door",
     mapHint: "Move the map so the pin is at your door", search: "Street, house or place", noResults: "Nothing found", searchFailed: "Address search is unavailable: type the address yourself", finding: "finding the address…",
     title: "Delivery address", street: "Street and building", entrance: "Entrance", floor: "Floor", flat: "Flat", intercom: "Intercom",
     comment: "Note for the courier", commentPh: "Landmark: opposite the mosque", saveHome: "Save as “Home”", saveWork: "“Work”",

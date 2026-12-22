@@ -1,3 +1,4 @@
+import { CURRENCIES, type CurrencyCode } from "./currency.js";
 import type { FulfillmentMode } from "./order.js";
 
 /**
@@ -88,6 +89,17 @@ export function priceOrder(i: PricingInput): PricingResult {
     belowMinimumBy: Math.max(0, (i.minOrder ?? 0) - i.subtotal),
     toFreeDelivery,
   };
+}
+
+/**
+ * What a dish or an extra costs with the venue's menu discount, rounded to the smallest amount the currency
+ * shows. The venue pays for this discount: its subtotal, and Zarify's commission on it, are counted after it.
+ */
+export function discountedPrice(price: number, percent: number, currency: CurrencyCode): number {
+  if (percent <= 0 || price <= 0) return price;
+  const { decimals, displayDecimals } = CURRENCIES[currency];
+  const unit = 10 ** (decimals - displayDecimals);
+  return Math.max(unit, Math.round((price * (100 - percent)) / 100 / unit) * unit);
 }
 
 /** Quantity step: weight items (kg) go in 0.5 kg steps, piece items in 1. */

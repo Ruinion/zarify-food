@@ -96,7 +96,7 @@ setup("demo data for every screen", async () => {
   const cities = await call<{ id: string }[]>("/admin/cities", t.admin);
   for (const c of MORE_CITIES) {
     if (!cities.some((x) => x.id === c.id)) await call("/admin/cities", t.admin, c);
-    await call(`/admin/cities/${c.id}`, t.admin, { active: false }, "PATCH");
+    await call(`/admin/cities/${c.id}`, t.admin, { active: c.id === "dushanbe" }, "PATCH");
   }
 
   // Cash rules in Samarkand: cash orders up to $200 for new customers and after a missed delivery.

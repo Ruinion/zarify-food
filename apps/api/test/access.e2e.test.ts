@@ -19,7 +19,7 @@ let routes: { method: "get" | "post" | "put" | "patch" | "delete"; path: string 
 
 /** Open to anyone: the catalog, sign-in, pictures, and links or webhooks that carry their own signature. */
 const PUBLIC = [
-  "GET /v1/cities", "GET /v1/stores", "GET /v1/stores/:idOrSlug", "GET /v1/promos",
+  "GET /v1/cities", "GET /v1/stores", "GET /v1/stores/:idOrSlug", "GET /v1/stores/:idOrSlug/slots", "GET /v1/promos",
   "POST /v1/auth/otp/request", "POST /v1/auth/otp/verify", "GET /v1/auth/otp/:requestId", "POST /v1/webhooks/prelude",
   "GET /v1/files/:name", "GET /v1/files/private/:name", "GET /v1/geo/reverse", "GET /v1/geo/search",
 ];

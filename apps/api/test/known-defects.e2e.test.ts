@@ -1,7 +1,8 @@
 import type { INestApplication } from "@nestjs/common";
 import type { PrismaClient } from "@prisma/client";
 import request from "supertest";
-import { afterAll, beforeAll, describe, expect, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { CURRENCIES } from "@zarify/shared";
 import { DEMO } from "../prisma/seed";
 import { PrismaService } from "../src/common/prisma.service";
 import { CashService } from "../src/orders/cash.service";
@@ -11,7 +12,10 @@ import { PushService } from "../src/push/push.service";
 import { login, setupApp } from "./helpers";
 import { knownDefect } from "./known-defect";
 
-/** Defects found in the QA pass, by the ids of docs/QA-FINDINGS.md. Each test states the correct behaviour. */
+/**
+ * Defects found in the QA pass, by the ids of docs/QA-FINDINGS.md. Each test states the correct behaviour:
+ * `knownDefect` ones are still open, ordinary ones are fixed and stay fixed.
+ */
 
 let app: INestApplication;
 let prisma: PrismaClient;
@@ -28,8 +32,9 @@ const store = (slug: string) => prisma.store.findUniqueOrThrow({ where: { slug }
 async function placeOrder(slug: string, extra: object = {}, by?: Session) {
   const s = await store(slug);
   const customer = by ?? (await login(app, newPhone()));
+  await withPhone(customer);
   const item = s.items[0]!;
-  const res = await customer.post("/v1/orders", { storeId: s.id, items: [{ menuItemId: item.id, quantity: Math.ceil(s.minOrder / item.price) }], address: ADDRESS, ...extra });
+  const res = await customer.post("/v1/orders", { storeId: s.id, items: [{ menuItemId: item.id, quantity: Math.ceil(s.minOrder / (item.price * (1 - s.discountPercent / 100))) }], address: ADDRESS, ...extra });
   expect(res.status, JSON.stringify(res.body)).toBe(201);
   return { customer, store: s, order: res.body as { id: string; number: number; total: number; deliveryFee: number } };
 }
@@ -49,7 +54,12 @@ async function deliverPlatform(id: string) {
   await rider.post(`/v1/courier/orders/${id}/pickup`).expect(200);
   await rider.post(`/v1/courier/orders/${id}/deliver`).expect(200);
 }
-const pushes = (userId: string) => app.get(PushService).outbox.filter((m) => (m as { userId?: string }).userId === userId);
+const phoneOf = (userId: string) => `ExponentPushToken[${userId}]`;
+const withPhone = (s: Session) => s.post("/v1/me/push-token", { token: phoneOf(s.user.id), platform: "ios" });
+/** Notifications sent to someone's phone (one given by `withPhone`). */
+const pushes = (userId: string) => app.get(PushService).outbox.filter((m) => m.to === phoneOf(userId));
+/** The kinds of them, in the order they came. */
+const kinds = (userId: string) => pushes(userId).map((m) => m.data.kind);
 
 beforeAll(async () => {
   ({ app, prisma } = await setupApp());
@@ -62,7 +72,7 @@ afterAll(async () => {
 });
 
 describe("access and privacy", () => {
-  knownDefect("SEC-01", "a venue does not get its couriers' bank account or cash limit with an order", async () => {
+  it("SEC-01: a venue does not get its couriers' bank account or cash limit with an order", async () => {
     await rider.put("/v1/courier/payout-account", { kind: "bank", holder: "Azamat Test", bank: "Kapitalbank", account: "20208000123456789012", bankCode: "00974" }).expect(200);
     const { order, store: s } = await placeOrder("platan");
     await owner.post(`/v1/partner/orders/${order.id}/accept`).expect(200);
@@ -71,23 +81,27 @@ describe("access and privacy", () => {
     const one = await owner.get(`/v1/orders/${order.id}`).expect(200);
     await admin.post(`/v1/admin/orders/${order.id}/cancel`, { reason: "test" }).expect(200);
     expect(list.body.find((o: { id: string }) => o.id === order.id).courier.user.name).toBe("Azamat");
-    return () => {
-      expect(JSON.stringify(list.body)).not.toContain("20208000123456789012");
-      expect(JSON.stringify(one.body)).not.toContain("20208000123456789012");
-    };
+    expect(JSON.stringify(list.body)).not.toContain("20208000123456789012");
+    expect(JSON.stringify(one.body)).not.toContain("20208000123456789012");
+    // Only who brings the order.
+    for (const o of [list.body.find((x: { id: string }) => x.id === order.id), one.body]) expect(o.courier).toEqual({ userId: rider.user.id, vehicle: expect.any(String), user: { name: "Azamat", phone: DEMO.courier } });
+    const own = await store("kyzyl");
+    const [mate] = (await owner.get(`/v1/partner/stores/${own.id}/couriers`).expect(200)).body;
+    expect(Object.keys(mate).sort()).toEqual(["online", "openCash", "status", "user", "userId", "vehicle"]);
   });
 
-  knownDefect("SEC-02", "a cashier cannot change prices", async () => {
+  it("SEC-02: a cashier cannot change prices", async () => {
     const s = await store("platan");
     const phone = newPhone();
     await owner.post(`/v1/partner/stores/${s.id}/staff`, { phone, name: "Cashier", role: "cashier" }).expect(201);
     const cashier = await login(app, phone);
     const item = s.items[0]!;
     await cashier.put(`/v1/partner/stores/${s.id}/items/${item.id}`, { price: 1 }).expect(403); // the full edit is refused
-    await cashier.patch(`/v1/partner/stores/${s.id}/items/${item.id}`, { price: 1 });
+    await cashier.patch(`/v1/partner/stores/${s.id}/items/${item.id}`, { price: 1 }).expect(400);
+    await cashier.patch(`/v1/partner/stores/${s.id}/items/${item.id}`, { available: true, price: 1 }).expect(200); // the stop-list only
     const after = await prisma.menuItem.findUniqueOrThrow({ where: { id: item.id } });
     await prisma.menuItem.update({ where: { id: item.id }, data: { price: item.price } });
-    return () => expect(after.price).toBe(item.price);
+    expect(after.price).toBe(item.price);
   });
 
   knownDefect("SEC-03", "adding a courier with an admin's phone does not take the admin's rights away", async () => {
@@ -193,7 +207,7 @@ describe("access and privacy", () => {
 });
 
 describe("money", () => {
-  knownDefect("PAY-01", "the same venue payout sent twice at once is recorded once", async () => {
+  it("PAY-01: the same venue payout sent twice at once is recorded once", async () => {
     const { order, store: s } = await placeOrder("platan");
     await deliverPlatform(order.id);
     const owed = (await owner.get(`/v1/partner/stores/${s.id}/balance`).expect(200)).body.USD as number;
@@ -202,19 +216,20 @@ describe("money", () => {
     // The balance takes a moment to read, so that the payments really overlap on any machine.
     const cash = app.get(CashService);
     const read = cash.storeBalance.bind(cash);
-    const slow = vi.spyOn(cash, "storeBalance").mockImplementation(async (id) => {
-      const balance = await read(id);
+    const slow = vi.spyOn(cash, "storeBalance").mockImplementation(async (id, db) => {
+      const balance = await read(id, db);
       await new Promise((r) => setTimeout(r, 300));
       return balance;
     });
-    await Promise.all([pay(), pay(), pay(), pay()]);
+    const answers = await Promise.all([pay(), pay(), pay(), pay()]);
     slow.mockRestore();
     const left = (await owner.get(`/v1/partner/stores/${s.id}/balance`).expect(200)).body.USD as number;
     await prisma.ledgerEntry.deleteMany({ where: { reason: "payout_paid" } });
-    return () => expect(left).toBe(0);
+    expect(answers.map((r) => r.status).sort()).toEqual([201, 400, 400, 400]);
+    expect(left).toBe(0);
   });
 
-  knownDefect("PAY-02", "an approved courier in a city with small-value currency is offered an ordinary cash order", async () => {
+  it("PAY-02: an approved courier in a city with small-value currency is offered an ordinary cash order", async () => {
     // A Kabul-like city: 100 minor units are one afghani, and lunch costs a few hundred.
     await admin.post("/v1/admin/cities", {
       id: "kabul", name: { ru: "Кабул", en: "Kabul" }, currency: "AFN", timezone: "Asia/Kabul", phoneCode: "+93", lat: 34.5553, lng: 69.2075,
@@ -235,17 +250,43 @@ describe("money", () => {
     await app.get(DispatchService).tick();
     const offers = await applicant.get("/v1/courier/offers").expect(200);
     await admin.post(`/v1/admin/orders/${res.body.id}/cancel`, { reason: "test" }).expect(200);
-    return () => expect(offers.body.map((o: { id: string }) => o.id)).toEqual([res.body.id]);
+    expect(offers.body.map((o: { id: string }) => o.id)).toEqual([res.body.id]);
+    // Their limit is the currency's usual one, then the city's once it has one, then their own.
+    const limit = async () => (await applicant.get("/v1/courier/me").expect(200)).body.cashLimit;
+    expect(await limit()).toBe(CURRENCIES.AFN.courierCashLimit);
+    await admin.patch("/v1/admin/cities/kabul", { courierCashLimit: 500_000 }).expect(200);
+    expect(await limit()).toBe(500_000);
+    await admin.patch(`/v1/admin/couriers/${applicant.user.id}`, { cashLimit: 40_000 }).expect(200);
+    expect(await limit()).toBe(40_000);
+    const listed = (await admin.get("/v1/admin/couriers").expect(200)).body.find((c: { userId: string }) => c.userId === applicant.user.id);
+    expect(listed).toMatchObject({ cashLimit: 40_000, ownCashLimit: 40_000 });
+    await admin.patch(`/v1/admin/couriers/${applicant.user.id}`, { cashLimit: null }).expect(200);
+    expect(await limit()).toBe(500_000);
   });
 
-  knownDefect("PAY-03", "a venue's discount shown in the menu is the discount the customer gets", async () => {
-    const page = (await http().get("/v1/stores/platan").expect(200)).body as { id: string; discountPercent: number };
+  it("PAY-03: a venue's discount shown in the menu is the discount the customer gets", async () => {
+    await prisma.store.update({ where: { slug: "platan" }, data: { discountPercent: 15 } });
+    type Page = { id: string; discountPercent: number; categories: { items: { id: string; price: number; oldPrice: number | null }[] }[] };
+    const page = (await http().get("/v1/stores/platan").expect(200)).body as Page;
     expect(page.discountPercent).toBe(15);
-    const item = (await store("platan")).items[0]!;
-    const customer = await login(app, newPhone());
-    const q = await customer.post("/v1/orders/quote", { storeId: page.id, items: [{ menuItemId: item.id, quantity: 2 }], fulfillment: "pickup" }).expect(200);
-    // The app crosses out price / 0.85 and shows price as the reduced one: the full price must exist somewhere.
-    return () => expect(q.body.discount + (q.body.subtotal - q.body.total)).toBeGreaterThan(0);
+    const s = await store("platan");
+    const item = s.items[0]!;
+    const shown = page.categories.flatMap((c) => c.items).find((i) => i.id === item.id)!;
+    expect(shown).toMatchObject({ oldPrice: item.price, price: Math.round(item.price * 0.85) });
+    // Paid by the customer as the menu says, and the venue's commission is on what it sold for.
+    const { order } = await placeOrder("platan", { items: [{ menuItemId: item.id, quantity: 2 }] });
+    const saved = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: { items: true, store: { select: { partner: { select: { commissionPercent: true } } } } } });
+    expect(saved).toMatchObject({ subtotal: shown.price * 2, discount: 0, items: [{ unitPrice: shown.price }] });
+    await deliverPlatform(order.id);
+    const fees = await prisma.ledgerEntry.findMany({ where: { orderId: order.id, toParty: "store" } });
+    expect(fees.reduce((a, e) => a + e.amount, 0)).toBe(saved.subtotal - Math.round((saved.subtotal * saved.store.partner.commissionPercent) / 100));
+    // The venue's own editor keeps the full price.
+    const menu = (await owner.get(`/v1/partner/stores/${s.id}/menu`).expect(200)).body as { items: { id: string; price: number }[] }[];
+    expect(menu.flatMap((c) => c.items).find((i) => i.id === item.id)!.price).toBe(item.price);
+    // A venue without a discount crosses nothing out.
+    const plain = (await http().get("/v1/stores/kyzyl").expect(200)).body as Page;
+    expect(plain.categories.flatMap((c) => c.items).filter((i) => i.oldPrice != null)).toEqual([]);
+    await prisma.store.update({ where: { slug: "platan" }, data: { discountPercent: 0 } });
   });
 
   knownDefect("PAY-04", "a percent promo code created without a cap gives its percent", async () => {
@@ -297,24 +338,47 @@ describe("money", () => {
 });
 
 describe("orders and dispatch", () => {
-  knownDefect("ORD-01", "the customer is told when the venue rejects the order", async () => {
+  it("ORD-01: the customer is told when the venue rejects the order", async () => {
     const { order, customer } = await placeOrder("platan");
     await owner.post(`/v1/partner/orders/${order.id}/reject`, { reason: "Busy" }).expect(200);
-    const sent = pushes(customer.user.id).length;
-    return () => expect(sent).toBeGreaterThan(0);
+    await vi.waitFor(() => expect(kinds(customer.user.id)).toEqual(["order_rejected"]));
   });
 
-  knownDefect("ORD-02", "a venue can give its order to another of its couriers", async () => {
+  it("ORD-01: the customer is told when the order could not be handed over", async () => {
+    const { order, customer } = await placeOrder("platan");
+    await owner.post(`/v1/partner/orders/${order.id}/accept`).expect(200);
+    await admin.post(`/v1/admin/orders/${order.id}/assign`, { courierId: rider.user.id }).expect(200);
+    await owner.post(`/v1/partner/orders/${order.id}/ready`).expect(200);
+    await rider.post(`/v1/courier/orders/${order.id}/pickup`).expect(200);
+    await rider.post(`/v1/courier/orders/${order.id}/fail`, { reason: "no_answer" }).expect(200);
+    await vi.waitFor(() => expect(kinds(customer.user.id)).toContain("order_failed"));
+  });
+
+  it("ORD-02: a venue can give its order to another of its couriers", async () => {
     const s = await store("kyzyl");
     const phone = newPhone();
     await admin.post("/v1/admin/couriers", { phone, name: "Second", kind: "store", storeId: s.id, cashLimit: 10_000_000 }).expect(201);
-    const second = await prisma.user.findUniqueOrThrow({ where: { phone } });
+    const theirs = await login(app, phone);
+    const second = theirs.user;
+    await Promise.all([withPhone(theirs), withPhone(ownRider)]);
     const { order } = await placeOrder("kyzyl");
     await owner.post(`/v1/partner/orders/${order.id}/accept`).expect(200);
     await owner.post(`/v1/partner/orders/${order.id}/assign`, { courierId: ownRider.user.id }).expect(200);
+    await prisma.order.update({ where: { id: order.id }, data: { courierArrivedAt: new Date() } });
     const res = await owner.post(`/v1/partner/orders/${order.id}/assign`, { courierId: second.id });
-    await admin.post(`/v1/admin/orders/${order.id}/cancel`, { reason: "test" }).expect(200);
-    return () => expect(res.status).toBe(200);
+    const moved = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+    await vi.waitFor(() => {
+      expect(kinds(ownRider.user.id)).toEqual(["courier_assigned", "courier_unassigned"]);
+      expect(kinds(second.id)).toEqual(["courier_assigned"]);
+    });
+    // Too late once it is on its way.
+    await owner.post(`/v1/partner/orders/${order.id}/ready`).expect(200);
+    await theirs.post(`/v1/courier/orders/${order.id}/pickup`).expect(200);
+    const late = await owner.post(`/v1/partner/orders/${order.id}/assign`, { courierId: ownRider.user.id });
+    await theirs.post(`/v1/courier/orders/${order.id}/fail`, { reason: "test" }).expect(200);
+    expect(res.status).toBe(200);
+    expect(moved).toMatchObject({ courierId: second.id, courierArrivedAt: null });
+    expect(late.body.code).toBe("order_not_assignable");
   });
 
   knownDefect("ORD-03", "a venue courier given two orders sees both", async () => {
@@ -338,14 +402,12 @@ describe("orders and dispatch", () => {
     return () => expect(q.status).toBe(400);
   });
 
-  knownDefect("ORD-05", "an admin can look an order up by the customer's phone digits", async () => {
+  it("ORD-05: an admin can look an order up by the customer's phone digits", async () => {
     const { customer } = await placeOrder("platan");
     const { phone } = await prisma.user.findUniqueOrThrow({ where: { id: customer.user.id } });
     const res = await admin.get(`/v1/admin/orders?q=${phone.slice(1)}`);
-    return () => {
-      expect(res.status).toBe(200);
-      expect(res.body.total).toBe(1);
-    };
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(1);
   });
 
   knownDefect("ORD-06", "the same order sent twice at once (a double tap or a retry) is placed once", async () => {

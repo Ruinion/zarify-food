@@ -24,7 +24,8 @@ export async function setupApp() {
   await prisma.$executeRawUnsafe(`TRUNCATE ${tables.map((t) => `"${t.tablename}"`).join(", ")} RESTART IDENTITY CASCADE`);
   await seed(prisma);
   // Tests run at any hour: venues are always open unless a test sets hours itself.
-  await prisma.store.updateMany({ data: { hours: Prisma.DbNull } });
+  // They also count with the menu's full prices, unless a test sets a discount.
+  await prisma.store.updateMany({ data: { hours: Prisma.DbNull, discountPercent: 0 } });
   sessions.clear();
   const app = await createApp();
   app.useLogger(["error"]);

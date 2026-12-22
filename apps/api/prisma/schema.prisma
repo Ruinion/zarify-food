@@ -105,6 +105,8 @@ model City {
   /// order yet or recently missed a delivery (0 = no limit), and missed deliveries that close cash (0 = never).
   newCustomerCashMax Int            @default(0)
   noShowsToBlockCash Int            @default(2)
+  /// Cash its couriers may hold, unless a courier has a limit of their own; null = usual for the currency.
+  courierCashLimit   Int?
   couriers           Courier[]
   bonuses            CourierBonus[]
 }
@@ -404,7 +406,8 @@ model Courier {
   lat            Float?
   lng            Float?
   locationAt     DateTime?
-  cashLimit      Int               @default(10000)
+  /// Most cash they may hold, set by an admin for this courier; null = their city's.
+  cashLimit      Int?
   /// Customers' ratings of their deliveries (1–5): average to one decimal, and how many. Dispatch weighs it.
   rating         Float             @default(0)
   ratingCount    Int               @default(0)

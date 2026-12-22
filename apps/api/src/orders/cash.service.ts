@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import type { CashHandIn, Order, Party, Prisma, User } from "@prisma/client";
-import { courierCanTakeCashOrder } from "@zarify/shared";
+import { courierCanTakeCashOrder, courierCashLimit } from "@zarify/shared";
 import { bad } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
 import { RealtimeService } from "../realtime/realtime.service";
@@ -33,13 +33,17 @@ export class CashService {
     return (ledger._sum.amount ?? 0) + active.reduce((a, o) => a + o.total - o.tip, 0);
   }
 
-  /** Can this courier take this order without going over their cash limit? */
-  async canCarry(courier: { userId: string; cashLimit: number }, o: Pick<Order, "payment" | "currency" | "total" | "tip">) {
-    if (o.payment !== "cash") return { ok: true, onHand: 0 };
-    const onHand = await this.cashOnHand(courier.userId);
+  /** Can this courier take this order without going over their cash limit (their own, else the order's city's)? */
+  async canCarry(courier: { userId: string; cashLimit: number | null }, o: Pick<Order, "payment" | "currency" | "total" | "tip" | "cityId">) {
+    if (o.payment !== "cash") return { ok: true, onHand: 0, limit: 0 };
+    const [onHand, city] = await Promise.all([
+      this.cashOnHand(courier.userId),
+      this.prisma.city.findUniqueOrThrow({ where: { id: o.cityId }, select: { courierCashLimit: true } }),
+    ]);
+    const limit = courierCashLimit(courier.cashLimit, city.courierCashLimit, o.currency);
     const cur = o.currency;
-    const ok = courierCanTakeCashOrder({ amount: onHand, currency: cur }, { amount: o.total - o.tip, currency: cur }, { amount: courier.cashLimit, currency: cur });
-    return { ok, onHand };
+    const ok = courierCanTakeCashOrder({ amount: onHand, currency: cur }, { amount: o.total - o.tip, currency: cur }, { amount: limit, currency: cur });
+    return { ok, onHand, limit };
   }
 
   async openCash(courierId: string, toParty: Party, toId: string | null) {
@@ -79,10 +83,10 @@ export class CashService {
   }
 
   /** Net balance of a store against the platform (positive = platform owes the store). */
-  async storeBalance(storeId: string) {
+  async storeBalance(storeId: string, db: PrismaService | Prisma.TransactionClient = this.prisma) {
     const [owedToStore, owedByStore] = await Promise.all([
-      this.prisma.ledgerEntry.groupBy({ by: ["currency"], where: { toParty: "store", toId: storeId, fromParty: "platform" }, _sum: { amount: true } }),
-      this.prisma.ledgerEntry.groupBy({ by: ["currency"], where: { fromParty: "store", fromId: storeId, toParty: "platform" }, _sum: { amount: true } }),
+      db.ledgerEntry.groupBy({ by: ["currency"], where: { toParty: "store", toId: storeId, fromParty: "platform" }, _sum: { amount: true } }),
+      db.ledgerEntry.groupBy({ by: ["currency"], where: { fromParty: "store", fromId: storeId, toParty: "platform" }, _sum: { amount: true } }),
     ]);
     const out: Record<string, number> = {};
     for (const r of owedToStore) out[r.currency] = (out[r.currency] ?? 0) + (r._sum.amount ?? 0);

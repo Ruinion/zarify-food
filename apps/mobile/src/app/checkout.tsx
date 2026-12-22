@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, ApiError, type Order, type OrderInput, type Quote, type StoreDetail } from "../lib/api";
@@ -8,20 +8,9 @@ import { distanceKm, etaWindow } from "../lib/geo";
 import { errorText, useT } from "../lib/i18n";
 import { useCart, useSettings } from "../lib/state";
 import { Bar, Btn, Card, Hint, Icon, Li, Loading, Opt, Row, Sheet, SumRow, T, useMoney, useTheme } from "@zarify/app-kit";
-import { CURRENCIES } from "@zarify/shared";
+import { CURRENCIES, type OrderSlot } from "@zarify/shared";
 
 type Mode = "delivery" | "pickup";
-
-function hourlySlots(hours = 8): { label: string; iso: string }[] {
-  const base = new Date();
-  base.setMinutes(0, 0, 0);
-  return Array.from({ length: hours - 1 }, (_, i) => {
-    const from = new Date(base.getTime() + (i + 1) * 3600e3);
-    const to = new Date(from.getTime() + 3600e3);
-    const f = (d: Date) => d.toTimeString().slice(0, 5);
-    return { label: `${f(from)}–${f(to)}`, iso: from.toISOString() };
-  });
-}
 
 export default function Checkout() {
   const th = useTheme();
@@ -32,7 +21,7 @@ export default function Checkout() {
   const cart = useCart();
   const address = useSettings((s) => s.address);
   const [mode, setMode] = useState<Mode>("delivery");
-  const [when, setWhen] = useState<string | null>(null);
+  const [when, setWhen] = useState<OrderSlot | null>(null);
   const [leaveAtDoor, setLeaveAtDoor] = useState(false);
   const [replace, setReplace] = useState<OrderInput["replacePolicy"]>("call");
   const [tip, setTip] = useState(0);
@@ -41,7 +30,10 @@ export default function Checkout() {
   const [promo, setPromo] = useState<string | null>(null);
   const [promoOpen, setPromoOpen] = useState(false);
   const [promoDraft, setPromoDraft] = useState("");
-  const slots = useMemo(() => hourlySlots(), []);
+  // The hours the venue can take an order for, by its own clock; checked every minute, as time passes.
+  const offered = useQuery({ queryKey: ["slots", cart.storeId], queryFn: () => api<OrderSlot[]>(`/stores/${cart.storeId}/slots`), enabled: !!cart.storeId, staleTime: 0, refetchInterval: 60_000 });
+  // A chosen hour stays on screen when it is no longer offered: the server says if it is too late for it.
+  const slots = [...(when && !offered.data?.some((x) => x.from === when.from) ? [when] : []), ...(offered.data ?? [])];
 
   const atQ = address ? `?lat=${address.lat}&lng=${address.lng}` : "";
   const store = useQuery({ queryKey: ["store", cart.storeId, atQ], queryFn: () => api<StoreDetail>(`/stores/${cart.storeId}${atQ}`), enabled: !!cart.storeId });
@@ -54,7 +46,7 @@ export default function Checkout() {
           payment: "cash",
           address: mode === "delivery" && address ? { street: address.street, lat: address.lat, lng: address.lng, entrance: address.entrance, floor: address.floor, flat: address.flat, intercom: address.intercom, comment: address.comment } : undefined,
           leaveAtDoor: mode === "delivery" && leaveAtDoor,
-          scheduledFor: when ?? undefined,
+          scheduledFor: when?.from,
           replacePolicy: replace,
           comment,
           tip: mode === "delivery" ? tip : 0,
@@ -133,7 +125,7 @@ export default function Checkout() {
           <T bold size={17} style={{ marginBottom: 10 }}>{t("checkout.when")}</T>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             <Opt label={t("checkout.asap", { eta: mode === "pickup" ? "15–25" : `${etaA}–${etaA + 10}` })} on={!when} onPress={() => setWhen(null)} />
-            {slots.map((sl) => <Opt key={sl.iso} label={sl.label} on={when === sl.iso} onPress={() => setWhen(sl.iso)} />)}
+            {slots.map((sl) => <Opt key={sl.from} label={sl.label} on={when?.from === sl.from} onPress={() => setWhen(sl)} />)}
           </View>
         </Card>
 

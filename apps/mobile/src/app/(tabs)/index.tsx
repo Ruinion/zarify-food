@@ -4,8 +4,9 @@ import { useMemo, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ACTIVE_STATUSES } from "@zarify/shared";
-import { api, type City, type Order, type StoreCard as StoreCardT } from "../../lib/api";
+import { api, type Order, type StoreCard as StoreCardT } from "../../lib/api";
 import { useT } from "../../lib/i18n";
+import { useCity } from "../../lib/city";
 import { useAuth, useSettings } from "../../lib/state";
 import { Btn, Card, Chip, Empty, Gradient, Icon, type IconName, IconText, Li, Loading, Logo, PatternBg, Photo, Row, Sheet, T, useTheme } from "@zarify/app-kit";
 import { CartBar, StoreCard } from "../../ui/parts";
@@ -19,7 +20,8 @@ export default function Home() {
   const th = useTheme();
   const { t, tr, start } = useT();
   const insets = useSafeAreaInsets();
-  const { city: cityId, address } = useSettings();
+  const address = useSettings((s) => s.address);
+  const { city, id: cityId } = useCity();
   const signedIn = !!useAuth((s) => s.token);
   const [type, setType] = useState<"restaurant" | "shop">("restaurant");
   const [tag, setTag] = useState<string | null>(null);
@@ -27,7 +29,6 @@ export default function Home() {
   const [filters, setFilters] = useState<Partial<Record<Filter, boolean>>>({});
   const [sortOpen, setSortOpen] = useState(false);
 
-  const city = useQuery({ queryKey: ["cities"], queryFn: () => api<City[]>("/cities"), select: (c) => c.find((x) => x.id === cityId) ?? c[0] });
   const params = new URLSearchParams({ city: cityId, type, sort, ...(tag ? { tag } : {}), ...(address ? { lat: String(address.lat), lng: String(address.lng) } : {}) });
   const stores = useQuery({ queryKey: ["stores", params.toString()], queryFn: () => api<StoreCardT[]>(`/stores?${params}`) });
   const orders = useQuery({ queryKey: ["orders"], queryFn: () => api<Order[]>("/orders"), enabled: signedIn });
@@ -41,7 +42,7 @@ export default function Home() {
     [stores.data, filters],
   );
   const plain = !tag && !Object.values(filters).some(Boolean) && type === "restaurant";
-  const currency = city.data?.currency ?? "USD";
+  const currency = city?.currency ?? "USD";
 
   return (
     <View style={{ flex: 1 }}>
@@ -58,7 +59,7 @@ export default function Home() {
           <Pressable onPress={() => router.push("/address")} style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 12 }}>
             <Icon name="map-pin" size={24} weight="fill" color={th.accent} />
             <View style={{ flex: 1 }}>
-              <Text style={{ color: "rgba(255,255,255,.75)", fontSize: 12, textAlign: start }}>{t("home.deliverTo")} · {tr(city.data?.name)}</Text>
+              <Text style={{ color: "rgba(255,255,255,.75)", fontSize: 12, textAlign: start }}>{t("home.deliverTo")} · {tr(city?.name)}</Text>
               <Row gap={4}>
                 <Text numberOfLines={1} style={{ flexShrink: 1, color: "#fff", fontSize: 16, fontWeight: "700", textAlign: start }}>{address?.street ?? t("home.chooseAddress")}</Text>
                 <Icon name="caret-down" size={14} color="#fff" />

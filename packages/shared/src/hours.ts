@@ -77,6 +77,28 @@ export function isOpenAt(hours: WeeklyHours | null, day: Weekday, time: string):
   return false;
 }
 
+/** An hour a customer may choose for their order; `label` is in the venue's local time, "14:00–15:00". */
+export interface OrderSlot {
+  from: string;
+  to: string;
+  label: string;
+}
+
+/** The API refuses an order for sooner than this. */
+export const MIN_SCHEDULE_MINUTES = 30;
+/** Slots are offered a little earlier than that, to leave time to finish the order. */
+const SLOT_LEAD_MINUTES = MIN_SCHEDULE_MINUTES + 15;
+
+/** Full local hours of the next `hours` hours that start while the venue is open and far enough ahead. */
+export function orderSlots(hours: WeeklyHours | null, timeZone: string, now = new Date(), ahead = 8): OrderSlot[] {
+  const minute = Math.floor(now.getTime() / 60_000);
+  const next = minute + 60 - (minutes(localTime(now, timeZone).time) % 60);
+  const at = (m: number) => new Date(m * 60_000);
+  return Array.from({ length: ahead }, (_, i) => next + i * 60)
+    .filter((m) => m * 60_000 - now.getTime() >= SLOT_LEAD_MINUTES * 60_000 && isOpenNow(hours, timeZone, at(m)))
+    .map((m) => ({ from: at(m).toISOString(), to: at(m + 60).toISOString(), label: `${localTime(at(m), timeZone).time}–${localTime(at(m + 60), timeZone).time}` }));
+}
+
 export function isOpenNow(hours: WeeklyHours | null, timeZone: string, at = new Date()): boolean {
   const { day, time } = localTime(at, timeZone);
   return isOpenAt(hours, day, time);

@@ -11,7 +11,7 @@ Food & grocery delivery platform: one mobile app (iOS/Android) with a section pe
 - `packages/icons`: the apps' icons (Phosphor, MIT), for React Native, the web and map markers
 - `packages/i18n-check`: static translation checks (run with `pnpm test`)
 - `e2e`: every screen in every language, and the journeys of every role, in a real browser (see its README)
-- `docs/QA-FINDINGS.md`: open defects found by testing, and how to resolve each
+- `docs/QA-FINDINGS.md`: defects found by testing: the open ones with how to resolve each, and the fixed ones
 
 See [docs/PLAN.md](docs/PLAN.md). Production on Selectel: [docs/DEPLOY.md](docs/DEPLOY.md).
 

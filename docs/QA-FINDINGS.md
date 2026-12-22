@@ -2,9 +2,8 @@
 
 Tested on 22 December 2026 against `main` at `20d4255`: the API, the phone app (its web build, in English) and the web panel.
 
-**42 open defects: 13 high, 20 medium, 9 low.** The main path works for every role: ordering,
-delivery, cash, pickup, joining as a courier or a venue, and support. The high ones should be fixed before a launch
-in a new city.
+**29 open defects: 20 medium, 9 low.** All 13 high ones are [fixed](#fixed). The main path works for every
+role: ordering, delivery, cash, pickup, joining as a courier or a venue, and support.
 
 - **High**: loses money, exposes private data, misleads customers or stops a role from doing its work.
 - **Medium**: wrong in a less common case, or there is a way around it.
@@ -12,30 +11,10 @@ in a new city.
 
 Every defect below was reproduced by an automated test whose name starts with its id.
 
-## Fix first
-
-1. **Before opening another city**: UI-03, PAY-02, UI-01, UI-10.
-2. **False claims to customers**: UI-02, PAY-03.
-3. **Money and private data**: PAY-01, SEC-01, SEC-02, UI-08.
-4. **Daily work of venues and support**: ORD-01, ORD-02, ORD-05.
-
 ## Summary
 
 | Id | Severity | Defect |
 | --- | --- | --- |
-| [UI-03](#ui-03) | High | Customers outside Samarkand never see their city's venues |
-| [PAY-02](#pay-02) | High | New couriers in small-value currencies get no cash orders |
-| [UI-02](#ui-02) | High | Every venue and dish is labelled “Halal” |
-| [PAY-03](#pay-03) | High | A venue's discount is shown but never given |
-| [PAY-01](#pay-01) | High | A venue can be paid twice for the same debt |
-| [SEC-01](#sec-01) | High | Venues receive couriers' bank account numbers |
-| [SEC-02](#sec-02) | High | A cashier can change prices |
-| [ORD-01](#ord-01) | High | Customers are not told that their order was declined |
-| [ORD-02](#ord-02) | High | A venue cannot change the courier of its order |
-| [ORD-05](#ord-05) | High | Admin order search by phone fails with a server error |
-| [UI-01](#ui-01) | High | The first delivery time offered is often refused |
-| [UI-08](#ui-08) | High | The next person on a phone sees the last person's orders |
-| [UI-10](#ui-10) | High | A typed address cannot be used, with no explanation |
 | [SEC-03](#sec-03) | Medium | Adding a courier can take an admin's or a venue's account away |
 | [SEC-04](#sec-04) | Medium | A venue owner can remove an admin's rights |
 | [SEC-05](#sec-05) | Medium | Public venue page returns internal data |
@@ -65,125 +44,6 @@ Every defect below was reproduced by an automated test whose name starts with it
 | [UI-11](#ui-11) | Low | New venues show a rating of 0 |
 | [UI-12](#ui-12) | Low | Couriers without documents read that one has expired |
 | [UI-13](#ui-13) | Low | Clicking an order right after searching returns to the list |
-
-## High
-
-<a id="ui-03"></a>
-### UI-03: Customers outside Samarkand never see their city's venues
-
-**What happens.** The app always asks for Samarkand's venues: the city is a constant and no screen changes it. With an address in another active city, the home screen still lists Samarkand and leaves out that city's venue. This blocks a launch in Afghanistan or any second city.
-
-**Where.** `apps/mobile/src/lib/state.ts:32`
-
-**How to resolve.** Add a city choice on first start and in the profile (from `GET /cities`). Default it to the active city nearest the address or location. Clear the address and cart when the city changes.
-
-<a id="pay-02"></a>
-### PAY-02: New couriers in small-value currencies get no cash orders
-
-**What happens.** Every courier starts with a cash limit of 10,000 minor units, whatever the currency. That is $100 but only 100 AFN or 100 UZS. In a Kabul-like city an approved, online courier was not offered a 350 AFN lunch. All orders are cash, so nothing is delivered until an admin raises each limit by hand.
-
-**Where.** `apps/api/prisma/schema.prisma:407`; `assertCashCapacity` in `orders.service.ts`; dispatch
-
-**How to resolve.** Store a default courier cash limit per city, next to the tariff, and copy it when a courier is approved. Raise the limit of existing couriers in a migration.
-
-<a id="ui-02"></a>
-### UI-02: Every venue and dish is labelled “Halal”
-
-**What happens.** The badge on the venue page and in every dish sheet is fixed text. A venue saved as not halal still shows it. The dish sheet also always says “No alcohol”. For these markets this is a false claim about food.
-
-**Where.** `apps/mobile/src/app/store/[id].tsx:74`; `apps/mobile/src/ui/parts.tsx:195`
-
-**How to resolve.** Show the badge only when `store.halal` is true and its certificate has not run out. Remove “No alcohol” until the menu has such a field.
-
-<a id="pay-03"></a>
-### PAY-03: A venue's discount is shown but never given
-
-**What happens.** With “Menu discount 15%” set, the app crosses out a higher, made-up price and charges the ordinary one. The API never uses `discountPercent`. Customers are shown a discount that does not exist.
-
-**Where.** `apps/mobile/src/app/store/[id].tsx:101`; `packages/shared/src/pricing.ts`
-
-**How to resolve.** Decide what the field means. Either apply the percent in the API's pricing and show the real old price, or remove the field and the crossed-out price.
-
-<a id="pay-01"></a>
-### PAY-01: A venue can be paid twice for the same debt
-
-**What happens.** Four identical payout requests sent at once were all recorded, and the balance went from what Zarify owed to −$25.50. The balance is read first and the payment written later, with nothing between them. A double click or two admins can do this.
-
-**Where.** `apps/api/src/admin/admin.controller.ts:369-386`
-
-**How to resolve.** Check the balance and write the entry in one transaction that locks the venue's row (`SELECT … FOR UPDATE`). Also accept an idempotency key from the form.
-
-<a id="sec-01"></a>
-### SEC-01: Venues receive couriers' bank account numbers
-
-**What happens.** The order data sent to a venue includes the courier's whole database row: bank account and holder, cash limit and location. Any cashier can read it in the browser's network tab. The venue's courier list returns too much as well.
-
-**Where.** `apps/api/src/store/store.controller.ts:98`; `apps/api/src/orders/orders.service.ts:293`; `partner/stores/:id/couriers`
-
-**How to resolve.** Return named fields only: name, phone, online, vehicle, arrival. Add a test that no partner answer contains `payout` fields.
-
-<a id="sec-02"></a>
-### SEC-02: A cashier can change prices
-
-**What happens.** The full edit refuses cashiers, but the stop-list request (`PATCH …/items/:id`) also accepts a price. A cashier set a $15.00 dish to $0.01.
-
-**Where.** `apps/api/src/store/store.controller.ts:118-125`
-
-**How to resolve.** Accept only `available` there, or require owner or manager when a price is sent.
-
-<a id="ord-01"></a>
-### ORD-01: Customers are not told that their order was declined
-
-**What happens.** When the venue declines an order, the customer gets no push. The same applies to a failed delivery. Someone who has closed the app keeps waiting for food.
-
-**Where.** `apps/api/src/orders/orders.service.ts:414-426`
-
-**How to resolve.** Send a push for `rejected` and `failed_delivery` with the reason, in all 6 languages.
-
-<a id="ord-02"></a>
-### ORD-02: A venue cannot change the courier of its order
-
-**What happens.** The “Courier: …” button opens a list where every choice fails with “Courier can only be changed before pickup”, although the order has not been picked up. If the courier falls ill, only an admin can help.
-
-**Where.** `apps/api/src/orders/orders.service.ts:508-512` (updates only orders with `courierId: null`)
-
-**How to resolve.** Drop the `courierId: null` condition for cooking and ready orders, compare with the courier that was read, and tell the old courier by push.
-
-<a id="ord-05"></a>
-### ORD-05: Admin order search by phone fails with a server error
-
-**What happens.** Typing a customer's phone digits returns error 500, because the digits are also searched as an order number that does not fit the column. The search box says it takes a phone.
-
-**Where.** `apps/api/src/admin/admin.controller.ts:118-126`
-
-**How to resolve.** Search by number only when the value is at most 2,147,483,647.
-
-<a id="ui-01"></a>
-### UI-01: The first delivery time offered is often refused
-
-**What happens.** From half past every hour the first slot starts in less than 30 minutes, which the API refuses. “Place order” goes grey and the reason is far down the page. The slots also use the phone's clock and time zone and ignore the venue's opening hours.
-
-**Where.** `apps/mobile/src/app/checkout.tsx:16-25`; `apps/api/src/orders/orders.service.ts:179`
-
-**How to resolve.** Have the API return the available slots for the venue, in the city's time zone and within its opening hours. As a quick fix, skip slots that start in under 45 minutes.
-
-<a id="ui-08"></a>
-### UI-08: The next person on a phone sees the last person's orders
-
-**What happens.** After signing out and signing in with another number, the Orders tab shows the previous person's orders. The address and the cart also stay on the phone.
-
-**Where.** `apps/mobile/src/lib/state.ts:108` (`signOut`); `apps/mobile/src/app/_layout.tsx:14`
-
-**How to resolve.** On sign-out clear the query cache, the cart and the address. Do the same when the API answers 401. The web panel already clears its cache.
-
-<a id="ui-10"></a>
-### UI-10: A typed address cannot be used, with no explanation
-
-**What happens.** A new customer who types the street finds “Deliver here” disabled, although a pin already stands on the map. The point only counts after the map is moved, and nothing says so. This is an early step of a first order.
-
-**Where.** `apps/mobile/src/app/address.tsx:86`
-
-**How to resolve.** Keep the button active. When pressed without a point, look the typed street up, or ask to move the pin with a visible message.
 
 ## Medium
 
@@ -450,6 +310,24 @@ Every defect below was reproduced by an automated test whose name starts with it
 
 **How to resolve.** Cancel the search timer when a row is opened, or keep the typed text in the address with `history.replaceState`.
 
+## Fixed
+
+Each has a test that keeps it fixed.
+
+- **UI-03: Customers outside Samarkand never see their city's venues.** The active city nearest the delivery address is used. Without an address the customer picks a city on the address screen, and an applicant courier picks one in the form. Changing the city clears the address and the cart.
+- **PAY-02: New couriers in small-value currencies get no cash orders.** Every currency has a usual limit of about $100 (7,000 AFN, 1,200,000 UZS). A city can set its own (admin, city form), and an admin can still set one courier's. Couriers left at the old 10,000 now follow their city.
+- **UI-02: Every venue and dish is labelled “Halal”.** The badge shows only for a venue marked halal whose certificate has not run out. “No alcohol” is gone.
+- **PAY-03: A venue's discount is shown but never given.** The menu discount is now given: menu, cart and order use the reduced price of dishes and extras, and the crossed-out price is the real one. The venue pays for it: its subtotal and Zarify's commission are counted after the discount.
+- **PAY-01: A venue can be paid twice for the same debt.** The balance check and the payment are one transaction that locks the venue, so one payment is recorded and the others are refused.
+- **SEC-01: Venues receive couriers' bank account numbers.** Venue answers contain only the courier's id, name, phone and vehicle (plus status and cash to hand in, in the venue's own courier list).
+- **SEC-02: A cashier can change prices.** The stop-list request takes only “available”. Prices change in the menu editor, which refuses cashiers.
+- **ORD-01: Customers are not told that their order was declined.** The customer gets a push for a declined order and for one that could not be handed over, in 6 languages. The reason itself is still not shown (UI-09).
+- **ORD-02: A venue cannot change the courier of its order.** A venue can change its courier until pickup. The new and the old courier are both told by push.
+- **ORD-05: Admin order search by phone fails with a server error.** Digits too long for an order number are searched only as a phone.
+- **UI-01: The first delivery time offered is often refused.** The API returns the hours a venue can take orders for, in its time zone, within its opening hours and at least 45 minutes ahead. The checkout refreshes them every minute.
+- **UI-08: The next person on a phone sees the last person's orders.** Signing out, or being signed out by the server, clears loaded data, the cart and the address.
+- **UI-10: A typed address cannot be used, with no explanation.** “Deliver here” always answers. It puts the pin on the typed street and asks to check it, or asks to move the map when the street is not found.
+
 ## Seen in the code, not tested
 
 These came from reading the code. No test proves them, and some are business decisions.
@@ -479,13 +357,13 @@ These came from reading the code. No test proves them, and some are business dec
 | --- | --- |
 | `access.e2e.test.ts` | Every route against every role; other people's orders, chats and addresses |
 | `lifecycle.e2e.test.ts` | Every action from every order status; the money adds up for each way an order can end; simultaneous actions |
-| `known-defects.e2e.test.ts` | The defects above that are in the API |
+| `known-defects.e2e.test.ts` | The defects above that are in the API, open and fixed |
 
 **Not tested:** native iOS and Android builds (camera, push, background location), real SMS and calls, Yandex Maps, production itself,
 load, accessibility, browsers other than Chromium.
 
-**Open work.** [Pull request 12](https://github.com/ruinion/zarify-food/pull/12) was not run. Read against this list, it still has UI-01, UI-02,
-UI-03, UI-04, UI-08 and UI-10, and its API changes do not touch the causes of the money and access defects.
+**Open work.** [Pull request 12](https://github.com/ruinion/zarify-food/pull/12) was not run. Read against this list, it does not have the fixes above and
+still has UI-04. It changes many of the same files, so the two need merging.
 
 ## Running the tests
 
@@ -496,5 +374,5 @@ QA_STRICT=1 pnpm -F @zarify/api exec vitest run known-defects           # shows 
 ```
 
 The tests of known defects describe the correct behaviour and **pass while the defect is open**, so CI stays green. When a defect is
-fixed its test fails and asks to be turned into an ordinary one: replace `knownDefect(...)` with `it(...)` or `test(...)` and mark the
-finding closed here.
+fixed its test fails and asks to be turned into an ordinary one: replace `knownDefect(...)` with `it(...)` or `test(...)` and move the
+finding to “Fixed” here.

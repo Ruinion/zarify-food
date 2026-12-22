@@ -6,7 +6,7 @@ const tr: Dict = {
   common: {
     zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır",
     back: "Geri", close: "Kapat", retry: "Tekrar dene", save: "Kaydet", cancel: "İptal", min: "dk",
-    free: "Ücretsiz", halal: "Helal", noAlcohol: "Alkolsüz", outOfStock: "Stokta yok", add: "Ekle",
+    free: "Ücretsiz", halal: "Helal", outOfStock: "Stokta yok", add: "Ekle",
     loading: "Yükleniyor…", error: "Bir şeyler ters gitti", ratings: "değerlendirme", all: "Tümü", kg: "kg", thousands: "{{n}} B",
   },
   home: {
@@ -60,6 +60,9 @@ const tr: Dict = {
     steps: { placed: "Sipariş gönderildi", cooking: "Hazırlanıyor", ready: "Hazır", picked_up: "Kurye yolda", delivered: "Teslim edildi" },
   },
   address: {
+    city: "Şehir", chooseCity: "Şehir seçin", needStreet: "Sokak ve binayı girin",
+    checkPin: "İğneyi bu sokağa koyduk. Kapınızın önünde olduğunu kontrol edip yeniden dokunun",
+    movePin: "Bu sokak haritada bulunamadı. İğne kapınızın önünde olacak şekilde haritayı kaydırın",
     mapHint: "İğne kapınızın önünde olacak şekilde haritayı kaydırın", search: "Sokak, bina veya yer", noResults: "Hiçbir şey bulunamadı", searchFailed: "Adres arama şu an kullanılamıyor; adresi elle yazın", finding: "adres aranıyor…",
     title: "Teslimat adresi", street: "Sokak ve bina", entrance: "Giriş", floor: "Kat", flat: "Daire", intercom: "Diafon",
     comment: "Kuryeye not", commentPh: "Tarif: caminin karşısı", saveHome: "«Ev» olarak kaydet", saveWork: "«İş»",

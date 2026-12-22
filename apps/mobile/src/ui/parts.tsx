@@ -191,10 +191,11 @@ export function ItemSheet({ item, currency, ctl, store, onClose }: { item: MenuI
           <T bold size={22}>{tr(item.name)}</T>
           <T muted>{tr(item.weightLabel)}</T>
           {item.description ? <T style={{ lineHeight: 21, marginTop: 4 }}>{tr(item.description)}</T> : null}
-          <Row gap={8} style={{ marginTop: 8 }}>
-            <Tag icon="seal-check" text={t("common.halal")} bg={th.tint} fg={th.primaryDark} />
-            <Tag text={t("common.noAlcohol")} bg={th.background} fg={th.muted} />
-          </Row>
+          {store.halal ? (
+            <Row gap={8} style={{ marginTop: 8 }}>
+              <Tag icon="seal-check" text={t("common.halal")} bg={th.tint} fg={th.primaryDark} />
+            </Row>
+          ) : null}
           {item.available && groups.length ? (
             <>
               {groups.map((g) => (

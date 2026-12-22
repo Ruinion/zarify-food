@@ -33,12 +33,14 @@ test("An order from a guest's first visit to the rating: customer, cashier, cour
   await tap(customer, P("home.chooseAddress"));
   // The pin counts once the map has been moved to the door.
   const map = (await customer.locator(".leaflet-container").boundingBox())!;
+  const atRest = customer.waitForResponse((r) => r.url().includes("/geo/reverse"));
   await customer.mouse.move(map.x + 200, map.y + 60);
   await customer.mouse.down();
   await customer.mouse.move(map.x + 180, map.y + 90, { steps: 5 });
   await customer.mouse.up();
+  // The map comes to rest and looks for its street; none is known here, so the customer types it.
+  await atRest;
   await customer.getByRole("textbox").nth(1).fill("REGISTAN 5");
-  await expect(customer.getByRole("button", { name: P("address.deliverHere") })).toBeEnabled();
   await tap(customer, P("address.deliverHere"));
   await sees(customer, "REGISTAN 5");
   await tap(customer, v.name);

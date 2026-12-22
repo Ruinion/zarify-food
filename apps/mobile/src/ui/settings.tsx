@@ -1,6 +1,7 @@
 import { Icon, Li, Row, Sheet, T, useTheme } from "@zarify/app-kit";
 import { LOCALE_NAMES, LOCALES, THEMES, type ThemeName } from "@zarify/shared";
-import { Pressable, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
+import type { City } from "../lib/api";
 import { useT } from "../lib/i18n";
 import { useSettings } from "../lib/state";
 
@@ -17,6 +18,22 @@ export function LanguageSheet({ visible, onClose }: { visible: boolean; onClose:
           <Li key={l} title={LOCALE_NAMES[l]} last={i === LOCALES.length - 1} right={locale === l ? <Icon name="check" size={20} color={th.primary} /> : <View />} onPress={() => { setLocale(l); onClose(); }} />
         ))}
       </View>
+    </Sheet>
+  );
+}
+
+/** City picker: where to order food, or to deliver. */
+export function CitySheet({ visible, cities, value, onPick, onClose }: { visible: boolean; cities: City[]; value?: string; onPick: (c: City) => void; onClose: () => void }) {
+  const th = useTheme();
+  const { t, tr } = useT();
+  return (
+    <Sheet visible={visible} onClose={onClose}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 12 }}>
+        <T bold size={22}>{t("address.chooseCity")}</T>
+        {cities.map((c, i) => (
+          <Li key={c.id} title={tr(c.name)} last={i === cities.length - 1} right={value === c.id ? <Icon name="check" size={20} color={th.primary} /> : <View />} onPress={() => { onPick(c); onClose(); }} />
+        ))}
+      </ScrollView>
     </Sheet>
   );
 }

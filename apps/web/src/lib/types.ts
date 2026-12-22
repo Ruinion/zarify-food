@@ -63,7 +63,9 @@ export interface AdminCourier {
   status: "pending" | "active" | "blocked";
   online: boolean;
   vehicle: string;
-  cashLimit: number;
+  /** What applies to them (null when their city is unknown); `ownCashLimit` is what an admin set for them alone. */
+  cashLimit: number | null;
+  ownCashLimit: number | null;
   locationAt: string | null;
   /** Customers' average rating of their deliveries, and how many; dispatch weighs it. */
   rating: number;
@@ -137,7 +139,7 @@ export interface CourierDetail {
   status: "pending" | "active" | "blocked";
   online: boolean;
   vehicle: string;
-  cashLimit: number;
+  cashLimit: number | null;
   user: Person & { blocked: boolean; createdAt: string };
   store: { id: string; name: string } | null;
   city: { id: string; name: LocalizedText; currency: CurrencyCode } | null;
@@ -390,6 +392,8 @@ export interface City {
   newCustomerCashMax: number;
   /** No-shows that close cash for a customer; 0 = never. */
   noShowsToBlockCash: number;
+  /** Cash its couriers may hold unless they have a limit of their own; null = usual for the currency. */
+  courierCashLimit: number | null;
   _count: { stores: number };
 }
 

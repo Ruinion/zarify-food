@@ -57,6 +57,7 @@ test("Joining as a venue: application on the web, checked and approved, open to 
   const site = await web(null, "/join");
   await site.getByLabel(W("join.name"), { exact: true }).fill(name);
   await site.getByLabel(W("join.owner"), { exact: true }).fill("QA FOUNDER");
+  await site.getByRole("combobox").filter({ has: site.locator("option[value=samarkand]") }).selectOption("samarkand");
   await button(site, "join.next").click();
   await site.locator("input[type=tel]").fill(`+998${newNumber()}`);
   await button(site, "login.getCode").click();

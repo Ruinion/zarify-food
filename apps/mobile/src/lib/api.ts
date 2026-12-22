@@ -62,7 +62,10 @@ export interface MenuItem {
   description: LocalizedText | null;
   weightLabel: LocalizedText | null;
   unit: "pcs" | "kg";
+  /** What the customer pays: with the venue's discount, if it has one. */
   price: number;
+  /** The price without the discount, when there is one. */
+  oldPrice?: number | null;
   imageUrl: string;
   emoji: string;
   tag: string;
@@ -106,7 +109,8 @@ export interface StoreDetail {
   ratingCount: number;
   minOrder: number;
   freeDelivery: boolean;
-  discountPercent: number;
+  /** The venue says so and its certificate has not run out. */
+  halal: boolean;
   promoText: LocalizedText | null;
   isOpen: boolean;
   lat: number;

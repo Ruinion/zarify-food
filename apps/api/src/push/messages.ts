@@ -13,6 +13,9 @@ export type PushKind =
   | "order_on_the_way"
   | "order_delivered"
   | "order_cancelled"
+  | "order_rejected"
+  | "order_failed"
+  | "courier_unassigned"
   | "courier_approved"
   | "courier_document_rejected"
   | "courier_payout"
@@ -84,6 +87,18 @@ export const MESSAGES: Record<PushKind, { title: Text; body: Text }> = {
   order_cancelled: {
     title: { ru: "Заказ №{{n}} отменён", en: "Order #{{n}} cancelled", uz: "№{{n}} buyurtma bekor qilindi", fa: "سفارش شماره {{n}} لغو شد", tg: "Фармоиши №{{n}} бекор шуд", tr: "Sipariş №{{n}} iptal edildi" },
     body: { ru: "{{store}}", en: "{{store}}", uz: "{{store}}", fa: "{{store}}", tg: "{{store}}", tr: "{{store}}" },
+  },
+  order_rejected: {
+    title: { ru: "Заказ №{{n}} не принят", en: "Order #{{n}} was declined", uz: "№{{n}} buyurtma qabul qilinmadi", fa: "سفارش شماره {{n}} پذیرفته نشد", tg: "Фармоиши №{{n}} қабул нашуд", tr: "Sipariş №{{n}} kabul edilmedi" },
+    body: { ru: "{{store}} сейчас не может его приготовить. Выберите другое заведение", en: "{{store}} can't make it right now. Try another place", uz: "{{store}} hozir uni tayyorlay olmaydi. Boshqa muassasani tanlang", fa: "{{store}} الان نمی‌تواند آن را آماده کند. جای دیگری را انتخاب کنید", tg: "{{store}} ҳоло онро тайёр карда наметавонад. Муассисаи дигарро интихоб кунед", tr: "{{store}} şu anda hazırlayamıyor. Başka bir yer seçin" },
+  },
+  order_failed: {
+    title: { ru: "Заказ №{{n}} закрыт", en: "Order #{{n}} is closed", uz: "№{{n}} buyurtma yopildi", fa: "سفارش شماره {{n}} بسته شد", tg: "Фармоиши №{{n}} баста шуд", tr: "Sipariş №{{n}} kapatıldı" },
+    body: { ru: "{{store}}: заказ не удалось вам передать. Если это ошибка, напишите в поддержку", en: "{{store}}: it could not be handed to you. If this is a mistake, write to support", uz: "{{store}}: buyurtmani sizga topshirib bo'lmadi. Xato bo'lsa, qo'llab-quvvatlashga yozing", fa: "{{store}}: سفارش به شما تحویل داده نشد. اگر اشتباه است، به پشتیبانی پیام دهید", tg: "{{store}}: фармоишро ба шумо супурда нашуд. Агар ин хато бошад, ба дастгирӣ нависед", tr: "{{store}}: sipariş size teslim edilemedi. Bir yanlışlık varsa destek ekibine yazın" },
+  },
+  courier_unassigned: {
+    title: { ru: "Заказ №{{n}} передан другому курьеру", en: "Order #{{n}} went to another courier", uz: "№{{n}} buyurtma boshqa kuryerga berildi", fa: "سفارش شماره {{n}} به پیک دیگری سپرده شد", tg: "Фармоиши №{{n}} ба курери дигар дода шуд", tr: "Sipariş №{{n}} başka bir kuryeye verildi" },
+    body: { ru: "{{store}}: забирать его не нужно", en: "{{store}}: you don't need to pick it up", uz: "{{store}}: uni olish shart emas", fa: "{{store}}: لازم نیست آن را بگیرید", tg: "{{store}}: онро гирифтан лозим нест", tr: "{{store}}: teslim almanıza gerek yok" },
   },
   venue_approved: {
     title: { ru: "Заведение одобрено", en: "Your venue is approved", uz: "Muassasa tasdiqlandi", fa: "مکان شما تأیید شد", tg: "Муассиса тасдиқ шуд", tr: "İşletmeniz onaylandı" },

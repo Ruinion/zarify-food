@@ -1,52 +1,100 @@
 import { call } from "../../support/api";
 import { API } from "../../support/env";
-import { admin, courier, dialog, expect, HOME, knownDefect, newNumber, order, P, person, sees, seen, tap, unique, venue, W } from "../../support/journey";
+import { admin, courier, dialog, expect, HOME, knownDefect, newNumber, order, P, person, sees, seen, tap, test, unique, venue, W } from "../../support/journey";
 
-/** Defects of the apps' own screens, listed in docs/QA-FINDINGS.md. Those of the API are in apps/api/test. */
+/**
+ * Defects of the apps' own screens, listed in docs/QA-FINDINGS.md: `knownDefect` ones are still open,
+ * ordinary ones are fixed and stay fixed. Those of the API are in apps/api/test.
+ */
 
 const SOON = { timeout: 5000 };
 
-knownDefect("UI-01", "every delivery time the checkout offers can be ordered", async ({ phone }) => {
+test("UI-01: every delivery time the checkout offers can be ordered", async ({ phone }) => {
   const v = await venue("platform");
   const customer = await person("QA LATER");
   const app = await phone(customer, `/store/${v.slug}`);
-  // The first slot starts at the next full hour of the phone's clock. Kabul is half an hour off most zones,
-  // so in one of the two that hour is less than 30 minutes away, too soon for the API.
+  // A phone set to another zone, half an hour off the venue's: the times are still the venue's.
   const cdp = await app.context().newCDPSession(app);
-  await cdp.send("Emulation.setTimezoneOverride", { timezoneId: new Date().getUTCMinutes() >= 30 ? "Asia/Samarkand" : "Asia/Kabul" });
+  await cdp.send("Emulation.setTimezoneOverride", { timezoneId: "Asia/Kabul" });
   await tap(app, `+ ${P("common.add")}`);
   await tap(app, new RegExp(`·\\s*${v.name}`));
   await tap(app, P("cart.next"));
-  await expect(app.getByRole("button", { name: P("checkout.place") })).toBeEnabled();
+  const place = app.getByRole("button", { name: P("checkout.place") });
+  await expect(place).toBeEnabled();
   const slots = app.getByText(/^\d\d:\d\d–\d\d:\d\d$/).filter({ visible: true });
-  await slots.nth(1).click();
-  await expect(app.getByRole("button", { name: P("checkout.place") })).toBeEnabled();
-  const quoted = app.waitForResponse((r) => r.url() === `${API}/orders/quote`);
-  await slots.first().click();
-  if ((await quoted).status() === 400) expect(await (await quoted).json()).toMatchObject({ code: "invalid_schedule_time" });
-  return () => expect(app.getByRole("button", { name: P("checkout.place") })).toBeEnabled(SOON);
+  await expect(slots.first()).toBeVisible();
+  const labels = await slots.allTextContents();
+  expect(labels.length).toBeGreaterThanOrEqual(7);
+  for (const label of [labels[0]!, labels.at(-1)!]) {
+    const quoted = app.waitForResponse((r) => r.url() === `${API}/orders/quote`);
+    await slots.filter({ hasText: label }).click();
+    const q = await quoted;
+    expect(q.status(), `${label}: ${await q.text()}`).toBe(200);
+    const { scheduledFor } = q.request().postDataJSON() as { scheduledFor: string };
+    expect(new Date(scheduledFor).toLocaleTimeString("en-GB", { timeZone: "Asia/Samarkand", hour: "2-digit", minute: "2-digit" })).toBe(label.slice(0, 5));
+  }
+  await expect(place).toBeEnabled();
+  await place.click();
+  await expect(app).toHaveURL(/\/order\//);
 });
 
-knownDefect("UI-02", "a venue that is not halal is not shown as halal", async ({ phone }) => {
-  const v = await venue("platform", { halal: false });
-  const app = await phone(null, `/store/${v.slug}`);
-  await sees(app, "QA PLOV");
-  return () => expect(app.getByText(P("common.halal"), { exact: true }).filter({ visible: true })).toHaveCount(0, SOON);
+test("UI-01: a venue that closes soon is offered only for the hours it is open", async ({ phone }) => {
+  const v = await venue("platform");
+  // Open from an hour ago until two full hours from now, by the venue's clock.
+  const at = (h: number) => `${String(Number(new Date(Date.now() + h * 3600_000).toLocaleTimeString("en-GB", { timeZone: "Asia/Samarkand", hour: "2-digit" }).slice(0, 2)) % 24).padStart(2, "0")}:00`;
+  const day = [[at(-1), at(3)]];
+  await call(`/partner/stores/${v.id}/hours`, v.owner.token, { hours: Object.fromEntries(["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((d) => [d, day])) }, "PUT");
+  const app = await phone(await person("QA CLOSING"), `/store/${v.slug}`);
+  await tap(app, `+ ${P("common.add")}`);
+  await tap(app, new RegExp(`·\\s*${v.name}`));
+  await tap(app, P("cart.next"));
+  const slots = app.getByText(/^\d\d:\d\d–\d\d:\d\d$/).filter({ visible: true });
+  await expect(slots.last()).toHaveText(`${at(2)}–${at(3)}`);
+  expect(await slots.count()).toBeLessThanOrEqual(2);
 });
 
-knownDefect("UI-03", "a customer in another city sees that city's venues", async ({ phone }) => {
+test("UI-02: only a halal venue is shown as halal", async ({ phone }) => {
+  for (const halal of [false, true]) {
+    const v = await venue("platform", { halal });
+    const app = await phone(null, `/store/${v.slug}`);
+    const label = app.getByText(P("common.halal"), { exact: true }).filter({ visible: true });
+    await sees(app, "QA PLOV");
+    await expect(label).toHaveCount(halal ? 1 : 0);
+    await tap(app, "QA PLOV");
+    // Its card is open over the menu.
+    await expect(app.getByText("QA PLOV", { exact: true }).filter({ visible: true })).toHaveCount(2);
+    await expect(label).toHaveCount(halal ? 2 : 0);
+  }
+});
+
+test("UI-03: a customer in another city sees that city's venues, by their address or by choosing it", async ({ phone }) => {
   const a = await admin();
   // One of the fixtures' cities, open for this test only: a new one each time would pile up in the admin lists.
   const id = "istanbul";
   const at = { lat: 41.0082, lng: 28.9784 };
   await call(`/admin/cities/${id}`, a, { active: true }, "PATCH");
   try {
-    const v = await venue("platform", { cityId: id, ...at });
-    const app = await phone(null, "/", { address: { ...HOME, ...at } });
-    await sees(app, P("home.allRestaurants"));
-    await expect(seen(app, "Platan")).toBeVisible();
-    const shown = await seen(app, v.name).isVisible();
-    return async () => expect(shown).toBe(true);
+    const [there, here] = [await venue("platform", { cityId: id, ...at }), await venue("platform")];
+    const cities = await call<{ id: string; name: { en: string } }[]>("/cities");
+    const name = (c: string) => cities.find((x) => x.id === c)!.name.en;
+    // Their address decides the city.
+    const moved = await phone(null, "/", { address: { ...HOME, ...at } });
+    await sees(moved, there.name);
+    await expect(moved.getByText(here.name)).toHaveCount(0);
+
+    // Without an address they choose it; the cart of the city before is emptied.
+    const app = await phone(null, `/store/${here.slug}`, { address: null });
+    await tap(app, `+ ${P("common.add")}`);
+    await expect(app.getByText(new RegExp(`·\\s*${here.name}`)).first()).toBeVisible();
+    await app.goto("/");
+    await sees(app, here.name);
+    await app.getByText(P("home.chooseAddress")).first().click();
+    await app.getByText(P("address.city"), { exact: true }).click();
+    await app.getByText(name(id), { exact: true }).filter({ visible: true }).last().click();
+    await app.getByLabel(P("common.back")).first().click();
+    await sees(app, there.name);
+    await expect(app.getByText(here.name)).toHaveCount(0);
+    await expect(app.getByText(`${P("home.deliverTo")} · ${name(id)}`)).toBeVisible();
   } finally {
     await call(`/admin/cities/${id}`, a, { active: false }, "PATCH");
   }
@@ -106,11 +154,11 @@ knownDefect("UI-07", "asked for a code too soon, the app says how long to wait",
   return () => expect(seen(app, P("login.resend"))).toHaveCount(0, SOON);
 });
 
-knownDefect("UI-08", "the next person on the same phone does not see the last one's orders", async ({ phone }) => {
+test("UI-08: the next person on the same phone does not see the last one's orders", async ({ phone }) => {
   const v = await venue("platform");
   const first = await person("QA FIRST");
   await order(first, v);
-  const app = await phone(first, "/orders");
+  const app = await phone(first, "/orders", { cart: { storeId: v.id, storeName: v.name, items: { x: { menuItemId: v.dishes[0]!.id, quantity: 1, unit: "pcs", price: 1200, name: { ru: "QA PLOV" }, emoji: "", imageUrl: "", weightLabel: null } } } });
   await sees(app, v.name);
   await tap(app, P("tabs.profile"));
   await tap(app, P("profile.logout"));
@@ -125,8 +173,12 @@ knownDefect("UI-08", "the next person on the same phone does not see the last on
   await sees(app, second);
   await tap(app, P("tabs.orders"));
   await sees(app, P("order.history"));
-  const theirs = await seen(app, v.name).isVisible();
-  return async () => expect(theirs).toBe(false);
+  await expect(app.getByText(v.name).filter({ visible: true })).toHaveCount(0);
+  // Nor their address or cart.
+  await tap(app, P("tabs.cart"));
+  await expect(app.getByText("QA PLOV").filter({ visible: true })).toHaveCount(0);
+  await tap(app, P("tabs.home"));
+  await sees(app, P("home.chooseAddress"));
 });
 
 knownDefect("UI-09", "the customer reads why the venue declined", async ({ phone }) => {
@@ -139,11 +191,28 @@ knownDefect("UI-09", "the customer reads why the venue declined", async ({ phone
   return () => expect(seen(app, "QA NO GAS")).toBeVisible(SOON);
 });
 
-knownDefect("UI-10", "with the street typed, the address can be used, or the app says what is missing", async ({ phone }) => {
-  const app = await phone(null, "/address", { address: null });
+test("UI-10: with only the street typed, the app puts the pin there, or asks to", async ({ phone }) => {
+  const app = await phone(null, "/", { address: null });
+  await tap(app, P("home.chooseAddress"));
   await expect(app.locator(".leaflet-container")).toBeVisible();
-  await app.getByRole("textbox").nth(1).fill("REGISTAN 5");
-  return () => expect(app.getByRole("button", { name: P("address.deliverHere") })).toBeEnabled(SOON);
+  let found: object[] = [];
+  await app.route((u) => u.pathname.endsWith("/geo/search"), (r) => r.fulfill({ json: found }));
+  const go = app.getByRole("button", { name: P("address.deliverHere") });
+  await go.click();
+  await sees(app, P("address.needStreet"));
+  const street = app.getByRole("textbox").filter({ visible: true }).nth(1);
+  await street.fill("REGISTAN 5");
+  await go.click();
+  await sees(app, P("address.movePin"));
+  await expect(app).toHaveURL(/address/);
+  // Found on the map: the pin is there, to be checked before it is used.
+  found = [{ street: "REGISTAN STREET", label: "", lat: HOME.lat, lng: HOME.lng }];
+  await go.click();
+  await sees(app, P("address.checkPin"));
+  await expect(street).toHaveValue("REGISTAN 5");
+  await go.click();
+  await sees(app, P("home.allRestaurants"));
+  await sees(app, "REGISTAN 5");
 });
 
 knownDefect("UI-11", "a venue without ratings does not show a rating of 0", async ({ phone }) => {
@@ -160,7 +229,7 @@ knownDefect("UI-12", "a courier the admin added without documents is not told th
   return () => expect(seen(app, P("courier.docs.renew"))).toHaveCount(0, SOON);
 });
 
-knownDefect("ORD-02", "the venue moves an order from one of its couriers to another", async ({ web }) => {
+test("ORD-02: the venue moves an order from one of its couriers to another", async ({ web }) => {
   const v = await venue("own");
   const [ill, free] = [await courier(v), await courier(v)];
   const customer = await person("QA REASSIGN");
@@ -171,7 +240,7 @@ knownDefect("ORD-02", "the venue moves an order from one of its couriers to anot
   const card = board.getByRole("article").filter({ hasText: customer.name });
   await card.getByRole("button", { name: W("partner.orders.reassign") }).click();
   await dialog(board).getByRole("listitem").filter({ hasText: free.name }).getByRole("button").click();
-  return () => expect(card.getByRole("button", { name: free.name })).toBeVisible(SOON);
+  await expect(card.getByRole("button", { name: free.name })).toBeVisible();
 });
 
 knownDefect("UI-13", "an order clicked right after typing in the search opens, on a slow connection too", async ({ web }) => {

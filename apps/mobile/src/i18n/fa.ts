@@ -6,7 +6,7 @@ const fa: Dict = {
   common: {
     zoomIn: "بزرگ‌نمایی", zoomOut: "کوچک‌نمایی",
     back: "بازگشت", close: "بستن", retry: "تلاش دوباره", save: "ذخیره", cancel: "لغو", min: "دقیقه",
-    free: "رایگان", halal: "حلال", noAlcohol: "بدون الکل", outOfStock: "ناموجود", add: "افزودن",
+    free: "رایگان", halal: "حلال", outOfStock: "ناموجود", add: "افزودن",
     loading: "در حال بارگذاری…", error: "مشکلی پیش آمد", ratings: "امتیاز", all: "همه", kg: "کیلو", thousands: "{{n}} هزار",
   },
   home: {
@@ -60,6 +60,9 @@ const fa: Dict = {
     steps: { placed: "ارسال شد", cooking: "آماده‌سازی", ready: "آماده", picked_up: "در راه", delivered: "تحویل" },
   },
   address: {
+    city: "شهر", chooseCity: "شهر را انتخاب کنید", needStreet: "خیابان و پلاک را وارد کنید",
+    checkPin: "سنجاق را روی این خیابان گذاشتیم. ببینید جلوی در شما باشد و دوباره بزنید",
+    movePin: "این خیابان روی نقشه پیدا نشد. نقشه را جابه‌جا کنید تا سنجاق جلوی در شما باشد",
     mapHint: "نقشه را جابه‌جا کنید تا سنجاق جلوی در شما باشد", search: "خیابان، پلاک یا مکان", noResults: "چیزی پیدا نشد", searchFailed: "جست‌وجوی نشانی الان در دسترس نیست؛ نشانی را خودتان بنویسید", finding: "در حال یافتن نشانی…",
     title: "آدرس تحویل", street: "خیابان و پلاک", entrance: "ورودی", floor: "طبقه", flat: "واحد", intercom: "آیفون",
     comment: "توضیح برای پیک", commentPh: "نشانی: روبه‌روی مسجد", saveHome: "ذخیره به‌عنوان «خانه»", saveWork: "«محل کار»",

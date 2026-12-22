@@ -13,6 +13,8 @@ export interface CurrencyInfo {
   tips: readonly number[];
   /** Notes a cash customer may pay with ("change from"), in minor units. */
   bills: readonly number[];
+  /** Cash a courier may hold when neither they nor their city have a limit of their own, in minor units (about $100). */
+  courierCashLimit: number;
 }
 
 /**
@@ -20,16 +22,17 @@ export interface CurrencyInfo {
  * `displayDecimals` controls formatting only — som and afghani are shown without fractions.
  */
 export const CURRENCIES = {
-  RUB: { symbol: "₽", decimals: 2, displayDecimals: 2, tips: [5000, 10000, 20000], bills: [100000, 200000, 500000] },
-  USD: { symbol: "$", prefix: true, decimals: 2, displayDecimals: 2, tips: [50, 100, 200], bills: [1000, 2000, 5000, 10000] },
+  RUB: { symbol: "₽", decimals: 2, displayDecimals: 2, tips: [5000, 10000, 20000], bills: [100000, 200000, 500000], courierCashLimit: 1000000 },
+  USD: { symbol: "$", prefix: true, decimals: 2, displayDecimals: 2, tips: [50, 100, 200], bills: [1000, 2000, 5000, 10000], courierCashLimit: 10000 },
   UZS: {
     symbol: { ru: "сум", fa: "سوم", uz: "so'm", tg: "сӯм", tr: "som", en: "so'm" },
     decimals: 2,
     displayDecimals: 0,
     tips: [500000, 1000000, 2000000],
     bills: [10000000, 20000000, 50000000],
+    courierCashLimit: 120000000,
   },
-  AFN: { symbol: "؋", decimals: 2, displayDecimals: 0, tips: [2000, 5000, 10000], bills: [50000, 100000] },
+  AFN: { symbol: "؋", decimals: 2, displayDecimals: 0, tips: [2000, 5000, 10000], bills: [50000, 100000], courierCashLimit: 700000 },
   /** Tajik somoni: 100 diram. */
   TJS: {
     symbol: { ru: "сомони", fa: "سامانی", uz: "somoniy", tg: "сомонӣ", tr: "somoni", en: "somoni" },
@@ -37,9 +40,10 @@ export const CURRENCIES = {
     displayDecimals: 2,
     tips: [500, 1000, 2000],
     bills: [10000, 20000, 50000],
+    courierCashLimit: 100000,
   },
   /** Turkish lira: 100 kuruş. */
-  TRY: { symbol: "₺", prefix: true, decimals: 2, displayDecimals: 2, tips: [2000, 5000, 10000], bills: [20000, 50000, 100000] },
+  TRY: { symbol: "₺", prefix: true, decimals: 2, displayDecimals: 2, tips: [2000, 5000, 10000], bills: [20000, 50000, 100000], courierCashLimit: 400000 },
 } as const satisfies Record<string, CurrencyInfo>;
 export type CurrencyCode = keyof typeof CURRENCIES;
 

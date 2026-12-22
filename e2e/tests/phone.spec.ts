@@ -76,6 +76,24 @@ const SCREENS: Screen<Role>[] = [
       await page.getByTestId("address-search").fill("Registan");
     },
   },
+  {
+    name: "Address: what is missing",
+    role: "guest",
+    path: () => "/address",
+    shows: "address.needStreet",
+    act: async (page, t) => {
+      await page.getByRole("button", { name: t("address.deliverHere") }).click();
+    },
+  },
+  {
+    name: "Choosing a city",
+    role: "guest",
+    path: () => "/address",
+    shows: "address.chooseCity",
+    act: async (page, t) => {
+      await page.getByText(t("address.city"), { exact: true }).click();
+    },
+  },
   { name: "Favourites", role: "customer", path: () => "/favorites", shows: "favorites.title" },
   {
     name: "Favourite dishes",

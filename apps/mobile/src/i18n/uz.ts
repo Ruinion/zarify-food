@@ -6,7 +6,7 @@ const uz: Dict = {
   common: {
     zoomIn: "Yaqinlashtirish", zoomOut: "Uzoqlashtirish",
     back: "Orqaga", close: "Yopish", retry: "Qayta urinish", save: "Saqlash", cancel: "Bekor qilish", min: "daq",
-    free: "Bepul", halal: "Halol", noAlcohol: "Alkogolsiz", outOfStock: "Mavjud emas", add: "Qo'shish",
+    free: "Bepul", halal: "Halol", outOfStock: "Mavjud emas", add: "Qo'shish",
     loading: "Yuklanmoqda…", error: "Xatolik yuz berdi", ratings: "baho", all: "Hammasi", kg: "kg", thousands: "{{n}} ming",
   },
   home: {
@@ -60,6 +60,9 @@ const uz: Dict = {
     steps: { placed: "Yuborildi", cooking: "Tayyorlanmoqda", ready: "Tayyor", picked_up: "Yo'lda", delivered: "Yetkazildi" },
   },
   address: {
+    city: "Shahar", chooseCity: "Shaharni tanlang", needStreet: "Ko'cha va uyni kiriting",
+    checkPin: "Ignani shu ko'chaga qo'ydik. U eshigingiz oldida ekanini tekshiring va yana bosing",
+    movePin: "Bu ko'cha xaritada topilmadi. Xaritani suring: igna eshigingiz oldida tursin",
     mapHint: "Xaritani suring: igna eshigingiz oldida tursin", search: "Ko'cha, uy yoki joy", noResults: "Hech narsa topilmadi", searchFailed: "Manzil qidiruvi hozir ishlamayapti — manzilni qo'lda kiriting", finding: "manzil izlanmoqda…",
     title: "Yetkazish manzili", street: "Ko'cha va uy", entrance: "Podyezd", floor: "Qavat", flat: "Xonadon", intercom: "Domofon",
     comment: "Kuryerga izoh", commentPh: "Mo'ljal: masjid qarshisida", saveHome: "«Uy» sifatida saqlash", saveWork: "«Ish»",

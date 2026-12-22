@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, UseInterceptors } from "@nestjs/common";
 import type { Currency, OrderStatus, Prisma, User } from "@prisma/client";
-import { ACTIVE_STATUSES, CURRENCIES } from "@zarify/shared";
+import { ACTIVE_STATUSES, courierCashLimit, CURRENCIES } from "@zarify/shared";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, notFound, parse } from "../common/http";
@@ -17,6 +17,8 @@ import { missingCourierDocs } from "@zarify/shared";
 import { DOC_TO_CHECK } from "../store/application.service";
 
 const phone = z.string().regex(/^\+\d{7,15}$/, "phone_invalid");
+/** null: back to their city's limit. */
+const cashLimit = z.number().int().positive().max(2_000_000_000).nullable();
 const ORDER_STATUSES = ["awaiting_payment", "placed", "cooking", "ready", "picked_up", "delivered", "failed_delivery", "rejected", "cancelled"] as const;
 
 /** Admin web: the platform's operators. */
@@ -115,7 +117,8 @@ export class AdminController {
       query,
     );
     const status = q.status === "active" ? { in: [...ACTIVE_STATUSES] as OrderStatus[] } : q.status;
-    const n = q.q && /^\d+$/.test(q.q) ? Number(q.q) : null;
+    // Longer digits are a phone, not an order number (which would not fit the column).
+    const n = q.q && /^\d+$/.test(q.q) && Number(q.q) <= 2_147_483_647 ? Number(q.q) : null;
     const where: Prisma.OrderWhereInput = {
       status,
       storeId: q.storeId,
@@ -179,7 +182,7 @@ export class AdminController {
       include: {
         user: { select: { name: true, phone: true, blocked: true } },
         store: { select: { id: true, name: true } },
-        city: { select: { id: true, name: true, currency: true } },
+        city: { select: { id: true, name: true, currency: true, courierCashLimit: true } },
         zone: { select: { id: true, name: true } },
         documents: { select: { kind: true, status: true, expiresAt: true } },
       },
@@ -194,8 +197,12 @@ export class AdminController {
       this.prisma.courierOffer.groupBy({ by: ["courierId", "status"], where: { createdAt: { gte: new Date(now.getTime() - 14 * 86_400_000) }, status: { in: ["accepted", "declined", "expired"] } }, _count: true }),
     ]);
     const offerCount = (id: string, ...st: string[]) => offers.filter((r) => r.courierId === id && st.includes(r.status)).reduce((a, r) => a + r._count, 0);
-    return list.map(({ documents, ...c }) => ({
+    return list.map(({ documents, city, ...c }) => ({
       ...c,
+      city: city && { id: city.id, name: city.name, currency: city.currency },
+      // What applies to them, and what an admin set for them alone (null: their city's limit). Unknown without a city.
+      cashLimit: c.cashLimit ?? (city && courierCashLimit(null, city.courierCashLimit, city.currency)),
+      ownCashLimit: c.cashLimit,
       openCash: open.filter((r) => r.fromId === c.userId).map((r) => ({ currency: r.currency, amount: r._sum.amount ?? 0 })),
       activeOrders: active.find((r) => r.courierId === c.userId)?._count ?? 0,
       offers: { total: offerCount(c.userId, "accepted", "declined", "expired"), skipped: offerCount(c.userId, "declined", "expired") },
@@ -219,7 +226,7 @@ export class AdminController {
         storeId: z.string().optional(),
         status: z.enum(["pending", "active", "blocked"]).default("active"),
         vehicle: z.string().default(""),
-        cashLimit: z.number().int().positive().optional(),
+        cashLimit: cashLimit.optional(),
         cityId: z.string().optional(),
       }),
       body,
@@ -242,7 +249,7 @@ export class AdminController {
         name: z.string().trim().min(1).optional(),
         status: z.enum(["pending", "active", "blocked"]).optional(),
         vehicle: z.string().optional(),
-        cashLimit: z.number().int().positive().optional(),
+        cashLimit: cashLimit.optional(),
         kind: z.enum(["platform", "store"]).optional(),
         storeId: z.string().nullable().optional(),
         cityId: z.string().nullable().optional(),
@@ -372,14 +379,19 @@ export class AdminController {
       z.object({ direction: z.enum(["to_store", "from_store"]), amount: z.number().int().positive(), currency: z.enum(Object.keys(CURRENCIES) as [Currency, ...Currency[]]) }),
       body,
     );
-    const owed = (await this.cash.storeBalance(storeId))[b.currency] ?? 0; // > 0: Zarify owes the venue
-    const max = b.direction === "to_store" ? owed : -owed;
-    if (b.amount > max) throw bad("amount_exceeds_balance", { max: Math.max(0, max) });
-    await this.prisma.ledgerEntry.create({
-      data:
-        b.direction === "to_store"
-          ? { currency: b.currency, fromParty: "store", fromId: storeId, toParty: "platform", amount: b.amount, reason: "payout_paid" }
-          : { currency: b.currency, fromParty: "platform", toParty: "store", toId: storeId, amount: b.amount, reason: "store_payment_received" },
+    await this.prisma.$transaction(async (tx) => {
+      // One payment at a time per venue, so two clicks (or two admins) cannot both use the same balance.
+      const locked = await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "Store" WHERE "id" = ${storeId} FOR UPDATE`;
+      if (!locked.length) throw notFound("store_not_found");
+      const owed = (await this.cash.storeBalance(storeId, tx))[b.currency] ?? 0; // > 0: Zarify owes the venue
+      const max = b.direction === "to_store" ? owed : -owed;
+      if (b.amount > max) throw bad("amount_exceeds_balance", { max: Math.max(0, max) });
+      await tx.ledgerEntry.create({
+        data:
+          b.direction === "to_store"
+            ? { currency: b.currency, fromParty: "store", fromId: storeId, toParty: "platform", amount: b.amount, reason: "payout_paid" }
+            : { currency: b.currency, fromParty: "platform", toParty: "store", toId: storeId, amount: b.amount, reason: "store_payment_received" },
+      });
     });
     void user;
     return this.cash.storeBalance(storeId);

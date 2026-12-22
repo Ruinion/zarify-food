@@ -56,6 +56,8 @@ const cityBody = z.object({
   mapProvider: z.enum(["osm", "yandex"]),
   newCustomerCashMax: money,
   noShowsToBlockCash: z.number().int().min(0).max(20),
+  /** null: the usual limit of the currency. */
+  courierCashLimit: money.min(1).nullable(),
 });
 
 const partnerBody = z.object({
@@ -117,6 +119,7 @@ export class AdminManageController {
         mapProvider: cityBody.shape.mapProvider.default("osm"),
         newCustomerCashMax: money.default(DEFAULT_CASH_RULES.newCustomerCashMax),
         noShowsToBlockCash: cityBody.shape.noShowsToBlockCash.default(DEFAULT_CASH_RULES.noShowsToBlockCash),
+        courierCashLimit: cityBody.shape.courierCashLimit.default(null),
       }),
       body,
     );

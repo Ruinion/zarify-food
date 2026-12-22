@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Post, Put, Query } from "@nestjs/common";
-import type { User } from "@prisma/client";
-import { cityTariff, deliveryFee, isOpenNow, normalizeHours, type Tariff } from "@zarify/shared";
+import type { Currency, User } from "@prisma/client";
+import { cityTariff, deliveryFee, discountedPrice, isOpenNow, normalizeHours, orderSlots, type Tariff } from "@zarify/shared";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { distanceKm, etaMinutes } from "../common/geo";
@@ -32,6 +32,15 @@ const addressBody = z.object({
   intercom: z.string().max(20).default(""),
   comment: z.string().max(300).default(""),
 });
+
+/** Shown as halal: the venue says so, and its certificate, if it has an end date, has not run out. */
+const isHalal = (s: { halal: boolean; halalCertUntil: Date | null }) => s.halal && (!s.halalCertUntil || s.halalCertUntil > new Date());
+
+/** A dish as customers see it: `price` (and its options') with the venue's discount; `oldPrice` without, when there is one. */
+function withDiscount<O extends { price: number }, G extends { options: O[] }, I extends { price: number; optionGroups: G[] }>(item: I, percent: number, currency: Currency) {
+  const now = (price: number) => discountedPrice(price, percent, currency);
+  return { ...item, price: now(item.price), oldPrice: percent > 0 ? item.price : null, optionGroups: item.optionGroups.map((g) => ({ ...g, options: g.options.map((o) => ({ ...o, price: now(o.price) })) })) };
+}
 
 @Controller()
 export class CatalogController {
@@ -72,7 +81,7 @@ export class CatalogController {
       return {
         id: s.id, slug: s.slug, name: s.name, type: s.partner.type, cuisine: s.cuisine, address: s.address,
         imageUrl: s.imageUrl, rating: s.rating, ratingCount: s.ratingCount, priceLevel: s.priceLevel,
-        minOrder: s.minOrder, freeDelivery: s.freeDelivery, promoText: s.promoText, halal: s.halal, isOpen: s.isOpen && isOpenNow(normalizeHours(s.hours), city.timezone),
+        minOrder: s.minOrder, freeDelivery: s.freeDelivery, promoText: s.promoText, halal: isHalal(s), isOpen: s.isOpen && isOpenNow(normalizeHours(s.hours), city.timezone),
         currency: city.currency, distanceKm: km, etaMinutes: etaMinutes(km), deliveryFeeFrom: deliveryFee(0, km, s.freeDelivery, tariff), delivers: !!zone,
       };
     });
@@ -101,7 +110,19 @@ export class CatalogController {
     const hours = normalizeHours(store.hours);
     const zone = at.lat != null && at.lng != null ? await deliveryTariffAt(this.prisma, store.city, { lat: at.lat, lng: at.lng }) : undefined;
     const city = { ...store.city, tariff: zone?.tariff ?? cityTariff(store.city.tariff as Partial<Tariff> | null) };
-    return { ...store, city, hours, isOpen: store.isOpen && isOpenNow(hours, store.city.timezone), delivers: zone !== null };
+    const categories = store.categories.map((c) => ({ ...c, items: c.items.map((i) => withDiscount(i, store.discountPercent, store.city.currency)) }));
+    return { ...store, categories, halal: isHalal(store), city, hours, isOpen: store.isOpen && isOpenNow(hours, store.city.timezone), delivers: zone !== null };
+  }
+
+  /** The hours a customer can order for now, in the venue's time and within its opening hours. */
+  @Get("stores/:idOrSlug/slots")
+  async slots(@Param("idOrSlug") idOrSlug: string) {
+    const store = await this.prisma.store.findFirst({
+      where: { OR: [{ id: idOrSlug }, { slug: idOrSlug }], verification: "approved" },
+      select: { hours: true, city: { select: { timezone: true } } },
+    });
+    if (!store) throw notFound("store_not_found");
+    return orderSlots(normalizeHours(store.hours), store.city.timezone);
   }
 
   @Get("promos")
@@ -143,14 +164,14 @@ export class CatalogController {
         menuItem: {
           include: {
             optionGroups: { orderBy: { sort: "asc" }, include: { options: { orderBy: { sort: "asc" } } } },
-            store: { select: { id: true, slug: true, name: true, isOpen: true, hours: true, city: { select: { currency: true, timezone: true } } } },
+            store: { select: { id: true, slug: true, name: true, isOpen: true, hours: true, halal: true, halalCertUntil: true, discountPercent: true, city: { select: { currency: true, timezone: true } } } },
           },
         },
       },
     });
     return rows.map(({ menuItem: { store, ...item } }) => ({
-      ...item,
-      store: { id: store.id, slug: store.slug, name: store.name, currency: store.city.currency, isOpen: store.isOpen && isOpenNow(normalizeHours(store.hours), store.city.timezone) },
+      ...withDiscount(item, store.discountPercent, store.city.currency),
+      store: { id: store.id, slug: store.slug, name: store.name, halal: isHalal(store), currency: store.city.currency, isOpen: store.isOpen && isOpenNow(normalizeHours(store.hours), store.city.timezone) },
     }));
   }
 

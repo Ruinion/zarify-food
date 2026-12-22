@@ -119,7 +119,7 @@ function Couriers() {
                   <td className="end num">
                     {c.owed.some((x) => x.amount > 0) ? c.owed.filter((x) => x.amount > 0).map((x) => <div key={x.currency}>{money(x.amount, x.currency)}</div>) : <span className="muted">—</span>}
                   </td>
-                  <td className="end num muted">{c.city ? money(c.cashLimit, c.city.currency) : num(c.cashLimit / 100)}</td>
+                  <td className="end num muted">{c.cashLimit == null ? "—" : c.city ? money(c.cashLimit, c.city.currency) : num(c.cashLimit / 100)}</td>
                   <td className="end">
                     <div className="row gap-8" style={{ justifyContent: "flex-end" }}>
                       {c.status === "pending" &&
@@ -197,7 +197,7 @@ function CourierDialog({ courier, onClose }: { courier: AdminCourier | null; onC
     zoneId: courier?.zone?.id ?? "",
     status: courier?.status ?? ("active" as AdminCourier["status"]),
     vehicle: courier?.vehicle ?? "",
-    cashLimit: (courier?.cashLimit ?? 0) as number | "",
+    cashLimit: (courier?.ownCashLimit ?? "") as number | "",
   });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
   // Zones of the courier's city, to assign them one.
@@ -219,7 +219,7 @@ function CourierDialog({ courier, onClose }: { courier: AdminCourier | null; onC
       ...(courier && f.kind === "platform" ? { zoneId: f.zoneId || null } : {}),
       status: f.status,
       vehicle: f.vehicle.trim(),
-      ...(f.cashLimit ? { cashLimit: f.cashLimit } : {}),
+      cashLimit: f.cashLimit || null,
     };
     if (!courier) {
       body.phone = f.phone.replace(/[\s()-]/g, "");
@@ -310,7 +310,7 @@ function CourierDialog({ courier, onClose }: { courier: AdminCourier | null; onC
             </select>
           </Field>
         )}
-        <Field label={`${t("couriers.cashLimit")}${limitCurrency ? `, ${limitCurrency}` : ""}`}>
+        <Field label={`${t("couriers.cashLimit")}${limitCurrency ? `, ${limitCurrency}` : ""}`} hint={t("couriers.cashLimitHint")}>
           <MoneyInput value={f.cashLimit} onChange={(v) => set("cashLimit", v)} />
         </Field>
         {save.error && <p className="form-error">{error(save.error)}</p>}
