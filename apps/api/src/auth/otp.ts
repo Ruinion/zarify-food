@@ -46,6 +46,25 @@ export function otpRoute(phone: string, env: NodeJS.ProcessEnv = process.env): O
   return pick(env.OTP_PROVIDER, env.PRELUDE_API_KEY ? "prelude" : production ? "off" : "log");
 }
 
+/** Channels Prelude can be asked to try first (its `preferred_channel`). */
+const CHANNELS = ["telegram", "whatsapp", "viber", "sms", "rcs", "zalo"];
+
+/** Afghanistan: WhatsApp first, since an SMS there costs many times a WhatsApp code. */
+const DEFAULT_PREFERRED = "+93=whatsapp";
+
+/**
+ * The channel to try first for a number, from OTP_PREFERRED_CHANNELS: `+93=whatsapp,+992=telegram`, the longest
+ * matching prefix wins. Prelude still moves on to its other channels, SMS included, when this one can't deliver.
+ * Undefined for countries not listed: Prelude picks. Set it empty to let Prelude pick everywhere.
+ */
+export function preferredChannel(phone: string, env: NodeJS.ProcessEnv = process.env): string | undefined {
+  return (env.OTP_PREFERRED_CHANNELS ?? DEFAULT_PREFERRED)
+    .split(",")
+    .map((rule) => rule.split("=").map((s) => s.trim().toLowerCase()) as [string, string?])
+    .filter(([prefix, channel]) => /^\+\d+$/.test(prefix) && CHANNELS.includes(channel ?? "") && phone.startsWith(prefix))
+    .sort((a, b) => b[0].length - a[0].length)[0]?.[1];
+}
+
 /** What the anti-fraud checks get to see about the person asking for a code. */
 export interface OtpSignals {
   ip?: string;
@@ -193,11 +212,13 @@ export class PreludeClient {
   }
 
   async start(phone: string, s: OtpSignals, correlationId: string): Promise<PreludeStart> {
+    const preferred = preferredChannel(phone);
     const { status, json } = await this.call<{ id: string; status: string; reason?: string; channels?: string[] }>("/v2/verification", {
       target: { type: "phone_number", value: phone },
       options: {
         code_size: CODE_LENGTH,
         ...(s.locale ? { locale: s.locale } : {}),
+        ...(preferred ? { preferred_channel: preferred } : {}),
         ...(process.env.PRELUDE_TEMPLATE_ID ? { template_id: process.env.PRELUDE_TEMPLATE_ID } : {}),
         ...(process.env.PRELUDE_CALLBACK_URL ? { callback_url: process.env.PRELUDE_CALLBACK_URL } : {}),
       },

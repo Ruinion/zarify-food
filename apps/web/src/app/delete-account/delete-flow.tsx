@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { LOCALES, LOCALE_NAMES, type Locale } from "@zarify/shared";
+import { latinDigits, LOCALES, LOCALE_NAMES, normalizePhone, type Locale } from "@zarify/shared";
 import { Brand } from "@/components/brand";
 import { Button, Field } from "@/components/ui";
 import { api, ApiError, API_URL } from "@/lib/api";
@@ -23,7 +23,7 @@ export function DeleteFlow({ info }: { info: LegalInfo }) {
   const [token, setToken] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const clean = phone.replace(/[\s()-]/g, "");
+  const clean = normalizePhone(phone);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -81,7 +81,7 @@ export function DeleteFlow({ info }: { info: LegalInfo }) {
               <>
                 <p className="muted" style={{ margin: 0 }}>{t("login.codeSent", { phone: "⁦" + clean + "⁩" })}</p>
                 <Field label={t("login.code")}>
-                  <input inputMode="numeric" dir="ltr" autoComplete="one-time-code" autoFocus required maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
+                  <input inputMode="numeric" dir="ltr" autoComplete="one-time-code" autoFocus required maxLength={6} value={code} onChange={(e) => setCode(latinDigits(e.target.value).replace(/\D/g, ""))} />
                 </Field>
               </>
             )}

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { amount, sum } from "../common/amount";
 import { bad, notFound, parse } from "../common/http";
+import { phone } from "../common/phone";
 import { PrismaService } from "../common/prisma.service";
 import { CashService } from "../orders/cash.service";
 import { DispatchService } from "../orders/dispatch.service";
@@ -17,7 +18,6 @@ import { PayoutsService } from "../courier/payouts.service";
 import { missingCourierDocs } from "@zarify/shared";
 import { DOC_TO_CHECK } from "../store/application.service";
 
-const phone = z.string().regex(/^\+\d{7,15}$/, "phone_invalid");
 /** null: back to their city's limit. */
 const cashLimit = sum.nullable();
 const ORDER_STATUSES = ["awaiting_payment", "placed", "cooking", "ready", "picked_up", "delivered", "failed_delivery", "rejected", "cancelled"] as const;

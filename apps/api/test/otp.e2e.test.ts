@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { DEMO } from "../prisma/seed";
-import { fixedOtpCode, isRussianNumber, otpRoute, readHistory, reviewOtpCode, verificationIdIn, type PreludeHistory } from "../src/auth/otp";
+import { fixedOtpCode, isRussianNumber, otpRoute, preferredChannel, readHistory, reviewOtpCode, verificationIdIn, type PreludeHistory } from "../src/auth/otp";
 import { setupApp } from "./helpers";
 
 describe("which provider sends a code", () => {
@@ -22,6 +22,16 @@ describe("which provider sends a code", () => {
     for (const phone of ["+998901234567", "+992901234567", "+93701234567", "+905321234567", "+77011234567"]) expect(otpRoute(phone, env)).toBe("prelude");
     expect(otpRoute("+79161234567", env)).toBe("off");
     expect(otpRoute("+79161234567", { ...env, OTP_PROVIDER_RU: "prelude" })).toBe("prelude");
+  });
+
+  it("asks for WhatsApp first in Afghanistan, or what OTP_PREFERRED_CHANNELS says", () => {
+    expect(preferredChannel("+93701234567", {})).toBe("whatsapp");
+    expect(preferredChannel("+998901234567", {})).toBeUndefined();
+    const env = { OTP_PREFERRED_CHANNELS: "+99=viber, +992=telegram,+93=pigeon,junk" };
+    expect(preferredChannel("+992901234567", env)).toBe("telegram");
+    expect(preferredChannel("+998901234567", env)).toBe("viber");
+    expect(preferredChannel("+93701234567", env)).toBeUndefined();
+    expect(preferredChannel("+93701234567", { OTP_PREFERRED_CHANNELS: "" })).toBeUndefined();
   });
 
   it("never logs codes in production", () => {
@@ -260,6 +270,17 @@ describe("sign-in codes through Prelude", () => {
     expect(tr.body.channel).toBe("whatsapp");
     await http().post("/v1/auth/otp/request").send({ phone: "+77011112233" }).expect(200);
     expect(prelude.calls).toHaveLength(2);
+  });
+
+  it("signs an Afghan number in however it is typed, WhatsApp first", async () => {
+    await http().post("/v1/auth/otp/request").send({ phone: "+93 070 111 2233", locale: "fa" }).expect(200);
+    expect(prelude.calls[0]!.body.target.value).toBe("+93701112233");
+    expect(prelude.calls[0]!.body.options).toMatchObject({ preferred_channel: "whatsapp", locale: "fa" });
+    const ok = await http().post("/v1/auth/otp/verify").send({ phone: "+۹۳۷۰۱۱۱۲۲۳۳", code: "4321" }).expect(200);
+    expect(ok.body.user.phone).toBe("+93701112233");
+    // Elsewhere Prelude picks the channel.
+    await http().post("/v1/auth/otp/request").send({ phone: "+992901112233" }).expect(200);
+    expect(prelude.calls.at(-1)!.body.options.preferred_channel).toBeUndefined();
   });
 
   it("keeps Russian numbers away from Prelude", async () => {

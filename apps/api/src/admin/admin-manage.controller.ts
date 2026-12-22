@@ -5,11 +5,11 @@ import { z } from "zod";
 import { Auth } from "../auth/auth.guard";
 import { bad, notFound, parse } from "../common/http";
 import { amount } from "../common/amount";
+import { phone } from "../common/phone";
 import { clean, localized } from "../common/localized";
 import { PrismaService } from "../common/prisma.service";
 import { MapProviders } from "../geo/providers";
 
-const phone = z.string().regex(/^\+[1-9]\d{7,14}$/, "phone_invalid");
 const timezone = z.string().refine((tz) => {
   try {
     new Intl.DateTimeFormat("en", { timeZone: tz });
