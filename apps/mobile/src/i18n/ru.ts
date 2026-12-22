@@ -13,8 +13,7 @@ const ru = {
     fast: "Быстро доставим", nothing: "Ничего не найдено", nothingHint: "Попробуйте убрать фильтры",
     bannerIftar: "Ифтар-сеты к закату", bannerIftarSub: "Закажите заранее — привезём ко времени",
     bannerShop: "Продукты за 30 минут", bannerShopSub: "Свежие продукты домой",
-    bannerFirst: "−10% на первый заказ", bannerFirstSub: "Промокод ZARIFY10",
-    bannerJuma: "Джума: −15% по пятницам", bannerJumaSub: "Промокод JUMA15",
+    promoCode: "Промокод {{code}}",
     activeOrder: "Заказ №{{n}}", closed: "Закрыто",
   },
   cats: { plov: "Плов", shashlik: "Шашлык", somsa: "Самса", soup: "Супы", burger: "Бургеры", pizza: "Пицца", bake: "Выпечка", dessert: "Десерты", coffee: "Кофе", iftar: "Ифтар" },
@@ -42,6 +41,7 @@ const ru = {
     serviceFee: "Сервисный сбор", discount: "Скидка", total: "Итого", place: "Заказать", byCash: "наличными", readyIn: "будет готово через ~{{min}} мин",
   },
   order: {
+    why: { busy: "Заведение не успевает приготовить заказ", closing: "Заведение скоро закрывается", noItems: "В заведении закончились продукты", noAnswer: "Курьер не смог до вас дозвониться", wrongAddress: "Курьер не нашёл адрес", refused: "Заказ не приняли при доставке", notCollected: "Заказ не забрали", unanswered: "Заведение не ответило вовремя" },
     failedPickup: "Заказ не забрали",
     callCourier: "Позвонить курьеру", calling: "Сейчас мы вам позвоним: ответьте, и мы соединим вас с курьером. Номера друг друга вы не увидите.",
     noLocation: "место пока неизвестно",
@@ -71,6 +71,7 @@ const ru = {
     codeTitle: "Введите код", codeSent: "Отправили код на {{phone}}", viaTelegram: "Код отправлен в Telegram", viaWhatsapp: "Код отправлен в WhatsApp", viaViber: "Код отправлен в Viber", viaSms: "Код отправлен по SMS", resend: "Отправить код повторно", resendIn: "Отправить код повторно через {{s}} с",
     nameTitle: "Как к вам обращаться?", nameHint: "Имя увидит курьер", name: "Имя", continue: "Продолжить", devHint: "Тестовый режим: код 1234",
   },
+  invites: { title: "{{store}} приглашает вас работать в заведении", accept: "Принять", decline: "Отказаться", roles: { owner: "Владелец", manager: "Менеджер", cashier: "Кассир" } },
   venue: { entry: "Подключить заведение", entrySub: "Ресторан или магазин в Zarify: заявка на сайте" },
   apply: {
     entry: "Стать курьером", entrySub: "Доставляйте заказы и зарабатывайте",
@@ -110,6 +111,7 @@ const ru = {
     themes: { registan: "Регистан", emerald: "Изумруд", garnet: "Гранат" },
   },
   errors: {
+    promo_first_order: "Этот промокод только для первого заказа", promo_used_up: "Вы уже использовали этот промокод", invite_not_found: "Приглашения больше нет", courier_other_city: "Этот курьер работает в другом городе",
     venue_not_approved: "Заведение ещё не одобрено", document_kind_invalid: "Этот файл нельзя заменить так", document_expiry_required: "Укажите срок действия документа", renewal_not_pending: "Новый документ уже проверен",
     payout_requests_none: "Нет запросов, ожидающих выплаты", payout_currencies_mixed: "В одном файле для банка — только одна валюта", payout_batch_not_found: "Файл выплат не найден", payout_request_not_found: "Запрос выплаты не найден", payout_request_closed: "Запрос уже закрыт", payout_account_invalid: "Проверьте номер счёта и код банка", not_platform_courier: "Курьерам заведения платит заведение", payout_account_required: "Сначала добавьте реквизиты для выплат", payout_request_open: "В этой валюте уже есть запрос, ожидающий выплаты", payout_request_not_waiting: "Запрос уже отправлен в банк, отменить его нельзя",
     cash_blocked: "Оплата наличными для вас закрыта после пропущенных заказов. Напишите в поддержку", cash_order_limit: "Сумма заказа наличными для вас пока ограничена",

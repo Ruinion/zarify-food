@@ -30,7 +30,10 @@ test("A promo code made by the admin takes its percent off the customer's order"
   await form.getByLabel(new RegExp(`^${W("promos.percent")}`)).fill("20");
   await form.getByLabel(new RegExp(`^${W("promos.maxDiscount")}`)).fill("100");
   await form.getByRole("button").last().click();
-  await expect(office.getByRole("row").filter({ hasText: code })).toBeVisible();
+  const row = office.getByRole("row").filter({ hasText: code });
+  await expect(row).toBeVisible();
+  // The admin gives this one out: the app does not show it.
+  await expect(row.getByRole("switch", { name: W("promos.listed") })).not.toBeChecked();
 
   const customer = await person("QA PROMO");
   const app = await phone(customer, `/store/${v.slug}`);
@@ -38,7 +41,8 @@ test("A promo code made by the admin takes its percent off the customer's order"
   await tap(app, new RegExp(`·\\s*${v.name}`));
   await tap(app, P("cart.next"));
   await tap(app, P("checkout.promo"));
-  await app.getByPlaceholder("ZARIFY10").fill(code);
+  await expect(app.getByText(code)).toHaveCount(0);
+  await app.getByPlaceholder(P("checkout.promoEnter")).fill(code);
   await tap(app, P("checkout.apply"));
   // 20% of the last dish on the menu, $5.50.
   await sees(app, `−${usd(110)}`);

@@ -16,8 +16,7 @@ const tr: Dict = {
     fast: "Hızlı teslimat", nothing: "Hiçbir şey bulunamadı", nothingHint: "Filtreleri kaldırmayı deneyin",
     bannerIftar: "Gün batımına iftar menüleri", bannerIftarSub: "Önceden sipariş verin, zamanında getirelim",
     bannerShop: "30 dakikada market", bannerShopSub: "Taze ürünler kapınızda",
-    bannerFirst: "İlk siparişe −%10", bannerFirstSub: "Promosyon kodu ZARIFY10",
-    bannerJuma: "Cuma: cumaları −%15", bannerJumaSub: "Promosyon kodu JUMA15",
+    promoCode: "Promosyon kodu {{code}}",
     activeOrder: "Sipariş №{{n}}", closed: "Kapalı",
   },
   cats: { plov: "Pilav", shashlik: "Şiş kebap", somsa: "Samsa", soup: "Çorbalar", burger: "Burgerler", pizza: "Pizza", bake: "Fırın", dessert: "Tatlılar", coffee: "Kahve", iftar: "İftar" },
@@ -45,6 +44,7 @@ const tr: Dict = {
     serviceFee: "Hizmet bedeli", discount: "İndirim", total: "Toplam", place: "Sipariş ver", byCash: "nakit", readyIn: "yaklaşık {{min}} dk içinde hazır",
   },
   order: {
+    why: { busy: "İşletme siparişi zamanında yetiştiremiyor", closing: "İşletme birazdan kapanıyor", noItems: "İşletmede malzeme bitti", noAnswer: "Kurye size ulaşamadı", wrongAddress: "Kurye adresi bulamadı", refused: "Sipariş kapıda kabul edilmedi", notCollected: "Sipariş teslim alınmadı", unanswered: "İşletme zamanında yanıt vermedi" },
     failedPickup: "Sipariş teslim alınmadı",
     callCourier: "Kuryeyi ara", calling: "Şimdi sizi arıyoruz: açın, sizi kuryeye bağlayalım. Birbirinizin numarasını görmezsiniz.",
     noLocation: "konum henüz bilinmiyor",
@@ -74,6 +74,7 @@ const tr: Dict = {
     codeTitle: "Kodu girin", codeSent: "{{phone}} numarasına kod gönderildi", viaTelegram: "Kod Telegram'a gönderildi", viaWhatsapp: "Kod WhatsApp'a gönderildi", viaViber: "Kod Viber'a gönderildi", viaSms: "Kod SMS ile gönderildi", resend: "Kodu tekrar gönder", resendIn: "{{s}} sn sonra kodu tekrar gönderebilirsiniz",
     nameTitle: "Size nasıl hitap edelim?", nameHint: "Adınızı kurye görecek", name: "Ad", continue: "Devam", devHint: "Test modu: kod 1234",
   },
+  invites: { title: "{{store}} sizi çalışmaya davet ediyor", accept: "Kabul et", decline: "Reddet", roles: { owner: "Sahip", manager: "Müdür", cashier: "Kasiyer" } },
   venue: { entry: "İşletmenizi ekleyin", entrySub: "Zarify'da restoran veya mağaza: başvuru web sitesinde" },
   apply: {
     entry: "Kurye ol", entrySub: "Sipariş teslim edin, kazanın",
@@ -113,6 +114,7 @@ const tr: Dict = {
     themes: { registan: "Registan", emerald: "Zümrüt", garnet: "Lal" },
   },
   errors: {
+    promo_first_order: "Bu promosyon kodu yalnızca ilk sipariş için", promo_used_up: "Bu promosyon kodunu zaten kullandınız", invite_not_found: "Davet artık yok", courier_other_city: "Bu kurye başka bir şehirde çalışıyor",
     venue_not_approved: "Mekan henüz onaylanmadı", document_kind_invalid: "Bu dosya bu şekilde değiştirilemez", document_expiry_required: "Belgenin geçerlilik tarihini girin", renewal_not_pending: "Yeni belge zaten incelendi",
     payout_requests_none: "Ödeme bekleyen talep yok", payout_currencies_mixed: "Banka dosyası tek para birimi içerebilir", payout_batch_not_found: "Ödeme dosyası bulunamadı", payout_request_not_found: "Ödeme talebi bulunamadı", payout_request_closed: "Talep zaten kapatıldı", payout_account_invalid: "Hesap numarasını ve banka kodunu kontrol edin", not_platform_courier: "Mekan kuryelerine ödemeyi mekan yapar", payout_account_required: "Önce ödeme bilgilerinizi ekleyin", payout_request_open: "Bu para biriminde bekleyen bir talebiniz zaten var", payout_request_not_waiting: "Talep bankaya gitti, geri çekilemez",
     cash_blocked: "Teslim alınmayan siparişlerden sonra nakit ödeme size kapatıldı. Destek ekibine yazın", cash_order_limit: "Nakit sipariş tutarınız şimdilik sınırlı",

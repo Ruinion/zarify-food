@@ -12,6 +12,8 @@ type Person = { name: string; phone: string };
 export interface AdminSummary {
   today: Partial<Record<CurrencyCode, { orders: number; delivered: number; revenue: number }>>;
   active: Partial<Record<OrderStatus, number>>;
+  /** Orders whose venue has been silent for so long that the admins were told. */
+  unanswered: number;
   couriers: { online: number; pending: number };
   stores: { open: number; total: number; applications: number };
   courierCash: Partial<Record<CurrencyCode, number>>;
@@ -42,6 +44,7 @@ export interface AdminOrder extends AdminOrderRow {
   promoCode: string | null;
   comment: string;
   cancelReason: string | null;
+  cancelCode: string | null;
   /** The customer did not answer, refused it at the door, or never came for it. */
   noShowAt: string | null;
   scheduledFor: string | null;
@@ -229,6 +232,11 @@ export interface Promo {
   percent: number;
   maxDiscount: number;
   weekday: number | null;
+  firstOrder: boolean;
+  /** Orders one customer may use it for; 0 = any number. */
+  perCustomer: number;
+  /** Advertised in the app: on its home screen and at checkout. */
+  listed: boolean;
   active: boolean;
 }
 
@@ -273,6 +281,7 @@ export interface PartnerOrder {
   /** Pre-orders not yet handed to the venue: when they move to New. */
   releaseAt: string | null;
   cancelReason: string | null;
+  cancelCode: string | null;
   courierArrivedAt: string | null;
   createdAt: string;
   items: { id: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; lineTotal: number; options?: OrderItemOption[] }[];
@@ -394,6 +403,8 @@ export interface City {
   noShowsToBlockCash: number;
   /** Cash its couriers may hold unless they have a limit of their own; null = usual for the currency. */
   courierCashLimit: number | null;
+  /** How far venues deliver while the city has no delivery zones. */
+  maxDeliveryKm: number;
   _count: { stores: number };
 }
 

@@ -6,6 +6,10 @@ import type { Locale } from "@zarify/shared";
  */
 export type PushKind =
   | "store_new_order"
+  | "store_order_waiting"
+  | "admin_order_unanswered"
+  | "order_unanswered"
+  | "staff_invite"
   | "courier_offer"
   | "courier_assigned"
   | "order_cooking"
@@ -59,6 +63,22 @@ export const MESSAGES: Record<PushKind, { title: Text; body: Text }> = {
   store_new_order: {
     title: { ru: "Новый заказ №{{n}}", en: "New order #{{n}}", uz: "Yangi buyurtma №{{n}}", fa: "سفارش جدید شماره {{n}}", tg: "Фармоиши нав №{{n}}", tr: "Yeni sipariş №{{n}}" },
     body: { ru: "{{store}}: примите заказ", en: "{{store}}: please accept it", uz: "{{store}}: buyurtmani qabul qiling", fa: "{{store}}: سفارش را بپذیرید", tg: "{{store}}: фармоишро қабул кунед", tr: "{{store}}: siparişi kabul edin" },
+  },
+  store_order_waiting: {
+    title: { ru: "Заказ №{{n}} ждёт ответа", en: "Order #{{n}} is waiting", uz: "№{{n}} buyurtma javob kutmoqda", fa: "سفارش شماره {{n}} منتظر پاسخ است", tg: "Фармоиши №{{n}} мунтазири ҷавоб аст", tr: "Sipariş №{{n}} yanıt bekliyor" },
+    body: { ru: "{{store}}: примите или отклоните его, иначе он отменится", en: "{{store}}: accept or decline it, or it will be cancelled", uz: "{{store}}: qabul qiling yoki rad eting, aks holda u bekor bo'ladi", fa: "{{store}}: آن را بپذیرید یا رد کنید، وگرنه لغو می‌شود", tg: "{{store}}: онро қабул ё рад кунед, вагарна бекор мешавад", tr: "{{store}}: kabul edin ya da reddedin, yoksa iptal olacak" },
+  },
+  admin_order_unanswered: {
+    title: { ru: "{{store}} не отвечает", en: "{{store}} is not answering", uz: "{{store}} javob bermayapti", fa: "{{store}} پاسخ نمی‌دهد", tg: "{{store}} ҷавоб намедиҳад", tr: "{{store}} yanıt vermiyor" },
+    body: { ru: "Заказ №{{n}} ещё не принят. Позвоните в заведение", en: "Order #{{n}} has not been accepted yet. Call the venue", uz: "№{{n}} buyurtma hali qabul qilinmadi. Muassasaga qo'ng'iroq qiling", fa: "سفارش شماره {{n}} هنوز پذیرفته نشده است. با رستوران تماس بگیرید", tg: "Фармоиши №{{n}} ҳоло қабул нашудааст. Ба муассиса занг занед", tr: "Sipariş №{{n}} henüz kabul edilmedi. İşletmeyi arayın" },
+  },
+  order_unanswered: {
+    title: { ru: "Заказ №{{n}} отменён", en: "Order #{{n}} cancelled", uz: "№{{n}} buyurtma bekor qilindi", fa: "سفارش شماره {{n}} لغو شد", tg: "Фармоиши №{{n}} бекор шуд", tr: "Sipariş №{{n}} iptal edildi" },
+    body: { ru: "{{store}} не ответило вовремя. Платить ничего не нужно, выберите другое заведение", en: "{{store}} did not answer in time. There is nothing to pay: try another place", uz: "{{store}} o'z vaqtida javob bermadi. Hech narsa to'lash shart emas, boshqa muassasani tanlang", fa: "{{store}} به موقع پاسخ نداد. لازم نیست چیزی بپردازید، جای دیگری را انتخاب کنید", tg: "{{store}} сари вақт ҷавоб надод. Чизе пардохтан лозим нест, муассисаи дигарро интихоб кунед", tr: "{{store}} zamanında yanıt vermedi. Ödeme yapmanız gerekmiyor, başka bir yer seçin" },
+  },
+  staff_invite: {
+    title: { ru: "Вас приглашают в команду", en: "You're invited to a team", uz: "Sizni jamoaga taklif qilishmoqda", fa: "به یک تیم دعوت شده‌اید", tg: "Шуморо ба даста даъват мекунанд", tr: "Bir ekibe davet edildiniz" },
+    body: { ru: "{{store}} приглашает вас работать в заведении. Ответьте в профиле", en: "{{store}} invites you to work there. Answer in your profile", uz: "{{store}} sizni ishga taklif qilmoqda. Profilda javob bering", fa: "{{store}} شما را به کار دعوت می‌کند. در پروفایل پاسخ دهید", tg: "{{store}} шуморо ба кор даъват мекунад. Дар профил ҷавоб диҳед", tr: "{{store}} sizi çalışmaya davet ediyor. Profilinizden yanıtlayın" },
   },
   courier_offer: {
     title: { ru: "Заказ для вас", en: "An order for you", uz: "Siz uchun buyurtma", fa: "سفارشی برای شما", tg: "Фармоиш барои шумо", tr: "Size bir sipariş" },

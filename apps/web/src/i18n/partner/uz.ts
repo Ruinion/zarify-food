@@ -37,7 +37,7 @@ const partner: PartnerDict = {
     opens: "{{day}}, {{n}}-oraliq, boshlanishi", closes: "{{day}}, {{n}}-oraliq, tugashi", removeInterval: "Oraliqni o'chirish",
     closed: "Dam olish", addInterval: "+ oraliq", copyToAll: "Hamma kunlarga dushanbadagidek", fridayBreak: "Juma namozi tanaffusi 12:30–13:30", saved: "Ish vaqti saqlandi",
   },
-  staff: { add: "Xodim qo'shish", phone: "Telefon", name: "Ism", role: "Roli", remove: "Olib tashlash", removeConfirm: "{{name}} xodimlardan olib tashlansinmi?", you: "siz", onlyOwner: "Xodimlarni faqat egasi qo'sha va olib tashlay oladi.", added: "Xodim qo'shildi" },
+  staff: { invited: "Taklif yuborildi", waiting: "taklifga hali javob bermagan", withdraw: "Bekor qilish", inviteHint: "Zarify akkaunti bor odam taklif oladi va uni ilovada yoki shu yerda kirishda qabul qilgach qo'shiladi.", add: "Xodim qo'shish", phone: "Telefon", name: "Ism", role: "Roli", remove: "Olib tashlash", removeConfirm: "{{name}} xodimlardan olib tashlansinmi?", you: "siz", onlyOwner: "Xodimlarni faqat egasi qo'sha va olib tashlay oladi.", added: "Xodim qo'shildi" },
   couriers: {
     hint: "O'z kuryerlaringiz mijozlardan olgan naqd pulni sizga topshiradi. Olingan summani tasdiqlang.", platform: "Bu muassasa buyurtmalarini Zarify kuryerlari yetkazadi.",
     none: "Muassasaning o'z kuryerlari yo'q. Zarifydan qo'shishni so'rang.", openCash: "Topshirish kerak: {{amount}}", noCash: "Topshiriladigan naqd pul yo'q",

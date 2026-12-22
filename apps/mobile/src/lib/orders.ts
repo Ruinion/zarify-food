@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import type { TFunction } from "i18next";
-import { checkOptions } from "@zarify/shared";
+import { checkOptions, CLOSE_CODES } from "@zarify/shared";
 import { api, type Order, type StoreDetail } from "./api";
 import { useCart } from "./state";
 
@@ -11,6 +11,13 @@ export function statusTitle(t: TFunction | ((k: string) => string), o: Pick<Orde
   if (o.status === "delivered" && o.fulfillment === "pickup") return t("order.deliveredPickup");
   if (o.status === "failed_delivery" && o.fulfillment === "pickup") return t("order.failedPickup");
   return t(`order.${o.status}`);
+}
+
+/** Why an order was closed, for its customer: null when they closed it themselves or nothing useful is known. */
+export function closedBecause(t: (k: string) => string, o: Pick<Order, "events" | "cancelCode" | "cancelReason">): string | null {
+  if (o.events.some((e) => e.to === "cancelled" && e.actor === "customer") || o.cancelCode === "other") return null;
+  if (o.cancelCode && (CLOSE_CODES as string[]).includes(o.cancelCode)) return t(`order.why.${o.cancelCode}`);
+  return o.cancelReason || null;
 }
 
 /** Put a past order back into the cart at current prices, skipping items, or choices of options, no longer available. */

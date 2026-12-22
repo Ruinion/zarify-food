@@ -16,8 +16,7 @@ const fa: Dict = {
     fast: "تحویل سریع", nothing: "چیزی پیدا نشد", nothingHint: "فیلترها را بردارید",
     bannerIftar: "بسته‌های افطار", bannerIftarSub: "از قبل سفارش دهید — سر وقت می‌رسانیم",
     bannerShop: "خواربار در ۳۰ دقیقه", bannerShopSub: "مواد تازه تا درِ خانه",
-    bannerFirst: "۱۰٪ تخفیف اولین سفارش", bannerFirstSub: "کد تخفیف ZARIFY10",
-    bannerJuma: "جمعه‌ها ۱۵٪ تخفیف", bannerJumaSub: "کد تخفیف JUMA15",
+    promoCode: "کد تخفیف {{code}}",
     activeOrder: "سفارش شماره {{n}}", closed: "بسته",
   },
   cats: { plov: "پلو", shashlik: "کباب", somsa: "سمبوسه", soup: "سوپ", burger: "برگر", pizza: "پیتزا", bake: "نان و شیرینی", dessert: "دسر", coffee: "قهوه", iftar: "افطار" },
@@ -45,6 +44,7 @@ const fa: Dict = {
     serviceFee: "هزینه خدمات", discount: "تخفیف", total: "جمع کل", place: "ثبت سفارش", byCash: "نقدی", readyIn: "حدود {{min}} دقیقه دیگر آماده است",
   },
   order: {
+    why: { busy: "رستوران نمی‌تواند سفارش را به موقع آماده کند", closing: "رستوران به زودی بسته می‌شود", noItems: "مواد اولیه رستوران تمام شده است", noAnswer: "پیک نتوانست با شما تماس بگیرد", wrongAddress: "پیک نشانی را پیدا نکرد", refused: "سفارش هنگام تحویل پذیرفته نشد", notCollected: "سفارش تحویل گرفته نشد", unanswered: "رستوران به موقع پاسخ نداد" },
     failedPickup: "سفارش تحویل گرفته نشد",
     callCourier: "تماس با پیک", calling: "همین الان با شما تماس می‌گیریم: پاسخ دهید تا شما را به پیک وصل کنیم. شماره‌های یکدیگر را نمی‌بینید.",
     noLocation: "مکان هنوز معلوم نیست",
@@ -74,6 +74,7 @@ const fa: Dict = {
     codeTitle: "کد را وارد کنید", codeSent: "کد به {{phone}} ارسال شد", viaTelegram: "کد به تلگرام فرستاده شد", viaWhatsapp: "کد به واتس‌اپ فرستاده شد", viaViber: "کد به وایبر فرستاده شد", viaSms: "کد با پیامک فرستاده شد", resend: "ارسال دوباره کد", resendIn: "ارسال دوباره تا {{s}} ثانیه دیگر",
     nameTitle: "شما را چه صدا کنیم؟", nameHint: "پیک نام شما را می‌بیند", name: "نام", continue: "ادامه", devHint: "حالت آزمایشی: کد 1234",
   },
+  invites: { title: "{{store}} شما را به کار دعوت می‌کند", accept: "پذیرفتن", decline: "رد کردن", roles: { owner: "مالک", manager: "مدیر", cashier: "صندوقدار" } },
   venue: { entry: "افزودن مکان شما", entrySub: "رستوران یا فروشگاه در زریفای: درخواست در وب‌سایت" },
   apply: {
     entry: "پیک شوید", entrySub: "سفارش برسانید و درآمد داشته باشید",
@@ -113,6 +114,7 @@ const fa: Dict = {
     themes: { registan: "ریگستان", emerald: "زمرد", garnet: "انار" },
   },
   errors: {
+    promo_first_order: "این کد فقط برای اولین سفارش است", promo_used_up: "شما قبلاً از این کد استفاده کرده‌اید", invite_not_found: "این دعوت دیگر وجود ندارد", courier_other_city: "این پیک در شهر دیگری کار می‌کند",
     venue_not_approved: "رستوران هنوز تأیید نشده است", document_kind_invalid: "این فایل را این‌گونه نمی‌توان جایگزین کرد", document_expiry_required: "تاریخ انقضای مدرک را وارد کنید", renewal_not_pending: "مدرک جدید قبلاً بررسی شده است",
     payout_requests_none: "درخواستی در انتظار پرداخت نیست", payout_currencies_mixed: "فایل بانک فقط یک ارز می‌تواند داشته باشد", payout_batch_not_found: "فایل پرداخت پیدا نشد", payout_request_not_found: "درخواست پرداخت پیدا نشد", payout_request_closed: "این درخواست قبلاً بسته شده است", payout_account_invalid: "شماره حساب و کد بانک را بررسی کنید", not_platform_courier: "پیک‌های رستوران را خود رستوران پرداخت می‌کند", payout_account_required: "ابتدا مشخصات حساب پرداخت را وارد کنید", payout_request_open: "در این ارز درخواستی در انتظار دارید", payout_request_not_waiting: "درخواست به بانک رفته و لغو نمی‌شود",
     cash_blocked: "پس از سفارش‌های تحویل‌نگرفته، پرداخت نقدی برای شما بسته شده است. به پشتیبانی پیام دهید", cash_order_limit: "مبلغ سفارش نقدی شما فعلاً محدود است",

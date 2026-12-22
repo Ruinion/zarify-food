@@ -144,10 +144,11 @@ function CityDialog({ city, onClose }: { city: City | null; onClose: () => void 
     city?.tariff ?? EMPTY_TARIFF,
   );
   const [cash, setCash] = useState({ newCustomerCashMax: city?.newCustomerCashMax ?? 0, noShowsToBlockCash: String(city?.noShowsToBlockCash ?? 2), courierCashLimit: (city?.courierCashLimit ?? "") as number | "" });
+  const [maxKm, setMaxKm] = useState(String(city?.maxDeliveryKm ?? 15));
   const save = useMutation({
     mutationFn: () => {
       const body = { name: fromDraft(name), currency: f.currency, timezone: f.timezone.trim(), phoneCode: f.phoneCode.trim(), lat: Number(f.lat), lng: Number(f.lng),
-        mapProvider: f.mapProvider, tariff: tariffFromDraft(tf),
+        mapProvider: f.mapProvider, tariff: tariffFromDraft(tf), maxDeliveryKm: Number(maxKm),
         newCustomerCashMax: cash.newCustomerCashMax, noShowsToBlockCash: Number(cash.noShowsToBlockCash) || 0, courierCashLimit: cash.courierCashLimit || null };
       return city ? api(`/admin/cities/${city.id}`, { method: "PATCH", body }) : api("/admin/cities", { body: { ...body, id: f.id.trim() } });
     },
@@ -215,6 +216,9 @@ function CityDialog({ city, onClose }: { city: City | null; onClose: () => void 
             {t("cities.tariffHint")}
           </p>
           <TariffFields value={tf} onChange={setTf} />
+          <Field label={t("cities.maxKm")} hint={t("cities.maxKmHint")}>
+            <input type="number" dir="ltr" min={1} max={200} step={1} required inputMode="numeric" value={maxKm} onChange={(e) => setMaxKm(e.target.value)} />
+          </Field>
         </fieldset>
         <fieldset className="fieldset">
           <legend>{t("cities.cash")}</legend>

@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { api, ApiError, type Order, type OrderInput, type Quote, type StoreDetail } from "../lib/api";
+import { api, ApiError, type Order, type OrderInput, type Promo, type Quote, type StoreDetail } from "../lib/api";
 import { distanceKm, etaWindow } from "../lib/geo";
 import { errorText, useT } from "../lib/i18n";
 import { useCart, useSettings } from "../lib/state";
@@ -30,6 +30,9 @@ export default function Checkout() {
   const [promo, setPromo] = useState<string | null>(null);
   const [promoOpen, setPromoOpen] = useState(false);
   const [promoDraft, setPromoDraft] = useState("");
+  // One order per visit to this screen, however many times the button is tapped or the request repeated.
+  const [key] = useState(() => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`);
+  const promos = useQuery({ queryKey: ["orders", "promos", cart.storeId], queryFn: () => api<Promo[]>(`/orders/promos?storeId=${cart.storeId}`), enabled: !!cart.storeId });
   // The hours the venue can take an order for, by its own clock; checked every minute, as time passes.
   const offered = useQuery({ queryKey: ["slots", cart.storeId], queryFn: () => api<OrderSlot[]>(`/stores/${cart.storeId}/slots`), enabled: !!cart.storeId, staleTime: 0, refetchInterval: 60_000 });
   // A chosen hour stays on screen when it is no longer offered: the server says if it is too late for it.
@@ -61,19 +64,21 @@ export default function Checkout() {
     retry: false,
   });
   const place = useMutation({
-    mutationFn: () => api<Order>("/orders", { body: input }),
+    mutationFn: () => api<Order>("/orders", { body: { ...input, key } }),
     onSuccess: (o) => {
       cart.clear();
       void qc.invalidateQueries({ queryKey: ["orders"] });
       router.dismissAll();
       router.replace(`/order/${o.id}`);
     },
+    // What was fine a minute ago may not be now (a promo code, the prices): the quote says.
+    onError: () => void qc.invalidateQueries({ queryKey: ["quote"] }),
   });
   const quoteError = quote.error instanceof ApiError ? quote.error : null;
   const [promoError, setPromoError] = useState<string | null>(null);
   useEffect(() => {
     // An invalid promo would block the quote: drop it and keep the reason on screen.
-    if (quoteError?.code === "promo_not_found" || quoteError?.code === "promo_not_today") {
+    if (quoteError?.code.startsWith("promo_")) {
       setPromoError(quoteError.code);
       setPromo(null);
     }
@@ -213,14 +218,16 @@ export default function Checkout() {
             value={promoDraft}
             onChangeText={(v) => setPromoDraft(v.toUpperCase())}
             autoCapitalize="characters"
-            placeholder="ZARIFY10"
+            placeholder={t("checkout.promoEnter")}
             placeholderTextColor={th.muted}
             style={{ backgroundColor: th.background, borderRadius: 14, padding: 14, fontSize: 18, color: th.text }}
           />
           <Btn title={t("checkout.apply")} onPress={() => { setPromoError(null); setPromo(promoDraft.trim() || null); setPromoOpen(false); }} />
-          <Row gap={8} style={{ flexWrap: "wrap" }}>
-            {["ZARIFY10", "DOSTAVKA", "JUMA15"].map((c) => <Opt key={c} label={c} onPress={() => setPromoDraft(c)} />)}
-          </Row>
+          {promos.data?.length ? (
+            <Row gap={8} style={{ flexWrap: "wrap" }}>
+              {promos.data.map((p) => <Opt key={p.code} label={p.code} onPress={() => setPromoDraft(p.code)} />)}
+            </Row>
+          ) : null}
         </View>
       </Sheet>
     </View>

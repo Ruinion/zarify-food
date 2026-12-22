@@ -1,4 +1,4 @@
-import { formatDate, pollMs } from "@zarify/shared";
+import { formatDate, pollMs, VENUE_REASONS } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiError, Btn, Card, Empty, Hint, Icon, type IconName, IconText, Li, Loading, PatternBg, Row, Sheet, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { useState } from "react";
@@ -10,7 +10,6 @@ import { call } from "../../../lib/links";
 import { type OrderTab, type PartnerOrder, type PartnerStore, type StoreCourier, usePartnerStores, usePartnerSummary } from "../../../lib/partner";
 
 const TABS: Exclude<OrderTab, "scheduled">[] = ["new", "work", "ready", "done"];
-const REASONS = ["busy", "closing", "noItems", "other"] as const;
 
 export default function PartnerOrders() {
   const th = useTheme();
@@ -160,7 +159,7 @@ function OrderCard({ o, store }: { o: PartnerOrder; store: PartnerStore }) {
         ))}
       </View>
       {o.comment ? <IconText icon="chat-circle-dots" style={{ marginTop: 8 }}>{o.comment}</IconText> : null}
-      {o.cancelReason ? <T muted style={{ marginTop: 8 }}>— {o.cancelReason}</T> : null}
+      {o.cancelReason || o.cancelCode === "unanswered" ? <T muted style={{ marginTop: 8 }}>— {o.cancelReason || t("order.why.unanswered")}</T> : null}
       {o.canCall || (pickup && o.customer.phone && o.status !== "delivered") ? (
         <Row gap={12} style={{ marginTop: 10, alignItems: "center" }}>
           <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: th.tint, alignItems: "center", justifyContent: "center" }}>
@@ -230,8 +229,8 @@ function OrderCard({ o, store }: { o: PartnerOrder; store: PartnerStore }) {
       <Sheet visible={sheet === "reject" || sheet === "cancel"} onClose={() => setSheet(null)}>
         <View style={{ paddingHorizontal: 18, paddingBottom: 12 }}>
           <T bold size={22} style={{ marginBottom: 6 }}>{sheet === "cancel" ? t("partner.orders.cancelTitle") : t("partner.orders.rejectTitle")}</T>
-          {REASONS.map((r, i) => (
-            <Li key={r} title={t(`partner.orders.reasons.${r}`)} last={i === REASONS.length - 1} onPress={() => act.mutate({ path: sheet === "cancel" ? "cancel" : "reject", body: { reason: t(`partner.orders.reasons.${r}`) } })} />
+          {VENUE_REASONS.map((r, i) => (
+            <Li key={r} title={t(`partner.orders.reasons.${r}`)} last={i === VENUE_REASONS.length - 1} onPress={() => act.mutate({ path: sheet === "cancel" ? "cancel" : "reject", body: { reason: t(`partner.orders.reasons.${r}`), code: r } })} />
           ))}
         </View>
       </Sheet>

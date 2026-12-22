@@ -6,6 +6,7 @@ import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, forbidden, notFound, parse } from "../common/http";
 import { clean, localized } from "../common/localized";
 import { PrismaService } from "../common/prisma.service";
+import { PushService } from "../push/push.service";
 import { ApplicationService } from "./application.service";
 
 type StaffRole = "owner" | "manager" | "cashier";
@@ -48,6 +49,7 @@ export class PartnerManageController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly applications: ApplicationService,
+    private readonly push: PushService,
   ) {}
 
   /** The caller's role at the venue ("owner" for admins). */
@@ -228,16 +230,35 @@ export class PartnerManageController {
     const b = parse(z.object({ phone, name: z.string().trim().max(60).default(""), role: z.enum(["owner", "manager", "cashier"]).default("cashier") }), body);
     const existing = await this.prisma.user.findUnique({ where: { phone: b.phone } });
     if (existing && existing.role !== "customer" && existing.role !== "store_staff") throw bad("user_has_other_role");
-    const u = await this.prisma.user.upsert({
-      where: { phone: b.phone },
-      create: { phone: b.phone, name: b.name, role: "store_staff" },
-      update: { role: "store_staff", ...(b.name ? { name: b.name } : {}) },
-    });
-    return this.prisma.storeStaff.upsert({
-      where: { userId_storeId: { userId: u.id, storeId } },
-      create: { userId: u.id, storeId, role: b.role },
-      update: { role: b.role },
-    });
+    if (!existing) {
+      // Nobody has this number on Zarify yet: the account is theirs from the start.
+      const u = await this.prisma.user.create({ data: { phone: b.phone, name: b.name, role: "store_staff" } });
+      return this.prisma.storeStaff.create({ data: { userId: u.id, storeId, role: b.role } });
+    }
+    const at = { userId_storeId: { userId: existing.id, storeId } };
+    if (await this.prisma.storeStaff.findUnique({ where: at })) {
+      if (b.role !== "owner") await this.assertOwnerLeft(storeId, existing.id);
+      return this.prisma.storeStaff.update({ where: at, data: { role: b.role } });
+    }
+    // Somebody's account: they are asked first, and keep the name they gave themselves.
+    const invite = await this.prisma.staffInvite.upsert({ where: at, create: { userId: existing.id, storeId, role: b.role }, update: { role: b.role } });
+    const { name } = await this.prisma.store.findUniqueOrThrow({ where: { id: storeId }, select: { name: true } });
+    this.push.notify([existing.id], "staff_invite", { store: name }, "/profile");
+    return { ...invite, invited: true };
+  }
+
+  /** People asked to join who have not answered yet. */
+  @Get("staff-invites")
+  async invites(@CurrentUser() user: User, @Param("storeId") storeId: string) {
+    await this.require(user, storeId, "owner");
+    return this.prisma.staffInvite.findMany({ where: { storeId }, select: { userId: true, role: true, createdAt: true, user: { select: { phone: true } } }, orderBy: { createdAt: "asc" } });
+  }
+
+  @Delete("staff-invites/:userId")
+  async withdrawInvite(@CurrentUser() user: User, @Param("storeId") storeId: string, @Param("userId") userId: string) {
+    await this.require(user, storeId, "owner");
+    await this.prisma.staffInvite.deleteMany({ where: { storeId, userId } });
+    return { ok: true };
   }
 
   private async assertOwnerLeft(storeId: string, userId: string) {
@@ -258,7 +279,8 @@ export class PartnerManageController {
     await this.require(user, storeId, "owner");
     await this.assertOwnerLeft(storeId, userId);
     await this.prisma.storeStaff.delete({ where: { userId_storeId: { userId, storeId } } });
-    if (!(await this.prisma.storeStaff.count({ where: { userId } }))) await this.prisma.user.update({ where: { id: userId }, data: { role: "customer" } });
+    // Back to a plain customer when they no longer work anywhere; an admin stays an admin.
+    if (!(await this.prisma.storeStaff.count({ where: { userId } }))) await this.prisma.user.updateMany({ where: { id: userId, role: "store_staff" }, data: { role: "customer" } });
     return { ok: true };
   }
 

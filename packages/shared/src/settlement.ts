@@ -11,7 +11,8 @@ import type { PaymentMethod } from "./payment.js";
  * Pickup, cash: the store collects the cash and owes the platform its fees.
  * Card: the platform collected everything; it owes the store its payout and the courier their tip.
  *
- * Promo discounts are funded by the platform. The store keeps the delivery fee only when it delivers itself.
+ * Promo codes are funded by the platform, free-delivery ones too: a store that delivers itself still gets the
+ * fee the code waived. The store keeps the delivery fee only when it delivers itself.
  */
 export type Party = "courier" | "store" | "platform";
 
@@ -28,6 +29,8 @@ export interface SettlementInput {
   deliveryMode: DeliveryMode;
   subtotal: number;
   deliveryFee: number;
+  /** The fee a free-delivery code waived. */
+  waivedDeliveryFee?: number;
   serviceFee: number;
   discount: number;
   tip: number;
@@ -38,7 +41,7 @@ export function settle(i: SettlementInput): LedgerEntry[] {
   const total = i.subtotal + i.deliveryFee + i.serviceFee + i.tip - i.discount;
   const commission = Math.round((i.subtotal * i.commissionPercent) / 100);
   const ownDelivery = i.fulfillment === "delivery" && i.deliveryMode === "own";
-  const storeShare = i.subtotal - commission + (ownDelivery ? i.deliveryFee : 0);
+  const storeShare = i.subtotal - commission + (ownDelivery ? i.deliveryFee + (i.waivedDeliveryFee ?? 0) : 0);
   const out: LedgerEntry[] = [];
   const add = (from: Party, to: Party, amount: number, reason: LedgerEntry["reason"]) => {
     if (amount > 0) out.push({ from, to, amount, reason });

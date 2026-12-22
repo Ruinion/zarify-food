@@ -83,7 +83,8 @@ export interface CourierMe {
   user: { name: string; phone: string };
   storeName: string | null;
   currency: CurrencyCode;
-  activeOrder: CourierOrder | null;
+  /** Orders to deliver now, oldest first: one for Zarify's couriers, maybe several for a venue's. */
+  activeOrders: CourierOrder[];
   cashOnHand: number;
   cashToHandIn: number;
   /** Zarify couriers: documents still needed before approval (missing or expired), sent back, and waiting for review. */
@@ -158,7 +159,7 @@ export function useCourierMe() {
     queryKey: ["courier", "me"],
     queryFn: () => api<CourierMe>("/courier/me"),
     enabled: useAuth((s) => s.user?.role === "courier"),
-    refetchInterval: (q) => (q.state.data?.online || q.state.data?.activeOrder ? pollMs(5000) : false),
+    refetchInterval: (q) => (q.state.data?.online || q.state.data?.activeOrders.length ? pollMs(5000) : false),
   });
 }
 

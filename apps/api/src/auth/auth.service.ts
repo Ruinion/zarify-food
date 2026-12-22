@@ -92,13 +92,17 @@ export class AuthService {
       where: { phone, consumedAt: null, expiresAt: { gt: new Date() } },
       orderBy: { createdAt: "desc" },
     });
-    if (!otp || otp.attempts >= MAX_ATTEMPTS) throw bad("otp_expired");
+    // The try is counted before the code is checked, by the database, so guesses sent at once cannot outrun the limit.
+    const tried = otp && (await this.prisma.otpCode.updateManyAndReturn({ where: { id: otp.id, consumedAt: null, attempts: { lt: MAX_ATTEMPTS } }, data: { attempts: { increment: 1 } } }))[0];
+    if (!otp || !tried) throw bad("otp_expired");
 
     let result: "success" | "failure" | "expired";
     if (otp.provider === "prelude") {
       try {
         result = await this.prelude.check(phone, code);
       } catch (e) {
+        // Not checked, so not a try.
+        await this.prisma.otpCode.update({ where: { id: otp.id }, data: { attempts: { decrement: 1 } } });
         if (e instanceof OtpProviderError) throw providerDown();
         throw e;
       }
@@ -111,11 +115,11 @@ export class AuthService {
       await this.prisma.otpCode.update({ where: { id: otp.id }, data: { consumedAt: new Date() } });
       throw bad("otp_expired");
     }
-    if (result === "failure") {
-      await this.prisma.otpCode.update({ where: { id: otp.id }, data: { attempts: { increment: 1 } } });
-      throw bad("otp_invalid", { attemptsLeft: MAX_ATTEMPTS - otp.attempts - 1 });
-    }
-    await this.prisma.otpCode.update({ where: { id: otp.id }, data: { consumedAt: new Date() } });
+    if (result === "failure") throw bad("otp_invalid", { attemptsLeft: MAX_ATTEMPTS - tried.attempts });
+    // Used once; every earlier code of this phone ends with it.
+    const { count } = await this.prisma.otpCode.updateMany({ where: { id: otp.id, consumedAt: null }, data: { consumedAt: new Date() } });
+    if (!count) throw bad("otp_expired");
+    await this.prisma.otpCode.updateMany({ where: { phone, consumedAt: null }, data: { expiresAt: new Date() } });
     const user = await this.prisma.user.upsert({ where: { phone }, create: { phone }, update: {} });
     if (user.blocked) throw bad("user_blocked");
     const token = await this.jwt.signAsync({ sub: user.id });

@@ -79,10 +79,10 @@ export class DocumentsService {
   }
 
   /** Refuse to approve a Zarify courier whose documents are not all approved. */
-  async assertComplete(courierId: string) {
-    const c = await this.prisma.courier.findUnique({ where: { userId: courierId }, select: { vehicle: true, kind: true, documents: true } });
-    if (!c || c.kind !== "platform") return;
-    const missing = missingCourierDocs(c.vehicle, c.documents);
+  async assertComplete(courierId: string, vehicle?: string) {
+    const c = await this.prisma.courier.findUnique({ where: { userId: courierId }, select: { vehicle: true, documents: true } });
+    if (!c) return;
+    const missing = missingCourierDocs(vehicle ?? c.vehicle, c.documents);
     if (missing.length) throw bad("courier_documents_missing", { missing });
   }
 

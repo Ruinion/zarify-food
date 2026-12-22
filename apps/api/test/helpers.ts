@@ -60,6 +60,14 @@ export async function login(app: INestApplication, phone: string) {
   };
 }
 
+/** A Zarify courier an admin added and approved, with the documents that takes. */
+export async function zarifyCourier(admin: Awaited<ReturnType<typeof login>>, prisma: PrismaClient, body: object) {
+  const { userId } = (await admin.post("/v1/admin/couriers", body).expect(201)).body as { userId: string };
+  await prisma.courierDocument.createMany({ data: (["id_card", "selfie"] as const).map((kind) => ({ courierId: userId, kind, file: `${kind}.jpg`, status: "approved" as const })) });
+  await admin.patch(`/v1/admin/couriers/${userId}`, { status: "active" }).expect(200);
+  return userId;
+}
+
 export const TEST_REDIS = process.env.TEST_REDIS_URL ?? "redis://127.0.0.1:6379/15";
 
 /** Whether the test Redis answers. On CI it must: a missing Redis fails instead of skipping its tests. */

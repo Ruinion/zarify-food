@@ -37,7 +37,7 @@ const partner: PartnerDict = {
     opens: "{{day}}, {{n}}. aralık, başlangıç", closes: "{{day}}, {{n}}. aralık, bitiş", removeInterval: "Aralığı kaldır",
     closed: "Kapalı", addInterval: "+ aralık", copyToAll: "Tüm günler pazartesi gibi", fridayBreak: "Cuma namazı molası 12:30–13:30", saved: "Çalışma saatleri kaydedildi",
   },
-  staff: { add: "Çalışan ekle", phone: "Telefon", name: "Ad", role: "Rol", remove: "Çıkar", removeConfirm: "{{name}} çalışanlardan çıkarılsın mı?", you: "siz", onlyOwner: "Çalışanları yalnızca sahip ekleyip çıkarabilir.", added: "Çalışan eklendi" },
+  staff: { invited: "Davet gönderildi", waiting: "davete henüz yanıt vermedi", withdraw: "Geri çek", inviteHint: "Zarify hesabı olan kişi bir davet alır; uygulamada ya da burada giriş yaparken kabul edince ekibe katılır.", add: "Çalışan ekle", phone: "Telefon", name: "Ad", role: "Rol", remove: "Çıkar", removeConfirm: "{{name}} çalışanlardan çıkarılsın mı?", you: "siz", onlyOwner: "Çalışanları yalnızca sahip ekleyip çıkarabilir.", added: "Çalışan eklendi" },
   couriers: {
     hint: "Kendi kuryeleriniz müşterilerden aldıkları nakdi size teslim eder. Aldığınız tutarı onaylayın.", platform: "Bu işletmenin siparişlerini Zarify kuryeleri taşır.",
     none: "İşletmenin kendi kuryesi yok. Zarify'dan eklemesini isteyin.", openCash: "Teslim edilecek: {{amount}}", noCash: "Teslim edilecek nakit yok",

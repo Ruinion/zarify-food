@@ -36,6 +36,7 @@ export function cityTariff(t?: Partial<Tariff> | null): Tariff {
 }
 
 export type Promo =
+  /** `maxDiscount` 0: no cap. */
   | { kind: "percent"; percent: number; maxDiscount: number }
   | { kind: "free_delivery" };
 
@@ -53,6 +54,8 @@ export interface PricingInput {
 export interface PricingResult {
   subtotal: number;
   deliveryFee: number;
+  /** The delivery fee a free-delivery code waived (0 when delivery was free anyway). */
+  waivedDeliveryFee: number;
   serviceFee: number;
   discount: number;
   tip: number;
@@ -71,17 +74,19 @@ export function deliveryFee(subtotal: number, distanceKm: number, storeFreeDeliv
 export function priceOrder(i: PricingInput): PricingResult {
   const t = i.tariff ?? DEFAULT_TARIFF;
   const isDelivery = i.mode === "delivery";
-  let fee = isDelivery ? deliveryFee(i.subtotal, i.distanceKm, i.storeFreeDelivery, t) : 0;
-  if (i.promo?.kind === "free_delivery") fee = 0;
+  const fullFee = isDelivery ? deliveryFee(i.subtotal, i.distanceKm, i.storeFreeDelivery, t) : 0;
+  const waivedDeliveryFee = i.promo?.kind === "free_delivery" ? fullFee : 0;
+  const fee = fullFee - waivedDeliveryFee;
   const serviceFee = isDelivery ? t.serviceFee : 0;
   const discount =
-    i.promo?.kind === "percent" ? Math.min(Math.round((i.subtotal * i.promo.percent) / 100), i.promo.maxDiscount) : 0;
+    i.promo?.kind === "percent" ? Math.min(Math.round((i.subtotal * i.promo.percent) / 100), i.promo.maxDiscount || Infinity) : 0;
   const tip = isDelivery ? (i.tip ?? 0) : 0;
   const total = i.subtotal + fee + serviceFee + tip - discount;
   const toFreeDelivery = isDelivery && fee > 0 && !i.storeFreeDelivery && t.freeDeliveryFrom > 0 ? Math.max(0, t.freeDeliveryFrom - i.subtotal) : 0;
   return {
     subtotal: i.subtotal,
     deliveryFee: fee,
+    waivedDeliveryFee,
     serviceFee,
     discount,
     tip,

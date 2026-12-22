@@ -24,7 +24,7 @@ export default function Work() {
   const offers = useQuery({
     queryKey: ["courier", "offers"],
     queryFn: () => api<CourierOrder[]>("/courier/offers"),
-    enabled: !!me?.online && !me.activeOrder,
+    enabled: !!me?.online && !me.activeOrders.length,
     refetchInterval: () => pollMs(5000),
   });
   const online = useMutation({
@@ -83,7 +83,7 @@ export default function Work() {
             kind={me.online ? "outline" : "primary"}
             title={me.online ? t("courier.work.goOffline") : t("courier.work.goOnline")}
             loading={online.isPending}
-            disabled={me.online && !!me.activeOrder}
+            disabled={me.online && !!me.activeOrders.length}
             onPress={() => online.mutate(!me.online)}
             style={{ marginTop: 16, ...(me.online ? { borderWidth: 0 } : { backgroundColor: th.accent }) }}
           />
@@ -134,14 +134,16 @@ export default function Work() {
             ) : undefined
           }
         />
-      ) : me.activeOrder ? (
-        <Card style={{ marginTop: 14 }}>
-          <T muted size={13}>{t("courier.work.activeOrder")}</T>
-          <T bold size={20} style={{ marginVertical: 4 }}>{t("courier.order.title", { n: num(me.activeOrder.number) })}</T>
-          <IconText icon="storefront">{me.activeOrder.store.name} · {tr(me.activeOrder.store.address)}</IconText>
-          {me.activeOrder.address ? <IconText icon="map-pin" muted style={{ marginTop: 2 }}>{me.activeOrder.address.street}</IconText> : null}
-          <Btn title={t("courier.work.open")} style={{ marginTop: 12 }} onPress={() => router.push({ pathname: "/courier/order/[id]", params: { id: me.activeOrder!.id } })} />
-        </Card>
+      ) : me.activeOrders.length ? (
+        me.activeOrders.map((o) => (
+          <Card key={o.id} style={{ marginTop: 14 }}>
+            <T muted size={13}>{t("courier.work.activeOrder")}</T>
+            <T bold size={20} style={{ marginVertical: 4 }}>{t("courier.order.title", { n: num(o.number) })}</T>
+            <IconText icon="storefront">{o.store.name} · {tr(o.store.address)}</IconText>
+            {o.address ? <IconText icon="map-pin" muted style={{ marginTop: 2 }}>{o.address.street}</IconText> : null}
+            <Btn title={t("courier.work.open")} style={{ marginTop: 12 }} onPress={() => router.push({ pathname: "/courier/order/[id]", params: { id: o.id } })} />
+          </Card>
+        ))
       ) : !me.online ? (
         <Empty icon="moon" title={t("courier.work.offline")} text={t("courier.work.offlineHint")} />
       ) : (

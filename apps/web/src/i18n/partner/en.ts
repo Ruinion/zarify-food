@@ -36,7 +36,7 @@ const partner: PartnerDict = {
     opens: "{{day}}, interval {{n}}, start", closes: "{{day}}, interval {{n}}, end", removeInterval: "Remove interval",
     closed: "Closed", addInterval: "+ interval", copyToAll: "Use Monday for every day", fridayBreak: "Friday prayer break 12:30–13:30", saved: "Opening hours saved",
   },
-  staff: { add: "Add staff member", phone: "Phone", name: "Name", role: "Role", remove: "Remove", removeConfirm: "Remove {{name}} from staff?", you: "you", onlyOwner: "Only the owner can add or remove staff.", added: "Staff member added" },
+  staff: { invited: "Invitation sent", waiting: "has not answered the invitation yet", withdraw: "Withdraw", inviteHint: "Someone who already has a Zarify account gets an invitation and joins once they accept it, in the app or here when signing in.", add: "Add staff member", phone: "Phone", name: "Name", role: "Role", remove: "Remove", removeConfirm: "Remove {{name}} from staff?", you: "you", onlyOwner: "Only the owner can add or remove staff.", added: "Staff member added" },
   couriers: {
     hint: "Your own couriers hand you the cash they collect from customers. Confirm the amount you received.", platform: "Zarify couriers deliver this venue's orders.",
     none: "The venue has no couriers of its own. Ask Zarify to add them.", openCash: "To hand in: {{amount}}", noCash: "No cash to hand in",

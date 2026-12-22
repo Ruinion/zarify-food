@@ -15,7 +15,7 @@ export default function PromosPage() {
   const promos = useQuery({ queryKey: ["admin", "promos"], queryFn: () => api<Promo[]>("/admin/promos") });
   const [adding, setAdding] = useState(false);
   const toggle = useMutation({
-    mutationFn: (p: Promo) => api(`/admin/promos/${p.code}`, { method: "PATCH", body: { active: !p.active } }),
+    mutationFn: ({ code, ...body }: Pick<Promo, "code"> & Partial<Promo>) => api(`/admin/promos/${code}`, { method: "PATCH", body }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "promos"] }),
   });
 
@@ -41,6 +41,7 @@ export default function PromosPage() {
                 <th>{t("promos.name")}</th>
                 <th>{t("promos.kind")}</th>
                 <th>{t("promos.weekday")}</th>
+                <th className="end">{t("promos.listed")}</th>
                 <th className="end">{t("promos.active")}</th>
               </tr>
             </thead>
@@ -50,7 +51,12 @@ export default function PromosPage() {
                   <td className="ltr">
                     <strong>{p.code}</strong>
                   </td>
-                  <td>{loc(p.title)}</td>
+                  <td>
+                    {loc(p.title)}
+                    {(p.firstOrder || p.perCustomer > 0) && (
+                      <div className="small muted">{[p.firstOrder && t("promos.firstOrder"), p.perCustomer > 0 && t("promos.perCustomerShort", { n: num(p.perCustomer) })].filter(Boolean).join(" · ")}</div>
+                    )}
+                  </td>
                   <td>
                     {p.kind === "percent" ? (
                       <Badge tone="info">
@@ -62,7 +68,10 @@ export default function PromosPage() {
                   </td>
                   <td>{p.weekday == null ? <span className="muted">{t("promos.anyDay")}</span> : dict.weekdays[p.weekday]}</td>
                   <td className="end">
-                    <Switch label={`${p.code}: ${t("promos.active")}`} checked={p.active} disabled={toggle.isPending} onChange={() => toggle.mutate(p)} />
+                    <Switch label={`${p.code}: ${t("promos.listed")}`} checked={p.listed} disabled={toggle.isPending} onChange={(listed) => toggle.mutate({ code: p.code, listed })} />
+                  </td>
+                  <td className="end">
+                    <Switch label={`${p.code}: ${t("promos.active")}`} checked={p.active} disabled={toggle.isPending} onChange={(active) => toggle.mutate({ code: p.code, active })} />
                   </td>
                 </tr>
               ))}
@@ -85,6 +94,9 @@ function PromoDialog({ onClose }: { onClose: () => void }) {
     percent: 10 as number | "",
     maxDiscount: 0 as number | "",
     weekday: "" as number | "",
+    firstOrder: false,
+    perCustomer: 0 as number | "",
+    listed: false,
   });
   const [title, setTitle] = useState(emptyDraft());
   const create = useMutation({
@@ -97,6 +109,9 @@ function PromoDialog({ onClose }: { onClose: () => void }) {
           percent: f.kind === "percent" ? f.percent || 0 : 0,
           maxDiscount: f.kind === "percent" ? f.maxDiscount || 0 : 0,
           weekday: f.weekday === "" ? null : f.weekday,
+          firstOrder: f.firstOrder,
+          perCustomer: f.firstOrder ? 0 : f.perCustomer || 0,
+          listed: f.listed,
         },
       }),
     onSuccess: () => {
@@ -154,6 +169,22 @@ function PromoDialog({ onClose }: { onClose: () => void }) {
             </Field>
           </div>
         )}
+        <span className="row gap-8">
+          <Switch label={t("promos.firstOrder")} checked={f.firstOrder} onChange={(firstOrder) => setF({ ...f, firstOrder })} />
+          <span>{t("promos.firstOrder")}</span>
+        </span>
+        {!f.firstOrder && (
+          <Field label={t("promos.perCustomer")} hint={t("promos.perCustomerHint")}>
+            <input type="number" dir="ltr" min={0} max={1000} value={f.perCustomer} onChange={(e) => setF({ ...f, perCustomer: e.target.value === "" ? "" : Math.round(Number(e.target.value)) })} />
+          </Field>
+        )}
+        <span className="row gap-8">
+          <Switch label={t("promos.listed")} checked={f.listed} onChange={(listed) => setF({ ...f, listed })} />
+          <span>
+            {t("promos.listed")}
+            <div className="small muted">{t("promos.listedHint")}</div>
+          </span>
+        </span>
         {create.error && <p className="form-error">{error(create.error)}</p>}
         <div className="dialog-foot">
           <Button type="button" variant="secondary" onClick={onClose}>

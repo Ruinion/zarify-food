@@ -119,7 +119,7 @@ export async function seed(prisma: PrismaClient) {
   });
 
   for (const p of data.promos) {
-    const row = { title: text(p.title, (i18n.promos as Record<string, L>)[p.code]), kind: p.kind, percent: p.percent, maxDiscount: p.maxDiscount, weekday: p.weekday };
+    const row = { title: text(p.title, (i18n.promos as Record<string, L>)[p.code]), kind: p.kind, percent: p.percent, maxDiscount: p.maxDiscount, weekday: p.weekday, listed: true, firstOrder: p.code === "ZARIFY10" };
     await prisma.promo.upsert({ where: { code: p.code }, create: { code: p.code, ...row }, update: row });
   }
 

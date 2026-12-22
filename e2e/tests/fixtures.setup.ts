@@ -115,6 +115,11 @@ setup("demo data for every screen", async () => {
   const missed = await order(t.customer, platan);
   await deliverUpTo(missed.id, "pickup");
   await call(`/courier/orders/${missed.id}/fail`, t.courier, { reason: "🚪", code: "noAnswer" });
+  // One the venue declined: the customer reads why.
+  const declined = await order(t.customer, platan);
+  await call(`/partner/orders/${declined.id}/reject`, t.partner, { reason: "🍅", code: "noItems" });
+  // The venue has invited the customer to its staff; they have not answered.
+  await call(`/partner/stores/${kyzyl.id}/staff`, t.partner, { phone: PHONES.customer, role: "cashier" });
   const active = await order(t.customer, platan, { tip: 100 });
   await deliverUpTo(active.id, "pickup");
   await call(`/orders/${active.id}/chat`, t.customer, { body: "👍" });
@@ -198,6 +203,7 @@ setup("demo data for every screen", async () => {
     platanId: platan.id,
     activeOrderId: active.id,
     deliveredOrderId: delivered.id,
+    declinedOrderId: declined.id,
     supportThreadId: thread.id,
     courierId: before.userId,
     applicantId,

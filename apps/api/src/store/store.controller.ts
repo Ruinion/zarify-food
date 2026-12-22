@@ -1,10 +1,11 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from "@nestjs/common";
 import type { OrderStatus, User } from "@prisma/client";
 import { z } from "zod";
-import { venueDocsDue } from "@zarify/shared";
+import { VENUE_REASONS, venueDocsDue } from "@zarify/shared";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, notFound, parse } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
+import { roundRating } from "../common/public";
 import { CashService } from "../orders/cash.service";
 import { OrdersService } from "../orders/orders.service";
 import { RealtimeService } from "../realtime/realtime.service";
@@ -16,7 +17,7 @@ const TABS: Record<string, OrderStatus[]> = {
   ready: ["ready"],
   done: ["picked_up", "delivered", "failed_delivery", "rejected", "cancelled"],
 };
-const reasonBody = z.object({ reason: z.string().max(200).default("") });
+const reasonBody = z.object({ reason: z.string().max(200).default(""), code: z.enum(VENUE_REASONS).optional() });
 
 /** Partner app / partner web: one store's orders, open/closed switch, stop-list, own couriers, cash. */
 @Controller()
@@ -60,7 +61,7 @@ export class StoreController {
       isOpen: store.isOpen,
       counts: { new: count("placed"), work: count("cooking"), ready: count("ready"), scheduled },
       today: { orders: today._count, revenue, averageCheck: today._count ? Math.round(revenue / today._count) : 0 },
-      rating: store.rating,
+      rating: roundRating(store.rating),
       ratingCount: store.ratingCount,
       /** Documents expired or running out: the owners send new ones on the partner web; the venue stays live. */
       documentsDue: store.verification === "approved" ? venueDocsDue(store.documents) : [],
@@ -135,7 +136,7 @@ export class StoreController {
   @Post("partner/orders/:id/reject")
   @HttpCode(200)
   reject(@CurrentUser() user: User, @Param("id") id: string, @Body() body: unknown) {
-    return this.orders.storeAction(user, id, "reject", parse(reasonBody, body ?? {}).reason);
+    return this.orders.storeAction(user, id, "reject", parse(reasonBody, body ?? {}));
   }
 
   @Post("partner/orders/:id/ready")
@@ -154,7 +155,7 @@ export class StoreController {
   @Post("partner/orders/:id/cancel")
   @HttpCode(200)
   cancel(@CurrentUser() user: User, @Param("id") id: string, @Body() body: unknown) {
-    return this.orders.storeCancel(user, id, parse(reasonBody, body ?? {}).reason);
+    return this.orders.storeCancel(user, id, parse(reasonBody, body ?? {}));
   }
 
   /** A ready pickup order the customer never came for. */

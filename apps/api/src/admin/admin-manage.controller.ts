@@ -58,6 +58,8 @@ const cityBody = z.object({
   noShowsToBlockCash: z.number().int().min(0).max(20),
   /** null: the usual limit of the currency. */
   courierCashLimit: money.min(1).nullable(),
+  /** Where the city has no delivery zones: the farthest address from a venue. */
+  maxDeliveryKm: z.number().int().min(1).max(200),
 });
 
 const partnerBody = z.object({
@@ -120,6 +122,7 @@ export class AdminManageController {
         newCustomerCashMax: money.default(DEFAULT_CASH_RULES.newCustomerCashMax),
         noShowsToBlockCash: cityBody.shape.noShowsToBlockCash.default(DEFAULT_CASH_RULES.noShowsToBlockCash),
         courierCashLimit: cityBody.shape.courierCashLimit.default(null),
+        maxDeliveryKm: cityBody.shape.maxDeliveryKm.default(15),
       }),
       body,
     );

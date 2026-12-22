@@ -8,7 +8,7 @@ import { api, type ApiError, callThroughZarify, type Order } from "../../lib/api
 import { etaWindow } from "../../lib/geo";
 import { errorText, useT } from "../../lib/i18n";
 import { useUnread } from "../../lib/chat";
-import { repeatOrder, statusTitle } from "../../lib/orders";
+import { closedBecause, repeatOrder, statusTitle } from "../../lib/orders";
 import { Btn, Card, Empty, Hint, Icon, type IconName, Li, Loading, Opt, PatternBg, Row, Sheet, SumRow, T, useMoney, useTheme } from "@zarify/app-kit";
 import { Map } from "../../ui/map";
 import { useQtyLabel } from "../../ui/parts";
@@ -58,6 +58,7 @@ export default function Track() {
   const active = ACTIVE_STATUSES.includes(o.status);
   const [etaA] = etaWindow(o.distanceKm);
   const eta = o.scheduledFor ? time(o.scheduledFor) : time(new Date(new Date(o.createdAt).getTime() + (etaA + 8) * 60_000).toISOString());
+  const why = closedBecause(t, o);
   const cancelled = o.status === "cancelled" || o.status === "rejected" || o.status === "failed_delivery";
 
   return (
@@ -70,7 +71,7 @@ export default function Track() {
             <HeaderBtn icon="x" label={t("common.close")} onPress={() => router.navigate("/")} />
           </Row>
           <Text style={{ color: "#fff", fontSize: 26, fontWeight: "800", marginTop: 14, marginBottom: 4, textAlign: start }}>{statusTitle(t, o)}</Text>
-          {active ? <Text style={{ color: "rgba(255,255,255,.85)", textAlign: start }}>{t("order.eta", { time: eta })}</Text> : o.status === "delivered" ? <Icon name="hand-heart" size={26} color="rgba(255,255,255,.9)" /> : null}
+          {active ? <Text style={{ color: "rgba(255,255,255,.85)", textAlign: start }}>{t("order.eta", { time: eta })}</Text> : o.status === "delivered" ? <Icon name="hand-heart" size={26} color="rgba(255,255,255,.9)" /> : cancelled && why ? <Text style={{ color: "rgba(255,255,255,.85)", textAlign: start }}>{why}</Text> : null}
           {!cancelled ? (
             <Row gap={5} style={{ marginTop: 16 }}>
               {steps.map((s, i) => <View key={s} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: i <= idx ? th.accent : "rgba(255,255,255,.3)" }} />)}

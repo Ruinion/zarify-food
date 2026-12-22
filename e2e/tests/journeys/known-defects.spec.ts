@@ -1,6 +1,7 @@
 import { call } from "../../support/api";
 import { API } from "../../support/env";
-import { admin, courier, dialog, expect, HOME, knownDefect, newNumber, order, P, person, sees, seen, tap, test, unique, venue, W } from "../../support/journey";
+import { admin, courier, dialog, expect, HOME, knownDefect, newNumber, order, P, person, sees, seen, tap, test, unique, usd, venue, W } from "../../support/journey";
+import { dictText } from "../../support/texts";
 
 /**
  * Defects of the apps' own screens, listed in docs/QA-FINDINGS.md: `knownDefect` ones are still open,
@@ -100,11 +101,18 @@ test("UI-03: a customer in another city sees that city's venues, by their addres
   }
 });
 
-knownDefect("UI-04", "the checkout suggests only promo codes that work", async ({ phone }) => {
+test("UI-04: the checkout suggests only promo codes that work", async ({ phone }) => {
   const a = await admin();
   const v = await venue("platform");
   const customer = await person("QA SUGGESTED");
-  await call("/admin/promos/DOSTAVKA", a, { active: false }, "PATCH");
+  // Codes of its own: the demo ones are on the screens other tests look at.
+  const [good, off, first] = ["GOOD", "OFF", "FIRST"].map((x) => unique(`QA${x}`).replace(" ", ""));
+  const title = { ru: "QA" };
+  await call("/admin/promos", a, { code: good, title, kind: "free_delivery", listed: true });
+  await call("/admin/promos", a, { code: off, title, kind: "free_delivery", listed: true });
+  await call(`/admin/promos/${off}`, a, { active: false }, "PATCH");
+  await call("/admin/promos", a, { code: first, title, kind: "free_delivery", listed: true, firstOrder: true });
+  await order(customer, v);
   try {
     const app = await phone(customer, `/store/${v.slug}`);
     await tap(app, `+ ${P("common.add")}`);
@@ -112,36 +120,45 @@ knownDefect("UI-04", "the checkout suggests only promo codes that work", async (
     await tap(app, P("cart.next"));
     await tap(app, P("checkout.promo"));
     await sees(app, P("checkout.apply"));
-    const suggested = await seen(app, "DOSTAVKA").isVisible();
-    return async () => expect(suggested).toBe(false);
+    await sees(app, good!);
+    for (const code of [off!, first!]) await expect(app.getByText(code)).toHaveCount(0);
+    // Typed in all the same, it is refused with the reason.
+    await app.getByPlaceholder(P("checkout.promoEnter")).fill(first!);
+    await tap(app, P("checkout.apply"));
+    await sees(app, P("errors.promo_first_order"));
+    await expect(app.getByRole("button", { name: P("checkout.place") })).toBeEnabled();
   } finally {
-    await call("/admin/promos/DOSTAVKA", a, { active: true }, "PATCH");
+    for (const code of [good, first]) await call(`/admin/promos/${code}`, a, { active: false }, "PATCH");
   }
 });
 
-knownDefect("UI-05", "the cart's total is the total of the checkout", async ({ phone }) => {
+test("UI-05: the cart's total is the total of the checkout", async ({ phone }) => {
   const v = await venue("platform");
   const customer = await person("QA TOTAL");
   const app = await phone(customer, `/store/${v.slug}`);
   await tap(app, `+ ${P("common.add")}`);
   await tap(app, new RegExp(`·\\s*${v.name}`));
-  const amount = async (key: string) => (await app.getByRole("button", { name: P(key) }).textContent())!.match(/\$[\d.]+/)![0];
-  await expect(app.getByRole("button", { name: P("cart.next") })).toContainText("$");
-  const cart = await amount("cart.next");
+  // The last dish of the menu.
+  const { total, serviceFee } = await call<{ total: number; serviceFee: number }>("/orders/quote", customer.token, { storeId: v.id, items: [{ menuItemId: v.dishes[1]!.id, quantity: 1 }], address: HOME });
+  expect(serviceFee).toBeGreaterThan(0);
+  await expect(app.getByRole("button", { name: P("cart.next") })).toContainText(usd(total));
+  await sees(app, P("checkout.serviceFee"));
   await tap(app, P("cart.next"));
-  await expect(app.getByRole("button", { name: P("checkout.place") })).toContainText("$");
-  const checkout = await amount("checkout.place");
-  return async () => expect(cart).toBe(checkout);
+  await expect(app.getByRole("button", { name: P("checkout.place") })).toContainText(usd(total));
 });
 
-knownDefect("UI-06", "a moment without connection does not sign the web panel out", async ({ web }) => {
+test("UI-06: a moment without connection does not sign the web panel out", async ({ web }) => {
   const v = await venue("platform");
   const board = await web(v.owner.token, "/partner", v);
   await expect(board.getByRole("link", { name: W("partner.nav.orders") })).toBeVisible();
   await board.route(`${API}/me`, (r) => r.abort());
   await board.reload();
-  await board.waitForLoadState("networkidle");
-  return () => expect(board.locator("input[type=tel]")).toHaveCount(0, SOON);
+  await expect(board.getByText(W("app.offline"))).toBeVisible();
+  await expect(board).toHaveURL(/\/partner/);
+  await board.unroute(`${API}/me`);
+  // Asked again by itself.
+  await expect(board.getByRole("link", { name: W("partner.nav.orders") })).toBeVisible();
+  await expect(board.getByText(W("app.offline"))).toHaveCount(0);
 });
 
 knownDefect("UI-07", "asked for a code too soon, the app says how long to wait", async ({ phone }) => {
@@ -181,14 +198,26 @@ test("UI-08: the next person on the same phone does not see the last one's order
   await sees(app, P("home.chooseAddress"));
 });
 
-knownDefect("UI-09", "the customer reads why the venue declined", async ({ phone }) => {
+test("UI-09: the customer reads why the venue declined, in their own language", async ({ phone, web }) => {
   const v = await venue("platform");
   const customer = await person("QA WHY");
   const o = await order(customer, v);
   await call(`/partner/orders/${o.id}/reject`, v.owner.token, { reason: "QA NO GAS" });
   const app = await phone(customer, `/order/${o.id}`);
   await sees(app, P("order.rejected"));
-  return () => expect(seen(app, "QA NO GAS")).toBeVisible(SOON);
+  await sees(app, "QA NO GAS");
+
+  // One of the usual reasons, chosen by a venue that works in Russian.
+  const another = await order(customer, v);
+  const board = await web(v.owner.token, "/partner", v);
+  await board.evaluate(() => localStorage.setItem("zarify-web-locale", "ru"));
+  await board.reload();
+  const card = board.getByRole("article").filter({ hasText: customer.name });
+  await card.getByRole("button", { name: dictText("web", "ru", "partner.orders.reject") }).click();
+  await dialog(board).getByRole("button", { name: dictText("web", "ru", "partner.orders.reasons.noItems") }).click();
+  await expect(card).toHaveCount(0);
+  await app.goto(`/order/${another.id}`);
+  await sees(app, P("order.why.noItems"));
 });
 
 test("UI-10: with only the street typed, the app puts the pin there, or asks to", async ({ phone }) => {
@@ -222,11 +251,32 @@ knownDefect("UI-11", "a venue without ratings does not show a rating of 0", asyn
   return () => expect(app.getByText("0", { exact: true }).filter({ visible: true })).toHaveCount(0, SOON);
 });
 
-knownDefect("UI-12", "a courier the admin added without documents is not told that one has expired", async ({ phone }) => {
+knownDefect("UI-12", "a courier who now needs another document is not told that one has expired", async ({ phone }) => {
   const rider = await courier();
+  // A car needs its registration too, which nobody has asked for yet.
+  await call(`/admin/couriers/${rider.id}`, await admin(), { vehicle: "car" }, "PATCH");
   const app = await phone(rider, "/courier");
   await sees(app, P("courier.work.goOnline"));
   return () => expect(seen(app, P("courier.docs.renew"))).toHaveCount(0, SOON);
+});
+
+test("ORD-03: a venue's courier given two orders sees and opens both", async ({ phone }) => {
+  const v = await venue("own");
+  const rider = await courier(v);
+  const placed = [await order(await person("QA ONE"), v), await order(await person("QA TWO"), v)];
+  for (const o of placed) {
+    await call(`/partner/orders/${o.id}/accept`, v.owner.token, {});
+    await call(`/partner/orders/${o.id}/assign`, v.owner.token, { courierId: rider.id });
+  }
+  const app = await phone(rider, "/courier");
+  const open = app.getByRole("button", { name: P("courier.work.open") });
+  await expect(open).toHaveCount(2);
+  for (const [i, o] of placed.entries()) {
+    await open.nth(i).click();
+    await expect(app).toHaveURL(new RegExp(`/courier/order/${o.id}`));
+    await sees(app, P("courier.order.pickedUp"));
+    await app.goto("/courier");
+  }
 });
 
 test("ORD-02: the venue moves an order from one of its couriers to another", async ({ web }) => {

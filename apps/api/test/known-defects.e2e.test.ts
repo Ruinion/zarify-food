@@ -34,7 +34,7 @@ async function placeOrder(slug: string, extra: object = {}, by?: Session) {
   const customer = by ?? (await login(app, newPhone()));
   await withPhone(customer);
   const item = s.items[0]!;
-  const res = await customer.post("/v1/orders", { storeId: s.id, items: [{ menuItemId: item.id, quantity: Math.ceil(s.minOrder / (item.price * (1 - s.discountPercent / 100))) }], address: ADDRESS, ...extra });
+  const res = await customer.post("/v1/orders", { storeId: s.id, items: [{ menuItemId: item.id, quantity: Math.max(1, Math.ceil(s.minOrder / (item.price * (1 - s.discountPercent / 100)))) }], address: ADDRESS, ...extra });
   expect(res.status, JSON.stringify(res.body)).toBe(201);
   return { customer, store: s, order: res.body as { id: string; number: number; total: number; deliveryFee: number } };
 }
@@ -104,46 +104,88 @@ describe("access and privacy", () => {
     expect(after.price).toBe(item.price);
   });
 
-  knownDefect("SEC-03", "adding a courier with an admin's phone does not take the admin's rights away", async () => {
+  it("SEC-03: adding a courier takes nobody's account away and skips no check", async () => {
     const phone = newPhone();
     const second = await login(app, phone);
     await admin.patch(`/v1/admin/users/${second.user.id}`, { role: "admin" }).expect(200);
-    await admin.post("/v1/admin/couriers", { phone, name: "Typo", cityId: "samarkand" });
-    const u = await prisma.user.findUniqueOrThrow({ where: { phone } });
-    return () => expect(u.role).toBe("admin");
+    for (const taken of [phone, DEMO.partner]) {
+      const res = await admin.post("/v1/admin/couriers", { phone: taken, name: "Typo", cityId: "samarkand" });
+      expect([res.status, res.body.code]).toEqual([400, "user_has_other_role"]);
+    }
+    expect((await prisma.user.findUniqueOrThrow({ where: { phone } })).role).toBe("admin");
+
+    // A new Zarify courier waits for their documents, and cannot be let past them.
+    const fresh = { phone: newPhone(), name: "Fresh", vehicle: "bike", cityId: "samarkand" };
+    expect((await admin.post("/v1/admin/couriers", { ...fresh, status: "active" }).expect(400)).body.code).toBe("courier_documents_missing");
+    const { userId, status } = (await admin.post("/v1/admin/couriers", fresh).expect(201)).body;
+    expect(status).toBe("pending");
+    expect((await admin.patch(`/v1/admin/couriers/${userId}`, { status: "active" }).expect(400)).body.code).toBe("courier_documents_missing");
+    // Nor by blocking and unblocking them.
+    await admin.patch(`/v1/admin/couriers/${userId}`, { status: "blocked" }).expect(200);
+    expect((await admin.patch(`/v1/admin/couriers/${userId}`, { status: "active" }).expect(400)).body.code).toBe("courier_documents_missing");
+    await admin.patch(`/v1/admin/couriers/${userId}`, { status: "pending" }).expect(200);
+    // Nor by way of a venue: from its courier to Zarify's.
+    const s = await store("kyzyl");
+    const theirs = (await admin.post("/v1/admin/couriers", { phone: newPhone(), name: "Venue's", kind: "store", storeId: s.id }).expect(201)).body;
+    expect(theirs.status).toBe("active");
+    expect((await admin.patch(`/v1/admin/couriers/${theirs.userId}`, { kind: "platform", storeId: null, cityId: "samarkand" }).expect(400)).body.code).toBe("courier_documents_missing");
+    // Saving them again changes only what was sent.
+    await admin.post("/v1/admin/couriers", { phone: fresh.phone, name: "Renamed" }).expect(201);
+    expect(await prisma.courier.findUniqueOrThrow({ where: { userId }, include: { user: true } })).toMatchObject({ vehicle: "bike", status: "pending", cityId: "samarkand", user: { name: "Renamed" } });
   });
 
-  knownDefect("SEC-04", "a venue owner cannot turn an admin back into a customer by removing them from staff", async () => {
+  it("SEC-04: a venue owner cannot turn an admin back into a customer by removing them from staff", async () => {
     const s = await store("platan");
     const phone = newPhone();
     await owner.post(`/v1/partner/stores/${s.id}/staff`, { phone, name: "Promoted", role: "manager" }).expect(201);
     const u = await prisma.user.findUniqueOrThrow({ where: { phone } });
     await admin.patch(`/v1/admin/users/${u.id}`, { role: "admin" }).expect(200);
     await owner.delete(`/v1/partner/stores/${s.id}/staff/${u.id}`).expect(200);
-    const after = await prisma.user.findUniqueOrThrow({ where: { phone } });
-    return () => expect(after.role).toBe("admin");
+    expect((await prisma.user.findUniqueOrThrow({ where: { phone } })).role).toBe("admin");
+    // The same from the admin panel; a plain member of staff becomes a customer again.
+    await prisma.storeStaff.create({ data: { userId: u.id, storeId: s.id, role: "manager" } });
+    await admin.delete(`/v1/admin/stores/${s.id}/staff/${u.id}`).expect(200);
+    expect((await prisma.user.findUniqueOrThrow({ where: { phone } })).role).toBe("admin");
+    const cashier = (await owner.post(`/v1/partner/stores/${s.id}/staff`, { phone: newPhone(), name: "Cashier" }).expect(201)).body;
+    await owner.delete(`/v1/partner/stores/${s.id}/staff/${cashier.userId}`).expect(200);
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: cashier.userId } })).role).toBe("customer");
   });
 
-  knownDefect("SEC-05", "the public venue page leaves out internal review notes and the partner's phone", async () => {
-    const s = await store("platan");
+  it("SEC-05: the public venue page and a customer's orders leave out internal review notes and the venue's phone", async () => {
+    const { order, customer, store: s } = await placeOrder("platan");
     await prisma.store.update({ where: { id: s.id }, data: { verificationNote: "INTERNAL NOTE", phone: "+998900000000" } });
-    const page = await http().get("/v1/stores/platan").expect(200);
+    const page = (await http().get("/v1/stores/platan").expect(200)).body;
+    const [one, list] = [(await customer.get(`/v1/orders/${order.id}`).expect(200)).body, (await customer.get("/v1/orders").expect(200)).body];
+    const cancelled = (await customer.post(`/v1/orders/${order.id}/cancel`).expect(200)).body;
+    const cities = (await http().get("/v1/cities").expect(200)).body;
     await prisma.store.update({ where: { id: s.id }, data: { verificationNote: s.verificationNote, phone: s.phone } });
-    return () => {
-      expect(page.body).not.toHaveProperty("verificationNote");
-      expect(page.body).not.toHaveProperty("review");
-      expect(page.body).not.toHaveProperty("partnerId");
-    };
+    expect(page).toMatchObject({ id: s.id, name: s.name, partner: { type: "restaurant" }, city: { id: "samarkand" } });
+    for (const venue of [page, order as unknown as { store: object }, one, list[0], cancelled].map((x) => ("store" in x ? x.store : x))) {
+      expect(venue.name).toBe(s.name);
+      for (const inside of ["verificationNote", "review", "partnerId", "phone", "platformFallback"]) expect(venue).not.toHaveProperty(inside);
+    }
+    for (const c of [page.city, ...cities]) for (const inside of ["newCustomerCashMax", "noShowsToBlockCash", "courierCashLimit"]) expect(c).not.toHaveProperty(inside);
   });
 
-  knownDefect("SEC-06", "an order cannot be given to a blocked courier", async () => {
+  it("SEC-06: an order cannot be given to a blocked courier", async () => {
+    await rider.post("/v1/courier/online", { online: true }).expect(200);
     const { order } = await placeOrder("platan");
     await owner.post(`/v1/partner/orders/${order.id}/accept`).expect(200);
     await admin.patch(`/v1/admin/users/${rider.user.id}`, { blocked: true }).expect(200);
     const res = await admin.post(`/v1/admin/orders/${order.id}/assign`, { courierId: rider.user.id });
+    const { online } = await prisma.courier.findUniqueOrThrow({ where: { userId: rider.user.id } });
+    const held = await prisma.courierOffer.count({ where: { courierId: rider.user.id, status: "offered" } });
     await admin.patch(`/v1/admin/users/${rider.user.id}`, { blocked: false }).expect(200);
     await admin.post(`/v1/admin/orders/${order.id}/cancel`, { reason: "test" }).expect(200);
-    return () => expect(res.status).toBe(400);
+    expect([res.status, res.body.code, online, held]).toEqual([400, "courier_not_active", false, 0]);
+    // The venue's own the same.
+    const own = await placeOrder("kyzyl");
+    await owner.post(`/v1/partner/orders/${own.order.id}/accept`).expect(200);
+    await admin.patch(`/v1/admin/users/${ownRider.user.id}`, { blocked: true }).expect(200);
+    const theirs = await owner.post(`/v1/partner/orders/${own.order.id}/assign`, { courierId: ownRider.user.id });
+    await admin.patch(`/v1/admin/users/${ownRider.user.id}`, { blocked: false }).expect(200);
+    await admin.post(`/v1/admin/orders/${own.order.id}/cancel`, { reason: "test" }).expect(200);
+    expect(theirs.status).toBe(400);
   });
 
   knownDefect("SEC-07", "changing a user's role leaves a working account", async () => {
@@ -166,17 +208,17 @@ describe("access and privacy", () => {
     return () => expect(after - before).toBe(2);
   });
 
-  knownDefect("SEC-09", "an older sign-in code stops working once a newer one was used", async () => {
+  it("SEC-09: an older sign-in code stops working once a newer one was used", async () => {
     const phone = newPhone();
     await http().post("/v1/auth/otp/request").send({ phone }).expect(200);
     await prisma.otpCode.updateMany({ where: { phone }, data: { createdAt: new Date(Date.now() - 61_000) } });
     await http().post("/v1/auth/otp/request").send({ phone }).expect(200);
     await http().post("/v1/auth/otp/verify").send({ phone, code: "1234" }).expect(200);
     const again = await http().post("/v1/auth/otp/verify").send({ phone, code: "1234" });
-    return () => expect(again.status).toBe(400);
+    expect(again.status).toBe(400);
   });
 
-  knownDefect("SEC-10", "guesses sent at the same time count towards the five tries", async () => {
+  it("SEC-10: guesses sent at the same time count towards the five tries", async () => {
     // Reading the code takes a moment, so that the guesses really overlap on any machine.
     const codes = app.get(PrismaService).otpCode;
     const read = codes.findFirst.bind(codes);
@@ -192,17 +234,41 @@ describe("access and privacy", () => {
     const answers = await Promise.all(Array.from({ length: 10 }, (_, i) => http().post("/v1/auth/otp/verify").send({ phone, code: String(2000 + i) })));
     Object.assign(codes, { findFirst: read });
     const checked = answers.filter((r) => r.body.code === "otp_invalid").length;
-    return () => expect(checked).toBeLessThanOrEqual(5);
+    expect(checked).toBe(5);
+    // The right code is too late now.
+    expect((await http().post("/v1/auth/otp/verify").send({ phone, code: "1234" }).expect(400)).body.code).toBe("otp_expired");
   });
 
-  knownDefect("SEC-11", "a venue owner adding staff does not rename or convert somebody else's account", async () => {
+  it("SEC-11: somebody with an account joins a venue's staff only by accepting, and keeps their name", async () => {
     const stranger = await login(app, newPhone());
     await stranger.patch("/v1/me", { name: "Real Name" }).expect(200);
     const { phone } = await prisma.user.findUniqueOrThrow({ where: { id: stranger.user.id } });
     const s = await store("platan");
-    await owner.post(`/v1/partner/stores/${s.id}/staff`, { phone, name: "Prank", role: "cashier" });
-    const after = await prisma.user.findUniqueOrThrow({ where: { id: stranger.user.id } });
-    return () => expect(after.name).toBe("Real Name");
+    const base = `/v1/partner/stores/${s.id}`;
+    const account = () => prisma.user.findUniqueOrThrow({ where: { id: stranger.user.id }, include: { staff: true } });
+    await withPhone(stranger);
+    const invite = () => owner.post(`${base}/staff`, { phone, name: "Prank", role: "cashier" }).expect(201);
+    expect((await invite()).body).toMatchObject({ invited: true, role: "cashier" });
+    expect(await account()).toMatchObject({ name: "Real Name", role: "customer", staff: [] });
+    await vi.waitFor(() => expect(kinds(stranger.user.id)).toEqual(["staff_invite"]));
+    expect((await owner.get(`${base}/staff-invites`).expect(200)).body).toMatchObject([{ userId: stranger.user.id, role: "cashier", user: { phone } }]);
+    // Declined, or withdrawn by the owner: nothing to accept any more.
+    await stranger.delete(`/v1/me/staff-invites/${s.id}`).expect(200);
+    await stranger.post(`/v1/me/staff-invites/${s.id}/accept`).expect(404);
+    await invite();
+    await owner.delete(`${base}/staff-invites/${stranger.user.id}`).expect(200);
+    expect((await stranger.get("/v1/me/staff-invites").expect(200)).body).toEqual([]);
+    expect(await account()).toMatchObject({ role: "customer", staff: [] });
+    // Accepted.
+    await invite();
+    expect((await stranger.get("/v1/me/staff-invites").expect(200)).body).toMatchObject([{ storeId: s.id, role: "cashier", store: { name: s.name } }]);
+    expect((await stranger.post(`/v1/me/staff-invites/${s.id}/accept`).expect(200)).body).toMatchObject({ name: "Real Name", role: "store_staff" });
+    await stranger.get(`${base}/orders`).expect(200);
+    expect(await account()).toMatchObject({ staff: [{ storeId: s.id, role: "cashier" }] });
+    expect((await owner.get(`${base}/staff-invites`).expect(200)).body).toEqual([]);
+    // Adding them again only changes what they do here.
+    expect((await owner.post(`${base}/staff`, { phone, role: "manager" }).expect(201)).body).toMatchObject({ role: "manager" });
+    await owner.delete(`${base}/staff/${stranger.user.id}`).expect(200);
   });
 });
 
@@ -289,15 +355,15 @@ describe("money", () => {
     await prisma.store.update({ where: { slug: "platan" }, data: { discountPercent: 0 } });
   });
 
-  knownDefect("PAY-04", "a percent promo code created without a cap gives its percent", async () => {
+  it("PAY-04: a percent promo code created without a cap gives its percent", async () => {
     await admin.post("/v1/admin/promos", { code: "NOCAP20", title: { ru: "−20%", en: "−20%" }, kind: "percent", percent: 20 }).expect(201);
     const s = await store("platan");
     const customer = await login(app, newPhone());
     const q = await customer.post("/v1/orders/quote", { storeId: s.id, items: [{ menuItemId: s.items[0]!.id, quantity: 2 }], address: ADDRESS, promoCode: "NOCAP20" }).expect(200);
-    return () => expect(q.body.discount).toBe(Math.round(q.body.subtotal * 0.2));
+    expect(q.body.discount).toBe(Math.round(q.body.subtotal * 0.2));
   });
 
-  knownDefect("PAY-05", "a venue that delivers itself is still paid the delivery fee under a Zarify free-delivery code", async () => {
+  it("PAY-05: a venue that delivers itself is still paid the delivery fee under a Zarify free-delivery code", async () => {
     // Below the free-delivery threshold, so there is a fee to waive.
     const s = await store("kyzyl");
     const cheap = s.items.find((i) => i.price < 2000)!;
@@ -313,19 +379,78 @@ describe("money", () => {
       return sum("cash_collected") + rows.filter((e) => e.fromParty === "platform" && e.toParty === "store").reduce((a, e) => a + e.amount, 0) - rows.filter((e) => e.fromParty === "store").reduce((a, e) => a + e.amount, 0);
     };
     const [normal, withPromo] = [await share(plain.order.id), await share(promo.order.id)];
-    return () => expect(withPromo).toBe(normal);
+    expect(withPromo).toBe(normal);
+    // A big order is delivered free anyway: the code waives nothing, and nothing is owed for it.
+    const big = await placeOrder("kyzyl", { items: [{ menuItemId: cheap.id, quantity: Math.ceil(3000 / cheap.price) }], promoCode: "DOSTAVKA" });
+    expect((await prisma.order.findUniqueOrThrow({ where: { id: big.order.id } })).waivedDeliveryFee).toBe(0);
   });
 
-  knownDefect("PAY-06", "a customer uses a first-order promo code once", async () => {
+  it("PAY-06: a customer uses a first-order promo code once", async () => {
     const customer = await login(app, newPhone());
     const a = await placeOrder("platan", { promoCode: "ZARIFY10" }, customer);
     await deliverPlatform(a.order.id);
     const s = await store("platan");
     const again = await customer.post("/v1/orders/quote", { storeId: s.id, items: [{ menuItemId: s.items[0]!.id, quantity: 2 }], address: ADDRESS, promoCode: "ZARIFY10" });
-    return () => expect(again.status).toBe(400);
+    expect([again.status, again.body.code]).toEqual([400, "promo_first_order"]);
+
+    // Two at once are not both the first; one that came to nothing does not count.
+    const other = await login(app, newPhone());
+    const body = { storeId: s.id, items: [{ menuItemId: s.items[0]!.id, quantity: 2 }], address: ADDRESS, promoCode: "ZARIFY10" };
+    const both = await Promise.all([other.post("/v1/orders", body), other.post("/v1/orders", body)]);
+    expect(both.map((r) => r.status).sort()).toEqual([201, 400]);
+    await other.post(`/v1/orders/${both.find((r) => r.status === 201)!.body.id}/cancel`).expect(200);
+    await other.post("/v1/orders/quote", body).expect(200);
   });
 
-  knownDefect("PAY-07", "a courier of one city is not given an order in another currency", async () => {
+  it("PAY-06: a promo code works as many times per customer as the admin set", async () => {
+    await admin.post("/v1/admin/promos", { code: "TWICE", title: { ru: "−5%", en: "−5%" }, kind: "percent", percent: 5, perCustomer: 2 }).expect(201);
+    const customer = await login(app, newPhone());
+    await placeOrder("platan", { promoCode: "TWICE" }, customer);
+    await placeOrder("platan", { promoCode: "TWICE" }, customer);
+    const s = await store("platan");
+    const quote = (by: Session) => by.post("/v1/orders/quote", { storeId: s.id, items: [{ menuItemId: s.items[0]!.id, quantity: 2 }], address: ADDRESS, promoCode: "TWICE" });
+    expect((await quote(customer).expect(400)).body.code).toBe("promo_used_up");
+    await quote(await login(app, newPhone())).expect(200);
+    await admin.patch("/v1/admin/promos/TWICE", { perCustomer: 0 }).expect(200);
+    await quote(customer).expect(200);
+  });
+
+  it("UI-04: only promo codes that work for the customer are suggested", async () => {
+    const s = await store("platan");
+    const customer = await login(app, newPhone());
+    const codes = async () => ((await customer.get(`/v1/orders/promos?storeId=${s.id}`).expect(200)).body as { code: string }[]).map((p) => p.code);
+    const friday = new Date().toLocaleDateString("en-US", { timeZone: "Asia/Samarkand", weekday: "short" }) === "Fri";
+    expect(await codes()).toEqual(["DOSTAVKA", ...(friday ? ["JUMA15"] : []), "ZARIFY10"]);
+    await placeOrder("platan", {}, customer);
+    await admin.patch("/v1/admin/promos/DOSTAVKA", { active: false }).expect(200);
+    expect(await codes()).toEqual(friday ? ["JUMA15"] : []);
+    // The home screen advertises what is on, and never a code the admin keeps to themselves.
+    const home = (await http().get("/v1/promos").expect(200)).body.map((p: { code: string }) => p.code);
+    await admin.patch("/v1/admin/promos/DOSTAVKA", { active: true }).expect(200);
+    expect(home).toEqual(["JUMA15", "ZARIFY10"]);
+  });
+
+  it("PAY-07: a courier's cash is counted, and handed in, one currency at a time", async () => {
+    // A venue abroad and a delivery there by a courier with no city of their own (an older account).
+    const { userId } = await prisma.courier.create({ data: { userId: (await login(app, newPhone())).user.id, status: "active", cashLimit: 10_000_000 } });
+    const collect = async (slug: string, address: object) => {
+      const { order } = await placeOrder(slug, { address });
+      await prisma.ledgerEntry.create({ data: { orderId: order.id, currency: (await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).currency, fromParty: "courier", fromId: userId, toParty: "platform", amount: order.total, reason: "cash_collected" } });
+      await admin.post(`/v1/admin/orders/${order.id}/cancel`, { reason: "test" }).expect(200);
+      return order.total;
+    };
+    const usd = await collect("platan", ADDRESS);
+    const afn = await collect("karimbek", { ...ADDRESS, lat: 34.556, lng: 69.21 });
+    const cash = app.get(CashService);
+    expect([await cash.cashOnHand(userId, "USD"), await cash.cashOnHand(userId, "AFN")]).toEqual([usd, afn]);
+    for (const [currency, amount] of [["USD", usd], ["AFN", afn]]) {
+      expect((await admin.get(`/v1/admin/couriers/${userId}/cash`).expect(200)).body).toMatchObject({ currency, amount });
+      expect((await admin.post(`/v1/admin/couriers/${userId}/hand-in`, { amount }).expect(201)).body).toMatchObject({ currency, amount });
+    }
+    await admin.post(`/v1/admin/couriers/${userId}/hand-in`, { amount: 1 }).expect(400);
+  });
+
+  it("PAY-07: a courier of one city is not given an order in another currency", async () => {
     const s = await store("karimbek"); // moved to Kabul above
     expect(s.cityId).toBe("kabul");
     const customer = await login(app, newPhone());
@@ -333,7 +458,7 @@ describe("money", () => {
     await admin.post(`/v1/partner/orders/${res.body.id}/accept`).expect(200);
     const given = await admin.post(`/v1/admin/orders/${res.body.id}/assign`, { courierId: rider.user.id });
     await admin.post(`/v1/admin/orders/${res.body.id}/cancel`, { reason: "test" }).expect(200);
-    return () => expect(given.status).toBe(400);
+    expect([given.status, given.body.code]).toEqual([400, "courier_other_city"]);
   });
 });
 
@@ -381,7 +506,7 @@ describe("orders and dispatch", () => {
     expect(late.body.code).toBe("order_not_assignable");
   });
 
-  knownDefect("ORD-03", "a venue courier given two orders sees both", async () => {
+  it("ORD-03: a venue courier given two orders sees both", async () => {
     const a = await placeOrder("kyzyl");
     const b = await placeOrder("kyzyl");
     const got: number[] = [];
@@ -391,15 +516,31 @@ describe("orders and dispatch", () => {
     }
     const me = await ownRider.get("/v1/courier/me").expect(200);
     for (const { order } of [a, b]) await admin.post(`/v1/admin/orders/${order.id}/cancel`, { reason: "test" }).expect(200);
-    // Either the second is refused, or the courier's app gets both.
-    return () => expect(got[1] === 400 || JSON.stringify(me.body).includes(a.order.id) === JSON.stringify(me.body).includes(b.order.id)).toBe(true);
+    expect(got).toEqual([200, 200]);
+    expect(me.body.activeOrders.map((o: { id: string }) => o.id)).toEqual([a.order.id, b.order.id]);
+    expect(me.body.activeOrder.id).toBe(a.order.id); // for app versions that show one
   });
 
-  knownDefect("ORD-04", "an order thousands of kilometres away is refused", async () => {
+  it("ORD-04: an address farther than the city's limit is refused", async () => {
     const s = await store("platan");
     const customer = await login(app, newPhone());
     const q = await customer.post("/v1/orders/quote", { storeId: s.id, items: [{ menuItemId: s.items[0]!.id, quantity: 2 }], address: { street: "Tverskaya 1, Moscow", lat: 55.7558, lng: 37.6173 } });
-    return () => expect(q.status).toBe(400);
+    expect([q.status, q.body.code]).toEqual([400, "out_of_delivery_zone"]);
+    // About 11 km north of the venue: within the usual 15 km, too far once the admin lowers it.
+    const far = { street: "Far 1", lat: s.lat + 0.1, lng: s.lng };
+    const quote = () => customer.post("/v1/orders/quote", { storeId: s.id, items: [{ menuItemId: s.items[0]!.id, quantity: 2 }], address: far });
+    const delivers = async () => [
+      (await http().get(`/v1/stores/platan?lat=${far.lat}&lng=${far.lng}`).expect(200)).body.delivers,
+      (await http().get(`/v1/stores?lat=${far.lat}&lng=${far.lng}`).expect(200)).body.find((x: { id: string }) => x.id === s.id).delivers,
+    ];
+    await quote().expect(200);
+    expect(await delivers()).toEqual([true, true]);
+    await admin.patch("/v1/admin/cities/samarkand", { maxDeliveryKm: 10 }).expect(200);
+    expect((await quote()).body.code).toBe("out_of_delivery_zone");
+    expect(await delivers()).toEqual([false, false]);
+    // Collecting it is still possible.
+    await customer.post("/v1/orders/quote", { storeId: s.id, items: [{ menuItemId: s.items[0]!.id, quantity: 2 }], fulfillment: "pickup" }).expect(200);
+    await admin.patch("/v1/admin/cities/samarkand", { maxDeliveryKm: 15 }).expect(200);
   });
 
   it("ORD-05: an admin can look an order up by the customer's phone digits", async () => {
@@ -410,14 +551,23 @@ describe("orders and dispatch", () => {
     expect(res.body.total).toBe(1);
   });
 
-  knownDefect("ORD-06", "the same order sent twice at once (a double tap or a retry) is placed once", async () => {
+  it("ORD-06: the same order sent twice at once (a double tap or a retry) is placed once", async () => {
     const s = await store("platan");
     const customer = await login(app, newPhone());
-    const body = { storeId: s.id, items: [{ menuItemId: s.items[0]!.id, quantity: 2 }], address: ADDRESS };
-    await Promise.all([customer.post("/v1/orders", body), customer.post("/v1/orders", body)]);
-    const n = await prisma.order.count({ where: { customerId: customer.user.id } });
+    const body = { storeId: s.id, items: [{ menuItemId: s.items[0]!.id, quantity: 2 }], address: ADDRESS, promoCode: "ZARIFY10", key: "checkout-1" };
+    const answers = await Promise.all([1, 2, 3].map(() => customer.post("/v1/orders", body)));
+    // A retry later, even once the venue has closed, still finds it.
+    await prisma.store.update({ where: { id: s.id }, data: { isOpen: false } });
+    answers.push(await customer.post("/v1/orders", body));
+    await prisma.store.update({ where: { id: s.id }, data: { isOpen: true } });
+    expect(answers.map((r) => r.status)).toEqual([201, 201, 201, 201]);
+    expect(new Set(answers.map((r) => r.body.id)).size).toBe(1);
+    expect(await prisma.order.count({ where: { customerId: customer.user.id } })).toBe(1);
+    // Another checkout is another order, and keys of different customers do not meet.
+    await customer.post("/v1/orders", { ...body, promoCode: undefined, key: "checkout-2" }).expect(201);
+    const other = await (await login(app, newPhone())).post("/v1/orders", body).expect(201);
+    expect(other.body.id).not.toBe(answers[0]!.body.id);
     await prisma.order.updateMany({ where: { customerId: customer.user.id }, data: { status: "cancelled" } });
-    return () => expect(n).toBe(1);
   });
 
   knownDefect("ORD-07", "an amount too large to store is refused with a message, not a server error", async () => {
@@ -443,28 +593,75 @@ describe("orders and dispatch", () => {
     return () => expect(off.body.filter((s: { freeDelivery: boolean }) => !s.freeDelivery).length).toBe(all.body.filter((s: { freeDelivery: boolean }) => !s.freeDelivery).length);
   });
 
-  knownDefect("ORD-10", "an order the venue never answers is closed or escalated", async () => {
+  it("ORD-10: an order the venue does not answer: a reminder, then the admins, then it is cancelled", async () => {
+    await prisma.order.updateMany({ where: { status: "placed" }, data: { status: "cancelled" } });
+    await Promise.all([withPhone(owner), withPhone(admin)]);
     const { order, customer } = await placeOrder("platan");
-    await prisma.order.update({ where: { id: order.id }, data: { createdAt: new Date(Date.now() - 6 * 3600_000) } });
-    await app.get(OrdersService).releaseDue();
-    await app.get(DispatchService).tick();
-    const after = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
-    const told = pushes(customer.user.id).length;
-    await prisma.order.update({ where: { id: order.id }, data: { status: "cancelled" } });
-    return () => expect(after.status !== "placed" || told > 0).toBe(true);
+    const answered = await placeOrder("platan");
+    await owner.post(`/v1/partner/orders/${answered.order.id}/accept`).expect(200);
+    const about = (userId: string) => pushes(userId).filter((m) => (m.title + m.body).includes(String(order.number))).map((m) => m.data.kind);
+    const at = (min: number) => app.get(OrdersService).chaseUnanswered(new Date(Date.now() + min * 60_000));
+    const now = () => prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: { events: { orderBy: { createdAt: "asc" } } } });
+    await vi.waitFor(() => expect(about(owner.user.id)).toEqual(["store_new_order"]));
+    await at(2);
+    expect((await now()).unanswered).toBe(0);
+    // Each step once, however often and on however many servers the clock ticks.
+    await Promise.all([at(4), at(4), at(5)]);
+    await vi.waitFor(() => expect(about(owner.user.id)).toEqual(["store_new_order", "store_order_waiting"]));
+    expect(about(admin.user.id)).toEqual([]);
+    await Promise.all([at(8), at(8), at(14)]);
+    await vi.waitFor(() => expect(about(admin.user.id)).toEqual(["admin_order_unanswered"]));
+    expect((await admin.get("/v1/admin/summary").expect(200)).body.unanswered).toBe(1);
+    expect((await now()).status).toBe("placed");
+    await Promise.all([at(15), at(16)]);
+    expect(await now()).toMatchObject({ status: "cancelled", cancelCode: "unanswered", events: [{ to: "placed" }, { to: "cancelled", actor: "system", actorUserId: null }] });
+    await vi.waitFor(() => {
+      expect(about(customer.user.id)).toEqual(["order_unanswered"]);
+      expect(about(owner.user.id)).toEqual(["store_new_order", "store_order_waiting", "order_cancelled"]);
+    });
+    expect((await prisma.order.findUniqueOrThrow({ where: { id: answered.order.id } })).status).toBe("cooking");
   });
 
-  knownDefect("ORD-11", "a popular venue's rating follows its new ratings", async () => {
+  it("ORD-10: an order for later is waited for from when the venue gets it", async () => {
+    const { order } = await placeOrder("platan", { scheduledFor: new Date(Date.now() + 6 * 3600_000).toISOString() });
+    const orders = app.get(OrdersService);
+    const now = () => prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+    await orders.chaseUnanswered(new Date(Date.now() + 3600_000));
+    expect(await now()).toMatchObject({ status: "placed", unanswered: 0, venueAt: null });
+    const released = new Date((await now()).releaseAt!.getTime() + 1000);
+    await orders.releaseDue(released);
+    await orders.chaseUnanswered(new Date(released.getTime() + 2 * 60_000));
+    expect(await now()).toMatchObject({ status: "placed", unanswered: 0, venueAt: released });
+    await orders.chaseUnanswered(new Date(released.getTime() + 15 * 60_000));
+    expect((await now()).status).toBe("cancelled");
+  });
+
+  it("UI-09: the reason an order was closed comes with a code the app can translate", async () => {
+    const reject = async (body: object) => {
+      const { order, customer } = await placeOrder("platan");
+      const res = await owner.post(`/v1/partner/orders/${order.id}/reject`, body);
+      return res.status === 200 ? (await customer.get(`/v1/orders/${order.id}`).expect(200)).body : res.status;
+    };
+    expect(await reject({ reason: "Закончились продукты", code: "noItems" })).toMatchObject({ status: "rejected", cancelReason: "Закончились продукты", cancelCode: "noItems" });
+    expect(await reject({ reason: "No gas today" })).toMatchObject({ cancelReason: "No gas today", cancelCode: null });
+    expect(await reject({ reason: "x", code: "unanswered" })).toBe(400); // the server's own
+  });
+
+  it("ORD-11: a popular venue's rating follows its new ratings", async () => {
     const { order, customer, store: s } = await placeOrder("platan");
     await prisma.store.update({ where: { id: s.id }, data: { rating: 4.8, ratingCount: 1888 } });
-    const { id: _id, number: _number, address, tariff, route, ...rest } = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
-    void [_id, _number, address, tariff, route];
+    const { id: _id, number: _number, address, tariff, route, clientKey: _key, ...rest } = await prisma.order.findUniqueOrThrow({ where: { id: order.id } });
+    void [_id, _number, address, tariff, route, _key];
     await prisma.order.createMany({ data: Array.from({ length: 200 }, () => ({ ...rest, status: "delivered" as const })) });
     const rated = await prisma.order.findMany({ where: { customerId: customer.user.id, status: "delivered" }, select: { id: true } });
-    for (const o of rated) await customer.post(`/v1/orders/${o.id}/rating`, { food: 1 }).expect(201);
+    // Some of them at the same moment: every one counts.
+    for (let i = 0; i < rated.length; i += 5) await Promise.all(rated.slice(i, i + 5).map((o) => customer.post(`/v1/orders/${o.id}/rating`, { food: 1 }).expect(201)));
     const after = await prisma.store.findUniqueOrThrow({ where: { id: s.id } });
     expect(after.ratingCount).toBe(2088);
     // 200 one-star ratings: (4.8 × 1888 + 200) / 2088 = 4.4
-    return () => expect(after.rating).toBeCloseTo(4.4, 1);
+    expect(after.rating).toBeCloseTo((4.8 * 1888 + 200) / 2088, 6);
+    // Shown with one decimal.
+    expect((await http().get("/v1/stores/platan").expect(200)).body.rating).toBe(4.4);
+    expect((await http().get("/v1/stores").expect(200)).body.find((x: { id: string }) => x.id === s.id).rating).toBe(4.4);
   });
 });

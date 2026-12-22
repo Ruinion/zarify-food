@@ -35,6 +35,7 @@ export interface PartnerOrder {
   scheduledFor: string | null;
   releaseAt: string | null;
   cancelReason: string | null;
+  cancelCode: string | null;
   courierArrivedAt: string | null;
   createdAt: string;
   updatedAt: string;

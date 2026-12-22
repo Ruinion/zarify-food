@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Post } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Param, Post, Query } from "@nestjs/common";
 import type { User } from "@prisma/client";
 import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
@@ -26,6 +26,12 @@ export class OrdersController {
   @Get()
   list(@CurrentUser() user: User) {
     return this.orders.listForCustomer(user);
+  }
+
+  /** Promo codes to suggest at checkout: those this customer can use at the venue now. */
+  @Get("promos")
+  promos(@CurrentUser() user: User, @Query() query: unknown) {
+    return this.orders.promosFor(user, parse(z.object({ storeId: z.string() }), query).storeId);
   }
 
   @Get(":id")

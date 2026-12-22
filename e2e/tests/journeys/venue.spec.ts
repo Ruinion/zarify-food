@@ -1,5 +1,5 @@
 import { call } from "../../support/api";
-import { button, courier, dialog, expect, order, P, person, sees, seen, staff, tap, test, usd, venue, W } from "../../support/journey";
+import { admin, button, courier, dialog, expect, newNumber, order, P, person, seen, sees, staff, tap, test, usd, venue, W } from "../../support/journey";
 
 test("Own delivery: the manager sends the venue's courier, who delivers and hands the cash in to the venue", async ({ phone, web }) => {
   test.setTimeout(120_000);
@@ -64,7 +64,7 @@ test("The owner adds a dish on the web, the cashier stops it on the phone: custo
   await sees(customer, P("common.outOfStock"));
 });
 
-test("The owner hires a cashier, who takes orders but cannot change the menu, the hours or the staff", async ({ web }) => {
+test("The owner invites a cashier, who accepts, takes orders but cannot change the menu, the hours or the staff", async ({ phone, web }) => {
   const v = await venue("platform");
   const hired = await person("QA HIRED");
   const office = await web(v.owner.token, "/partner/staff", v);
@@ -72,7 +72,15 @@ test("The owner hires a cashier, who takes orders but cannot change the menu, th
   await office.getByLabel(W("partner.staff.name"), { exact: true }).fill(hired.name);
   await office.getByRole("combobox", { name: W("partner.staff.role"), exact: true }).selectOption("cashier");
   await button(office, "partner.staff.add").click();
+  // They have an account: it stays as it is until they say yes.
+  await expect(office.getByRole("listitem").filter({ hasText: hired.phone })).toContainText(W("partner.staff.waiting"));
+  const app = await phone(hired, "/profile");
+  await sees(app, P("invites.title").replace("{{store}}", v.name));
+  await tap(app, P("invites.accept"));
+  await expect(app).toHaveURL(/\/partner/);
+  await office.reload();
   await expect(office.getByRole("listitem").filter({ hasText: hired.name })).toBeVisible();
+  await expect(office.getByText(W("partner.staff.waiting"))).toHaveCount(0);
 
   const theirs = await web(hired.token, "/partner", v);
   await expect(theirs.getByRole("link", { name: W("partner.nav.orders") })).toBeVisible();
@@ -85,6 +93,30 @@ test("The owner hires a cashier, who takes orders but cannot change the menu, th
   await theirs.goto("/partner/staff");
   await expect(theirs.getByText(W("partner.staff.onlyOwner"))).toBeVisible();
   await expect(theirs.getByRole("button", { name: W("partner.staff.add") })).toHaveCount(0);
+});
+
+test("Someone invited to a venue accepts when signing in to the web panel; anyone else has no access there", async ({ web }) => {
+  const v = await venue("platform");
+  // Somebody's account that has not asked for a code in the last minute.
+  const invited = { phone: `+998${newNumber()}` };
+  const a = await admin();
+  const { userId } = await call<{ userId: string }>(`/admin/stores/${v.id}/staff`, a, { phone: invited.phone, name: "QA INVITED" });
+  await call(`/admin/stores/${v.id}/staff/${userId}`, a, undefined, "DELETE");
+  const signIn = async (phone: string) => {
+    const page = await web(null, "/login");
+    await page.locator("input[type=tel]").fill(phone);
+    await button(page, "login.getCode").click();
+    await page.getByLabel(W("login.code")).fill("1234");
+    await button(page, "login.signIn").click();
+    return page;
+  };
+  await expect((await signIn(`+998${newNumber()}`)).getByText(W("login.notAdmin"))).toBeVisible();
+  await call(`/partner/stores/${v.id}/staff`, v.owner.token, { phone: invited.phone, role: "manager" });
+  const page = await signIn(invited.phone);
+  await expect(page.getByText(W("invites.title").replace("{{store}}", v.name))).toBeVisible();
+  await button(page, "invites.accept").click();
+  await expect(page).toHaveURL(/\/partner/);
+  await expect(page.getByRole("link", { name: W("partner.nav.orders") })).toBeVisible();
 });
 
 test("Closing the venue stops orders at once; customers see it is closed", async ({ phone, web }) => {

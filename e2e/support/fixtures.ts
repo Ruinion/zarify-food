@@ -9,6 +9,8 @@ export interface Fixtures {
   platanId: string;
   activeOrderId: string;
   deliveredOrderId: string;
+  /** Declined by the venue for one of the usual reasons. */
+  declinedOrderId: string;
   supportThreadId: string;
   /** The demo Zarify courier, and a courier applicant waiting for review. */
   courierId: string;

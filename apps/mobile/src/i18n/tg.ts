@@ -16,8 +16,7 @@ const tg: Dict = {
     fast: "Зуд мерасонем", nothing: "Ҳеҷ чиз ёфт нашуд", nothingHint: "Филтрҳоро бардоред",
     bannerIftar: "Маҷмӯаҳои ифторӣ то ғуруб", bannerIftarSub: "Пешакӣ фармоиш диҳед — сари вақт мерасонем",
     bannerShop: "Маҳсулот дар 30 дақиқа", bannerShopSub: "Маҳсулоти тоза ба хона",
-    bannerFirst: "−10% ба фармоиши аввал", bannerFirstSub: "Промокод ZARIFY10",
-    bannerJuma: "Ҷумъа: −15% дар рӯзҳои ҷумъа", bannerJumaSub: "Промокод JUMA15",
+    promoCode: "Рамзи промо: {{code}}",
     activeOrder: "Фармоиши №{{n}}", closed: "Баста",
   },
   cats: { plov: "Палав", shashlik: "Шашлик", somsa: "Самбӯса", soup: "Шӯрбоҳо", burger: "Бургерҳо", pizza: "Питса", bake: "Нонпазӣ", dessert: "Ширинӣ", coffee: "Қаҳва", iftar: "Ифторӣ" },
@@ -45,6 +44,7 @@ const tg: Dict = {
     serviceFee: "Ҳаққи хизмат", discount: "Тахфиф", total: "Ҳамагӣ", place: "Фармоиш додан", byCash: "нақд", readyIn: "тақрибан пас аз {{min}} дақ тайёр мешавад",
   },
   order: {
+    why: { busy: "Муассиса фармоишро сари вақт тайёр карда наметавонад", closing: "Муассиса ба зудӣ пӯшида мешавад", noItems: "Дар муассиса маҳсулот тамом шуд", noAnswer: "Курер бо шумо тамос гирифта натавонист", wrongAddress: "Курер суроғаро ёфта натавонист", refused: "Ҳангоми расонидан фармоиш қабул нашуд", notCollected: "Фармоишро нагирифтанд", unanswered: "Муассиса сари вақт ҷавоб надод" },
     failedPickup: "Фармоишро нагирифтанд",
     callCourier: "Ба курер занг задан", calling: "Ҳозир ба шумо занг мезанем: ҷавоб диҳед, шуморо бо курер пайваст мекунем. Рақамҳои ҳамдигарро намебинед.",
     noLocation: "ҷойгиршавӣ ҳоло маълум нест",
@@ -74,6 +74,7 @@ const tg: Dict = {
     codeTitle: "Рамзро ворид кунед", codeSent: "Рамз ба {{phone}} фиристода шуд", viaTelegram: "Рамз ба Telegram фиристода шуд", viaWhatsapp: "Рамз ба WhatsApp фиристода шуд", viaViber: "Рамз ба Viber фиристода шуд", viaSms: "Рамз тавассути SMS фиристода шуд", resend: "Рамзро боз фиристодан", resendIn: "Рамзро пас аз {{s}} сония боз фиристодан мумкин",
     nameTitle: "Шуморо чӣ тавр номем?", nameHint: "Номро курер мебинад", name: "Ном", continue: "Идома", devHint: "Реҷаи санҷишӣ: рамз 1234",
   },
+  invites: { title: "{{store}} шуморо ба кор даъват мекунад", accept: "Қабул кардан", decline: "Рад кардан", roles: { owner: "Соҳиб", manager: "Менеҷер", cashier: "Хазинадор" } },
   venue: { entry: "Пайваст кардани муассиса", entrySub: "Тарабхона ё мағоза дар Zarify: ариза дар сомона" },
   apply: {
     entry: "Курер шудан", entrySub: "Фармоиш расонед ва даромад гиред",
@@ -113,6 +114,7 @@ const tg: Dict = {
     themes: { registan: "Регистон", emerald: "Зумуррад", garnet: "Ёқут" },
   },
   errors: {
+    promo_first_order: "Ин промокод танҳо барои фармоиши аввал аст", promo_used_up: "Шумо ин промокодро аллакай истифода кардаед", invite_not_found: "Даъватнома дигар нест", courier_other_city: "Ин курер дар шаҳри дигар кор мекунад",
     venue_not_approved: "Муассиса ҳанӯз тасдиқ нашудааст", document_kind_invalid: "Ин файлро чунин иваз кардан мумкин нест", document_expiry_required: "Мӯҳлати эътибори ҳуҷҷатро нишон диҳед", renewal_not_pending: "Ҳуҷҷати нав аллакай санҷида шудааст",
     payout_requests_none: "Дархосте, ки пардохтро интизор аст, нест", payout_currencies_mixed: "Дар файли бонк танҳо як асъор мешавад", payout_batch_not_found: "Файли пардохт ёфт нашуд", payout_request_not_found: "Дархости пардохт ёфт нашуд", payout_request_closed: "Дархост аллакай пӯшида шудааст", payout_account_invalid: "Рақами ҳисоб ва рамзи бонкро санҷед", not_platform_courier: "Ба курерҳои муассиса худи муассиса пардохт мекунад", payout_account_required: "Аввал маълумоти ҳисобро барои пардохт илова кунед", payout_request_open: "Дар ин асъор аллакай дархости интизорӣ ҳаст", payout_request_not_waiting: "Дархост ба бонк фиристода шуд, онро бекор кардан мумкин нест",
     cash_blocked: "Пас аз фармоишҳои гирифтанашуда пардохти нақд барои шумо баста шуд. Ба дастгирӣ нависед", cash_order_limit: "Маблағи фармоиши нақдии шумо ҳоло маҳдуд аст",

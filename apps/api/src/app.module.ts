@@ -32,6 +32,7 @@ import { RealtimeService } from "./realtime/realtime.service";
 import { ApplicationController } from "./store/application.controller";
 import { ApplicationService } from "./store/application.service";
 import { PartnerManageController } from "./store/partner-manage.controller";
+import { StaffInvitesController } from "./store/staff-invites.controller";
 import { StoreController } from "./store/store.controller";
 
 @Global()
@@ -40,7 +41,7 @@ class PrismaModule {}
 
 @Module({
   imports: [PrismaModule, AuthModule],
-  controllers: [CatalogController, OrdersController, StoreController, PartnerManageController, CourierController, AdminController, PushController, CourierApplyController, ChatController, FilesController, AdminManageController, GeoController, AdminCouriersController, ApplicationController, AdminApplicationsController],
+  controllers: [CatalogController, OrdersController, StoreController, PartnerManageController, CourierController, AdminController, PushController, CourierApplyController, ChatController, FilesController, AdminManageController, GeoController, AdminCouriersController, ApplicationController, AdminApplicationsController, StaffInvitesController],
   providers: [OrdersService, CashService, RealtimeService, DispatchService, PushService, ChatService, FilesService, AuditInterceptor, GeocoderService, MapProviders, BonusService, DocumentsService, PayoutsService, RouterService, ApplicationService, CallsService],
 })
 export class AppModule {}

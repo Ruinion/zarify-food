@@ -54,6 +54,16 @@ const SCREENS: Screen<Role>[] = [
   { name: "Cart", role: "customer", path: () => "/cart", shows: "cart.next" },
   { name: "Orders", role: "customer", path: () => "/orders", shows: "order.history" },
   { name: "Profile", role: "customer", path: () => "/profile", shows: "profile.logout" },
+  { name: "Invitation to a venue's staff", role: "customer", path: () => "/profile", shows: "invites.accept" },
+  {
+    name: "Promo code",
+    role: "customer",
+    path: () => "/checkout",
+    shows: "checkout.apply",
+    act: async (page, t) => {
+      await page.getByText(t("checkout.promo"), { exact: true }).click();
+    },
+  },
   { name: "Venue menu", role: "customer", path: (f) => `/store/${f.platanId}`, shows: "store.minOrder" },
   {
     name: "Dish with add-ons",
@@ -115,6 +125,7 @@ const SCREENS: Screen<Role>[] = [
     },
   },
   { name: "Delivered order", role: "customer", path: (f) => `/order/${f.deliveredOrderId}`, shows: "order.repeat" },
+  { name: "Declined order", role: "customer", path: (f) => `/order/${f.declinedOrderId}`, shows: "order.why.noItems" },
   { name: "Chat with the courier", role: "customer", path: (f) => `/chat/${f.activeOrderId}`, shows: "chat.withCourier" },
   { name: "Support", role: "customer", path: () => "/support", shows: "support.title" },
   { name: "Support chat", role: "customer", path: () => "/support/chat", shows: "chat.support" },

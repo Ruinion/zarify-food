@@ -1,4 +1,4 @@
-import { formatDate } from "@zarify/shared";
+import { FAIL_CODES, type FailCode, formatDate } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiError, Btn, Card, Empty, Hint, Icon, IconText, Li, Loading, PatternBg, Row, Sheet, SumRow, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { router, useLocalSearchParams } from "expo-router";
@@ -13,7 +13,6 @@ import { useUnread } from "../../../lib/chat";
 import { Map } from "../../../ui/map";
 
 type Step = "arrived" | "pickup" | "deliver" | "fail";
-const REASONS = ["noAnswer", "wrongAddress", "refused", "other"] as const;
 /** Ways of travelling the router knows; anything else an admin typed is routed as a car. */
 const VEHICLES = ["foot", "bike", "scooter", "car"];
 
@@ -30,11 +29,11 @@ export default function CourierOrder() {
   const [done, setDone] = useState<{ n: string; failed: boolean } | null>(null);
   const [sheet, setSheet] = useState<"confirm" | "fail" | null>(null);
   const callCustomer = useMutation({ mutationFn: () => callThroughZarify(id) });
-  const o = me.data?.activeOrder?.id === id ? me.data.activeOrder : null;
+  const o = me.data?.activeOrders.find((x) => x.id === id) ?? null;
 
   const act = useMutation({
     // A failed delivery sends its reason code too: "no answer" and "refused" count against the customer's cash orders.
-    mutationFn: ({ step, reason, code }: { step: Step; reason?: string; code?: (typeof REASONS)[number] }) =>
+    mutationFn: ({ step, reason, code }: { step: Step; reason?: string; code?: FailCode }) =>
       api(`/courier/orders/${id}/${step}`, { body: reason ? { reason, code } : {} }),
     onSuccess: async (_r, { step }) => {
       if ((step === "deliver" || step === "fail") && o) setDone({ n: num(o.number), failed: step === "fail" });
@@ -221,8 +220,8 @@ export default function CourierOrder() {
         <View style={{ paddingHorizontal: 18, paddingBottom: 12 }}>
           <T bold size={22}>{t("courier.order.failTitle")}</T>
           <T muted style={{ marginVertical: 8 }}>{t("courier.order.failText")}</T>
-          {REASONS.map((r, i) => (
-            <Li key={r} title={t(`courier.order.reasons.${r}`)} onPress={() => act.mutate({ step: "fail", reason: t(`courier.order.reasons.${r}`), code: r })} last={i === REASONS.length - 1} />
+          {FAIL_CODES.map((r, i) => (
+            <Li key={r} title={t(`courier.order.reasons.${r}`)} onPress={() => act.mutate({ step: "fail", reason: t(`courier.order.reasons.${r}`), code: r })} last={i === FAIL_CODES.length - 1} />
           ))}
         </View>
       </Sheet>

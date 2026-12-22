@@ -1,4 +1,4 @@
-import type { CashAllowance, CurrencyCode, LocalizedText, MapClientConfig, OrderStatus, Tariff } from "@zarify/shared";
+import type { Actor, CashAllowance, CurrencyCode, LocalizedText, MapClientConfig, OrderStatus, Tariff } from "@zarify/shared";
 
 import { api, configureApi } from "@zarify/app-kit";
 
@@ -150,6 +150,15 @@ export interface Quote {
   cash: CashAllowance | null;
 }
 
+/** A promo code the app shows. */
+export interface Promo {
+  code: string;
+  title: LocalizedText;
+  kind: "percent" | "free_delivery";
+  weekday: number | null;
+  firstOrder: boolean;
+}
+
 export interface Order {
   id: string;
   number: number;
@@ -170,9 +179,12 @@ export interface Order {
   comment: string;
   createdAt: string;
   storeId: string;
-  store: { id: string; name: string; address: LocalizedText; slug: string; partnerId: string; lat: number; lng: number };
+  store: { id: string; name: string; address: LocalizedText; slug: string; lat: number; lng: number };
   items: { id: string; menuItemId: string; name: LocalizedText; quantity: number; unit: "pcs" | "kg"; lineTotal: number; options?: OrderItemOption[] }[];
-  events: { to: OrderStatus; createdAt: string }[];
+  events: { to: OrderStatus; actor: Actor; createdAt: string }[];
+  /** Why it was closed: a usual reason's code, and what was written or chosen in that person's language. */
+  cancelCode: string | null;
+  cancelReason: string | null;
   rating: { food: number } | null;
   /** For the customer: the courier's position only while the order is on its way and the fix is fresh. */
   courier?: { user: { name: string }; vehicle?: string; location?: { lat: number; lng: number; at: string } | null } | null;
@@ -195,6 +207,8 @@ export interface OrderInput {
   tip: number;
   promoCode?: string;
   changeFrom?: number;
+  /** The same for every try of one checkout, so a retry never makes a second order. */
+  key?: string;
 }
 
 /** Call the other side of an order (the courier, or the customer) through Zarify's number: it rings you back and connects you. */

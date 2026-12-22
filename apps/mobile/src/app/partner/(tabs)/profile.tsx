@@ -9,6 +9,7 @@ import { usePartnerStores, usePartnerSummary } from "../../../lib/partner";
 import { useAuth, useSettings } from "../../../lib/state";
 import { SupportBadge } from "../../../ui/chat";
 import { LanguageSheet, ThemeSheet } from "../../../ui/settings";
+import { StaffInvites } from "../../../ui/staff-invites";
 
 export default function VenueProfile() {
   const th = useTheme();
@@ -36,6 +37,7 @@ export default function VenueProfile() {
             <Text style={{ color: "rgba(255,255,255,.7)", fontSize: 13, textAlign: start }}>{user?.name || user?.phone}</Text>
           </Row>
         </View>
+        <StaffInvites />
         {s ? (
           <>
             <T bold size={18} style={{ marginHorizontal: 16, marginTop: 16 }}>{t("partner.profile.today")}</T>

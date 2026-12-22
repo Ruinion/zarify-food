@@ -6,7 +6,8 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { api } from "./api";
 import type { PartnerStore, PartnerSummary, StoreProfile } from "./types";
 
-const KEY = "zarify-web-store";
+/** Where the venue the partner web shows is remembered. */
+export const STORE_KEY = "zarify-web-store";
 
 interface Current {
   stores: PartnerStore[];
@@ -26,9 +27,9 @@ export function useStoresQuery(enabled: boolean) {
 /** The venue the staff member is working with now (chosen one, else the first). */
 export function CurrentStoreProvider({ stores, children }: { stores: PartnerStore[]; children: ReactNode }) {
   const [chosen, setChosen] = useState<string | null>(null);
-  useEffect(() => setChosen(window.localStorage.getItem(KEY)), []);
+  useEffect(() => setChosen(window.localStorage.getItem(STORE_KEY)), []);
   const setStoreId = useCallback((id: string) => {
-    window.localStorage.setItem(KEY, id);
+    window.localStorage.setItem(STORE_KEY, id);
     setChosen(id);
   }, []);
   const store = stores.find((s) => s.id === chosen) ?? stores[0]!;

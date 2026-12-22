@@ -63,6 +63,21 @@ export function trackingSteps(mode: FulfillmentMode): OrderStatus[] {
   return mode === "delivery" ? ["placed", "cooking", "ready", "picked_up", "delivered"] : ["placed", "cooking", "ready", "delivered"];
 }
 
+/**
+ * Why an order was declined, cancelled or not handed over. Whoever closes it picks one, and the customer reads it
+ * in their own language; "other" says nothing more. A reason without a code is shown as it was written.
+ */
+export const VENUE_REASONS = ["busy", "closing", "noItems", "other"] as const;
+/** Why a courier could not deliver. */
+export const FAIL_CODES = ["noAnswer", "wrongAddress", "refused", "other"] as const;
+export type FailCode = (typeof FAIL_CODES)[number];
+/** Set by the server: a pickup order nobody collected, and an order the venue never answered. */
+export const CLOSE_CODES = [...new Set([...VENUE_REASONS, ...FAIL_CODES, "notCollected" as const, "unanswered" as const])];
+export type CloseCode = (typeof CLOSE_CODES)[number];
+
+/** An order the venue does not answer: it is reminded, then the admins are alerted, then the order is cancelled. */
+export const UNANSWERED_MINUTES = { remind: 3, alert: 7, cancel: 15 };
+
 export class InvalidTransitionError extends Error {
   constructor(from: OrderStatus, to: OrderStatus, actor: Actor) {
     super(`Transition ${from} -> ${to} is not allowed for ${actor}`);

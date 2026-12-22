@@ -217,7 +217,8 @@ function CourierDialog({ courier, onClose }: { courier: AdminCourier | null; onC
       storeId: f.kind === "store" ? f.storeId : null,
       ...(f.kind === "platform" && f.cityId ? { cityId: f.cityId } : {}),
       ...(courier && f.kind === "platform" ? { zoneId: f.zoneId || null } : {}),
-      status: f.status,
+      // A new one starts as the server says: Zarify's wait for their documents, a venue's own work at once.
+      ...(courier ? { status: f.status } : {}),
       vehicle: f.vehicle.trim(),
       cashLimit: f.cashLimit || null,
     };
@@ -276,7 +277,7 @@ function CourierDialog({ courier, onClose }: { courier: AdminCourier | null; onC
           )}
         </div>
         <div className="form-row">
-          <Field label={t("couriers.status")}>
+          {courier && <Field label={t("couriers.status")}>
             <select value={f.status} onChange={(e) => set("status", e.target.value as AdminCourier["status"])}>
               {(["pending", "active", "blocked"] as const).map((s) => (
                 <option key={s} value={s}>
@@ -284,7 +285,7 @@ function CourierDialog({ courier, onClose }: { courier: AdminCourier | null; onC
                 </option>
               ))}
             </select>
-          </Field>
+          </Field>}
           <Field label={t("couriers.vehicle")} hint={t("couriers.vehicleHint")}>
             <select value={f.vehicle} onChange={(e) => set("vehicle", e.target.value)}>
               <option value="">—</option>
@@ -313,6 +314,7 @@ function CourierDialog({ courier, onClose }: { courier: AdminCourier | null; onC
         <Field label={`${t("couriers.cashLimit")}${limitCurrency ? `, ${limitCurrency}` : ""}`} hint={t("couriers.cashLimitHint")}>
           <MoneyInput value={f.cashLimit} onChange={(v) => set("cashLimit", v)} />
         </Field>
+        {!courier && f.kind === "platform" && <p className="muted small" style={{ margin: 0 }}>{t("couriers.newHint")}</p>}
         {save.error && <p className="form-error">{error(save.error)}</p>}
         <div className="dialog-foot">
           <Button type="button" variant="secondary" onClick={onClose}>

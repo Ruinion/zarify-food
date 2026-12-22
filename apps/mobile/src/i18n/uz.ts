@@ -16,8 +16,7 @@ const uz: Dict = {
     fast: "Tez yetkazamiz", nothing: "Hech narsa topilmadi", nothingHint: "Filtrlarni olib tashlab ko'ring",
     bannerIftar: "Iftorlik setlari", bannerIftarSub: "Oldindan buyurtma bering — vaqtida yetkazamiz",
     bannerShop: "Mahsulotlar 30 daqiqada", bannerShopSub: "Yangi mahsulotlar uyingizga",
-    bannerFirst: "Birinchi buyurtmaga −10%", bannerFirstSub: "Promokod ZARIFY10",
-    bannerJuma: "Juma: −15% chegirma", bannerJumaSub: "Promokod JUMA15",
+    promoCode: "Promokod {{code}}",
     activeOrder: "Buyurtma №{{n}}", closed: "Yopiq",
   },
   cats: { plov: "Palov", shashlik: "Shashlik", somsa: "Somsa", soup: "Sho'rvalar", burger: "Burgerlar", pizza: "Pitsa", bake: "Pishiriqlar", dessert: "Shirinliklar", coffee: "Qahva", iftar: "Iftor" },
@@ -45,6 +44,7 @@ const uz: Dict = {
     serviceFee: "Xizmat haqi", discount: "Chegirma", total: "Jami", place: "Buyurtma berish", byCash: "naqd", readyIn: "~{{min}} daqiqada tayyor",
   },
   order: {
+    why: { busy: "Muassasa buyurtmani o'z vaqtida tayyorlay olmaydi", closing: "Muassasa tez orada yopiladi", noItems: "Muassasada mahsulotlar tugadi", noAnswer: "Kuryer siz bilan bog'lana olmadi", wrongAddress: "Kuryer manzilni topa olmadi", refused: "Yetkazilganda buyurtma qabul qilinmadi", notCollected: "Buyurtma olib ketilmadi", unanswered: "Muassasa o'z vaqtida javob bermadi" },
     failedPickup: "Buyurtma olib ketilmadi",
     callCourier: "Kuryerga qo'ng'iroq qilish", calling: "Hozir sizga qo'ng'iroq qilamiz: javob bering, sizni kuryer bilan bog'laymiz. Bir-biringizning raqamingizni ko'rmaysiz.",
     noLocation: "joylashuvi hali noma'lum",
@@ -74,6 +74,7 @@ const uz: Dict = {
     codeTitle: "Kodni kiriting", codeSent: "{{phone}} raqamiga kod yuborildi", viaTelegram: "Kod Telegram'ga yuborildi", viaWhatsapp: "Kod WhatsApp'ga yuborildi", viaViber: "Kod Viber'ga yuborildi", viaSms: "Kod SMS orqali yuborildi", resend: "Kodni qayta yuborish", resendIn: "{{s}} soniyadan so'ng qayta yuborish",
     nameTitle: "Sizga qanday murojaat qilaylik?", nameHint: "Ismingizni kuryer ko'radi", name: "Ism", continue: "Davom etish", devHint: "Test rejimi: kod 1234",
   },
+  invites: { title: "{{store}} sizni ishga taklif qilmoqda", accept: "Qabul qilish", decline: "Rad etish", roles: { owner: "Egasi", manager: "Menejer", cashier: "Kassir" } },
   venue: { entry: "Muassasani ulash", entrySub: "Zarify'da restoran yoki do'kon: ariza saytda" },
   apply: {
     entry: "Kuryer bo'lish", entrySub: "Buyurtmalarni yetkazing va pul ishlang",
@@ -113,6 +114,7 @@ const uz: Dict = {
     themes: { registan: "Registon", emerald: "Zumrad", garnet: "Anor" },
   },
   errors: {
+    promo_first_order: "Bu promokod faqat birinchi buyurtma uchun", promo_used_up: "Siz bu promokoddan foydalanib bo'lgansiz", invite_not_found: "Taklif endi mavjud emas", courier_other_city: "Bu kuryer boshqa shaharda ishlaydi",
     venue_not_approved: "Muassasa hali tasdiqlanmagan", document_kind_invalid: "Bu faylni bunday almashtirib bo'lmaydi", document_expiry_required: "Hujjatning amal qilish muddatini kiriting", renewal_not_pending: "Yangi hujjat allaqachon tekshirilgan",
     payout_requests_none: "To'lovni kutayotgan so'rovlar yo'q", payout_currencies_mixed: "Bank faylida faqat bitta valyuta bo'ladi", payout_batch_not_found: "To'lov fayli topilmadi", payout_request_not_found: "To'lov so'rovi topilmadi", payout_request_closed: "So'rov allaqachon yopilgan", payout_account_invalid: "Hisob raqami va bank kodini tekshiring", not_platform_courier: "Muassasa kuryerlariga muassasaning o'zi to'laydi", payout_account_required: "Avval to'lov rekvizitlarini qo'shing", payout_request_open: "Bu valyutada kutilayotgan so'rov allaqachon bor", payout_request_not_waiting: "So'rov bankka yuborilgan, uni bekor qilib bo'lmaydi",
     cash_blocked: "O'tkazib yuborilgan buyurtmalardan keyin siz uchun naqd to'lov yopilgan. Qo'llab-quvvatlash xizmatiga yozing", cash_order_limit: "Naqd buyurtma summangiz hozircha cheklangan",

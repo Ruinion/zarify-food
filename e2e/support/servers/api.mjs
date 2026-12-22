@@ -26,6 +26,7 @@ const child = spawn(process.execPath, ["-r", "@swc-node/register", "src/main.ts"
     OTP_DEV_CODE: "1234",
     RATE_LIMITS: "off",
     PUSH: "off",
+    UNANSWERED_ORDERS: "off", // the fixtures' new orders stay new, however long the run takes
     // Map tiles and address lookups come from the phone app's test server, never from the internet.
     OSM_TILE_URL: `${fake}/tiles/{z}/{x}/{y}.png`,
     NOMINATIM_URL: `${fake}/nominatim`,

@@ -8,6 +8,7 @@ import { useT } from "../../lib/i18n";
 import { SupportBadge } from "../../ui/chat";
 import { useAuth, useSettings } from "../../lib/state";
 import { LanguageSheet, ThemeSheet } from "../../ui/settings";
+import { StaffInvites } from "../../ui/staff-invites";
 import { Btn, Card, Icon, Li, PatternBg, Row } from "@zarify/app-kit";
 
 export default function Profile() {
@@ -34,6 +35,7 @@ export default function Profile() {
           {!token ? <Btn title={t("profile.signIn")} kind="outline" style={{ marginTop: 14, borderWidth: 0 }} onPress={() => router.push("/login")} /> : null}
         </View>
 
+        <StaffInvites />
         <Card style={{ marginTop: 12 }}>
           <Li icon="receipt" title={t("profile.orders")} onPress={() => router.navigate("/orders")} />
           <Li icon="heart" title={t("favorites.title")} onPress={() => router.push(token ? "/favorites" : "/login")} />

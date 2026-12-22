@@ -4,12 +4,13 @@ import { useMemo, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ACTIVE_STATUSES } from "@zarify/shared";
-import { api, type Order, type StoreCard as StoreCardT } from "../../lib/api";
+import { api, type Order, type Promo, type StoreCard as StoreCardT } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useCity } from "../../lib/city";
 import { useAuth, useSettings } from "../../lib/state";
 import { Btn, Card, Chip, Empty, Gradient, Icon, type IconName, IconText, Li, Loading, Logo, PatternBg, Photo, Row, Sheet, T, useTheme } from "@zarify/app-kit";
 import { CartBar, StoreCard } from "../../ui/parts";
+import { StaffInvites } from "../../ui/staff-invites";
 
 const CATS: [string, IconName][] = [["plov", "bowl-food"], ["shashlik", "skewer"], ["somsa", "somsa"], ["soup", "bowl-steam"], ["burger", "hamburger"], ["pizza", "pizza"], ["bake", "bread"], ["dessert", "cake"], ["coffee", "coffee"], ["iftar", "moon-stars"]];
 const FILTER_ICONS: Record<Filter, IconName> = { top: "star", fast: "lightning", free: "moped", cheap: "tag" };
@@ -32,6 +33,10 @@ export default function Home() {
   const params = new URLSearchParams({ city: cityId, type, sort, ...(tag ? { tag } : {}), ...(address ? { lat: String(address.lat), lng: String(address.lng) } : {}) });
   const stores = useQuery({ queryKey: ["stores", params.toString()], queryFn: () => api<StoreCardT[]>(`/stores?${params}`) });
   const orders = useQuery({ queryKey: ["orders"], queryFn: () => api<Order[]>("/orders"), enabled: signedIn });
+  const promos = useQuery({ queryKey: ["promos"], queryFn: () => api<Promo[]>("/promos") });
+  // "On your first order" is no news to someone who has ordered.
+  const ordered = !!orders.data?.some((o) => !["cancelled", "rejected", "failed_delivery"].includes(o.status));
+  const banners = (promos.data ?? []).filter((p) => !(p.firstOrder && ordered));
   const active = orders.data?.find((o) => ACTIVE_STATUSES.includes(o.status));
 
   const list = useMemo(
@@ -80,6 +85,7 @@ export default function Home() {
           </View>
         </View>
 
+        <StaffInvites />
         {active ? (
           <Pressable onPress={() => router.push(`/order/${active.id}`)}>
             <Card style={{ flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 2, borderColor: th.primary, marginTop: 12 }}>
@@ -108,8 +114,9 @@ export default function Home() {
           ) : (
             <Banner title={t("home.bannerShop")} sub={t("home.bannerShopSub")} icon="carrot" colors={["#1F7A3A", "#53A35B"]} onPress={() => router.push("/store/korzinka")} />
           )}
-          <Banner title={t("home.bannerFirst")} sub={t("home.bannerFirstSub")} icon="gift" colors={[th.primary, th.primaryDark]} />
-          <Banner title={t("home.bannerJuma")} sub={t("home.bannerJumaSub")} icon="mosque" colors={["#B8860B", "#DDB43B"]} />
+          {banners.map((p) => (
+            <Banner key={p.code} title={tr(p.title)} sub={t("home.promoCode", { code: p.code })} icon={p.kind === "free_delivery" ? "moped" : p.weekday === 5 ? "mosque" : "gift"} colors={p.weekday === 5 ? ["#B8860B", "#DDB43B"] : [th.primary, th.primaryDark]} />
+          ))}
         </ScrollView>
 
         {type === "restaurant" ? (

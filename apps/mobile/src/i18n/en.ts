@@ -15,8 +15,7 @@ const en: Dict = {
     fast: "Fast delivery", nothing: "Nothing found", nothingHint: "Try removing filters",
     bannerIftar: "Iftar sets for sunset", bannerIftarSub: "Order ahead — we'll deliver on time",
     bannerShop: "Groceries in 30 minutes", bannerShopSub: "Fresh food to your door",
-    bannerFirst: "−10% on your first order", bannerFirstSub: "Promo code ZARIFY10",
-    bannerJuma: "Juma: −15% on Fridays", bannerJumaSub: "Promo code JUMA15",
+    promoCode: "Promo code {{code}}",
     activeOrder: "Order #{{n}}", closed: "Closed",
   },
   cats: { plov: "Plov", shashlik: "Shashlik", somsa: "Somsa", soup: "Soups", burger: "Burgers", pizza: "Pizza", bake: "Bakery", dessert: "Desserts", coffee: "Coffee", iftar: "Iftar" },
@@ -44,6 +43,7 @@ const en: Dict = {
     serviceFee: "Service fee", discount: "Discount", total: "Total", place: "Place order", byCash: "cash", readyIn: "ready in ~{{min}} min",
   },
   order: {
+    why: { busy: "The venue can't make it in time", closing: "The venue is closing soon", noItems: "The venue has run out of ingredients", noAnswer: "The courier couldn't reach you", wrongAddress: "The courier couldn't find the address", refused: "The order was turned down at the door", notCollected: "The order wasn't collected", unanswered: "The venue didn't answer in time" },
     failedPickup: "Not collected",
     callCourier: "Call the courier", calling: "We're calling you now: answer, and we'll put you through to the courier. Neither of you sees the other's number.",
     noLocation: "location not known yet",
@@ -73,6 +73,7 @@ const en: Dict = {
     codeTitle: "Enter the code", codeSent: "Sent a code to {{phone}}", viaTelegram: "The code was sent to Telegram", viaWhatsapp: "The code was sent to WhatsApp", viaViber: "The code was sent to Viber", viaSms: "The code was sent by SMS", resend: "Send the code again", resendIn: "Resend in {{s}} s",
     nameTitle: "What's your name?", nameHint: "The courier will see it", name: "Name", continue: "Continue", devHint: "Test mode: code 1234",
   },
+  invites: { title: "{{store}} invites you to work there", accept: "Accept", decline: "Decline", roles: { owner: "Owner", manager: "Manager", cashier: "Cashier" } },
   venue: { entry: "Add your venue", entrySub: "A restaurant or shop on Zarify: apply on the website" },
   apply: {
     entry: "Become a courier", entrySub: "Deliver orders and earn",
@@ -112,6 +113,7 @@ const en: Dict = {
     themes: { registan: "Registan", emerald: "Emerald", garnet: "Garnet" },
   },
   errors: {
+    promo_first_order: "This promo code is for the first order only", promo_used_up: "You've already used this promo code", invite_not_found: "The invitation is no longer there", courier_other_city: "This courier works in another city",
     venue_not_approved: "The venue is not approved yet", document_kind_invalid: "This file cannot be replaced this way", document_expiry_required: "Give the document's expiry date", renewal_not_pending: "The new document has already been checked",
     payout_requests_none: "No requests waiting to be paid", payout_currencies_mixed: "A bank file can hold one currency only", payout_batch_not_found: "Payout file not found", payout_request_not_found: "Payout request not found", payout_request_closed: "This request is already closed", payout_account_invalid: "Check the account number and bank code", not_platform_courier: "Venue couriers are paid by their venue", payout_account_required: "Add your payout details first", payout_request_open: "You already have a request waiting in this currency", payout_request_not_waiting: "The request is already at the bank and cannot be withdrawn",
     cash_blocked: "Cash payment is closed for you after missed orders. Write to support", cash_order_limit: "Your cash order total is limited for now",

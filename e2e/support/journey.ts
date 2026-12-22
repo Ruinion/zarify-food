@@ -1,6 +1,6 @@
 import { test as base, expect, type BrowserContext, type Locator, type Page, devices } from "@playwright/test";
-import { formatMoney } from "@zarify/shared";
-import { call, DEMO, login } from "./api";
+import { formatMoney, requiredCourierDocs } from "@zarify/shared";
+import { call, DEMO, login, upload } from "./api";
 import { API, PHONE, WEB } from "./env";
 import { offline } from "./screens";
 import { dictText } from "./texts";
@@ -88,16 +88,26 @@ export async function venue(deliveryMode: "platform" | "own", extra: object = {}
   return { id: store.id, slug: store.slug, name, owner, dishes };
 }
 
+/** Someone with an account of their own whom the owner invited and who accepted. */
 export async function staff(v: Venue, role: "manager" | "cashier"): Promise<Person> {
   const p = await person(`QA ${role.toUpperCase()}`);
   await call(`/partner/stores/${v.id}/staff`, v.owner.token, { phone: p.phone, name: p.name, role });
+  await call(`/me/staff-invites/${v.id}/accept`, p.token, {});
   return p;
 }
 
-/** An approved courier, Zarify's or the venue's own; offline until they say otherwise. */
+/** An approved courier, Zarify's (with the documents that takes) or the venue's own; offline until they say otherwise. */
 export async function courier(of?: Venue): Promise<Person> {
   const p = await person("QA COURIER");
-  await call("/admin/couriers", await admin(), { phone: p.phone, name: p.name, kind: of ? "store" : "platform", storeId: of?.id, status: "active", vehicle: "scooter", cashLimit: 1_000_000, ...(of ? {} : { cityId: CITY }) });
+  const a = await admin();
+  await call("/admin/couriers", a, { phone: p.phone, name: p.name, kind: of ? "store" : "platform", storeId: of?.id, vehicle: "scooter", cashLimit: 1_000_000, ...(of ? {} : { cityId: CITY }) });
+  if (!of) {
+    for (const kind of requiredCourierDocs("scooter")) {
+      await upload(`/courier/documents/${kind}`, p.token);
+      await call(`/admin/couriers/${p.id}/documents/${kind}/review`, a, { status: "approved" });
+    }
+    await call(`/admin/couriers/${p.id}`, a, { status: "active" }, "PATCH");
+  }
   return p;
 }
 

@@ -30,6 +30,8 @@ Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
 - Live updates over WebSocket (`/v1/live`): venues, customers, couriers and admins get a hint as soon as an order, cash or courier position changes, and screens refresh at once; polling stays as a slow fallback.
 - Automatic dispatch for Zarify couriers: each order is offered to the best free online courier of the order's city who can carry its cash (the shortest travel time to the venue by road for their vehicle, preferring couriers inside the order's delivery zones, those an admin assigned to that zone, better-rated ones and those who skip fewer offers; long deliveries go to couriers on foot or bike only when nobody else is free), for 40 seconds; on skip or timeout it goes to the next one, and after 2 minutes round again. Venue couriers still pick from their venue's list.
 - Push notifications through Expo: new orders for venue staff, offers and assignments for couriers, progress and cancellation for customers, in each user's language; tapping one opens the order.
+- An order the venue does not answer: a reminder to the venue after 3 minutes, an alert to the admins after 7 (and a line on their overview), cancelled with a push to the customer after 15.
+- Without delivery zones a city's venues deliver up to a distance the admin sets (15 km at first).
 - Scheduled orders wait in the venue's "Pre-orders" list and move to "New" (with a sound and a push) in time to cook and deliver: delivery estimate + 15 minutes before the chosen time, 30 minutes for pickup; venues can accept them earlier.
 - Rate limits per IP (sign-in codes 5 per 15 minutes, code checks 20, everything else 600 a minute), shared by all servers through Redis, and at most 10 codes per phone a day.
 - Menu add-ons: a dish sold by the piece can have groups of options, such as a size to pick or extras, each group with how many options the customer picks (at least, at most) and each option with an extra charge. Checkout checks the choice and adds the options' prices; the order keeps a copy of the options as chosen, so later menu changes leave it as it was. The demo menu has optional extras on plov and a sauce on shashlik.
@@ -57,7 +59,7 @@ Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
 - Partners: list with their venues, search, add, rename, change type and commission.
 - Users: search by phone or name, filter by role, block; no-shows still limiting a customer's cash orders, and forgive them.
 - Activity log: every change made by admins, with details.
-- Promo codes: create, turn on/off.
+- Promo codes: create, turn on/off; for the first order only or a number of uses per customer; shown in the app (home banner, checkout suggestion) or only given out.
 - Support inbox: conversations with customers and couriers, unread counts, replies (text or photo) that reach the phone, saved reply templates inserted with one click; each conversation can be taken by an admin (whoever answers first takes it), handed over or released, and the inbox filters all / mine / unassigned.
 
 **Partner web (Next.js, `apps/web` → `/partner`)**
@@ -66,7 +68,7 @@ Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
 - Live order board (new, preparing, ready), pre-orders with accept/reject, assign own courier, ready, hand over, "customer didn't come" for pickup orders, cancel, a call to the customer through Zarify (the venue does not see their number); new-order sound and count in the tab title; history.
 - Menu: categories and items in 6 languages, price, weight, unit (piece or kg), photo (upload or link), emoji, order, stop-list; sizes and extras per dish (groups of options with how many to pick and an extra charge each, in 6 languages, with their own stop-list switch).
 - Opening hours per day, several intervals, Friday prayer break, 24/7.
-- Staff: add, change role, remove (owner only). Own couriers and their cash. Reports by day with commission and payout, best sellers, balance with Zarify and its entries.
+- Staff: add (someone who already has an account is invited and joins on accepting, in the app or on the web), change role, remove (owner only). Own couriers and their cash. Reports by day with commission and payout, best sellers, balance with Zarify and its entries.
 
 **Mobile app (one Expo app for all roles; iOS, Android, web)**
 - Opens the section for the user's role; couriers and venue staff can switch to ordering food and back.
@@ -81,7 +83,7 @@ Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
 **Languages**
 - Russian (the source text and the fallback), Farsi (right-to-left, Persian digits), Uzbek (Latin), Tajik (Cyrillic), Turkish and English, everywhere: the phone app for all roles, the admin and venue web, push notifications, API error messages, address lookups (Yandex answers Tajik readers in Russian: it has no Tajik), the demo catalog, the app's name (iOS and Android) and its iOS permission prompts.
 - Static checks (`packages/i18n-check`, 34 tests in `pnpm test`): every text in every language with the same placeholders; no letters of another script or of a neighbouring language (e.g. Uzbek o‘/g‘ in Turkish, Russian щ/ы in Tajik); no text left as a copy of the Russian or English; every API error code, push text and admin audit action translated; money in every currency shown in the language; the demo catalog complete; no hardcoded text in the apps' source; no emoji or symbol characters standing in for icons, in the code or the dictionaries, and no icon bundled that nothing uses.
-- End-to-end translation coverage (`e2e/`, Playwright, also on CI): 79 screens (38 in the phone app for customers, couriers and venue staff, 41 in the web panel) × 6 languages = 474 checks, each opening the screen with real data and failing on any text out of its language or any request the API rejects; prints a coverage table.
+- End-to-end translation coverage (`e2e/`, Playwright, also on CI): 84 screens (43 in the phone app for customers, couriers and venue staff, 41 in the web panel) × 6 languages = 504 checks, each opening the screen with real data and failing on any text out of its language or any request the API rejects; prints a coverage table.
 
 ## Left
 

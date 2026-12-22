@@ -6,6 +6,7 @@ import { Auth, CurrentUser } from "../auth/auth.guard";
 import { bad, notFound, parse } from "../common/http";
 import { PrismaService } from "../common/prisma.service";
 import { CashService } from "../orders/cash.service";
+import { DispatchService } from "../orders/dispatch.service";
 import { OrdersService } from "../orders/orders.service";
 import { localized } from "../common/localized";
 import { PushService } from "../push/push.service";
@@ -34,6 +35,7 @@ export class AdminController {
     private readonly live: RealtimeService,
     private readonly documents: DocumentsService,
     private readonly payouts: PayoutsService,
+    private readonly dispatch: DispatchService,
   ) {}
 
   // ---------- dashboard ----------
@@ -73,9 +75,11 @@ export class AdminController {
   async summary() {
     const dayStart = new Date();
     dayStart.setHours(0, 0, 0, 0);
-    const [today, active, onlineCouriers, pendingCouriers, openStores, stores, applications, platformCash] = await Promise.all([
+    const [today, active, unanswered, onlineCouriers, pendingCouriers, openStores, stores, applications, platformCash] = await Promise.all([
       this.prisma.order.groupBy({ by: ["currency", "status"], where: { createdAt: { gte: dayStart } }, _count: true, _sum: { total: true } }),
       this.prisma.order.groupBy({ by: ["status"], where: { status: { in: [...ACTIVE_STATUSES] as OrderStatus[] } }, _count: true }),
+      // Orders whose venue has been silent so long that the admins were alerted.
+      this.prisma.order.count({ where: { status: "placed", unanswered: { gte: 2 } } }),
       this.prisma.courier.count({ where: { online: true, status: "active" } }),
       this.prisma.courier.count({ where: { status: "pending" } }),
       this.prisma.store.count({ where: { isOpen: true, verification: "approved" } }),
@@ -97,6 +101,7 @@ export class AdminController {
     return {
       today: byCurrency,
       active: Object.fromEntries(active.map((r) => [r.status, r._count])),
+      unanswered,
       couriers: { online: onlineCouriers, pending: pendingCouriers },
       stores: { open: openStores, total: stores, applications },
       courierCash: Object.fromEntries(platformCash.map((r) => [r.currency, r._sum.amount ?? 0])),
@@ -215,31 +220,41 @@ export class AdminController {
     }));
   }
 
-  /** Make a user a courier (platform or store-employed) or update courier settings. */
+  /**
+   * Make a user a courier (platform or store-employed), or change the fields sent of one who is. A new Zarify
+   * courier waits ("pending") until their documents are approved, like one who applied in the app.
+   */
   @Post("couriers")
   async upsertCourier(@Body() body: unknown) {
     const b = parse(
       z.object({
         phone,
         name: z.string().trim().min(1),
-        kind: z.enum(["platform", "store"]).default("platform"),
+        kind: z.enum(["platform", "store"]).optional(),
         storeId: z.string().optional(),
-        status: z.enum(["pending", "active", "blocked"]).default("active"),
-        vehicle: z.string().default(""),
+        status: z.enum(["pending", "active", "blocked"]).optional(),
+        vehicle: z.string().optional(),
         cashLimit: cashLimit.optional(),
         cityId: z.string().optional(),
       }),
       body,
     );
-    if (b.kind === "store" && !b.storeId) throw bad("store_required");
-    const cityId = await this.courierCity(b.kind, b.storeId, b.cityId);
+    const { phone: tel, name, ...rest } = b;
+    const existing = await this.prisma.user.findUnique({ where: { phone: tel }, include: { courier: true } });
+    // An admin's or a venue's phone here is a mistake: becoming a courier would take their account away.
+    if (existing && existing.role !== "customer" && existing.role !== "courier") throw bad("user_has_other_role", { role: existing.role });
+    if (existing?.courier) return this.updateCourier(existing.id, { name, ...rest });
+    const kind = b.kind ?? "platform";
+    if (kind === "store" && !b.storeId) throw bad("store_required");
+    const status = b.status ?? (kind === "platform" ? "pending" : "active");
+    if (kind === "platform" && status === "active") throw bad("courier_documents_missing", { missing: missingCourierDocs(b.vehicle ?? "", []) });
+    const data = { kind, storeId: kind === "store" ? b.storeId : null, status, vehicle: b.vehicle ?? "", cashLimit: b.cashLimit, cityId: await this.courierCity(kind, b.storeId, b.cityId) };
     const user = await this.prisma.user.upsert({
-      where: { phone: b.phone },
-      create: { phone: b.phone, name: b.name, role: "courier" },
-      update: { name: b.name, role: "courier" },
+      where: { phone: tel },
+      create: { phone: tel, name, role: "courier" },
+      update: { role: "courier", ...(existing?.name ? {} : { name }) },
     });
-    const data = { kind: b.kind, storeId: b.kind === "store" ? b.storeId : null, status: b.status, vehicle: b.vehicle, cashLimit: b.cashLimit, cityId };
-    return this.prisma.courier.upsert({ where: { userId: user.id }, create: { userId: user.id, ...data }, update: data });
+    return this.prisma.courier.create({ data: { userId: user.id, ...data } });
   }
 
   @Patch("couriers/:userId")
@@ -264,7 +279,7 @@ export class AdminController {
     if (!before) throw notFound("courier_not_found");
     const kind = data.kind ?? before.kind;
     // A Zarify courier starts work only once an admin has checked all their documents.
-    if (before.status === "pending" && data.status === "active" && kind === "platform") await this.documents.assertComplete(userId);
+    if (kind === "platform" && (data.status ?? before.status) === "active" && (before.status !== "active" || before.kind !== "platform")) await this.documents.assertComplete(userId, data.vehicle);
     if (data.cityId !== undefined || data.kind || data.storeId) data.cityId = await this.courierCity(kind, data.storeId ?? before.storeId, data.cityId === undefined ? before.cityId : data.cityId);
     // A zone of the courier's city (Zarify couriers only; one with no city takes the zone's); moving them to
     // another city drops it.
@@ -351,7 +366,8 @@ export class AdminController {
     const user = await this.prisma.user.upsert({
       where: { phone: b.phone },
       create: { phone: b.phone, name: b.name, role: "store_staff" },
-      update: { role: "store_staff", ...(b.name ? { name: b.name } : {}) },
+      // The name they gave themselves stays.
+      update: { role: "store_staff", ...(b.name && !existing?.name ? { name: b.name } : {}) },
     });
     return this.prisma.storeStaff.upsert({
       where: { userId_storeId: { userId: user.id, storeId } },
@@ -364,7 +380,7 @@ export class AdminController {
   async removeStaff(@Param("storeId") storeId: string, @Param("userId") userId: string) {
     await this.prisma.storeStaff.delete({ where: { userId_storeId: { userId, storeId } } });
     // Back to a plain customer when they no longer work anywhere.
-    if (!(await this.prisma.storeStaff.count({ where: { userId } }))) await this.prisma.user.update({ where: { id: userId }, data: { role: "customer" } });
+    if (!(await this.prisma.storeStaff.count({ where: { userId } }))) await this.prisma.user.updateMany({ where: { id: userId, role: "store_staff" }, data: { role: "customer" } });
     return { ok: true };
   }
 
@@ -424,6 +440,9 @@ export class AdminController {
         percent: z.number().int().min(0).max(90).default(0),
         maxDiscount: z.number().int().min(0).default(0),
         weekday: z.number().int().min(0).max(6).nullable().default(null),
+        firstOrder: z.boolean().default(false),
+        perCustomer: z.number().int().min(0).max(1000).default(0),
+        listed: z.boolean().default(false),
         active: z.boolean().default(true),
       }),
       body,
@@ -434,17 +453,24 @@ export class AdminController {
 
   @Patch("promos/:code")
   updatePromo(@Param("code") code: string, @Body() body: unknown) {
-    const b = parse(z.object({ active: z.boolean().optional(), percent: z.number().int().min(0).max(90).optional(), maxDiscount: z.number().int().min(0).optional() }), body);
+    const b = parse(z.object({ active: z.boolean().optional(), percent: z.number().int().min(0).max(90).optional(), maxDiscount: z.number().int().min(0).optional(), firstOrder: z.boolean().optional(), perCustomer: z.number().int().min(0).max(1000).optional(), listed: z.boolean().optional() }), body);
     return this.prisma.promo.update({ where: { code }, data: b });
   }
 
   // ---------- users ----------
 
   @Patch("users/:id")
-  updateUser(@CurrentUser() me: User, @Param("id") id: string, @Body() body: unknown) {
+  async updateUser(@CurrentUser() me: User, @Param("id") id: string, @Body() body: unknown) {
     const b = parse(z.object({ role: z.enum(["customer", "courier", "store_staff", "admin"]).optional(), blocked: z.boolean().optional() }), body);
     // An admin can't lock themselves out.
     if (id === me.id && (b.blocked || (b.role && b.role !== "admin"))) throw bad("cannot_change_self");
-    return this.prisma.user.update({ where: { id }, data: b });
+    const user = await this.prisma.user.update({ where: { id }, data: b });
+    if (b.blocked) {
+      // A blocked courier can't open the app: off the line, and the order offered to them goes to the next one.
+      await this.prisma.courier.updateMany({ where: { userId: id }, data: { online: false } });
+      const held = await this.prisma.courierOffer.findMany({ where: { courierId: id, status: "offered" }, select: { orderId: true } });
+      for (const h of held) await this.dispatch.decline(id, h.orderId);
+    }
+    return user;
   }
 }

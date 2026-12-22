@@ -68,6 +68,9 @@ describe("pricing (prototype rules, cents)", () => {
   it("percent promo is capped", () => {
     expect(priceOrder({ subtotal: 10000, distanceKm: 1, mode: "delivery", promo: { kind: "percent", percent: 15, maxDiscount: 600 } }).discount).toBe(600);
   });
+  it("a cap of 0 is no cap", () => {
+    expect(priceOrder({ subtotal: 10000, distanceKm: 1, mode: "delivery", promo: { kind: "percent", percent: 20, maxDiscount: 0 } }).discount).toBe(2000);
+  });
   it("pickup has no delivery, service fee or tip", () => {
     const r = priceOrder({ subtotal: 700, distanceKm: 3, mode: "pickup", tip: 100, minOrder: 800 });
     expect(r).toMatchObject({ deliveryFee: 0, serviceFee: 0, tip: 0, total: 700, belowMinimumBy: 100 });

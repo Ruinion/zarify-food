@@ -5,7 +5,8 @@ import { z } from "zod";
 import { Auth, CurrentUser } from "../auth/auth.guard";
 import { distanceKm, etaMinutes } from "../common/geo";
 import { notFound, parse } from "../common/http";
-import { deliveryTariffAt } from "../common/zones";
+import { publicCity, publicStore, roundRating } from "../common/public";
+import { deliveryTariffAt, reaches } from "../common/zones";
 import { PrismaService } from "../common/prisma.service";
 import { MapProviders } from "../geo/providers";
 
@@ -53,7 +54,7 @@ export class CatalogController {
   async cities() {
     const cities = await this.prisma.city.findMany({ where: { active: true } });
     // `map` says how the apps draw this city's maps (provider, tiles, keys).
-    return cities.map((c) => ({ ...c, tariff: cityTariff(c.tariff as Partial<Tariff> | null), map: this.maps.client(c.mapProvider) }));
+    return cities.map((c) => ({ ...publicCity(c), tariff: cityTariff(c.tariff as Partial<Tariff> | null), map: this.maps.client(c.mapProvider) }));
   }
 
   @Get("stores")
@@ -74,15 +75,15 @@ export class CatalogController {
       include: { partner: { select: { type: true } } },
     });
     // With the customer's point: their delivery zone's tariff, and whether anything delivers there at all.
-    const zone = q.lat != null && q.lng != null ? await deliveryTariffAt(this.prisma, city, { lat: q.lat, lng: q.lng }) : { tariff: cityTariff(city.tariff as Partial<Tariff> | null), zoneId: null };
+    const zone = q.lat != null && q.lng != null ? await deliveryTariffAt(this.prisma, city, { lat: q.lat, lng: q.lng }) : { tariff: cityTariff(city.tariff as Partial<Tariff> | null), zoneId: null, maxKm: null };
     const tariff = zone?.tariff ?? cityTariff(city.tariff as Partial<Tariff> | null);
     const out = stores.map((s) => {
       const km = distanceKm(from, s);
       return {
         id: s.id, slug: s.slug, name: s.name, type: s.partner.type, cuisine: s.cuisine, address: s.address,
-        imageUrl: s.imageUrl, rating: s.rating, ratingCount: s.ratingCount, priceLevel: s.priceLevel,
+        imageUrl: s.imageUrl, rating: roundRating(s.rating), ratingCount: s.ratingCount, priceLevel: s.priceLevel,
         minOrder: s.minOrder, freeDelivery: s.freeDelivery, promoText: s.promoText, halal: isHalal(s), isOpen: s.isOpen && isOpenNow(normalizeHours(s.hours), city.timezone),
-        currency: city.currency, distanceKm: km, etaMinutes: etaMinutes(km), deliveryFeeFrom: deliveryFee(0, km, s.freeDelivery, tariff), delivers: !!zone,
+        currency: city.currency, distanceKm: km, etaMinutes: etaMinutes(km), deliveryFeeFrom: deliveryFee(0, km, s.freeDelivery, tariff), delivers: reaches(zone, km),
       };
     });
     const sorters = {
@@ -109,9 +110,10 @@ export class CatalogController {
     if (!store) throw notFound("store_not_found");
     const hours = normalizeHours(store.hours);
     const zone = at.lat != null && at.lng != null ? await deliveryTariffAt(this.prisma, store.city, { lat: at.lat, lng: at.lng }) : undefined;
-    const city = { ...store.city, tariff: zone?.tariff ?? cityTariff(store.city.tariff as Partial<Tariff> | null) };
+    const city = { ...publicCity(store.city), tariff: zone?.tariff ?? cityTariff(store.city.tariff as Partial<Tariff> | null) };
     const categories = store.categories.map((c) => ({ ...c, items: c.items.map((i) => withDiscount(i, store.discountPercent, store.city.currency)) }));
-    return { ...store, categories, halal: isHalal(store), city, hours, isOpen: store.isOpen && isOpenNow(hours, store.city.timezone), delivers: zone !== null };
+    const delivers = zone === undefined || reaches(zone, distanceKm({ lat: at.lat!, lng: at.lng! }, store));
+    return { ...publicStore(store), partner: store.partner, categories, halal: isHalal(store), city, hours, isOpen: store.isOpen && isOpenNow(hours, store.city.timezone), delivers };
   }
 
   /** The hours a customer can order for now, in the venue's time and within its opening hours. */
@@ -125,9 +127,10 @@ export class CatalogController {
     return orderSlots(normalizeHours(store.hours), store.city.timezone);
   }
 
+  /** Promo codes the app advertises. Those a customer can use now: GET orders/promos. */
   @Get("promos")
   promos() {
-    return this.prisma.promo.findMany({ where: { active: true } });
+    return this.prisma.promo.findMany({ where: { active: true, listed: true }, orderBy: { code: "asc" } });
   }
 
   /** Saved venues: ids, newest first. The app shows them from the venue list it already has. */
