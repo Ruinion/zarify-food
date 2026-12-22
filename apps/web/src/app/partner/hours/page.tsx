@@ -69,7 +69,7 @@ export default function HoursPage() {
                       –
                       <input type="time" dir="ltr" aria-label={t("partner.hours.closes", { day: t(`partner.hours.days.${d}`), n: i + 1 })} value={b} required onChange={(e) => setDay(d, hours[d].map((x, j) => (j === i ? [x[0], e.target.value] : x)))} />
                       <button type="button" className="icon-btn" aria-label={t("partner.hours.removeInterval")} onClick={() => setDay(d, hours[d].filter((_, j) => j !== i))}>
-                        ×
+                        <Icon name="x" />
                       </button>
                     </span>
                   ))}

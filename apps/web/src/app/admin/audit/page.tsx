@@ -2,7 +2,7 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Button, Empty, ErrorBox, Loading } from "@/components/ui";
+import { Button, Empty, ErrorBox, Loading, PageHead } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import type { AuditRow, Page } from "@/lib/types";
@@ -24,13 +24,9 @@ export default function AuditPage() {
 
   return (
     <div className="stack">
-      <div className="page-head">
-        <h1>{t("audit.title")}</h1>
+      <PageHead title={t("audit.title")} sub={t("audit.hint")}>
         {list.data && <span className="muted num">{num(list.data.total)}</span>}
-      </div>
-      <p className="muted" style={{ margin: "-10px 0 0" }}>
-        {t("audit.hint")}
-      </p>
+      </PageHead>
       {list.error ? (
         <ErrorBox error={list.error} onRetry={() => list.refetch()} />
       ) : !list.data ? (
@@ -60,12 +56,12 @@ export default function AuditPage() {
                     </td>
                     <td>
                       {label(r.action)}
-                      {r.entityId && (
-                        <div className="small muted">
-                          <span className="ltr">{r.entityId}</span>
-                        </div>
+                      {open === r.id && (
+                        <pre className="audit-data ltr">
+                          {r.entityId && `${r.entityId}\n`}
+                          {JSON.stringify(r.data, null, 2)}
+                        </pre>
                       )}
-                      {open === r.id && <pre className="audit-data ltr">{JSON.stringify(r.data, null, 2)}</pre>}
                     </td>
                     <td className="end">
                       <Button variant="secondary" aria-expanded={open === r.id} onClick={() => setOpen(open === r.id ? null : r.id)}>

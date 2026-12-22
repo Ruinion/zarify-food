@@ -4,6 +4,7 @@ import type { Dict } from "./ru";
 const uz: Dict = {
   tabs: { home: "Bosh sahifa", search: "Qidiruv", cart: "Savat", orders: "Buyurtmalar", profile: "Profil" },
   common: {
+    tomorrow: "ertaga",
     zoomIn: "Yaqinlashtirish", zoomOut: "Uzoqlashtirish",
     back: "Orqaga", close: "Yopish", retry: "Qayta urinish", save: "Saqlash", cancel: "Bekor qilish", min: "daq",
     free: "Bepul", halal: "Halol", outOfStock: "Mavjud emas", add: "Qo'shish",
@@ -20,20 +21,22 @@ const uz: Dict = {
     activeOrder: "Buyurtma №{{n}}", closed: "Yopiq",
   },
   cats: { plov: "Palov", shashlik: "Shashlik", somsa: "Somsa", soup: "Sho'rvalar", burger: "Burgerlar", pizza: "Pitsa", bake: "Pishiriqlar", dessert: "Shirinliklar", coffee: "Qahva", iftar: "Iftor" },
-  filters: { top: "4.6+", fast: "Tez", free: "Bepul yetkazish", cheap: "Arzon", sort: "Saralash", rec: "Tavsiya etamiz", rating: "Reyting bo'yicha", time: "Yetkazish vaqti bo'yicha", price: "Avval arzonlari" },
+  filters: { top: "4,6+", fast: "Tez", free: "Bepul yetkazish", cheap: "Arzon", sort: "Saralash", rec: "Tavsiya etamiz", rating: "Reyting bo'yicha", time: "Yetkazish vaqti bo'yicha", price: "Avval arzonlari" },
   store: {
     options: { add: "Savatga", inCart: "Savatda: {{n}}", exactly: "Majburiy, {{n}} ta tanlang", upTo: "Ixtiyoriy, {{n}} tagacha", range: "{{min}} tadan {{max}} tagacha tanlang" },
     delivery: "yetkazish", deliveryFee: "yetkazish", minOrder: "min. buyurtma", freeFrom: "{{amount}} dan bepul yetkazish",
     swapTitle: "Yangi savat boshlansinmi?", swapText: "Bir vaqtda faqat bitta joydan buyurtma berish mumkin. Savatda «{{name}}» mahsulotlari bor.",
-    swapConfirm: "Tozalash va qo'shish", swapKeep: "Qoldirish", perKg: "/kg", toCart: "Savatga · {{amount}}",
+    swapConfirm: "Tozalash va qo'shish", swapKeep: "Qoldirish", perKg: "/kg", toCart: "Savatga o'tish · {{amount}}",
   },
   search: { placeholder: "Taomlar, restoranlar, mahsulotlar", popular: "Ko'p qidiriladi", places: "Joylar", empty: "Hech narsa topilmadi", dishes: "Osh|Somsa|Shashlik|Lag'mon|Pitsa" },
   cart: {
+    clearTitle: "Savat tozalansinmi?", clearText: "Savatdagi hamma narsa olib tashlanadi.",
     title: "Savat", empty: "Savat bo'sh", emptyHint: "Restorandan taom yoki do'kondan mahsulot qo'shing", choose: "Tanlash",
     clear: "Tozalash", addMore: "+ Yana qo'shish", items: "Mahsulotlar", delivery: "Yetkazish", next: "Davom etish",
     freeHint: "Bepul yetkazish uchun yana {{amount}} qo'shing", minHint: "Minimal buyurtma {{min}} — yana {{missing}} yetmayapti",
   },
   checkout: {
+    removePromo: "Promokodni olib tashlash",
     cashBlocked: "Siz uchun naqd to'lov yopilgan: bir nechta buyurtma qabul qilinmagan. Uni ochish uchun qo'llab-quvvatlash xizmatiga yozing.", cashOverLimit: "Hozir naqd pulda {{amount}}gacha buyurtma to'lashingiz mumkin. Savatdan biror narsani olib tashlang.", cashLimitNew: "Birinchi naqd buyurtma — {{amount}}gacha. Birinchi yetkazishdan keyin limit bo'lmaydi.", cashLimitNoShow: "Oldingi buyurtma qabul qilinmagan, shuning uchun hozir naqd buyurtma {{amount}}gacha.",
     title: "Buyurtmani rasmiylashtirish", delivery: "Yetkazish", pickup: "Olib ketish", leaveAtDoor: "Eshik oldida qoldirish", leaveAtDoorHint: "Kuryer qo'ng'iroq qilib qoldiradi",
     addressDetails: "Podyezd, qavat va xonadonni kiriting", when: "Qachon", asap: "Imkon qadar tez · {{eta}} daq",
@@ -44,6 +47,7 @@ const uz: Dict = {
     serviceFee: "Xizmat haqi", discount: "Chegirma", total: "Jami", place: "Buyurtma berish", byCash: "naqd", readyIn: "~{{min}} daqiqada tayyor",
   },
   order: {
+    commentPh: "Nima yoqdi yoki nimani yaxshilash kerak",
     why: { busy: "Muassasa buyurtmani o'z vaqtida tayyorlay olmaydi", closing: "Muassasa tez orada yopiladi", noItems: "Muassasada mahsulotlar tugadi", noAnswer: "Kuryer siz bilan bog'lana olmadi", wrongAddress: "Kuryer manzilni topa olmadi", refused: "Yetkazilganda buyurtma qabul qilinmadi", notCollected: "Buyurtma olib ketilmadi", unanswered: "Muassasa o'z vaqtida javob bermadi" },
     failedPickup: "Buyurtma olib ketilmadi",
     callCourier: "Kuryerga qo'ng'iroq qilish", calling: "Hozir sizga qo'ng'iroq qilamiz: javob bering, sizni kuryer bilan bog'laymiz. Bir-biringizning raqamingizni ko'rmaysiz.",
@@ -60,15 +64,17 @@ const uz: Dict = {
     steps: { placed: "Yuborildi", cooking: "Tayyorlanmoqda", ready: "Tayyor", picked_up: "Yo'lda", delivered: "Yetkazildi" },
   },
   address: {
+    saveAs: "Bu manzilni saqlash",
     city: "Shahar", chooseCity: "Shaharni tanlang", needStreet: "Ko'cha va uyni kiriting",
     checkPin: "Ignani shu ko'chaga qo'ydik. U eshigingiz oldida ekanini tekshiring va yana bosing",
     movePin: "Bu ko'cha xaritada topilmadi. Xaritani suring: igna eshigingiz oldida tursin",
     mapHint: "Xaritani suring: igna eshigingiz oldida tursin", search: "Ko'cha, uy yoki joy", noResults: "Hech narsa topilmadi", searchFailed: "Manzil qidiruvi hozir ishlamayapti — manzilni qo'lda kiriting", finding: "manzil izlanmoqda…",
     title: "Yetkazish manzili", street: "Ko'cha va uy", entrance: "Podyezd", floor: "Qavat", flat: "Xonadon", intercom: "Domofon",
-    comment: "Kuryerga izoh", commentPh: "Mo'ljal: masjid qarshisida", saveHome: "«Uy» sifatida saqlash", saveWork: "«Ish»",
+    comment: "Kuryerga izoh", commentPh: "Mo'ljal: masjid qarshisida",
     deliverHere: "Shu yerga yetkazish", myLocation: "Mening joylashuvim", home: "Uy", work: "Ish", saved: "Manzillarim", locationDenied: "Joylashuvga ruxsat yo'q",
   },
   login: {
+    phone: "Telefon raqami",
     undelivered: "Kodni yetkazib bo'lmadi. Raqamni tekshiring va kodni qayta so'rang.",
     title: "Telefon raqami orqali kirish", subtitle: "Tasdiqlash kodini yuboramiz", getCode: "Kodni olish", terms: "Davom etib, xizmat shartlarini qabul qilasiz",
     codeTitle: "Kodni kiriting", codeSent: "{{phone}} raqamiga kod yuborildi", viaTelegram: "Kod Telegram'ga yuborildi", viaWhatsapp: "Kod WhatsApp'ga yuborildi", viaViber: "Kod Viber'ga yuborildi", viaSms: "Kod SMS orqali yuborildi", resend: "Kodni qayta yuborish", resendIn: "{{s}} soniyadan so'ng qayta yuborish",
@@ -107,6 +113,7 @@ const uz: Dict = {
   },
   favorites: { title: "Sevimlilar", empty: "Hozircha bo'sh", emptyHint: "Muassasani shu yerda saqlash uchun ♡ ni bosing", add: "Sevimlilarga qo'shish", remove: "Sevimlilardan olib tashlash", tabs: { venues: "Muassasalar", dishes: "Taomlar" }, emptyDishes: "Sevimli taomlar hali yo'q", emptyDishesHint: "Taomni oching va bu yerda saqlash uchun yurakchani bosing", dishesHint: "Taomni muassasada ochish uchun ustiga bosing" },
   profile: {
+    logoutTitle: "Hisobdan chiqasizmi?", logoutText: "Qayta kirish uchun telefon raqamingizga kod yuboriladi.",
     privacy: "Maxfiylik siyosati", deleteAccount: "Hisobni o'chirish", deleteTitle: "Hisobni o'chirasizmi?", deleteText: "Telefon raqamingiz, ismingiz, manzillar, sevimlilar, xabarlar va rasmlar darhol o'chiriladi. Buyurtmalar hisob-kitob uchun ma'lumotlaringizsiz qoladi. Buni bekor qilib bo'lmaydi.", deleteConfirm: "Butunlay o'chirish", deleted: "Hisobingiz o'chirildi",
     partnerMode: "Muassasa rejimi",
     courierMode: "Kuryer rejimi",

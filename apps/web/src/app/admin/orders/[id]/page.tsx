@@ -8,7 +8,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { canTransition } from "@zarify/shared";
 import { optionsLabel } from "@/components/menu-options";
-import { Badge, Button, Card, Dialog, ErrorBox, Field, Loading, StatusBadge } from "@/components/ui";
+import { Badge, Button, Card, Dialog, ErrorBox, Field, Loading, PageHead, StatusBadge } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useCouriers } from "@/lib/queries";
@@ -34,16 +34,21 @@ export default function OrderPage() {
 
   return (
     <div className="stack">
-      <div className="page-head">
-        <Link href="/admin/orders">{t("app.back")}</Link>
-        <h1>{t("orders.heading", { n: o.number })}</h1>
-        <StatusBadge status={o.status} />
+      <PageHead
+        title={
+          <span className="row wrap gap-12">
+            {t("orders.heading", { n: o.number })}
+            <StatusBadge status={o.status} />
+          </span>
+        }
+        back={{ href: "/admin/orders", label: t("orders.title") }}
+      >
         {canCancel && (
           <Button variant="danger" onClick={() => setDialog("cancel")}>
             {t("orders.cancel")}
           </Button>
         )}
-      </div>
+      </PageHead>
 
       <div className="grid grid-2">
         <div className="stack">

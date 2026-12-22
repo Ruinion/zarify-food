@@ -45,8 +45,8 @@ export default function UsersPage() {
         <h1>{t("users.title")}</h1>
         {list.data && <span className="muted num">{num(list.data.total)}</span>}
       </div>
-      <div className="row wrap gap-8">
-        <input type="search" aria-label={t("app.search")} placeholder={t("users.searchHint")} value={search} onChange={(e) => setSearch(e.target.value)} style={{ minWidth: 260 }} />
+      <div className="filters">
+        <input type="search" aria-label={t("app.search")} placeholder={t("users.searchHint")} value={search} onChange={(e) => setSearch(e.target.value)} />
         <select
           aria-label={t("users.role")}
           value={role}

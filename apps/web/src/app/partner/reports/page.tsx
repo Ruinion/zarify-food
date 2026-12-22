@@ -45,14 +45,16 @@ export default function ReportsPage() {
             </button>
           ))}
         </div>
-        <label className="row gap-8">
-          {t("partner.reports.from")}
-          <input type="date" dir="ltr" value={r.from} max={r.to} onChange={(e) => e.target.value && setRange({ ...r, from: e.target.value })} />
-        </label>
-        <label className="row gap-8">
-          {t("partner.reports.to")}
-          <input type="date" dir="ltr" value={r.to} min={r.from} max={today} onChange={(e) => e.target.value && setRange({ ...r, to: e.target.value })} />
-        </label>
+        <span className="row wrap gap-12">
+          <label className="row gap-8">
+            {t("partner.reports.from")}
+            <input type="date" dir="ltr" value={r.from} max={r.to} onChange={(e) => e.target.value && setRange({ ...r, from: e.target.value })} />
+          </label>
+          <label className="row gap-8">
+            {t("partner.reports.to")}
+            <input type="date" dir="ltr" value={r.to} min={r.from} max={today} onChange={(e) => e.target.value && setRange({ ...r, to: e.target.value })} />
+          </label>
+        </span>
       </div>
 
       {report.error ? (
@@ -78,14 +80,14 @@ export default function ReportsPage() {
           ) : (
             <div className="grid grid-2">
               <Card title={t("partner.reports.byDay")}>
-                {d.days.length > 1 && (
+                {d.days.length > 1 && d.totals.revenue > 0 && (
                   <div className="bars" aria-hidden dir="ltr">
                     {d.days.map((x) => (
                       <div key={x.date} className="bar" style={{ height: `${(x.revenue / max) * 100}%` }} title={`${day(x.date)}: ${money(x.revenue, d.currency)}`} />
                     ))}
                   </div>
                 )}
-                <div style={{ maxHeight: 360, overflowY: "auto", marginTop: 12 }}>
+                <div className="table-scroll" style={{ maxHeight: 360 }}>
                   <table>
                     <thead>
                       <tr>
@@ -109,24 +111,30 @@ export default function ReportsPage() {
                 </div>
               </Card>
               <Card title={t("partner.reports.topItems")}>
-                <table>
-                  <thead>
-                    <tr>
-                      <th />
-                      <th className="end">{t("partner.reports.quantity")}</th>
-                      <th className="end">{t("partner.reports.revenue")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {d.topItems.map((i, n) => (
-                      <tr key={n}>
-                        <td>{loc(i.name)}</td>
-                        <td className="end num">{i.unit === "kg" ? `${num(i.quantity)} ${t("app.kg")}` : num(i.quantity)}</td>
-                        <td className="end num">{money(i.revenue, d.currency)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                {!d.topItems.length ? (
+                  <Empty>{t("partner.reports.noData")}</Empty>
+                ) : (
+                  <div className="table-scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th />
+                          <th className="end">{t("partner.reports.quantity")}</th>
+                          <th className="end">{t("partner.reports.revenue")}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {d.topItems.map((i, n) => (
+                          <tr key={n}>
+                            <td>{loc(i.name)}</td>
+                            <td className="end num">{i.unit === "kg" ? `${num(i.quantity)} ${t("app.kg")}` : num(i.quantity)}</td>
+                            <td className="end num">{money(i.revenue, d.currency)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </Card>
             </div>
           )}
@@ -180,7 +188,7 @@ function Settlement() {
       ) : !ledger.data.length ? (
         <p className="muted">{t("partner.reports.noLedger")}</p>
       ) : (
-        <div style={{ maxHeight: 420, overflowY: "auto" }}>
+        <div className="table-scroll" style={{ maxHeight: 420 }}>
           <table>
             <tbody>
               {ledger.data.map((l) => {

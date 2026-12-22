@@ -1,12 +1,12 @@
 import { CURRENCIES, type CurrencyCode, formatDate, maskPayoutAccount } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, type ApiError, Btn, Card, Chip, Empty, Hint, IconText, Li, Loading, PatternBg, Row, Sheet, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
+import { api, type ApiError, Btn, Card, Chip, Empty, Field, Hint, IconText, Li, LoadError, Loading, Row, Sheet, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { router } from "expo-router";
 import { useState } from "react";
-import { FlatList, Pressable, Text, TextInput, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { FlatList, Text, View } from "react-native";
 import { type Earning, type Payouts, type PayoutRequest, useCourierMe } from "../../../lib/courier";
 import { errorText, useT } from "../../../lib/i18n";
+import { Hero } from "../../../ui/hero";
 
 const DAY = 86_400_000;
 
@@ -14,7 +14,6 @@ export default function Earnings() {
   const money = useMoney();
   const num = useNum();
   const { t, start, locale } = useT();
-  const insets = useSafeAreaInsets();
   const th = useTheme();
   const me = useCourierMe().data;
   const currency = me?.currency ?? "USD";
@@ -30,7 +29,8 @@ export default function Earnings() {
     onSettled: () => void qc.invalidateQueries({ queryKey: ["courier", "payouts"] }),
   });
   if (q.isLoading) return <Loading />;
-  const list = q.data ?? [];
+  if (!q.data) return <LoadError busy={q.isFetching} onRetry={() => void q.refetch()} />;
+  const list = q.data;
   const startOfDay = new Date().setHours(0, 0, 0, 0);
   const sum = (from: number) => {
     const xs = list.filter((e) => new Date(e.updatedAt).getTime() >= from);
@@ -52,14 +52,13 @@ export default function Earnings() {
       contentContainerStyle={{ paddingBottom: 30 }}
       ListHeaderComponent={
         <>
-          <View style={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: 22, borderBottomLeftRadius: 26, borderBottomRightRadius: 26, overflow: "hidden" }}>
-            <PatternBg />
-            <Text style={{ color: "rgba(255,255,255,.85)", textAlign: start }}>{t("courier.earnings.today")}</Text>
+          <Hero>
+            <Text style={{ color: "rgba(255,255,255,.88)", textAlign: start }}>{t("courier.earnings.today")}</Text>
             <Text style={{ color: "#fff", fontSize: 34, fontWeight: "800", textAlign: start }}>{money(periods[0]!.total, currency)}</Text>
-          </View>
-          <Row gap={8} style={{ paddingHorizontal: 16, marginTop: 12 }}>
+          </Hero>
+          <Row gap={8} style={{ paddingHorizontal: 16, marginTop: 12, flexWrap: "wrap", alignItems: "stretch" }}>
             {periods.map((p) => (
-              <View key={p.label} style={{ flex: 1, backgroundColor: "#fff", borderRadius: 16, padding: 12 }}>
+              <View key={p.label} style={{ flexGrow: 1, minWidth: 88, backgroundColor: th.card, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 10 }}>
                 <T muted size={12}>{p.label}</T>
                 <T bold size={16}>{money(p.total, currency)}</T>
                 <T muted size={12}>{t("courier.earnings.deliveries")}: {num(p.n)}</T>
@@ -68,7 +67,7 @@ export default function Earnings() {
           </Row>
           {pay.data ? (
             <Card style={{ marginTop: 12, marginBottom: 0 }}>
-              <Row style={{ justifyContent: "space-between" }}>
+              <Row style={{ justifyContent: "space-between", flexWrap: "wrap", rowGap: 4 }}>
                 <IconText icon="wallet" bold>{t("courier.earnings.owed")}</IconText>
                 <T bold size={17} style={{ color: th.primary }}>{owed.length ? owed.map(([c, v]) => money(v, c)).join(" · ") : money(0, currency)}</T>
               </Row>
@@ -78,7 +77,7 @@ export default function Earnings() {
                   <Li icon="credit-card" title={t("courier.earnings.account")} sub={maskPayoutAccount(pay.data.account)} onPress={() => router.push("/courier/payout-account")} last />
                 </View>
               ) : (
-                <Hint icon="credit-card" style={{ marginHorizontal: 0, marginTop: 10, marginBottom: 0 }}>{t("courier.earnings.accountNeeded")}</Hint>
+                <Hint icon="credit-card" style={{ marginTop: 10 }}>{t("courier.earnings.accountNeeded")}</Hint>
               )}
               {available.length ? <T size={13} style={{ marginTop: 8 }}>{t("courier.earnings.available", { amount: available.map(([c, v]) => money(v, c)).join(" · ") })}</T> : null}
               {pay.data.account ? (
@@ -127,20 +126,18 @@ function RequestRow({ r, date, onCancel, cancelling }: { r: PayoutRequest; date:
   const { t } = useT();
   const money = useMoney();
   const th = useTheme();
-  const color = r.status === "paid" ? "#15803D" : r.status === "failed" ? th.danger : r.status === "cancelled" ? th.muted : th.primary;
+  const color = r.status === "paid" ? th.success : r.status === "failed" ? th.danger : r.status === "cancelled" ? th.muted : th.primary;
   return (
     <View style={{ marginTop: 8 }}>
       <Row style={{ justifyContent: "space-between" }}>
         <T muted size={13}>
           {date} · <Text style={{ color }}>{t(`courier.earnings.statuses.${r.status}`)}</Text>
         </T>
-        <T size={13}>{money(r.amount, r.currency)}</T>
+        <T bold size={13}>{money(r.amount, r.currency)}</T>
       </Row>
       {r.failReason ? <T muted size={12}>{r.failReason}</T> : null}
       {r.status === "requested" ? (
-        <Pressable accessibilityRole="button" disabled={cancelling} onPress={onCancel} hitSlop={8}>
-          <T size={13} style={{ color: th.primary, marginTop: 2, opacity: cancelling ? 0.5 : 1 }}>{t("courier.earnings.cancel")}</T>
-        </Pressable>
+        <Btn size="sm" kind="secondary" title={t("courier.earnings.cancel")} loading={cancelling} onPress={onCancel} style={{ alignSelf: "flex-start", marginTop: 6 }} />
       ) : null}
     </View>
   );
@@ -148,9 +145,8 @@ function RequestRow({ r, date, onCancel, cancelling }: { r: PayoutRequest; date:
 
 /** Ask for (part of) what can be asked for, by transfer to the saved account. */
 function AskSheet({ visible, onClose, available, account }: { visible: boolean; onClose: () => void; available: [CurrencyCode, number][]; account: string }) {
-  const { t, start } = useT();
+  const { t } = useT();
   const money = useMoney();
-  const th = useTheme();
   const qc = useQueryClient();
   const [currency, setCurrency] = useState<CurrencyCode>(available[0]![0]);
   const max = available.find(([c]) => c === currency)?.[1] ?? 0;
@@ -167,8 +163,9 @@ function AskSheet({ visible, onClose, available, account }: { visible: boolean; 
   });
   return (
     <Sheet visible={visible} onClose={onClose}>
-      <T bold size={18}>{t("courier.earnings.requestTitle")}</T>
-      <T muted size={13} style={{ marginTop: 4 }}>{t("courier.earnings.requestHint", { account })}</T>
+      <View style={{ paddingHorizontal: 18, paddingBottom: 12 }}>
+      <T bold size={22}>{t("courier.earnings.requestTitle")}</T>
+      <T muted style={{ marginTop: 6, lineHeight: 21 }}>{t("courier.earnings.requestHint", { account })}</T>
       {available.length > 1 ? (
         <Row gap={8} style={{ marginTop: 12, flexWrap: "wrap" }}>
           {available.map(([c, v]) => (
@@ -184,13 +181,11 @@ function AskSheet({ visible, onClose, available, account }: { visible: boolean; 
           ))}
         </Row>
       ) : null}
-      <View style={{ backgroundColor: th.background, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 14, marginTop: 12 }}>
-        <T muted size={12}>{t("courier.earnings.amount")}</T>
-        <TextInput testID="payout-amount" value={text} onChangeText={setText} keyboardType="decimal-pad" style={{ fontSize: 20, fontWeight: "700", color: th.text, paddingVertical: 2, textAlign: start }} />
-      </View>
-      <T muted size={12} style={{ marginTop: 4 }}>{t("courier.earnings.max", { amount: money(max, currency) })}</T>
-      {send.error ? <Hint icon="warning-circle" tone="warn" style={{ marginHorizontal: 0, marginBottom: 0 }}>{errorText(t, (send.error as ApiError).code)}</Hint> : null}
+      <Field testID="payout-amount" label={t("courier.earnings.amount")} value={text} onChangeText={setText} keyboardType="decimal-pad" style={{ marginTop: 12 }} inputStyle={{ fontSize: 20, fontWeight: "700" }} />
+      <T muted size={13} style={{ marginTop: 6 }}>{t("courier.earnings.max", { amount: money(max, currency) })}</T>
+      {send.error ? <Hint icon="warning-circle" tone="warn" style={{ marginTop: 10 }}>{errorText(t, (send.error as ApiError).code)}</Hint> : null}
       <Btn title={t("courier.earnings.send")} disabled={!ok} loading={send.isPending} style={{ marginTop: 14 }} onPress={() => send.mutate()} />
+      </View>
     </Sheet>
   );
 }

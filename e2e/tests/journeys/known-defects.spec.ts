@@ -178,6 +178,8 @@ test("UI-08: the next person on the same phone does not see the last one's order
   await sees(app, v.name);
   await tap(app, P("tabs.profile"));
   await tap(app, P("profile.logout"));
+  await sees(app, P("profile.logoutTitle"));
+  await tap(app, P("profile.logout"));
   await sees(app, P("profile.guest"));
   await tap(app, P("profile.signIn"));
   await app.getByTestId("phone").fill(newNumber());

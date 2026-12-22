@@ -4,6 +4,7 @@ import type { Dict } from "./ru";
 const tr: Dict = {
   tabs: { home: "Ana sayfa", search: "Ara", cart: "Sepet", orders: "Siparişler", profile: "Profil" },
   common: {
+    tomorrow: "yarın",
     zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır",
     back: "Geri", close: "Kapat", retry: "Tekrar dene", save: "Kaydet", cancel: "İptal", min: "dk",
     free: "Ücretsiz", halal: "Helal", outOfStock: "Stokta yok", add: "Ekle",
@@ -20,20 +21,22 @@ const tr: Dict = {
     activeOrder: "Sipariş №{{n}}", closed: "Kapalı",
   },
   cats: { plov: "Pilav", shashlik: "Şiş kebap", somsa: "Samsa", soup: "Çorbalar", burger: "Burgerler", pizza: "Pizza", bake: "Fırın", dessert: "Tatlılar", coffee: "Kahve", iftar: "İftar" },
-  filters: { top: "4.6+", fast: "Hızlı", free: "Ücretsiz teslimat", cheap: "Uygun fiyatlı", sort: "Sıralama", rec: "Önerilen", rating: "Puana göre", time: "Teslimat süresine göre", price: "Önce uygun fiyatlılar" },
+  filters: { top: "4,6+", fast: "Hızlı", free: "Ücretsiz teslimat", cheap: "Uygun fiyatlı", sort: "Sıralama", rec: "Önerilen", rating: "Puana göre", time: "Teslimat süresine göre", price: "Önce uygun fiyatlılar" },
   store: {
     options: { add: "Sepete ekle", inCart: "Sepette: {{n}}", exactly: "Zorunlu, {{n}} tane seçin", upTo: "İsteğe bağlı, en fazla {{n}}", range: "{{min}} ile {{max}} arası seçin" },
     delivery: "teslimat", deliveryFee: "teslimat", minOrder: "min. sipariş", freeFrom: "{{amount}} üzeri ücretsiz teslimat",
     swapTitle: "Yeni sepet başlatılsın mı?", swapText: "Sipariş yalnızca tek bir işletmeden verilebilir. Sepette zaten «{{name}}» ürünleri var.",
-    swapConfirm: "Temizle ve ekle", swapKeep: "Olduğu gibi kalsın", perKg: "/kg", toCart: "Sepete · {{amount}}",
+    swapConfirm: "Temizle ve ekle", swapKeep: "Olduğu gibi kalsın", perKg: "/kg", toCart: "Sepete git · {{amount}}",
   },
   search: { placeholder: "Yemekler, restoranlar, ürünler", popular: "Sık arananlar", places: "İşletmeler", empty: "Hiçbir şey bulunamadı", dishes: "Pilav|Samsa|Şiş kebap|Lağman|Pizza" },
   cart: {
+    clearTitle: "Sepet boşaltılsın mı?", clearText: "Sepetteki her şey kaldırılacak.",
     title: "Sepet", empty: "Sepetiniz boş", emptyHint: "Restorandan yemek veya marketten ürün ekleyin", choose: "Göz at",
     clear: "Temizle", addMore: "+ Daha ekle", items: "Ürünler", delivery: "Teslimat", next: "Devam",
     freeHint: "{{amount}} daha ekleyin, teslimat ücretsiz olsun", minHint: "Minimum sipariş tutarı {{min}}; {{missing}} eksik",
   },
   checkout: {
+    removePromo: "Promosyon kodunu kaldır",
     cashBlocked: "Nakit ödeme size kapalı: birkaç sipariş teslim alınmadı. Açtırmak için destek ekibine yazın.", cashOverLimit: "Şu an {{amount}} tutarına kadar bir siparişi nakit ödeyebilirsiniz. Sepetten bir şey çıkarın.", cashLimitNew: "İlk nakit siparişiniz en fazla {{amount}} olabilir. İlk teslimattan sonra sınır kalmaz.", cashLimitNoShow: "Önceki bir sipariş teslim alınmadı, bu yüzden nakit sipariş şimdilik en fazla {{amount}}.",
     title: "Siparişi tamamla", delivery: "Teslimat", pickup: "Gel al", leaveAtDoor: "Kapıya bırak", leaveAtDoorHint: "Kurye arayıp siparişi kapıya bırakır",
     addressDetails: "Giriş, kat ve daireyi belirtin", when: "Ne zaman", asap: "En kısa sürede · {{eta}} dk",
@@ -44,6 +47,7 @@ const tr: Dict = {
     serviceFee: "Hizmet bedeli", discount: "İndirim", total: "Toplam", place: "Sipariş ver", byCash: "nakit", readyIn: "yaklaşık {{min}} dk içinde hazır",
   },
   order: {
+    commentPh: "Neyi beğendiniz ya da ne düzelmeli",
     why: { busy: "İşletme siparişi zamanında yetiştiremiyor", closing: "İşletme birazdan kapanıyor", noItems: "İşletmede malzeme bitti", noAnswer: "Kurye size ulaşamadı", wrongAddress: "Kurye adresi bulamadı", refused: "Sipariş kapıda kabul edilmedi", notCollected: "Sipariş teslim alınmadı", unanswered: "İşletme zamanında yanıt vermedi" },
     failedPickup: "Sipariş teslim alınmadı",
     callCourier: "Kuryeyi ara", calling: "Şimdi sizi arıyoruz: açın, sizi kuryeye bağlayalım. Birbirinizin numarasını görmezsiniz.",
@@ -60,15 +64,17 @@ const tr: Dict = {
     steps: { placed: "Sipariş gönderildi", cooking: "Hazırlanıyor", ready: "Hazır", picked_up: "Kurye yolda", delivered: "Teslim edildi" },
   },
   address: {
+    saveAs: "Bu adresi şu adla kaydet",
     city: "Şehir", chooseCity: "Şehir seçin", needStreet: "Sokak ve binayı girin",
     checkPin: "İğneyi bu sokağa koyduk. Kapınızın önünde olduğunu kontrol edip yeniden dokunun",
     movePin: "Bu sokak haritada bulunamadı. İğne kapınızın önünde olacak şekilde haritayı kaydırın",
     mapHint: "İğne kapınızın önünde olacak şekilde haritayı kaydırın", search: "Sokak, bina veya yer", noResults: "Hiçbir şey bulunamadı", searchFailed: "Adres arama şu an kullanılamıyor; adresi elle yazın", finding: "adres aranıyor…",
     title: "Teslimat adresi", street: "Sokak ve bina", entrance: "Giriş", floor: "Kat", flat: "Daire", intercom: "Diafon",
-    comment: "Kuryeye not", commentPh: "Tarif: caminin karşısı", saveHome: "«Ev» olarak kaydet", saveWork: "«İş»",
+    comment: "Kuryeye not", commentPh: "Tarif: caminin karşısı",
     deliverHere: "Buraya teslim et", myLocation: "Konumum", home: "Ev", work: "İş", saved: "Adreslerim", locationDenied: "Konum erişimi yok",
   },
   login: {
+    phone: "Telefon numarası",
     undelivered: "Kod iletilemedi. Numarayı kontrol edip yeni bir kod isteyin.",
     title: "Telefon numarasıyla giriş", subtitle: "Doğrulama kodu göndereceğiz", getCode: "Kod al", terms: "Düğmeye basarak hizmet koşullarını kabul etmiş olursunuz",
     codeTitle: "Kodu girin", codeSent: "{{phone}} numarasına kod gönderildi", viaTelegram: "Kod Telegram'a gönderildi", viaWhatsapp: "Kod WhatsApp'a gönderildi", viaViber: "Kod Viber'a gönderildi", viaSms: "Kod SMS ile gönderildi", resend: "Kodu tekrar gönder", resendIn: "{{s}} sn sonra kodu tekrar gönderebilirsiniz",
@@ -107,6 +113,7 @@ const tr: Dict = {
   },
   favorites: { title: "Favoriler", empty: "Burası henüz boş", emptyHint: "Bir işletmeyi buraya kaydetmek için ♡ simgesine dokunun", add: "Favorilere ekle", remove: "Favorilerden çıkar", tabs: { venues: "İşletmeler", dishes: "Yemekler" }, emptyDishes: "Henüz favori yemek yok", emptyDishesHint: "Bir yemeği açın ve burada tutmak için kalbe dokunun", dishesHint: "Yemeği işletmesinde açmak için üstüne dokunun" },
   profile: {
+    logoutTitle: "Hesaptan çıkılsın mı?", logoutText: "Yeniden girmek için telefon numaranıza kod gönderilir.",
     privacy: "Gizlilik politikası", deleteAccount: "Hesabı sil", deleteTitle: "Hesabınız silinsin mi?", deleteText: "Telefon numaranız, adınız, adresleriniz, favorileriniz, mesajlarınız ve fotoğraflarınız hemen silinir. Siparişler muhasebe için bilgileriniz olmadan kalır. Bu geri alınamaz.", deleteConfirm: "Kalıcı olarak sil", deleted: "Hesabınız silindi",
     partnerMode: "İşletme modu",
     courierMode: "Kurye modu",

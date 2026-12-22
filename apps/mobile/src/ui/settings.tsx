@@ -1,10 +1,11 @@
-import { api, ApiError, Btn, Card, Icon, Li, Row, Sheet, T, useTheme } from "@zarify/app-kit";
+import { api, ApiError, Btn, Card, Hint, Icon, Li, Row, Sheet, T, useTheme } from "@zarify/app-kit";
 import { LOCALE_NAMES, LOCALES, THEMES, type ThemeName } from "@zarify/shared";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Alert, Linking, Pressable, ScrollView, View } from "react-native";
 import { type City, WEB_URL } from "../lib/api";
 import { errorText, useT } from "../lib/i18n";
+import { ConfirmSheet } from "./confirm";
 import { setPushToken, useAuth, useSettings } from "../lib/state";
 
 /** Language picker, shared by every role's profile. */
@@ -51,14 +52,33 @@ export function ThemeSheet({ visible, onClose }: { visible: boolean; onClose: ()
         <T bold size={22}>{t("profile.theme")}</T>
         <Row gap={10}>
           {(Object.keys(THEMES) as ThemeName[]).map((k) => (
-            <Pressable key={k} onPress={() => setTheme(k)} style={{ flex: 1, borderRadius: 16, overflow: "hidden", borderWidth: 2, borderColor: theme === k ? th.text : th.line, backgroundColor: "#fff" }}>
+            <Pressable key={k} accessibilityRole="radio" aria-checked={theme === k} onPress={() => setTheme(k)} style={{ flex: 1, borderRadius: 16, overflow: "hidden", borderWidth: 2, borderColor: theme === k ? th.text : th.line, backgroundColor: "#fff" }}>
               <View style={{ height: 64, backgroundColor: THEMES[k].primary }} />
-              <T bold size={13} style={{ padding: 8 }}>{t(`profile.themes.${k}`)}</T>
+              <Row gap={4} style={{ padding: 8, minHeight: 36 }}>
+                <T bold size={13} style={{ flex: 1 }}>{t(`profile.themes.${k}`)}</T>
+                {theme === k ? <Icon name="check" size={16} color={THEMES[k].primary} /> : null}
+              </Row>
             </Pressable>
           ))}
         </Row>
       </View>
     </Sheet>
+  );
+}
+
+/** "Sign out" under every role's profile; asks first, as signing in again takes a code. */
+export function LogoutBtn({ onDone }: { onDone?: () => void }) {
+  const { t } = useT();
+  const signOut = useAuth((s) => s.signOut);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Btn kind="danger" icon="sign-out" title={t("profile.logout")} style={{ marginHorizontal: 16, marginTop: 6 }} onPress={() => setOpen(true)} />
+      <ConfirmSheet
+        visible={open} title={t("profile.logoutTitle")} text={t("profile.logoutText")} confirm={t("profile.logout")} danger
+        onConfirm={() => { setOpen(false); void signOut().then(onDone); }} onClose={() => setOpen(false)}
+      />
+    </>
   );
 }
 
@@ -95,15 +115,15 @@ export function AccountCard() {
 
   return (
     <>
-      <Card>
+      <Card list>
         <Li icon="lock" title={t("profile.privacy")} onPress={() => void Linking.openURL(`${WEB_URL}/privacy`)} last={!token} />
         {token ? <Li icon="trash" iconColor={th.danger} title={t("profile.deleteAccount")} onPress={() => { setErr(null); setOpen(true); }} last /> : null}
       </Card>
       <Sheet visible={open} onClose={() => setOpen(false)}>
         <View style={{ paddingHorizontal: 18, paddingBottom: 16, gap: 12 }}>
           <T bold size={22}>{t("profile.deleteTitle")}</T>
-          <T>{t("profile.deleteText")}</T>
-          {err ? <T style={{ color: th.danger }}>{err}</T> : null}
+          <T style={{ lineHeight: 21 }}>{t("profile.deleteText")}</T>
+          {err ? <Hint icon="warning-circle" tone="warn">{err}</Hint> : null}
           <Btn kind="danger" title={t("profile.deleteConfirm")} loading={busy} onPress={() => void remove()} />
           <Btn kind="secondary" title={t("common.cancel")} disabled={busy} onPress={() => setOpen(false)} />
         </View>

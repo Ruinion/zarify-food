@@ -15,8 +15,8 @@ const NAMES = `
   alarm arrow-down arrow-left arrow-right arrow-up arrows-clockwise basket+ bell+ bell-slash bicycle bowl-food+
   bowl-steam+ bread+ briefcase cake+ camera car caret-down caret-left caret-right carrot+ chart-bar chart-line-up
   chat-circle-dots check check-circle chef-hat city clipboard-text clock clock-countdown cloud-rain coffee+ coins confetti+
-  credit-card crosshair door-open flag-checkered flask fork-knife+ gift+ globe hamburger+ hand-heart handshake headset
-  heart+ hourglass-medium+ house identification-card image info key+ lifebuoy lightning lock magnifying-glass+ map-pin
+  credit-card crosshair door-open flag-checkered flask fork-knife+ gift+ globe hamburger+ handshake headset
+  heart+ hourglass-medium+ house identification-card image info key+ lifebuoy lightning list lock magnifying-glass+ map-pin
   map-trifold money moon+ moon-stars+ moped+ mosque navigation-arrow note-pencil+ package palette paper-plane-right
   person-simple-walk phone pizza+ prohibit receipt+ seal-check shopping-cart+ sign-in sign-out sliders-horizontal
   smiley-meh+ squares-four star storefront+ tag ticket timer trash tray+ truck user users users-three wallet warning

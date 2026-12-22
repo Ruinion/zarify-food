@@ -4,7 +4,7 @@ import type { CourierDict } from "./ru";
 const tg: CourierDict = {
   tabs: { work: "Кор", cash: "Нақд", earnings: "Даромад", profile: "Профил" },
   common: {
-    back: "Бозгашт", close: "Пӯшидан", retry: "Такрор", cancel: "Бекор кардан", loading: "Боргирӣ…", error: "Хатое рух дод",
+    back: "Бозгашт", close: "Пӯшидан", cancel: "Бекор кардан", loading: "Боргирӣ…", error: "Хатое рух дод",
     call: "Занг задан", route: "Масир", km: "{{n}} км", min: "дақ",
   },
   vehicles: { foot: "Пиёда", bike: "Дучарха", scooter: "Мопед / скутер", car: "Мошин" },
@@ -56,7 +56,7 @@ const tg: CourierDict = {
     zone: "Минтақаи корӣ", zoneHint: "фармоишҳои он аввал ба шумо пешниҳод мешаванд",
     orderFood: "Барои худ хӯрок фармоиш додан",
     kind: "Навъ", kindPlatform: "Курери Shaeen Adolt", kindStore: "Курери муассисаи «{{name}}»", vehicle: "Нақлиёт",
-    language: "Забон", theme: "Намуд", logout: "Баромадан", themes: { registan: "Регистон", emerald: "Зумуррад", garnet: "Ёқут" },
+    language: "Забон", theme: "Намуд", themes: { registan: "Регистон", emerald: "Зумуррад", garnet: "Ёқут" },
   },
 };
 export default tg;

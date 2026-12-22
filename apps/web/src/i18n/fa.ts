@@ -4,7 +4,7 @@ import partner from "./partner/fa";
 // Draft translation: to be reviewed by a native speaker.
 const fa: Dict = {
   app: { offline: "ارتباط با سرور برقرار نیست. دوباره تلاش می‌کنیم…", edit: "ویرایش", title: "شاهین ادولت", loading: "در حال بارگذاری…", retry: "تلاش دوباره", save: "ذخیره", cancel: "انصراف", close: "بستن", saved: "ذخیره شد", search: "جست‌وجو", all: "همه", none: "—", yes: "بله", no: "خیر", back: "بازگشت", language: "زبان", kg: "کیلو", km: "کیلومتر", adminPanel: "پنل مدیریت" },
-  nav: { payouts: "پرداخت‌ها", applications: "درخواست‌های مکان‌ها", map: "نقشه", partners: "شریک‌ها", dashboard: "خلاصه", orders: "سفارش‌ها", couriers: "پیک‌ها", stores: "رستوران‌ها و فروشگاه‌ها", promos: "کدهای تخفیف", support: "پشتیبانی", logout: "خروج", cities: "شهرها", users: "کاربران", audit: "گزارش فعالیت‌ها" },
+  nav: { sections: "بخش‌ها", payouts: "پرداخت‌ها", applications: "درخواست‌های مکان‌ها", map: "نقشه", partners: "شریک‌ها", dashboard: "خلاصه", orders: "سفارش‌ها", couriers: "پیک‌ها", stores: "رستوران‌ها و فروشگاه‌ها", promos: "کدهای تخفیف", support: "پشتیبانی", logout: "خروج", cities: "شهرها", users: "کاربران", audit: "گزارش فعالیت‌ها" },
   support: {
     filter: "نمایش", filters: { all: "همه", mine: "مال من", unassigned: "بدون مسئول" }, noneHere: "گفت‌وگویی اینجا نیست", take: "برعهده می‌گیرم", assignee: "مسئول", nobody: "هیچ‌کس", me: "{{name}} (من)",
     replies: "پاسخ‌های آماده", repliesHint: "برای همهٔ مدیران مشترک است. برای افزودن به پاسخ، روی آن زیر گفتگو بزنید.", noReplies: "هنوز پاسخ آماده‌ای نیست", replyTitle: "عنوان", replyBody: "متن", addReply: "افزودن پاسخ", deleteReply: "حذف",

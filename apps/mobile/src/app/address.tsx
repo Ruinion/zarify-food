@@ -2,14 +2,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Location from "expo-location";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, ScrollView, TextInput, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { api, type Address } from "../lib/api";
+import { api, type Address, type ApiError } from "../lib/api";
 import { useCity } from "../lib/city";
 import { nearest } from "../lib/geo";
-import { useT } from "../lib/i18n";
+import { DICTS, errorText, useT } from "../lib/i18n";
 import { useAuth, useSettings } from "../lib/state";
-import { Bar, Btn, Card, Chip, Hint, Icon, Li, Row, T, useTheme } from "@zarify/app-kit";
+import { Bar, Btn, Card, Chip, Field, Hint, Icon, type IconName, Li, Row, SearchField, T, useTheme } from "@zarify/app-kit";
 import { Map, type MapPoint } from "../ui/map";
 import { CitySheet } from "../ui/settings";
 
@@ -17,9 +17,15 @@ type Draft = Omit<Address, "id">;
 type Place = { street: string; label: string; lat: number; lng: number };
 const EMPTY: Draft = { street: "", lat: 0, lng: 0, entrance: "", floor: "", flat: "", intercom: "", comment: "", label: "" };
 
+/** The icon of a saved address: by its label, in whichever language it was saved. */
+function labelIcon(label: string | null | undefined): IconName {
+  const dicts = Object.values(DICTS);
+  return dicts.some((x) => x.address.home === label) ? "house" : dicts.some((x) => x.address.work === label) ? "briefcase" : "map-pin";
+}
+
 export default function AddressScreen() {
   const th = useTheme();
-  const { t, tr, start, locale } = useT();
+  const { t, tr, locale } = useT();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const { address, setAddress, setCity } = useSettings();
@@ -91,17 +97,19 @@ export default function AddressScreen() {
     goTo({ lat: pos.coords.latitude, lng: pos.coords.longitude });
   };
 
-  const field = (k: keyof Draft, label: string, props: Partial<React.ComponentProps<typeof TextInput>> = {}, grow = false) => (
-    <View style={{ backgroundColor: th.background, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 14, marginBottom: 10, flex: grow ? 1 : undefined }}>
-      <T muted size={12}>{label}</T>
-      <TextInput value={String(d[k] ?? "")} onChangeText={(v) => {
-          if (k === "street") {
-            typed.current = !!v.trim();
-            setNote(null);
-          }
-          setD({ ...d, [k]: v });
-        }} placeholderTextColor={th.muted} style={{ fontSize: 16, color: th.text, paddingVertical: 2, textAlign: start }} {...props} />
-    </View>
+  const field = (k: keyof Draft, label: string, props: Partial<React.ComponentProps<typeof Field>> = {}) => (
+    <Field
+      label={label}
+      value={String(d[k] ?? "")}
+      onChangeText={(v) => {
+        if (k === "street") {
+          typed.current = !!v.trim();
+          setNote(null);
+        }
+        setD({ ...d, [k]: v });
+      }}
+      {...props}
+    />
   );
   const choose = (a: Address) => {
     lookup.current++; // an answer still on its way is about the place before
@@ -148,28 +156,16 @@ export default function AddressScreen() {
       <ScrollView contentContainerStyle={{ paddingBottom: 6 }} keyboardShouldPersistTaps="handled">
         {view ? <Map height={260} center={view} picker onCenter={(p) => void pinAt(p)} /> : <View style={{ height: 260, backgroundColor: th.line }} />}
         {cities.length > 1 && centre ? (
-          <Card style={{ paddingVertical: 2 }}>
+          <Card list style={{ marginTop: 10 }}>
             <Li icon="map-pin" title={tr(centre.name)} sub={t("address.city")} onPress={() => setCityOpen(true)} last />
           </Card>
         ) : null}
         <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
-          <T muted size={13} style={{ textAlign: start }}>{t("address.mapHint")}</T>
-          <View style={{ backgroundColor: th.card, borderRadius: 14, borderWidth: 1, borderColor: th.line, paddingHorizontal: 14, marginTop: 8, flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <Icon name="magnifying-glass" size={20} color={th.muted} />
-            <TextInput
-              testID="address-search"
-              value={q}
-              onChangeText={setQ}
-              placeholder={t("address.search")}
-              placeholderTextColor={th.muted}
-              accessibilityLabel={t("address.search")}
-              style={{ flex: 1, fontSize: 16, color: th.text, paddingVertical: 10, textAlign: start }}
-            />
-            {found.isFetching ? <ActivityIndicator color={th.primary} /> : null}
-          </View>
+          <T muted size={13} style={{ lineHeight: 18 }}>{t("address.mapHint")}</T>
+          <SearchField testID="address-search" value={q} onChangeText={setQ} placeholder={t("address.search")} busy={found.isFetching} style={{ marginTop: 8, backgroundColor: th.card }} />
         </View>
         {qDebounced.length >= 3 && found.data ? (
-          <Card>
+          <Card list>
             {found.data.length ? (
               found.data.map((r, i) => (
                 <Li
@@ -186,7 +182,7 @@ export default function AddressScreen() {
                 />
               ))
             ) : (
-              <T muted>{t("address.noResults")}</T>
+              <T muted style={{ paddingVertical: 12 }}>{t("address.noResults")}</T>
             )}
           </Card>
         ) : null}
@@ -194,31 +190,40 @@ export default function AddressScreen() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 8 }}>
           <Chip icon="crosshair" label={t("address.myLocation")} onPress={useMyLocation} />
           {(saved.data ?? []).slice(0, 8).map((a) => (
-            <Chip key={a.id} label={`${a.label ? `${a.label} · ` : ""}${a.street.split(",")[0]}`} onPress={() => choose(a)} />
+            <Chip key={a.id} icon={labelIcon(a.label)} label={a.label || a.street.split(",")[0]!} onPress={() => choose(a)} />
           ))}
         </ScrollView>
         {locErr ? <T style={{ color: th.danger, paddingHorizontal: 16 }}>{t("address.locationDenied")}</T> : null}
-        <Card>
+        <Card style={{ gap: 10 }}>
           {field("street", looking ? `${t("address.street")} · ${t("address.finding")}` : t("address.street"))}
-          <Row gap={8}>
-            {field("entrance", t("address.entrance"), { keyboardType: "number-pad" }, true)}
-            {field("floor", t("address.floor"), { keyboardType: "number-pad" }, true)}
-            {field("flat", t("address.flat"), { keyboardType: "number-pad" }, true)}
-            {field("intercom", t("address.intercom"), {}, true)}
+          <Row gap={10}>
+            {field("entrance", t("address.entrance"), { keyboardType: "number-pad", style: { flex: 1 } })}
+            {field("floor", t("address.floor"), { keyboardType: "number-pad", style: { flex: 1 } })}
+          </Row>
+          <Row gap={10}>
+            {field("flat", t("address.flat"), { keyboardType: "number-pad", style: { flex: 1 } })}
+            {field("intercom", t("address.intercom"), { style: { flex: 1 } })}
           </Row>
           {field("comment", t("address.comment"), { placeholder: t("address.commentPh") })}
           {signedIn ? (
-            <Row gap={8}>
-              <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} icon="house" title={t("address.saveHome")} onPress={() => void saveAs(t("address.home"))} />
-              <Btn kind="secondary" style={{ flex: 1, paddingVertical: 12 }} icon="briefcase" title={t("address.saveWork")} onPress={() => void saveAs(t("address.work"))} />
-            </Row>
+            <View style={{ gap: 8, marginTop: 2 }}>
+              <T muted size={13}>{t("address.saveAs")}</T>
+              <Row gap={10}>
+                {(["home", "work"] as const).map((k) => {
+                  const label = t(`address.${k}`);
+                  const mine = save.variables === label;
+                  return <Btn key={k} size="sm" kind="secondary" style={{ flex: 1 }} icon={mine && save.isSuccess ? "check" : k === "home" ? "house" : "briefcase"} title={label} loading={mine && save.isPending} onPress={() => void saveAs(label)} />;
+                })}
+              </Row>
+              {save.error ? <Hint icon="warning-circle" tone="warn">{errorText(t, (save.error as ApiError).code)}</Hint> : null}
+            </View>
           ) : null}
         </Card>
         {saved.data?.length ? (
-          <Card>
+          <Card style={{ paddingBottom: 2 }}>
             <T bold size={17}>{t("address.saved")}</T>
             {saved.data.map((a, i) => (
-              <Li key={a.id} icon={i === 0 ? "house" : "briefcase"} title={a.label || a.street} sub={a.street} onPress={() => choose(a)} last={i === saved.data!.length - 1} />
+              <Li key={a.id} icon={labelIcon(a.label)} title={a.label || a.street} sub={a.label ? a.street : undefined} onPress={() => choose(a)} last={i === saved.data!.length - 1} />
             ))}
           </Card>
         ) : null}

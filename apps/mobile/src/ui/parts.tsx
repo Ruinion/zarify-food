@@ -7,7 +7,7 @@ import type { MenuItem, MenuOptionGroup, StoreCard as StoreCardT } from "../lib/
 import { type FavoriteDish, useFavoriteDishes, useFavorites, useToggleFavorite, useToggleFavoriteDish } from "../lib/favorites";
 import { useT } from "../lib/i18n";
 import { cartCount, cartSubtotal, lineKey, useCart, type CartOption } from "../lib/state";
-import { Btn, Icon, type IconName, Photo, Row, Sheet, Stepper, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
+import { Btn, Icon, type IconName, IconText, Photo, Row, Sheet, Stepper, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 
 /** A quantity in the UI language: "1,5 кг" or "2". */
 export function useQtyLabel() {
@@ -15,17 +15,35 @@ export function useQtyLabel() {
   return (q: number, unit: "pcs" | "kg") => (unit === "kg" ? `${q.toLocaleString(intlTag(locale))} ${t("common.kg")}` : q.toLocaleString(intlTag(locale)));
 }
 
+/** Minutes until delivery, "22–32", in the UI language's digits. */
+export function useEta() {
+  const num = useNum();
+  return (from: number, to: number) => `${num(from)}–${num(to)}`;
+}
+
+/** An item's price, with the price before the discount crossed out in front. */
+export function Price({ now, before, size = 15 }: { now: string; before?: string; size?: number }) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", columnGap: 6 }}>
+      <T bold size={size}>{now}</T>
+      {before ? <T muted size={size - 2} style={{ textDecorationLine: "line-through" }}>{before}</T> : null}
+    </View>
+  );
+}
+
 export function StoreCard({ s }: { s: StoreCardT }) {
   const th = useTheme();
   const money = useMoney();
   const { t, tr } = useT();
   const num = useNum();
+  const eta = useEta();
   return (
-    <Pressable onPress={() => router.push(`/store/${s.slug}`)} style={{ marginHorizontal: 16, marginBottom: 18, backgroundColor: th.card, borderRadius: th.radius.card, overflow: "hidden", opacity: s.isOpen ? 1 : 0.6 }}>
+    <Pressable onPress={() => router.push(`/store/${s.slug}`)} style={({ pressed }) => ({ marginHorizontal: 16, marginBottom: 16, backgroundColor: th.card, borderRadius: th.radius.card, overflow: "hidden", opacity: pressed ? 0.9 : 1 })}>
       <View>
-        <Photo uri={s.imageUrl} icon={s.type === "shop" ? "basket" : "fork-knife"} style={{ height: 150 }} />
-        <Row gap={6} style={{ position: "absolute", top: 10, start: 10 }}>
-          {s.promoText ? <Tag text={tr(s.promoText)} bg={th.accent} fg="#fff" /> : null}
+        {/* A closed venue is dimmed in its photo only: its name and prices stay readable. */}
+        <Photo uri={s.imageUrl} icon={s.type === "shop" ? "basket" : "fork-knife"} style={{ height: 150, opacity: s.isOpen ? 1 : 0.5 }} />
+        <Row gap={6} style={{ position: "absolute", top: 10, start: 10, end: 58, flexWrap: "wrap" }}>
+          {s.promoText ? <Tag text={tr(s.promoText)} bg={th.accent} fg={th.onAccent} /> : null}
           {s.halal ? <Tag icon="seal-check" text={t("common.halal")} bg={th.primary} fg="#fff" /> : null}
           {!s.isOpen ? <Tag text={t("home.closed")} bg="#fff" fg={th.danger} /> : null}
         </Row>
@@ -34,18 +52,21 @@ export function StoreCard({ s }: { s: StoreCardT }) {
         </View>
         <View style={{ position: "absolute", bottom: 10, end: 10, flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "#fff", borderRadius: 10, paddingVertical: 4, paddingHorizontal: 9 }}>
           <Icon name="timer" size={14} color="#1B1F1D" />
-          <Text style={{ fontWeight: "700", fontSize: 13, color: "#1B1F1D" }}>{s.etaMinutes[0]}–{s.etaMinutes[1]} {t("common.min")}</Text>
+          <Text style={{ fontWeight: "700", fontSize: 13, color: "#1B1F1D" }}>{eta(...s.etaMinutes)} {t("common.min")}</Text>
         </View>
       </View>
       <View style={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 13 }}>
-        <Row gap={4}>
-          <T bold size={17} numberOfLines={1} style={{ flex: 1, marginEnd: 8 }}>{s.name}</T>
-          <Icon name="star" weight="fill" size={15} color={th.accent} />
-          <T bold size={14}>{!s.ratingCount ? t("common.newVenue") : <>{s.rating} <Text style={{ color: th.muted, fontWeight: "500" }}>({s.ratingCount > 999 ? t("common.thousands", { n: num(s.ratingCount / 1000, 1) }) : num(s.ratingCount)})</Text></>}</T>
+        <Row gap={4} style={{ alignItems: "flex-start" }}>
+          <T bold size={17} numberOfLines={2} style={{ flex: 1, marginEnd: 8 }}>{s.name}</T>
+          <Icon name="star" weight="fill" size={15} color={th.accent} style={{ marginTop: 2 }} />
+          <T bold size={14}>{!s.ratingCount ? t("common.newVenue") : <>{num(s.rating, 1)} <Text style={{ color: th.muted, fontWeight: "500" }}>({s.ratingCount > 999 ? t("common.thousands", { n: num(s.ratingCount / 1000, 1) }) : num(s.ratingCount)})</Text></>}</T>
         </Row>
         <T muted size={13} style={{ marginTop: 3 }} numberOfLines={1}>
-          {tr(s.cuisine)} · {"$".repeat(s.priceLevel)} · {s.freeDelivery ? `${t("cart.delivery")} ${t("common.free").toLowerCase()}` : `${t("cart.delivery")} ${money(s.deliveryFeeFrom, s.currency)}+`}
+          {tr(s.cuisine)} · {"$".repeat(s.priceLevel)}
         </T>
+        <IconText icon="moped" size={13} muted style={{ marginTop: 4 }}>
+          {s.freeDelivery ? `${t("cart.delivery")} ${t("common.free").toLowerCase()}` : `${t("cart.delivery")} ${money(s.deliveryFeeFrom, s.currency)}+`}
+        </IconText>
       </View>
     </Pressable>
   );
@@ -66,20 +87,21 @@ export function DishHeartBtn({ item, store }: { item: MenuItem; store: FavoriteD
 }
 
 function Heart({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  const th = useTheme();
   const { t } = useT();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={on ? t("favorites.remove") : t("favorites.add")}
-      accessibilityState={{ selected: on }}
-      hitSlop={8}
+      aria-selected={on}
+      hitSlop={6}
       onPress={(e) => {
         e.stopPropagation?.();
         onToggle();
       }}
-      style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(255,255,255,.95)", alignItems: "center", justifyContent: "center" }}
+      style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(255,255,255,.95)", alignItems: "center", justifyContent: "center" }}
     >
-      <Icon name="heart" weight={on ? "fill" : "regular"} size={20} color={on ? "#E0393E" : "#5b625f"} />
+      <Icon name="heart" weight={on ? "fill" : "regular"} size={20} color={on ? th.danger : th.muted} />
     </Pressable>
   );
 }
@@ -99,13 +121,14 @@ export function CartBar({ currency, aboveTabs }: { currency: CurrencyCode; above
   const storeName = useCart((s) => s.storeName);
   const money = useMoney();
   const { t } = useT();
+  const num = useNum();
   const insets = useSafeAreaInsets();
   const n = cartCount(items);
   if (!n) return null;
   return (
     <View style={{ position: "absolute", start: 12, end: 12, bottom: aboveTabs ? 12 : insets.bottom + 12 }}>
       <Btn
-        icon="shopping-cart" title={`${n} · ${storeName.length > 18 ? t("cart.title") : storeName}`}
+        icon="shopping-cart" title={`${num(n)} · ${storeName.length > 18 ? t("cart.title") : storeName}`}
         right={money(cartSubtotal(items), currency)}
         onPress={() => router.push("/cart")}
         style={{ shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 8 }, elevation: 6 }}
@@ -178,11 +201,20 @@ export function ItemSheet({ item, currency, ctl, store, onClose }: { item: MenuI
   const q = ctl.qty(item.id);
   const picked = checkOptions(groups, chosen);
   const options: CartOption[] = picked.ok ? picked.chosen.map(({ option }) => ({ id: option.id, name: option.name, price: option.price })) : [];
+  const withOptions = item.available && groups.length > 0;
+  const toCart = q ? <Btn kind={withOptions ? "secondary" : "primary"} icon="shopping-cart" title={t("store.toCart", { amount: money(cartSubtotal(items), currency) })} onPress={() => { onClose(); router.push("/cart"); }} /> : null;
+  const footer = withOptions ? (
+    <View style={{ gap: 8 }}>
+      <Btn title={t("store.options.add")} right={money(item.price + (picked.ok ? picked.price : 0), currency)} disabled={!picked.ok} onPress={() => ctl.add(item, options)} />
+      {q ? <T muted size={13} style={{ textAlign: "center" }}>{t("store.options.inCart", { n: qtyLabel(q, item.unit) })}</T> : null}
+      {toCart}
+    </View>
+  ) : toCart;
   return (
-    <Sheet visible={!!item} onClose={onClose}>
+    <Sheet visible={!!item} onClose={onClose} footer={footer}>
       <ScrollView>
         <View>
-          <Photo uri={item.imageUrl} emoji={item.emoji} style={{ height: 260, marginHorizontal: 12, borderRadius: 20 }} />
+          <Photo uri={item.imageUrl} emoji={item.emoji} style={{ height: 220, marginHorizontal: 12, borderRadius: 20 }} />
           <View style={{ position: "absolute", top: 10, end: 22 }}>
             <DishHeartBtn item={item} store={store} />
           </View>
@@ -196,21 +228,8 @@ export function ItemSheet({ item, currency, ctl, store, onClose }: { item: MenuI
               <Tag icon="seal-check" text={t("common.halal")} bg={th.tint} fg={th.primaryDark} />
             </Row>
           ) : null}
-          {item.available && groups.length ? (
-            <>
-              {groups.map((g) => (
-                <OptionGroupPicker key={g.id} group={g} chosen={chosen} currency={currency} onToggle={(id) => setChosen((c) => toggleOption(groups, c, id))} />
-              ))}
-              <Btn
-                style={{ marginTop: 16 }}
-                icon="shopping-cart"
-                title={t("store.options.add")}
-                right={money(item.price + (picked.ok ? picked.price : 0), currency)}
-                disabled={!picked.ok}
-                onPress={() => ctl.add(item, options)}
-              />
-              {q ? <T muted style={{ marginTop: 6, textAlign: "center" }}>{t("store.options.inCart", { n: qtyLabel(q, item.unit) })}</T> : null}
-            </>
+          {withOptions ? (
+            groups.map((g) => <OptionGroupPicker key={g.id} group={g} chosen={chosen} currency={currency} onToggle={(id) => setChosen((c) => toggleOption(groups, c, id))} />)
           ) : (
             <Row style={{ marginTop: 16 }}>
               <T bold size={24} style={{ flex: 1 }}>
@@ -226,7 +245,6 @@ export function ItemSheet({ item, currency, ctl, store, onClose }: { item: MenuI
               </View>
             </Row>
           )}
-          {q ? <Btn style={{ marginTop: 14 }} kind={groups.length ? "secondary" : undefined} title={t("store.toCart", { amount: money(cartSubtotal(items), currency) })} onPress={() => { onClose(); router.push("/cart"); }} /> : null}
         </View>
       </ScrollView>
     </Sheet>
@@ -242,9 +260,9 @@ function OptionGroupPicker({ group, chosen, currency, onToggle }: { group: MenuO
   const rule = group.min === group.max ? t("store.options.exactly", { n: group.min }) : group.min === 0 ? t("store.options.upTo", { n: group.max }) : t("store.options.range", { min: group.min, max: group.max });
   return (
     <View style={{ marginTop: 14 }} accessibilityRole={single ? "radiogroup" : undefined} accessibilityLabel={tr(group.name)}>
-      <Row style={{ justifyContent: "space-between", marginBottom: 4 }}>
-        <T bold size={17}>{tr(group.name)}</T>
-        <T muted size={13}>{rule}</T>
+      <Row style={{ alignItems: "baseline", marginBottom: 4 }}>
+        <T bold size={17} style={{ flex: 1 }}>{tr(group.name)}</T>
+        <T muted size={13} style={{ flexShrink: 1 }}>{rule}</T>
       </Row>
       {group.options.map((o) => {
         const on = chosen.includes(o.id);
@@ -254,10 +272,10 @@ function OptionGroupPicker({ group, chosen, currency, onToggle }: { group: MenuO
             disabled={!o.available}
             onPress={() => onToggle(o.id)}
             accessibilityRole={single ? "radio" : "checkbox"}
-            accessibilityState={{ checked: on, disabled: !o.available }}
-            style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: th.line, opacity: o.available ? 1 : 0.45 }}
+            aria-checked={on}
+            style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 46, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: th.line, opacity: o.available ? 1 : 0.6 }}
           >
-            <View style={{ width: 22, height: 22, borderRadius: single ? 11 : 6, borderWidth: 2, borderColor: on ? th.primary : th.line, backgroundColor: on ? th.primary : "transparent", alignItems: "center", justifyContent: "center" }}>
+            <View style={{ width: 22, height: 22, borderRadius: single ? 11 : 6, borderWidth: 2, borderColor: on ? th.primary : "#8B938E", backgroundColor: on ? th.primary : "transparent", alignItems: "center", justifyContent: "center" }}>
               {on ? <Icon name="check" size={14} color="#fff" /> : null}
             </View>
             <T style={{ flex: 1 }}>{tr(o.name)}</T>
