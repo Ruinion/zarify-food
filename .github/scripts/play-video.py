@@ -115,7 +115,12 @@ def main():
     threading.Thread(target=drive, daemon=True).start()
 
     # Sign in, before the recording starts.
-    sh(f"am start -W -a android.intent.action.VIEW -d zarifyfood://login {PKG}")
+    print("Start:", " ".join(sh(f"am start -W -a android.intent.action.VIEW -d zarifyfood://login {PKG}").split()))
+    time.sleep(25)
+    if not sh(f"pidof {PKG}", check=False).strip():
+        print("CRASH", sh("logcat -b crash -d -t 60", check=False))
+        print("CRASH", sh(f"logcat -d -t 4000 | grep -iE '{PKG}|AndroidRuntime|ReactNative|libndk|houdini' | grep -viE 'permission|dex2oat' | tail -40", check=False))
+        raise RuntimeError("the app closed itself")
     tap("phone", 150)
     sh(f"input text {COURIER[4:]}")
     sh("input keyevent 111", check=False)  # hide the keyboard
