@@ -4,7 +4,7 @@ import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
 import { useEffect } from "react";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 import { i18next } from "./i18n";
 import { setPushToken, useAuth, useSettings } from "./state";
 
@@ -29,7 +29,8 @@ async function ordersChannel() {
   });
 }
 
-async function register(): Promise<string | null> {
+/** Registers this phone with the server. `ask`: show the system's permission question if it was not answered yet. */
+async function register(ask: boolean): Promise<string | null> {
   if (!Device.isDevice) return null;
   const id = projectId();
   if (!id) {
@@ -38,7 +39,7 @@ async function register(): Promise<string | null> {
   }
   await ordersChannel();
   let { status } = await Notifications.getPermissionsAsync();
-  if (status !== "granted") status = (await Notifications.requestPermissionsAsync()).status;
+  if (status !== "granted" && ask) status = (await Notifications.requestPermissionsAsync()).status;
   if (status !== "granted") return null;
   const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId: id });
   await api("/me/push-token", { body: { token, platform: Platform.OS } });
@@ -46,7 +47,8 @@ async function register(): Promise<string | null> {
 }
 
 /**
- * While signed in: registers this phone for push notifications, keeps the server's copy of the
+ * While signed in: registers this phone for push notifications (again when the app comes back to the front, until it
+ * works: the network may have failed, or notifications were allowed later in the phone's settings), keeps the server's copy of the
  * user's language current (notifications are written in it), and opens the screen a tapped
  * notification points to.
  */
@@ -58,13 +60,29 @@ export function usePushNotifications() {
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
-    register()
-      .then((t) => {
-        if (!cancelled) setPushToken(t);
-      })
-      .catch((e: unknown) => console.warn("push registration failed", e));
+    let done = false;
+    let busy = false;
+    const attempt = (ask: boolean) => {
+      if (done || busy) return;
+      busy = true;
+      register(ask)
+        .then((t) => {
+          if (cancelled) return;
+          done = t !== null;
+          setPushToken(t);
+        })
+        .catch((e: unknown) => console.warn("push registration failed", e))
+        .finally(() => {
+          busy = false;
+        });
+    };
+    attempt(true);
+    const front = AppState.addEventListener("change", (s) => {
+      if (s === "active") attempt(false);
+    });
     return () => {
       cancelled = true;
+      front.remove();
     };
   }, [userId]);
 

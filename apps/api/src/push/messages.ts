@@ -32,11 +32,16 @@ export type PushKind =
   | "venue_changes"
   | "venue_document_rejected"
   | "venue_documents_due"
-  | "venue_rejected";
+  | "venue_rejected"
+  | "test";
 
 export type Text = Record<Locale, string>;
 const TEXT: Text = { ru: "{{text}}", en: "{{text}}", uz: "{{text}}", fa: "{{text}}", tg: "{{text}}", tr: "{{text}}" };
 export const MESSAGES: Record<PushKind, { title: Text; body: Text }> = {
+  test: {
+    title: { ru: "Проверка уведомлений", en: "Notification test", uz: "Bildirishnomalar sinovi", fa: "آزمایش اعلان", tg: "Санҷиши огоҳиномаҳо", tr: "Bildirim testi" },
+    body: { ru: "Уведомления на этом телефоне работают", en: "Notifications work on this phone", uz: "Bu telefonda bildirishnomalar ishlayapti", fa: "اعلان‌ها در این گوشی کار می‌کنند", tg: "Огоҳиномаҳо дар ин телефон кор мекунанд", tr: "Bu telefonda bildirimler çalışıyor" },
+  },
   chat_from_courier: { title: { ru: "Курьер · заказ №{{n}}", en: "Courier · order #{{n}}", uz: "Kuryer · №{{n}} buyurtma", fa: "پیک · سفارش شماره {{n}}", tg: "Курер · фармоиши №{{n}}", tr: "Kurye · sipariş №{{n}}" }, body: TEXT },
   chat_from_customer: { title: { ru: "Клиент · заказ №{{n}}", en: "Customer · order #{{n}}", uz: "Mijoz · №{{n}} buyurtma", fa: "مشتری · سفارش شماره {{n}}", tg: "Мизоҷ · фармоиши №{{n}}", tr: "Müşteri · sipariş №{{n}}" }, body: TEXT },
   chat_from_support: { title: { ru: "Поддержка Shaeen Adolt", en: "Shaeen Adolt support", uz: "Shaeen Adolt qo'llab-quvvatlash", fa: "پشتیبانی شاهین ادولت", tg: "Дастгирии Shaeen Adolt", tr: "Shaeen Adolt destek" }, body: TEXT },
