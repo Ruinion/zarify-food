@@ -37,7 +37,7 @@ jobs:
         run: |
           [ -n "$APK_RUN" ] || APK_RUN=$(gh run list -w android-apk.yml -s success -L 1 --json databaseId --jq '.[0].databaseId')
           gh run download "$APK_RUN" -D apk
-          find apk -name '*.apk' -exec mv {} app.apk \;
+          find apk -type f -name '*.apk' -exec mv {} app.apk \;
           ls -l app.apk
       - name: Install the emulator
         run: |
