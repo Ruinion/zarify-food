@@ -1,0 +1,33 @@
+# Sends a real test notification to the phone signed in as the review customer (+998000000001): see
+# .github/scripts/push-test.mjs. Places one pickup order at the test kitchen and cancels it.
+name: Push test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/push-test.yml", ".github/scripts/push-test.mjs"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: push-test
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 5
+    env:
+      API_URL: ${{ vars.MOBILE_API_URL || 'https://api.shaeen-adolt.online/v1' }}
+      REVIEW_CODE: ${{ secrets.REVIEW_CODE }}
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node .github/scripts/push-test.mjs
