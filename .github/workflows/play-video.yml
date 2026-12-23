@@ -1,0 +1,69 @@
+# Records the video Google Play asks for (App content → Foreground service permissions): the released app on an Android
+# emulator, signed in as the review courier, going online, sharing its location with a notification while another app is
+# open, and going offline again. The sign-in is not recorded. The video is under Artifacts, for YouTube (unlisted).
+name: Google Play permission video
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_run:
+        description: "Run id of the Android test APK to record (empty: the last successful one)"
+        required: false
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/play-video.yml", ".github/scripts/play-video.py"]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: play-video
+  cancel-in-progress: false
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      API_URL: ${{ vars.MOBILE_API_URL || 'https://api.shaeen-adolt.online/v1' }}
+      IMAGE: system-images;android-34;google_apis;x86_64
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK_RUN: ${{ inputs.apk_run }}
+        run: |
+          [ -n "$APK_RUN" ] || APK_RUN=$(gh run list -w android-apk.yml -s success -L 1 --json databaseId --jq '.[0].databaseId')
+          gh run download "$APK_RUN" -D apk
+          find apk -name '*.apk' -exec mv {} app.apk \;
+          ls -l app.apk
+      - name: Install the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null
+          bin="$ANDROID_HOME/cmdline-tools/latest/bin"
+          (yes || true) | "$bin/sdkmanager" --install platform-tools emulator "$IMAGE" > /dev/null
+          echo no | "$bin/avdmanager" create avd -n video -k "$IMAGE" -d pixel_6 --force
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Record
+        env:
+          REVIEW_CODE: ${{ secrets.REVIEW_CODE }}
+        run: |
+          "$ANDROID_HOME/emulator/emulator" -avd video -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > emulator.log 2>&1 &
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          python3 .github/scripts/play-video.py
+      # Never leave the review courier online, whatever happened above.
+      - name: The courier is offline again
+        if: always()
+        env:
+          REVIEW_CODE: ${{ secrets.REVIEW_CODE }}
+        run: python3 .github/scripts/play-video.py offline
+      - uses: actions/upload-artifact@v4
+        with:
+          name: courier-location-video
+          path: courier-location.mp4
+          retention-days: 90
+          compression-level: 0
