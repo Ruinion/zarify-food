@@ -10,6 +10,10 @@ on:
       api_url:
         description: "API the app talks to; empty means the production API"
         required: false
+      emulator:
+        description: "For an Android emulator on a PC (x86_64) instead of a phone; the permission video uses it"
+        type: boolean
+        default: false
   push:
     paths:
       - .github/workflows/android-apk.yml
@@ -18,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-apk-${{ github.ref }}
+  group: android-apk-${{ github.ref }}-${{ inputs.emulator || false }}
   cancel-in-progress: true
 
 jobs:
@@ -29,6 +33,8 @@ jobs:
       # The production names (see deploy.yml).
       EXPO_PUBLIC_API_URL: ${{ inputs.api_url || vars.MOBILE_API_URL || 'https://api.shaeen-adolt.online/v1' }}
       EXPO_PUBLIC_WEB_URL: ${{ vars.MOBILE_WEB_URL || 'https://shaeen-adolt.online' }}
+      ABIS: ${{ inputs.emulator && 'x86_64' || 'arm64-v8a,armeabi-v7a' }}
+      KIND: ${{ inputs.emulator && 'emulator-' || '' }}
       NODE_ENV: production
       HAS_FIREBASE: ${{ secrets.GOOGLE_SERVICES_JSON != '' }}
     steps:
@@ -68,7 +74,7 @@ jobs:
       # A release build has the JavaScript inside, so it runs without a dev server; Expo signs it with the debug key.
       - name: Build the APK
         working-directory: apps/mobile/android
-        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+        run: ./gradlew assembleRelease --no-daemon "-PreactNativeArchitectures=$ABIS"
       - name: List the permissions
         run: |
           aapt2="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2"
@@ -78,7 +84,7 @@ jobs:
       - name: Name the APK
         id: apk
         run: |
-          name="shaeen-adolt-$(date -u +%Y%m%d-%H%M)-${GITHUB_SHA::7}.apk"
+          name="shaeen-adolt-$KIND$(date -u +%Y%m%d-%H%M)-${GITHUB_SHA::7}.apk"
           cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk "$name"
           echo "name=$name" >> "$GITHUB_OUTPUT"
           {

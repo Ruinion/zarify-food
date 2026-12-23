@@ -5,18 +5,20 @@
  *
  * OpenStreetMap has names, addresses, pins, cuisines, hours and phones, but no menus, photos or prices: each place
  * gets a sample menu that fits its cuisine (shops a sample grocery range), and a free Unsplash photo of its kind unless the map links a Wikimedia Commons one, until the venue signs up and sends its own.
- * These places have not signed up with Shaeen Adolt, so they are for test orders only.
+ * These places have not signed up with Shaeen Adolt, so customers see only two of them per city (SHOWCASE), for test
+ * orders; the others are hidden until they sign up.
  *
- * Safe to run again: a place whose slug exists is left alone (an admin's edits stay), and a city is switched on
+ * Safe to run again: a place whose slug exists is left alone (an admin's edits stay, and a place an admin approved or
+ * that has staff is not hidden), and a city is switched on
  * only in the run that first fills it. Data © OpenStreetMap contributors, ODbL 1.0.
  */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { PrismaClient, type Prisma } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 import { normalizeHours, WEEKDAYS, type Interval, type Weekday } from "@zarify/shared";
 import { addMenu, MONEY, price } from "./demo-data";
 import data from "./seed-data.json";
-import { cuisine } from "./seed";
+import { cuisine, items, itemTexts } from "./seed";
 import osm from "./real-venues/real-venues.json";
 
 type Place = (typeof osm.cities)[keyof typeof osm.cities][number] & { brand?: string; street?: string; housenumber?: string; openingHours?: string; phone?: string; website?: string; photo?: string; amenity?: string; shop?: string };
@@ -89,6 +91,44 @@ const SKIP = /beer|пиво|пивн|алкогол|alcohol|строител|х�
 const SKIPPED_NOTE = "Hidden: not a place this app lists (alcohol or non-food)";
 
 export const HIDDEN_NOTE = "Demo venue, hidden: real venues replaced it";
+
+/**
+ * The places customers see in each city until venues sign up: a place to eat and a shop, picked at random among those
+ * with the longest menus (every product has a photo and a description). Ids from real-venues.json.
+ */
+export const SHOWCASE: Record<string, { eat: string; shop: string }> = {
+  tashkent: { eat: "node/3906140367", shop: "node/5742129122" }, // The Lagman, KidsPlate EcoBozor
+  samarkand: { eat: "node/3833100623", shop: "node/6547005986" }, // Registan, Yuksalish
+  bukhara: { eat: "way/312224398", shop: "node/5019875522" }, // Olmos, Самира магазин
+  kabul: { eat: "node/8664638133", shop: "node/8573554153" }, // کافه لذیذ, Khalis Super Store
+  herat: { eat: "node/6557842520", shop: "node/14067847601" }, // رستورانت هزار و یک شب, فهیم سوپر مارکت
+  "mazar-i-sharif": { eat: "node/2914581902", shop: "node/12329201844" }, // رستوران جاده ابریشم, Mazar
+};
+export const NOT_SIGNED_UP_NOTE = "Hidden: this place has not signed up with Shaeen Adolt";
+
+const slugOf = (cityId: string, osmId: string) => `${cityId}-osm-${osmId.replace("/", "-")}`;
+
+/** Hide the city's map places outside SHOWCASE, except ones an admin approved by hand or that someone runs. */
+async function hideOthers(prisma: PrismaClient, cityId: string, shown: string[]): Promise<number> {
+  const rest = await prisma.store.findMany({
+    where: { cityId, slug: { startsWith: `${cityId}-osm-`, notIn: shown }, verification: "approved", staff: { none: {} } },
+    select: { id: true, createdAt: true, verifiedAt: true },
+  });
+  // This script approves a place as it adds it; an admin's approval comes later.
+  const ids = rest.filter((s) => !s.verifiedAt || s.verifiedAt.getTime() - s.createdAt.getTime() < 60_000).map((s) => s.id);
+  await prisma.store.updateMany({ where: { id: { in: ids } }, data: { verification: "rejected", verificationNote: NOT_SIGNED_UP_NOTE } });
+  return ids.length;
+}
+
+/** Give products without a description the sample menu's (matched by the Russian name); a venue's own text stays. */
+async function fillDescriptions(prisma: PrismaClient, slugs: string[]) {
+  const byName = new Map(Object.keys(items).map((id) => [items[id]!.name, id]));
+  for (const row of await prisma.menuItem.findMany({ where: { store: { slug: { in: slugs } }, description: { equals: Prisma.DbNull } }, select: { id: true, name: true } })) {
+    const id = byName.get((row.name as { ru?: string }).ru ?? "");
+    const description = id && itemTexts(id).description;
+    if (description) await prisma.menuItem.update({ where: { id: row.id }, data: { description } });
+  }
+}
 
 const SHOPS: Record<string, { kind: Kind; ru: string }> = {
   supermarket: { kind: "supermarket", ru: "Супермаркет" },
@@ -165,9 +205,11 @@ export async function seedRealVenues(prisma: PrismaClient) {
       console.log(`${city.id}: no real venues${m ? "" : ` (${city.currency} has no sample prices)`}`);
       continue;
     }
+    const pick = SHOWCASE[city.id];
+    const shown = pick ? [slugOf(city.id, pick.eat), slugOf(city.id, pick.shop)] : [];
     let added = 0;
     for (const p of places) {
-      const slug = `${city.id}-osm-${p.osm.replace("/", "-")}`;
+      const slug = slugOf(city.id, p.osm);
       if (SKIP.test(p.name)) {
         await prisma.store.updateMany({ where: { slug, verification: "approved" }, data: { verification: "rejected", verificationNote: SKIPPED_NOTE } });
         continue;
@@ -179,6 +221,7 @@ export async function seedRealVenues(prisma: PrismaClient) {
         if (stock.has(existing.imageUrl)) await prisma.store.update({ where: { id: existing.id }, data: { imageUrl: p.photo ?? photoFor(p.osm, kind) } });
         continue;
       }
+      if (!shown.includes(slug)) continue;
       const k = KINDS[kind];
       const address = [p.street, p.housenumber].filter(Boolean).join(", ");
       const parsed = parseOpeningHours(p.openingHours);
@@ -206,7 +249,16 @@ export async function seedRealVenues(prisma: PrismaClient) {
       where: { slug: { in: demo }, verification: "approved" },
       data: { verification: "rejected", verificationNote: HIDDEN_NOTE },
     });
-    console.log(`${city.id}: ${added} real venues added, ${hidden.count} demo venues hidden`);
+    const others = await hideOthers(prisma, city.id, shown);
+    await fillDescriptions(prisma, shown);
+    const visible = await prisma.store.findMany({
+      where: { cityId: city.id, verification: "approved" }, orderBy: { slug: "asc" },
+      select: { name: true, items: { select: { imageUrl: true, description: true } } },
+    });
+    console.log(`${city.id}: ${added} real venues added, ${hidden.count} demo venues and ${others} real venues hidden`);
+    for (const s of visible) {
+      console.log(`  customers see: ${s.name}, ${s.items.length} products, ${s.items.filter((i) => i.imageUrl).length} with a photo, ${s.items.filter((i) => i.description).length} with a description`);
+    }
   }
 }
 
