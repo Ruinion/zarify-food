@@ -1,5 +1,7 @@
 # Builds an installable Android APK of the phone app for manual testing (sideload, not for the store).
-# It talks to the production API. The APK is signed with the debug key, so a later build installs over it.
+# It talks to the production API. The APK is signed with the debug key, so a later build installs over it, but the
+# version from Google Play does not: uninstall one before installing the other. Push notifications need the
+# repository secret GOOGLE_SERVICES_JSON (docs/GOOGLE_PLAY.md, step 3).
 name: Android test APK
 
 on:
@@ -28,6 +30,7 @@ jobs:
       EXPO_PUBLIC_API_URL: ${{ inputs.api_url || vars.MOBILE_API_URL || 'https://api.shaeen-adolt.online/v1' }}
       EXPO_PUBLIC_WEB_URL: ${{ vars.MOBILE_WEB_URL || 'https://shaeen-adolt.online' }}
       NODE_ENV: production
+      HAS_FIREBASE: ${{ secrets.GOOGLE_SERVICES_JSON != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -45,6 +48,19 @@ jobs:
           NODE_ENV: development
       # The app imports the compiled @zarify/shared (its dist/ is not kept in the repo).
       - run: pnpm turbo run build --filter=@zarify/shared
+      - name: Firebase file for push notifications
+        if: env.HAS_FIREBASE == 'true'
+        working-directory: apps/mobile
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          printf '%s' "$GOOGLE_SERVICES_JSON" > google-services.json
+          pkg=$(jq -r '.expo.android.package' app.json)
+          if ! jq -e --arg p "$pkg" '[.client[].client_info.android_client_info.package_name] | index($p)' google-services.json > /dev/null; then
+            echo "::error::GOOGLE_SERVICES_JSON has no Android app with the package $pkg"
+            exit 1
+          fi
+          jq '.expo.android.googleServicesFile = "./google-services.json"' app.json > app.json.new && mv app.json.new app.json
       # Generates android/ from app.json (it is not kept in the repo).
       - name: Generate the Android project
         working-directory: apps/mobile
@@ -68,6 +84,7 @@ jobs:
           {
             echo "### Android test APK"
             echo "- API: $EXPO_PUBLIC_API_URL"
+            echo "- Push notifications: $( [ "$HAS_FIREBASE" = true ] && echo on || echo "off (no secret GOOGLE_SERVICES_JSON)")"
             echo "- File: $name ($(du -h "$name" | cut -f1)), under Artifacts below"
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
