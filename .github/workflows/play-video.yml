@@ -47,13 +47,24 @@ jobs:
           bin="$ANDROID_HOME/cmdline-tools/latest/bin"
           (yes || true) | "$bin/sdkmanager" --install platform-tools emulator "$IMAGE" > /dev/null
           echo no | "$bin/avdmanager" create avd -n video -k "$IMAGE" -d pixel_6 --force
+          "$ANDROID_HOME/emulator/emulator" -accel-check || true
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - name: Record
         env:
           REVIEW_CODE: ${{ secrets.REVIEW_CODE }}
         run: |
-          "$ANDROID_HOME/emulator/emulator" -avd video -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > emulator.log 2>&1 &
-          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          "$ANDROID_HOME/emulator/emulator" -avd video -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 -partition-size 6144 > emulator.log 2>&1 &
+          emu=$!
+          for _ in $(seq 1 120); do
+            [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && up=1 && break
+            kill -0 $emu 2> /dev/null || break
+            sleep 3
+          done
+          if [ -z "$up" ]; then
+            echo "::error::The emulator did not start"
+            ls -l /dev/kvm; df -h / "$HOME" | cat; adb devices; tail -40 emulator.log
+            exit 1
+          fi
           python3 .github/scripts/play-video.py
       # Never leave the review courier online, whatever happened above.
       - name: The courier is offline again
