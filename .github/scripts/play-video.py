@@ -79,6 +79,20 @@ def tap(pattern, seconds=60):
     sh(f"input tap {x} {y}")
 
 
+def tap_until(pattern, expected, seconds=90):
+    """A button can move just as it is tapped (the keyboard closing), so tap again until the next screen is there."""
+    end = time.time() + seconds
+    while time.time() < end:
+        at = find(pattern)
+        if at:
+            sh(f"input tap {at[0]} {at[1]}")
+        for _ in range(6):
+            time.sleep(0.7)
+            if find(expected):
+                return
+    wait(expected, 1)
+
+
 def service():
     return "isForeground=true" in sh(f"dumpsys activity services {PKG}", check=False)
 
@@ -124,8 +138,8 @@ def main():
     tap("phone", 150)
     sh(f"input text {COURIER[4:]}")
     sh("input keyevent 111", check=False)  # hide the keyboard
-    tap("Get code")
-    wait("Enter the code")
+    time.sleep(2)
+    tap_until("Get code", "Enter the code")
     time.sleep(2)
     sh(f"input text {CODE}")
     wait("Go online", 90)
@@ -190,8 +204,7 @@ def main():
         sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
         wait("Go offline")
         time.sleep(3)
-        tap("Go offline")
-        wait("Go online")
+        tap_until("Go offline", "Go online")
         until("the location service has stopped", lambda: not service())
         time.sleep(4)
         say("6. The notification is gone.\nThe courier is offline.")

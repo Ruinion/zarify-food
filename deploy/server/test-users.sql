@@ -49,3 +49,21 @@ FROM (VALUES
 ) AS v(id, name, price, emoji, tag, sort)
 WHERE EXISTS (SELECT 1 FROM "MenuCategory" WHERE id = 'test-cat-main')
 ON CONFLICT (id) DO NOTHING;
+
+-- The kitchen's name before the rebrand (Google's reviewers are told the new one), and photos and descriptions
+-- where it has none. The deploy moves the photos to our own copies (real-venues.ts).
+UPDATE "Partner" SET name = 'Shaeen Adolt Test Kitchen', "legalName" = 'Shaeen Adolt Test Kitchen LLC' WHERE id = 'test-partner' AND name = 'Zarify Test Kitchen';
+UPDATE "Store" SET name = 'Shaeen Adolt Test Kitchen' WHERE id = 'test-store' AND name = 'Zarify Test Kitchen';
+UPDATE "Store" SET "imageUrl" = 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=600&q=70&auto=format&fit=crop' WHERE id = 'test-store' AND "imageUrl" = '';
+UPDATE "MenuItem" m SET
+  "imageUrl" = CASE WHEN m."imageUrl" = '' THEN v.photo ELSE m."imageUrl" END,
+  description = COALESCE(m.description, v.description::jsonb)
+FROM (VALUES
+  ('test-item-plov', 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=600&q=70&auto=format&fit=crop',
+   '{"ru":"Девзира, баранина, жёлтая морковь, нут, перепелиное яйцо","en":"Devzira rice, lamb, yellow carrots, chickpeas, quail egg","uz":"Devzira guruch, qo‘y go‘shti, sariq sabzi, no‘xat, bedana tuxumi","fa":"برنج دوزیره، گوشت گوسفند، هویج زرد، نخود، تخم بلدرچین","tg":"Биринҷи девзира, гӯшти гӯсфанд, сабзии зард, нахӯд, тухми бедона","tr":"Devzira pirinci, kuzu eti, sarı havuç, nohut, bıldırcın yumurtası"}'),
+  ('test-item-shashlik', 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&q=70&auto=format&fit=crop',
+   '{"ru":"Мякоть ягнёнка на углях, лук, зелень","en":"Lamb grilled over charcoal, onion, herbs","uz":"Cho‘g‘da pishgan qo‘zi go‘shti, piyoz, ko‘katlar","fa":"گوشت بره روی زغال، پیاز، سبزی","tg":"Гӯшти гӯсфанд дар оташи ангишт, пиёз, кабудӣ","tr":"Közde kuzu eti, soğan, yeşillik"}'),
+  ('test-item-samsa', 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&q=70&auto=format&fit=crop',
+   '{"ru":"Слоёное тесто, рубленая баранина, лук","en":"Puff pastry, chopped lamb, onion","uz":"Qatlama xamir, qiyma qo‘y go‘shti, piyoz","fa":"خمیر لایه‌ای، گوشت گوسفند خردشده، پیاز","tg":"Хамири қабатдор, гӯшти гӯсфанди майдакардашуда, пиёз","tr":"Milföy hamuru, doğranmış kuzu eti, soğan"}')
+) AS v(id, photo, description)
+WHERE m.id = v.id;
