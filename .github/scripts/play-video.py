@@ -79,6 +79,15 @@ def tap(pattern, seconds=60):
     sh(f"input tap {x} {y}")
 
 
+def hide_keyboard():
+    """It lies over the buttons at the bottom, which the screen's description still lists."""
+    for _ in range(4):
+        if "mInputShown=true" not in sh("dumpsys input_method", check=False):
+            return
+        sh("input keyevent BACK")
+        time.sleep(1.5)
+
+
 def tap_until(pattern, expected, seconds=90):
     """A button can move just as it is tapped (the keyboard closing), so tap again until the next screen is there."""
     end = time.time() + seconds
@@ -119,6 +128,12 @@ def picture(path, name):
     print(f"PICTURE {name} {base64.b64encode(open(path, 'rb').read()).decode()}")
 
 
+def failed():
+    open("fail.png", "wb").write(adb("exec-out", "screencap", "-p", binary=True))
+    subprocess.run("ffmpeg -v error -y -i fail.png -vf scale=360:-1 -q:v 6 fail.jpg", shell=True, check=True)
+    picture("fail.jpg", "fail")
+
+
 def main():
     print("ABIs:", sh("getprop ro.product.cpu.abilist").strip())
     subprocess.run(["adb", "install", "app.apk"], check=True, timeout=240)
@@ -137,9 +152,13 @@ def main():
         raise RuntimeError("the app closed itself")
     tap("phone", 150)
     sh(f"input text {COURIER[4:]}")
-    sh("input keyevent 111", check=False)  # hide the keyboard
     time.sleep(2)
-    tap_until("Get code", "Enter the code")
+    hide_keyboard()
+    try:
+        tap_until("Get code", "Enter the code")
+    except RuntimeError:
+        failed()  # before any code is typed
+        raise
     time.sleep(2)
     sh(f"input text {CODE}")
     wait("Go online", 90)
@@ -216,9 +235,7 @@ def main():
         sh("cmd statusbar collapse")
         time.sleep(2)
     except Exception:
-        open("fail.png", "wb").write(adb("exec-out", "screencap", "-p", binary=True))
-        subprocess.run("ffmpeg -v error -y -i fail.png -vf scale=360:-1 -q:v 6 fail.jpg", shell=True, check=True)
-        picture("fail.jpg", "fail")
+        failed()
         raise
     finally:
         sh("pkill -INT screenrecord", check=False)
