@@ -286,64 +286,84 @@
       "description": { "en": "For breaking the fast", "uz": "Og‘iz ochish uchun", "fa": "برای افطار", "tg": "Барои ифтор", "tr": "İftar için" }
     },
     "p_non": {
-      "name": { "en": "Samarkand flatbread", "uz": "Samarqand noni", "fa": "نان سمرقندی", "tg": "Нони самарқандӣ", "tr": "Semerkant ekmeği" }
+      "name": { "en": "Samarkand flatbread", "uz": "Samarqand noni", "fa": "نان سمرقندی", "tg": "Нони самарқандӣ", "tr": "Semerkant ekmeği" },
+      "description": { "en": "Round flatbread with sesame, dense crumb and a golden crust", "uz": "Kunjutli dumaloq non, ichi zich, usti qizargan", "fa": "نان گرد کنجدی با مغز فشرده و رویهٔ طلایی", "tg": "Нони гирди кунҷитдор, мағзаш зич, рӯяш сурхча", "tr": "Susamlı yuvarlak ekmek, yoğun iç, kızarmış kabuk" }
     },
     "p_ban": {
-      "name": { "en": "Bananas", "uz": "Banan", "fa": "موز", "tg": "Банан", "tr": "Muz" }
+      "name": { "en": "Bananas", "uz": "Banan", "fa": "موز", "tg": "Банан", "tr": "Muz" },
+      "description": { "en": "Ripe sweet bananas, sold by weight", "uz": "Pishgan shirin bananlar, og‘irligi bo‘yicha sotiladi", "fa": "موز رسیده و شیرین، فروش وزنی", "tg": "Бананҳои пухтаву ширин, бо вазн фурӯхта мешаванд", "tr": "Olgun tatlı muz, tartıyla satılır" }
     },
     "p_app": {
-      "name": { "en": "Samarkand apples", "uz": "Samarqand olmasi", "fa": "سیب سمرقند", "tg": "Себи самарқандӣ", "tr": "Semerkant elması" }
+      "name": { "en": "Samarkand apples", "uz": "Samarqand olmasi", "fa": "سیب سمرقند", "tg": "Себи самарқандӣ", "tr": "Semerkant elması" },
+      "description": { "en": "Juicy crisp apples, sold by weight", "uz": "Sersuv, qarsildoq olmalar, og‘irligi bo‘yicha sotiladi", "fa": "سیب آبدار و ترد، فروش وزنی", "tg": "Себҳои серобу қирсос, бо вазн фурӯхта мешаванд", "tr": "Sulu ve çıtır elma, tartıyla satılır" }
     },
     "p_tom": {
-      "name": { "en": "Tomatoes", "uz": "Pomidor", "fa": "گوجه‌فرنگی", "tg": "Помидор", "tr": "Domates" }
+      "name": { "en": "Tomatoes", "uz": "Pomidor", "fa": "گوجه‌فرنگی", "tg": "Помидор", "tr": "Domates" },
+      "description": { "en": "Ripe tomatoes for salads and cooking", "uz": "Salat va issiq taomlar uchun pishgan pomidorlar", "fa": "گوجه‌فرنگی رسیده برای سالاد و پخت‌وپز", "tg": "Помидорҳои пухта барои салат ва таомҳои гарм", "tr": "Salata ve yemekler için olgun domates" }
     },
     "p_cuc": {
-      "name": { "en": "Cucumbers", "uz": "Bodring", "fa": "خیار", "tg": "Бодиринг", "tr": "Salatalık" }
+      "name": { "en": "Cucumbers", "uz": "Bodring", "fa": "خیار", "tg": "Бодиринг", "tr": "Salatalık" },
+      "description": { "en": "Fresh crisp cucumbers for salads", "uz": "Salat uchun yangi, qarsildoq bodringlar", "fa": "خیار تازه و ترد برای سالاد", "tg": "Бодирингҳои тару тоза ва қирсос барои салат", "tr": "Salata için taze ve çıtır salatalık" }
     },
     "p_egg": {
-      "name": { "en": "Chicken eggs, grade C1", "uz": "Tovuq tuxumi, C1", "fa": "تخم‌مرغ درجه C1", "tg": "Тухми мурғ, навъи С1", "tr": "Tavuk yumurtası, C1 sınıfı" }
+      "name": { "en": "Chicken eggs, grade C1", "uz": "Tovuq tuxumi, C1", "fa": "تخم‌مرغ درجه C1", "tg": "Тухми мурғ, навъи С1", "tr": "Tavuk yumurtası, C1 sınıfı" },
+      "description": { "en": "Grade C1 chicken eggs, 10 in a pack", "uz": "Birinchi toifali tovuq tuxumi, qutida 10 dona", "fa": "تخم‌مرغ درجه یک، بستهٔ ۱۰ عددی", "tg": "Тухми мурғи навъи якум, дар қуттӣ 10 дона", "tr": "Birinci sınıf tavuk yumurtası, 10'lu paket" }
     },
     "p_milk": {
-      "name": { "en": "Nestlé milk 3.2%", "uz": "Nestlé suti 3,2%", "fa": "شیر نستله ۳٫۲٪", "tg": "Шири Nestlé 3,2%", "tr": "Nestlé süt %3,2" }
+      "name": { "en": "Nestlé milk 3.2%", "uz": "Nestlé suti 3,2%", "fa": "شیر نستله ۳٫۲٪", "tg": "Шири Nestlé 3,2%", "tr": "Nestlé süt %3,2" },
+      "description": { "en": "Milk with 3.2% fat, for drinking, porridge and baking", "uz": "Yog‘liligi 3,2% sut: ichish, bo‘tqa va pishiriq uchun", "fa": "شیر با ۳٫۲٪ چربی، برای نوشیدن، فرنی و پخت شیرینی", "tg": "Шири равғаннокиаш 3,2%: барои нӯшидан, шӯла ва пухтупаз", "tr": "%3,2 yağlı süt: içmek, lapa ve hamur işi için" }
     },
     "p_butter": {
-      "name": { "en": "President butter 82%", "uz": "President sariyog‘i 82%", "fa": "کره پرزیدنت ۸۲٪", "tg": "Равғани маскаи President 82%", "tr": "President tereyağı %82" }
+      "name": { "en": "President butter 82%", "uz": "President sariyog‘i 82%", "fa": "کره پرزیدنت ۸۲٪", "tg": "Равғани маскаи President 82%", "tr": "President tereyağı %82" },
+      "description": { "en": "Butter with 82% fat, for spreading and baking", "uz": "Yog‘liligi 82% sariyog‘, non va pishiriq uchun", "fa": "کره با ۸۲٪ چربی، برای نان و شیرینی‌پزی", "tg": "Равғани маскаи 82%, барои нон ва пухтупаз", "tr": "%82 yağlı tereyağı, ekmek ve hamur işi için" }
     },
     "p_rice": {
-      "name": { "en": "Devzira rice for plov", "uz": "Osh uchun devzira guruch", "fa": "برنج دوزیره برای پلو", "tg": "Биринҷи девзира барои палав", "tr": "Pilavlık devzira pirinci" }
+      "name": { "en": "Devzira rice for plov", "uz": "Osh uchun devzira guruch", "fa": "برنج دوزیره برای پلو", "tg": "Биринҷи девзира барои палав", "tr": "Pilavlık devzira pirinci" },
+      "description": { "en": "Reddish rice that soaks up broth and keeps its shape", "uz": "Qizg‘ish donli guruch: sho‘rvani yaxshi shimadi, ezilib ketmaydi", "fa": "برنج سرخ‌رنگ که آب گوشت را خوب جذب می‌کند و له نمی‌شود", "tg": "Биринҷи сурхчатоб: шӯрборо хуб мекашад ва пахш намешавад", "tr": "Suyunu iyi çeken, dağılmayan kızılımsı pirinç" }
     },
     "p_oil": {
-      "name": { "en": "Refined sunflower oil", "uz": "Tozalangan kungaboqar yog‘i", "fa": "روغن آفتابگردان تصفیه‌شده", "tg": "Равғани офтобпарасти тозашуда", "tr": "Rafine ayçiçek yağı" }
+      "name": { "en": "Refined sunflower oil", "uz": "Tozalangan kungaboqar yog‘i", "fa": "روغن آفتابگردان تصفیه‌شده", "tg": "Равғани офтобпарасти тозашуда", "tr": "Rafine ayçiçek yağı" },
+      "description": { "en": "Odourless, for frying, baking and salads", "uz": "Hidsiz, qovurish, pishiriq va salatlar uchun", "fa": "بدون بو، برای سرخ‌کردن، شیرینی‌پزی و سالاد", "tg": "Бебӯй, барои бирён кардан, пухтупаз ва салатҳо", "tr": "Kokusuz; kızartma, hamur işi ve salata için" }
     },
     "p_spag": {
-      "name": { "en": "Barilla spaghetti No. 5", "uz": "Barilla spagetti №5", "fa": "اسپاگتی باریلا شماره ۵", "tg": "Спагетти Barilla № 5", "tr": "Barilla spagetti No. 5" }
+      "name": { "en": "Barilla spaghetti No. 5", "uz": "Barilla spagetti №5", "fa": "اسپاگتی باریلا شماره ۵", "tg": "Спагетти Barilla № 5", "tr": "Barilla spagetti No. 5" },
+      "description": { "en": "Classic spaghetti of medium thickness", "uz": "O‘rtacha yo‘g‘onlikdagi klassik spagetti", "fa": "اسپاگتی کلاسیک با ضخامت متوسط", "tg": "Спагеттии классикии ғафсиаш миёна", "tr": "Orta kalınlıkta klasik spagetti" }
     },
     "p_coke": {
-      "name": { "en": "Coca-Cola", "uz": "Coca-Cola", "fa": "کوکاکولا", "tg": "Coca-Cola", "tr": "Coca-Cola" }
+      "name": { "en": "Coca-Cola", "uz": "Coca-Cola", "fa": "کوکاکولا", "tg": "Coca-Cola", "tr": "Coca-Cola" },
+      "description": { "en": "Fizzy cola drink, best served chilled", "uz": "Gazli kola ichimligi, sovuq holda iching", "fa": "نوشابهٔ گازدار کولا، سرد سرو شود", "tg": "Нӯшокии газдори кола, хунук нӯшед", "tr": "Gazlı kola, soğuk servis edilir" }
     },
     "p_water": {
-      "name": { "en": "Hydrolife still water", "uz": "Hydrolife gazsiz suv", "fa": "آب بدون گاز هیدرولایف", "tg": "Оби Hydrolife бе газ", "tr": "Hydrolife sade su" }
+      "name": { "en": "Hydrolife still water", "uz": "Hydrolife gazsiz suv", "fa": "آب بدون گاز هیدرولایف", "tg": "Оби Hydrolife бе газ", "tr": "Hydrolife sade su" },
+      "description": { "en": "Bottled still drinking water", "uz": "Idishdagi gazsiz ichimlik suvi", "fa": "آب آشامیدنی بدون گاز در بطری", "tg": "Оби нӯшокии бегаз дар шиша", "tr": "Şişede gazsız içme suyu" }
     },
     "p_juice": {
-      "name": { "en": "Rich orange juice", "uz": "Rich apelsin sharbati", "fa": "آب پرتقال ریچ", "tg": "Афшураи афлесуни Rich", "tr": "Rich portakal suyu" }
+      "name": { "en": "Rich orange juice", "uz": "Rich apelsin sharbati", "fa": "آب پرتقال ریچ", "tg": "Афшураи афлесуни Rich", "tr": "Rich portakal suyu" },
+      "description": { "en": "Orange juice in a one-litre carton", "uz": "Bir litrlik qadoqda apelsin sharbati", "fa": "آب پرتقال در پاکت یک‌لیتری", "tg": "Афшураи афлесун дар қуттии яклитра", "tr": "Bir litrelik kutuda portakal suyu" }
     },
     "p_tea": {
-      "name": { "en": "Ahmad Tea green tea", "uz": "Ahmad Tea ko‘k choyi", "fa": "چای سبز احمد", "tg": "Чойи кабуди Ahmad Tea", "tr": "Ahmad Tea yeşil çay" }
+      "name": { "en": "Ahmad Tea green tea", "uz": "Ahmad Tea ko‘k choyi", "fa": "چای سبز احمد", "tg": "Чойи кабуди Ahmad Tea", "tr": "Ahmad Tea yeşil çay" },
+      "description": { "en": "Green tea bags, 100 in a box", "uz": "Paketchalarda ko‘k choy, qutida 100 dona", "fa": "چای سبز کیسه‌ای، بستهٔ ۱۰۰ عددی", "tg": "Чойи кабуди халтачадор, дар қуттӣ 100 дона", "tr": "Poşet yeşil çay, kutuda 100 adet" }
     },
     "p_coffee": {
-      "name": { "en": "Nescafé Gold coffee", "uz": "Nescafé Gold qahvasi", "fa": "قهوه نسکافه گلد", "tg": "Қаҳваи Nescafé Gold", "tr": "Nescafé Gold kahve" }
+      "name": { "en": "Nescafé Gold coffee", "uz": "Nescafé Gold qahvasi", "fa": "قهوه نسکافه گلد", "tg": "Қаҳваи Nescafé Gold", "tr": "Nescafé Gold kahve" },
+      "description": { "en": "Instant coffee in a jar", "uz": "Bankadagi eruvchan qahva", "fa": "قهوهٔ فوری در شیشه", "tg": "Қаҳваи зудҳалшаванда дар банка", "tr": "Kavanozda hazır kahve" }
     },
     "p_nutella": {
-      "name": { "en": "Nutella", "uz": "Nutella", "fa": "نوتلا", "tg": "Nutella", "tr": "Nutella" }
+      "name": { "en": "Nutella", "uz": "Nutella", "fa": "نوتلا", "tg": "Nutella", "tr": "Nutella" },
+      "description": { "en": "Hazelnut spread with cocoa, for bread and pancakes", "uz": "Kakaoli yong‘oq pastasi, non va quymoq uchun", "fa": "کرم فندق و کاکائو، برای نان و پنکیک", "tg": "Хамираи чормағзии какаодор, барои нон ва блин", "tr": "Kakaolu fındık kreması, ekmek ve krep için" }
     },
     "p_alpen": {
-      "name": { "en": "Alpen Gold milk chocolate", "uz": "Alpen Gold sutli shokoladi", "fa": "شکلات شیری آلپن گلد", "tg": "Шоколади ширии Alpen Gold", "tr": "Alpen Gold sütlü çikolata" }
+      "name": { "en": "Alpen Gold milk chocolate", "uz": "Alpen Gold sutli shokoladi", "fa": "شکلات شیری آلپن گلد", "tg": "Шоколади ширии Alpen Gold", "tr": "Alpen Gold sütlü çikolata" },
+      "description": { "en": "A bar of milk chocolate to go with tea", "uz": "Choy uchun sutli shokolad plitkasi", "fa": "تختهٔ شکلات شیری برای کنار چای", "tg": "Плиткаи шоколади ширӣ барои чой", "tr": "Çayın yanına bir tablet sütlü çikolata" }
     },
     "p_snick": {
-      "name": { "en": "Snickers", "uz": "Snickers", "fa": "اسنیکرز", "tg": "Snickers", "tr": "Snickers" }
+      "name": { "en": "Snickers", "uz": "Snickers", "fa": "اسنیکرز", "tg": "Snickers", "tr": "Snickers" },
+      "description": { "en": "Chocolate bar with peanuts, caramel and nougat", "uz": "Yeryong‘oq, karamel va nugali shokoladli batonchik", "fa": "شکلات با بادام‌زمینی، کارامل و نوقا", "tg": "Батончики шоколадӣ бо арахис, карамел ва нуга", "tr": "Yer fıstıklı, karamelli ve nugalı çikolata bar" }
     },
     "p_lays": {
-      "name": { "en": "Lay's sour cream & herb crisps", "uz": "Lay's chipslari, qaymoq va ko‘kat", "fa": "چیپس لیز خامه و سبزی", "tg": "Чипсҳои Lay's бо қаймоқ ва кабудӣ", "tr": "Lay's yoğurt ve yeşillik aromalı cips" }
+      "name": { "en": "Lay's sour cream & herb crisps", "uz": "Lay's chipslari, qaymoq va ko‘kat", "fa": "چیپس لیز خامه و سبزی", "tg": "Чипсҳои Lay's бо қаймоқ ва кабудӣ", "tr": "Lay's yoğurt ve yeşillik aromalı cips" },
+      "description": { "en": "Potato crisps with a sour cream and herb flavour", "uz": "Qaymoq va ko‘kat ta’mli kartoshka chipslari", "fa": "چیپس سیب‌زمینی با طعم خامه و سبزی", "tg": "Чипсҳои картошкагӣ бо таъми қаймоқу кабудӣ", "tr": "Yoğurt ve yeşillik aromalı patates cipsi" }
     }
   },
   "units": {
