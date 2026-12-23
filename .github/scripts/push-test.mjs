@@ -52,6 +52,12 @@ if (process.exitCode) process.exit();
 const customer = await signIn("+998000000001");
 const venue = await signIn("+998000000003");
 console.log("- Review accounts: customer and venue owner signed in");
+const t = await call("/me/push-token/test", customer, {});
+console.log(`- Phones signed in as the customer: ${t.phones}${t.phones ? `; test notification: ${t.results.join(", ")}` : ""}`);
+if (!t.phones) {
+  console.log("::error::No phone is registered for +998000000001: sign in to the app with it, allow notifications, and open the app again");
+  process.exit(1);
+}
 const order = await call("/orders", customer, { storeId: "test-store", items: [{ menuItemId: "test-item-plov", quantity: 1 }], fulfillment: "pickup", comment: "Push test", key: randomUUID() });
 console.log(`- Order ${order.number} placed`);
 try {

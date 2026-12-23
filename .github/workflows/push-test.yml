@@ -4,9 +4,6 @@ name: Push test
 
 on:
   workflow_dispatch:
-  push:
-    branches: ["claude/**"]
-    paths: [".github/workflows/push-test.yml", ".github/scripts/push-test.mjs"]
 
 permissions:
   contents: read
