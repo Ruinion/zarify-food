@@ -5,10 +5,6 @@ name: Google Play permission video
 
 on:
   workflow_dispatch:
-    inputs:
-      apk_run:
-        description: "Run id of the Android test APK to record (empty: the last successful one)"
-        required: false
   push:
     branches: ["claude/**"]
     paths: [".github/workflows/play-video.yml", ".github/scripts/play-video.py"]
@@ -30,14 +26,15 @@ jobs:
       IMAGE: system-images;android-34;google_apis;x86_64
     steps:
       - uses: actions/checkout@v4
-      - name: Get the APK
+      # Built by android-apk.yml with `emulator` on: the phones' APK has no code for a PC's processor.
+      - name: Get the newest emulator APK
         env:
           GH_TOKEN: ${{ github.token }}
-          APK_RUN: ${{ inputs.apk_run }}
         run: |
-          [ -n "$APK_RUN" ] || APK_RUN=$(gh run list -w android-apk.yml -s success -L 1 --json databaseId --jq '.[0].databaseId')
-          gh run download "$APK_RUN" -D apk
-          find apk -type f -name '*.apk' -exec mv {} app.apk \;
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '[.artifacts[] | select((.name | startswith("shaeen-adolt-emulator-")) and (.expired | not))][0].id // empty')
+          if [ -z "$id" ]; then echo "::error::Run Android test APK with 'emulator' on first"; exit 1; fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > apk.zip
+          unzip -p apk.zip '*.apk' > app.apk
           ls -l app.apk
       - name: Install the emulator
         run: |
