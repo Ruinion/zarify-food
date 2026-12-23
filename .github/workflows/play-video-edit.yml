@@ -1,0 +1,26 @@
+name: Google Play permission video
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/scripts/play-video-edit.py", ".github/workflows/play-video-edit.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null
+          gh run download 51374789882 -n courier-location-video -D old && mv old/courier-location.mp4 old.mp4
+          python3 .github/scripts/play-video-edit.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: courier-location-video-final
+          path: courier-location.mp4
+          retention-days: 90
+          compression-level: 0

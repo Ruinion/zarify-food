@@ -22,26 +22,56 @@ def sh(cmd, check=True):
     return adb("shell", cmd, check=check)
 
 
-def call(path, body, token=None):
+def call(path, body=None, token=None):
     headers = {"Content-Type": "application/json", "User-Agent": "play-video"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(API + path, json.dumps(body).encode(), headers)
+    req = urllib.request.Request(API + path, None if body is None else json.dumps(body).encode(), headers)
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.load(r)
 
 
-def offline():
+def sign_in():
     for _ in range(8):
         try:
             call("/auth/otp/request", {"phone": COURIER})
             break
         except urllib.error.HTTPError as e:
-            if e.code != 429:
+            if e.code != 429 or "daily" in e.read().decode():  # ten codes a day
                 raise
             time.sleep(12)  # one code a minute
-    token = call("/auth/otp/verify", {"phone": COURIER, "code": CODE})["token"]
+    return call("/auth/otp/verify", {"phone": COURIER, "code": CODE})["token"]
+
+
+def offline():
+    token = sign_in()
     print("The courier is online:", call("/courier/online", {"online": False}, token)["online"])
+
+
+def skip_orders(token):
+    """The video is public, so no order (it shows an address) may come up: skip those waiting, as a courier would.
+    The dispatcher offers a skipped order to the same courier again only after two minutes."""
+    call("/courier/online", {"online": True}, token)
+    try:
+        quiet, skipped = 0, 0
+        while quiet < 4:
+            offers = call("/courier/offers", token=token)
+            for o in offers:
+                try:
+                    call(f"/courier/orders/{o['id']}/decline", {}, token)
+                    skipped += 1
+                except urllib.error.HTTPError:
+                    pass  # it has just run out
+            quiet = 0 if offers else quiet + 1
+            time.sleep(1)
+    finally:
+        call("/courier/online", {"online": False}, token)
+    print("- waiting orders skipped:", skipped)
+
+
+def no_orders():
+    if find("Take order"):
+        raise RuntimeError("an order is on screen: record again")
 
 
 def nodes():
@@ -128,6 +158,25 @@ def picture(path, name):
     print(f"PICTURE {name} {base64.b64encode(open(path, 'rb').read()).decode()}")
 
 
+def compose(source, captions, end, only=""):
+    """The phone on the right, what happens on the left. `only`: ffmpeg filters for the source, each ending in a comma."""
+    font = "/usr/share/fonts/truetype/dejavu/DejaVuSans"
+    draw = [f"drawtext=fontfile={font}-Bold.ttf:text='Shaeen Adolt':fontsize=60:fontcolor=white:x=110:y=110",
+            f"drawtext=fontfile={font}.ttf:text='FOREGROUND_SERVICE_LOCATION - user-initiated location sharing':fontsize=27:fontcolor=0xBFE3EE:x=110:y=195"]
+    for i, (at, text) in enumerate(captions):
+        stop = captions[i + 1][0] if i + 1 < len(captions) else end + 10
+        for n, line in enumerate(text.split("\n")):  # one by one: drawtext draws a box for a line break
+            if line:
+                open(f"c{i}-{n}.txt", "w").write(line)
+                draw.append(f"drawtext=fontfile={font}.ttf:textfile=c{i}-{n}.txt:expansion=none:fontsize=46:fontcolor=white:x=110:y={330 + n * 66}:enable='between(t,{0 if i == 0 else at:.2f},{stop - 0.01:.2f})'")
+    graph = f"color=c=0x0F5B73:s=1920x1080:r=30[bg];[0:v]{only}fps=30,scale=-2:1020[p];[bg][p]overlay=x=W-w-190:y=30:shortest=1,{','.join(draw)}[v]"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", source, "-filter_complex", graph, "-map", "[v]", "-c:v", "libx264", "-crf", "21", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "courier-location.mp4"], check=True)
+    seconds = float(subprocess.check_output("ffprobe -v error -show_entries format=duration -of csv=p=0 courier-location.mp4", shell=True))
+    print(f"- video: {seconds:.0f} s, {os.path.getsize('courier-location.mp4') / 1e6:.1f} MB")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "courier-location.mp4", "-vf", f"fps=20/{seconds:.2f},scale=560:-1,tile=4x5", "-frames:v", "1", "-q:v", "7", "sheet.jpg"], check=True)
+    picture("sheet.jpg", "sheet")
+
+
 def failed():
     open("fail.png", "wb").write(adb("exec-out", "screencap", "-p", binary=True))
     subprocess.run("ffmpeg -v error -y -i fail.png -vf scale=360:-1 -q:v 6 fail.jpg", shell=True, check=True)
@@ -143,7 +192,8 @@ def main():
     sh("settings put global heads_up_notifications_enabled 1")
     threading.Thread(target=drive, daemon=True).start()
 
-    # Sign in, before the recording starts.
+    # Sign in, before the recording starts. A number gets one code a minute.
+    token, asked = sign_in(), time.time()
     print("Start:", " ".join(sh(f"am start -W -a android.intent.action.VIEW -d zarifyfood://login {PKG}").split()))
     time.sleep(25)
     if not sh(f"pidof {PKG}", check=False).strip():
@@ -152,7 +202,7 @@ def main():
         raise RuntimeError("the app closed itself")
     tap("phone", 150)
     sh(f"input text {COURIER[4:]}")
-    time.sleep(2)
+    time.sleep(max(2, 63 - (time.time() - asked)))
     hide_keyboard()
     try:
         tap_until("Get code", "Enter the code")
@@ -167,6 +217,7 @@ def main():
     sh("input keyevent HOME")
     time.sleep(2)
 
+    skip_orders(token)
     captions, t0 = [], 0.0
     sh("rm -f /sdcard/v.mp4", check=False)
     rec = subprocess.Popen(["adb", "shell", "screenrecord --size 720x1600 --bit-rate 8000000 --time-limit 175 /sdcard/v.mp4"])
@@ -185,6 +236,7 @@ def main():
         for _ in range(12):
             at = find("While using the app")
             if at:
+                print("- Android asked for the location")
                 time.sleep(3)
                 sh(f"input tap {at[0]} {at[1]}")
                 break
@@ -200,7 +252,8 @@ def main():
             time.sleep(1)
         wait("Go offline")
         until("the location service runs in the foreground", service)
-        time.sleep(4)
+        no_orders()
+        time.sleep(3)
         say("3. A notification shows that\nthe location is shared while\nthe courier is online.\n\nCustomers see the courier\ncoming, and nearby orders\nare offered first.")
         sh("cmd statusbar expand-notifications")
         wait("You're online", 30)
@@ -222,7 +275,8 @@ def main():
         say("5. Back in the app, the\ncourier taps \"Go offline\".\n\nThe service stops and the\nlocation is no longer\nshared.")
         sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
         wait("Go offline")
-        time.sleep(3)
+        no_orders()
+        time.sleep(2)
         tap_until("Go offline", "Go online")
         until("the location service has stopped", lambda: not service())
         time.sleep(4)
@@ -244,20 +298,7 @@ def main():
     time.sleep(2)
     adb("pull", "/sdcard/v.mp4", "raw.mp4")
 
-    # The phone on the right, what happens on the left.
-    font = "/usr/share/fonts/truetype/dejavu/DejaVuSans"
-    draw = [f"drawtext=fontfile={font}-Bold.ttf:text='Shaeen Adolt':fontsize=60:fontcolor=white:x=110:y=110",
-            f"drawtext=fontfile={font}.ttf:text='FOREGROUND_SERVICE_LOCATION - user-initiated location sharing':fontsize=27:fontcolor=0xBFE3EE:x=110:y=195"]
-    for i, (at, text) in enumerate(captions):
-        open(f"c{i}.txt", "w").write(text)
-        stop = captions[i + 1][0] if i + 1 < len(captions) else end + 10
-        draw.append(f"drawtext=fontfile={font}.ttf:textfile=c{i}.txt:expansion=none:fontsize=46:line_spacing=14:fontcolor=white:x=110:y=330:enable='between(t,{0 if i == 0 else at:.2f},{stop:.2f})'")
-    graph = f"color=c=0x0F5B73:s=1920x1080:r=30[bg];[0:v]fps=30,scale=-2:1020[p];[bg][p]overlay=x=W-w-190:y=30:shortest=1,{','.join(draw)}[v]"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "raw.mp4", "-filter_complex", graph, "-map", "[v]", "-c:v", "libx264", "-crf", "21", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "courier-location.mp4"], check=True)
-    seconds = float(subprocess.check_output("ffprobe -v error -show_entries format=duration -of csv=p=0 courier-location.mp4", shell=True))
-    print(f"- video: {seconds:.0f} s, {os.path.getsize('courier-location.mp4') / 1e6:.1f} MB")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "courier-location.mp4", "-vf", f"fps=12/{seconds:.2f},scale=640:-1,tile=3x4", "-frames:v", "1", "-q:v", "7", "sheet.jpg"], check=True)
-    picture("sheet.jpg", "sheet")
+    compose("raw.mp4", captions, end)
 
 
 offline() if sys.argv[1:] == ["offline"] else main()
