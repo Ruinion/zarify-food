@@ -9,6 +9,11 @@ const CODE_TTL_MS = 5 * 60_000;
 const RESEND_AFTER_MS = 60_000;
 /** Codes per phone number per 24 hours. */
 const MAX_CODES_PER_DAY = 10;
+/**
+ * For the store review accounts, whose code costs nothing: several reviewers share a number, and one locked out would
+ * reject the app. Still a limit, since each code allows MAX_ATTEMPTS guesses at the fixed code.
+ */
+const MAX_REVIEW_CODES_PER_DAY = 40;
 const MAX_ATTEMPTS = 5;
 /** Delivery is followed for this long after a code is sent; later reports change nothing for the user. */
 const FOLLOW_MS = 24 * 3600_000;
@@ -44,13 +49,13 @@ export class AuthService {
     const wait = last ? last.createdAt.getTime() + RESEND_AFTER_MS - Date.now() : 0;
     if (wait > 0) throw new HttpException({ code: "otp_too_soon", resendAfterSec: Math.ceil(wait / 1000) }, HttpStatus.TOO_MANY_REQUESTS);
     const dev = this.devCode();
+    const review = dev ? undefined : await this.reviewCode(phone);
     // The daily cap limits what codes cost; development codes send nothing.
     if (!dev) {
       const today = await this.prisma.otpCode.count({ where: { phone, createdAt: { gt: new Date(Date.now() - 24 * 3600_000) } } });
-      if (today >= MAX_CODES_PER_DAY) throw new HttpException({ code: "otp_daily_limit" }, HttpStatus.TOO_MANY_REQUESTS);
+      if (today >= (review ? MAX_REVIEW_CODES_PER_DAY : MAX_CODES_PER_DAY)) throw new HttpException({ code: "otp_daily_limit" }, HttpStatus.TOO_MANY_REQUESTS);
     }
     const expiresAt = new Date(Date.now() + CODE_TTL_MS);
-    const review = dev ? undefined : await this.reviewCode(phone);
     const route = dev || review ? "log" : otpRoute(phone);
 
     if (route === "off") {

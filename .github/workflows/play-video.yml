@@ -5,9 +5,6 @@ name: Google Play permission video
 
 on:
   workflow_dispatch:
-  push:
-    branches: ["claude/**"]
-    paths: [".github/workflows/play-video.yml", ".github/scripts/play-video.py"]
 
 permissions:
   contents: read
