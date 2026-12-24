@@ -85,7 +85,7 @@ function Status({ a, owner }: { a: VenueApplication; owner: boolean }) {
           {a.verification === "changes" && a.rejected.length > 0 && <span className="small">{t("partner.application.fixN", { n: num(a.rejected.length) })}</span>}
         </div>
         {canSend && owner && (
-          <div className="stack" style={{ gap: 4, alignItems: "flex-end" }}>
+          <div className="page-actions">
             <Button busy={submit.isPending} disabled={!a.complete || a.rejected.length > 0} onClick={() => submit.mutate()}>
               <Icon name="paper-plane-right" />
               {a.verification === "draft" ? t("partner.application.send") : t("partner.application.resend")}
@@ -385,9 +385,9 @@ function Menu({ a }: { a: VenueApplication }) {
   const enough = a.menuItems >= MIN_MENU_ITEMS;
   return (
     <Card title={<span id="menu">{t("venue.sections.menu")}</span>} actions={<SectionReviewNote review={a.review.menu} />}>
-      <p style={{ marginTop: 0 }}>
+      <p className="with-icon" style={{ margin: 0 }}>
         {t("partner.application.menuCount", { n: num(a.menuItems), min: num(MIN_MENU_ITEMS) })}
-        {enough && <Icon name="check-circle" weight="fill" />}
+        {enough && <Icon name="check-circle" weight="fill" className="good" />}
       </p>
       <p className="muted small">{t("partner.application.menuHint")}</p>
       <Link className="btn btn-secondary" href="/partner/menu">

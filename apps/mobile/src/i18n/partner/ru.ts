@@ -36,7 +36,7 @@ const ru = {
   profile: {
     switchStore: "Сменить заведение", today: "Сегодня", orders: "Заказов", revenue: "Выручка", avg: "Средний чек", rating: "Рейтинг",
     balance: "Расчёты с Shaeen Adolt", owesYou: "Shaeen Adolt должен вам", youOwe: "Вы должны Shaeen Adolt", settled: "Расчёты сведены",
-    orderFood: "Заказать еду себе", logout: "Выйти",
+    orderFood: "Заказать еду себе",
   },
 };
 export default ru;

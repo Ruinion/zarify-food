@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
-import { Empty, ErrorBox, Loading } from "@/components/ui";
+import { Empty, ErrorBox, Loading, PageHead } from "@/components/ui";
 import { VerificationBadge } from "@/components/venue";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -18,13 +18,7 @@ export default function ApplicationsPage() {
   const q = useQuery({ queryKey: ["admin", "applications", status], queryFn: () => api<VenueApplicationRow[]>(`/admin/applications${status ? `?status=${status}` : ""}`) });
   return (
     <div className="stack">
-      <div className="page-head">
-        <div>
-          <h1>{t("applications.title")}</h1>
-          <p className="muted" style={{ margin: 0 }}>
-            {t("applications.hint")}
-          </p>
-        </div>
+      <PageHead title={t("applications.title")} sub={t("applications.hint")}>
         <select aria-label={t("applications.status")} value={status} onChange={(e) => setStatus(e.target.value as "" | VenueVerification)}>
           {FILTERS.map((s) => (
             <option key={s} value={s}>
@@ -32,7 +26,7 @@ export default function ApplicationsPage() {
             </option>
           ))}
         </select>
-      </div>
+      </PageHead>
       {q.error ? (
         <ErrorBox error={q.error} onRetry={() => q.refetch()} />
       ) : !q.data ? (

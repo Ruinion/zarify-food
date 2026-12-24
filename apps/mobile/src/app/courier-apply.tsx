@@ -1,8 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
-import { type ApiError, Bar, Btn, Card, Chip, Hint, Icon, type IconName, Li, Row, T, useTheme } from "@zarify/app-kit";
+import { type ApiError, Bar, Btn, Card, Chip, Field, Hint, Icon, type IconName, Li, Row, T, useTheme } from "@zarify/app-kit";
 import { router } from "expo-router";
 import { useState } from "react";
-import { ScrollView, TextInput, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, type City, type User } from "../lib/api";
 import { errorText, useT } from "../lib/i18n";
@@ -18,7 +18,7 @@ const HOW: IconName[] = ["timer", "money", "coins"];
 /** A customer applies to deliver for Shaeen Adolt; the account waits for an admin's approval. */
 export default function CourierApply() {
   const th = useTheme();
-  const { t, tr, start } = useT();
+  const { t, tr } = useT();
   const insets = useSafeAreaInsets();
   const user = useAuth((s) => s.user);
   const [name, setName] = useState(user?.name ?? "");
@@ -41,8 +41,8 @@ export default function CourierApply() {
   return (
     <View style={{ flex: 1 }}>
       <Bar title={t("apply.title")} />
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30 }}>
-        <T size={16} style={{ marginHorizontal: 16, marginTop: 4 }}>{t("apply.lead")}</T>
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30 }} keyboardShouldPersistTaps="handled">
+        <T size={16} style={{ marginHorizontal: 16, marginTop: 14, lineHeight: 22 }}>{t("apply.lead")}</T>
         <Card style={{ marginTop: 14, gap: 12 }}>
           {(["how1", "how2", "how3"] as const).map((k, i) => (
             <Row key={k} style={{ alignItems: "flex-start" }}>
@@ -52,17 +52,7 @@ export default function CourierApply() {
           ))}
         </Card>
         <Card>
-          <View style={{ backgroundColor: th.background, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 14 }}>
-            <T muted size={12}>{t("apply.name")}</T>
-            <TextInput
-              testID="apply-name"
-              value={name}
-              onChangeText={setName}
-              autoComplete="name"
-              maxLength={60}
-              style={{ fontSize: 16, color: th.text, paddingVertical: 2, textAlign: start }}
-            />
-          </View>
+          <Field testID="apply-name" label={t("apply.name")} value={name} onChangeText={setName} autoComplete="name" maxLength={60} />
           {here.cities.length > 1 && city ? <Li icon="map-pin" title={tr(city.name)} sub={t("address.city")} onPress={() => setCityOpen(true)} last /> : null}
           <T bold style={{ marginTop: 16, marginBottom: 8 }}>{t("apply.vehicle")}</T>
           <Row gap={8} style={{ flexWrap: "wrap" }}>
@@ -71,7 +61,7 @@ export default function CourierApply() {
             ))}
           </Row>
         </Card>
-        <Hint icon="identification-card" style={{ marginHorizontal: 16 }}>{t("apply.note")}</Hint>
+        <Hint icon="identification-card" style={{ marginHorizontal: 16, marginTop: 6 }}>{t("apply.note")}</Hint>
         {send.error ? <Hint icon="warning-circle" tone="warn" style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (send.error as ApiError).code)}</Hint> : null}
         <Btn title={t("apply.submit")} disabled={!ok} loading={send.isPending} style={{ margin: 16 }} onPress={() => send.mutate()} />
       </ScrollView>

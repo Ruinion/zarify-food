@@ -3,7 +3,7 @@ import type { CourierDict } from "./ru";
 const en: CourierDict = {
   tabs: { work: "Work", cash: "Cash", earnings: "Earnings", profile: "Profile" },
   common: {
-    back: "Back", close: "Close", retry: "Retry", cancel: "Cancel", loading: "Loading…", error: "Something went wrong",
+    back: "Back", close: "Close", cancel: "Cancel", loading: "Loading…", error: "Something went wrong",
     call: "Call", route: "Route", km: "{{n}} km", min: "min",
   },
   vehicles: { foot: "On foot", bike: "Bicycle", scooter: "Moped / scooter", car: "Car" },
@@ -55,7 +55,7 @@ const en: CourierDict = {
     zone: "Work zone", zoneHint: "its orders are offered to you first",
     orderFood: "Order food for yourself",
     kind: "Type", kindPlatform: "Shaeen Adolt courier", kindStore: "Courier of “{{name}}”", vehicle: "Vehicle",
-    language: "Language", theme: "Theme", logout: "Sign out", themes: { registan: "Registan", emerald: "Emerald", garnet: "Garnet" },
+    language: "Language", theme: "Theme", themes: { registan: "Registan", emerald: "Emerald", garnet: "Garnet" },
   },
 };
 export default en;

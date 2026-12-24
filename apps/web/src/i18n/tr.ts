@@ -4,7 +4,7 @@ import partner from "./partner/tr";
 // Draft translation: to be reviewed by a native speaker.
 const tr: Dict = {
   app: { offline: "Sunucuya ulaşılamıyor. Yeniden deneniyor…", edit: "Düzenle", title: "Shaeen Adolt — yönetim paneli", loading: "Yükleniyor…", retry: "Tekrar dene", save: "Kaydet", cancel: "İptal", close: "Kapat", saved: "Kaydedildi", search: "Ara", all: "Tümü", none: "—", yes: "Evet", no: "Hayır", back: "Geri", language: "Dil", kg: "kg", km: "km", adminPanel: "Yönetim paneli" },
-  nav: { payouts: "Ödemeler", applications: "İşletme başvuruları", map: "Harita", partners: "İş ortakları", dashboard: "Özet", orders: "Siparişler", couriers: "Kuryeler", stores: "İşletmeler", promos: "Promosyon kodları", support: "Destek", logout: "Çıkış yap", cities: "Şehirler", users: "Kullanıcılar", audit: "İşlem kaydı" },
+  nav: { sections: "Bölümler", payouts: "Ödemeler", applications: "İşletme başvuruları", map: "Harita", partners: "İş ortakları", dashboard: "Özet", orders: "Siparişler", couriers: "Kuryeler", stores: "İşletmeler", promos: "Promosyon kodları", support: "Destek", logout: "Çıkış yap", cities: "Şehirler", users: "Kullanıcılar", audit: "İşlem kaydı" },
   support: {
     filter: "Göster", filters: { all: "Tümü", mine: "Benimkiler", unassigned: "Sorumlusu yok" }, noneHere: "Burada konuşma yok", take: "Üstlen", assignee: "Sorumlu", nobody: "Kimse", me: "{{name}} (ben)",
     replies: "Hazır yanıtlar", repliesHint: "Tüm yöneticiler için ortak. Yanıta eklemek için yazışmanın altındaki şablona tıklayın.", noReplies: "Henüz şablon yok", replyTitle: "Başlık", replyBody: "Metin", addReply: "Şablon ekle", deleteReply: "Sil",

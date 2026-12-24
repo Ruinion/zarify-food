@@ -1,18 +1,17 @@
 import { pollMs } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, type ApiError, Btn, Card, Empty, Hint, Icon, Loading, PatternBg, Row, Sheet, T, useMoney, useTheme } from "@zarify/app-kit";
+import { api, type ApiError, Btn, Card, Empty, Hint, Icon, LoadError, Loading, Row, Sheet, T, useMoney, useTheme } from "@zarify/app-kit";
 import { useState } from "react";
 import { FlatList, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { errorText, useT } from "../../../lib/i18n";
 import { call } from "../../../lib/links";
 import { type StoreCourier, usePartnerStores } from "../../../lib/partner";
+import { Hero } from "../../../ui/hero";
 
 export default function Couriers() {
   const th = useTheme();
   const money = useMoney();
   const { t, start } = useT();
-  const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const { store } = usePartnerStores();
   const [pick, setPick] = useState<StoreCourier | null>(null);
@@ -32,6 +31,7 @@ export default function Couriers() {
     },
   });
   if (!store || list.isLoading) return <Loading />;
+  if (!list.data) return <LoadError busy={list.isFetching} onRetry={() => void list.refetch()} />;
   const name = (c: StoreCourier) => c.user.name || c.user.phone;
 
   return (
@@ -44,12 +44,11 @@ export default function Couriers() {
         contentContainerStyle={{ paddingBottom: 30 }}
         ListHeaderComponent={
           <>
-            <View style={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: 18, borderBottomLeftRadius: 26, borderBottomRightRadius: 26, overflow: "hidden" }}>
-              <PatternBg />
+            <Hero compact>
               <Text style={{ color: "#fff", fontSize: 22, fontWeight: "800", textAlign: start }}>{t("partner.tabs.couriers")}</Text>
-              <Text style={{ color: "rgba(255,255,255,.85)", textAlign: start }}>{store.name}</Text>
-            </View>
-            {store.deliveryMode !== "own" ? <Empty icon="moped" title={t("partner.couriers.platform")} /> : <Hint style={{ margin: 16, marginBottom: 0 }}>{t("partner.couriers.hint")}</Hint>}
+              <Text style={{ color: "rgba(255,255,255,.88)", textAlign: start }}>{store.name}</Text>
+            </Hero>
+            {store.deliveryMode !== "own" ? <Empty icon="moped" title={t("partner.couriers.platform")} /> : <Hint icon="info" style={{ margin: 16, marginBottom: 0 }}>{t("partner.couriers.hint")}</Hint>}
             {done ? <Hint icon="check-circle" style={{ margin: 16, marginBottom: 0 }}>{done}</Hint> : null}
             {store.deliveryMode === "own" && list.data?.length === 0 ? <Empty icon="moped" title={t("partner.couriers.none")} /> : null}
           </>
@@ -57,21 +56,21 @@ export default function Couriers() {
         renderItem={({ item: c }) => (
           <Card style={{ marginTop: 12, marginBottom: 0 }}>
             <Row>
-              <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "#E5F3F7", alignItems: "center", justifyContent: "center" }}>
+              <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: th.tint, alignItems: "center", justifyContent: "center" }}>
                 <Icon name="moped" size={24} color={th.primary} />
               </View>
               <View style={{ flex: 1 }}>
                 <T bold>{name(c)}</T>
                 <Row gap={6}>
-                  <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.online ? "#16A34A" : th.line }} />
+                  <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.online ? th.success : "#A3ABA6" }} />
                   <T muted size={13}>{c.online ? t("partner.couriers.online") : t("partner.couriers.offline")}</T>
                 </Row>
               </View>
-              <Btn kind="secondary" icon="phone" label={t("courier.common.call")} style={{ paddingVertical: 8 }} onPress={() => call(c.user.phone)} />
+              <Btn kind="secondary" icon="phone" label={t("courier.common.call")} onPress={() => call(c.user.phone)} />
             </Row>
-            <Row style={{ justifyContent: "space-between", marginTop: 10 }}>
-              <T bold={c.openCash > 0}>{c.openCash ? t("partner.couriers.openCash", { amount: money(c.openCash, store.currency) }) : t("partner.couriers.noCash")}</T>
-              {c.openCash > 0 ? <Btn icon="money" title={t("partner.couriers.accept")} style={{ paddingVertical: 10 }} onPress={() => { setDone(null); setPick(c); }} /> : null}
+            <Row style={{ justifyContent: "space-between", flexWrap: "wrap", rowGap: 8, marginTop: 12 }}>
+              <T bold={c.openCash > 0} muted={!c.openCash} style={{ flexGrow: 1, flexShrink: 1 }}>{c.openCash ? t("partner.couriers.openCash", { amount: money(c.openCash, store.currency) }) : t("partner.couriers.noCash")}</T>
+              {c.openCash > 0 ? <Btn size="sm" icon="money" title={t("partner.couriers.accept")} onPress={() => { setDone(null); setPick(c); }} /> : null}
             </Row>
           </Card>
         )}

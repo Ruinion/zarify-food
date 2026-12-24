@@ -41,8 +41,8 @@ export function StaffInvites() {
           <IconText icon="storefront" bold>{t("invites.title", { store: i.store.name })}</IconText>
           <T muted size={13} style={{ marginTop: 4 }}>{t(`invites.roles.${i.role}`)}</T>
           <Row gap={8} style={{ marginTop: 12 }}>
-            <Btn kind="secondary" title={t("invites.decline")} style={{ flex: 1 }} loading={busy(i.storeId, false)} onPress={() => answer.mutate({ storeId: i.storeId, yes: false })} />
-            <Btn title={t("invites.accept")} style={{ flex: 1 }} loading={busy(i.storeId, true)} onPress={() => answer.mutate({ storeId: i.storeId, yes: true })} />
+            <Btn size="sm" kind="secondary" title={t("invites.decline")} style={{ flex: 1 }} loading={busy(i.storeId, false)} onPress={() => answer.mutate({ storeId: i.storeId, yes: false })} />
+            <Btn size="sm" title={t("invites.accept")} style={{ flex: 1 }} loading={busy(i.storeId, true)} onPress={() => answer.mutate({ storeId: i.storeId, yes: true })} />
           </Row>
           {answer.error && answer.variables.storeId === i.storeId ? <Hint icon="warning-circle" tone="warn" style={{ marginTop: 8 }}>{errorText(t, (answer.error as ApiError).code)}</Hint> : null}
         </Card>

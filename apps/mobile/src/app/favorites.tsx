@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import type { CurrencyCode } from "@zarify/shared";
-import { Bar, Chip, Empty, Loading, Photo, Row, T, useMoney, useTheme } from "@zarify/app-kit";
+import { Bar, Chip, Empty, LoadError, Loading, Photo, Row, T, useMoney, useTheme } from "@zarify/app-kit";
 import { api, type StoreCard as StoreCardT } from "../lib/api";
 import { type FavoriteDish, useFavoriteDishes, useFavorites } from "../lib/favorites";
 import { useT } from "../lib/i18n";
@@ -37,6 +37,7 @@ function Venues() {
   });
   const saved = ids.map((id) => all.data?.find((s) => s.id === id)).filter((s): s is StoreCardT => !!s);
   if (all.isLoading) return <Loading />;
+  if (all.isError && !all.data) return <LoadError title={t("errors.network")} busy={all.isFetching} onRetry={() => void all.refetch()} />;
   if (!saved.length) return <Empty icon="heart" title={t("favorites.empty")} text={t("favorites.emptyHint")} />;
   return (
     <ScrollView contentContainerStyle={{ paddingTop: 14, paddingBottom: 30 }}>
@@ -52,7 +53,7 @@ function Dishes() {
   if (!dishes.length) return <Empty icon="heart" title={t("favorites.emptyDishes")} text={t("favorites.emptyDishesHint")} />;
   return (
     <ScrollView contentContainerStyle={{ paddingTop: 10, paddingBottom: 30 }}>
-      <T muted size={13} style={{ paddingHorizontal: 16, marginBottom: 6 }}>{t("favorites.dishesHint")}</T>
+      <T muted size={13} style={{ paddingHorizontal: 16, marginBottom: 6, lineHeight: 18 }}>{t("favorites.dishesHint")}</T>
       {dishes.map((d) => <DishRow key={d.id} d={d} />)}
     </ScrollView>
   );

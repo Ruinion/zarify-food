@@ -24,7 +24,9 @@ export default function PartnersPage() {
         <h1>{t("partners.title")}</h1>
         <Button onClick={() => setEditing("new")}>{t("partners.add")}</Button>
       </div>
-      <input type="search" aria-label={t("app.search")} placeholder={t("partners.searchHint")} value={q} onChange={(e) => setQ(e.target.value)} style={{ maxWidth: 320 }} />
+      <div className="filters">
+        <input type="search" aria-label={t("app.search")} placeholder={t("partners.searchHint")} value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
       {partners.error ? (
         <ErrorBox error={partners.error} onRetry={() => partners.refetch()} />
       ) : !partners.data ? (

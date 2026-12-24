@@ -1,6 +1,6 @@
 import { formatDate } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, type ApiError, apiUpload, Bar, Btn, Card, Hint, Icon, Loading, Row, T, useTheme } from "@zarify/app-kit";
+import { api, type ApiError, apiUpload, Bar, Btn, Card, Hint, Icon, LoadError, Loading, Row, T, useTheme } from "@zarify/app-kit";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
@@ -9,8 +9,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { type CourierDocument, type CourierDocuments, type DocKind } from "../../lib/courier";
 import { errorText, useT } from "../../lib/i18n";
 import { shrinkPhoto } from "../../lib/shrink-photo";
-
-const OK_GREEN = "#15803D";
 
 /**
  * The courier photographs the documents their vehicle needs (ID, a selfie, and for motor vehicles the licence
@@ -33,7 +31,7 @@ export default function Documents() {
       {q.isLoading ? (
         <Loading />
       ) : !d ? (
-        <Hint icon="warning-circle" tone="warn" style={{ margin: 16 }}>{errorText(t, (q.error as ApiError | null)?.code ?? "network")}</Hint>
+        <LoadError title={errorText(t, (q.error as ApiError | null)?.code ?? "network")} busy={q.isFetching} onRetry={() => void q.refetch()} />
       ) : (
         <ScrollView
           refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} />}
@@ -45,7 +43,7 @@ export default function Documents() {
           {d.required.map((k) => (
             <DocCard key={k} kind={k} doc={have.get(k) ?? null} onDone={() => void qc.invalidateQueries({ queryKey: ["courier"] })} />
           ))}
-          <T muted size={12} style={{ marginHorizontal: 20, marginTop: 4 }}>{t("courier.docs.privacy")}</T>
+          <T muted size={12} style={{ marginHorizontal: 20, marginTop: 4, lineHeight: 17 }}>{t("courier.docs.privacy")}</T>
         </ScrollView>
       )}
     </View>
@@ -81,7 +79,7 @@ function DocCard({ kind, doc, onDone }: { kind: DocKind; doc: CourierDocument | 
     : expired
       ? { text: t("courier.docs.statuses.expired"), color: th.danger, icon: "warning-circle" as const }
       : doc.status === "approved"
-        ? { text: t("courier.docs.statuses.approved"), color: OK_GREEN, icon: "check-circle" as const }
+        ? { text: t("courier.docs.statuses.approved"), color: th.success, icon: "check-circle" as const }
         : doc.status === "rejected"
           ? { text: t("courier.docs.statuses.rejected"), color: th.danger, icon: "warning-circle" as const }
           : { text: t("courier.docs.statuses.pending"), color: th.primary, icon: "hourglass-medium" as const };
@@ -100,7 +98,7 @@ function DocCard({ kind, doc, onDone }: { kind: DocKind; doc: CourierDocument | 
         )}
         <View style={{ flex: 1 }}>
           <T bold size={16}>{t(`courier.docs.kinds.${kind}`)}</T>
-          <T muted size={13}>{t(`courier.docs.how.${kind}`)}</T>
+          <T muted size={13} style={{ marginTop: 2, lineHeight: 18 }}>{t(`courier.docs.how.${kind}`)}</T>
           <Row gap={5} style={{ marginTop: 6 }}>
             <Icon name={status.icon} size={15} color={status.color} />
             <T bold size={13} style={{ color: status.color }}>{status.text}</T>

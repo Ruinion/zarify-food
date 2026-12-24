@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type ApiError, apiUpload, fileUrl, Hint, Icon, Li, Sheet, T, useTheme } from "@zarify/app-kit";
+import { type ApiError, apiUpload, fileUrl, Hint, Icon, Li, Sheet, T, useNum, useTheme } from "@zarify/app-kit";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useEffect, useRef, useState } from "react";
@@ -24,7 +24,8 @@ export function ChatView({ messages, post, queryKey, closedText, empty }: {
   empty: string;
 }) {
   const th = useTheme();
-  const { t, start, locale } = useT();
+  const { t, start, rtl, locale } = useT();
+  const end = rtl ? "left" : "right";
   const insets = useSafeAreaInsets();
   const me = useAuth((s) => s.user?.id);
   const qc = useQueryClient();
@@ -73,7 +74,7 @@ export function ChatView({ messages, post, queryKey, closedText, empty }: {
         data={messages}
         keyExtractor={(m) => m.id}
         contentContainerStyle={{ padding: 14, gap: 8, flexGrow: 1 }}
-        ListEmptyComponent={<T muted style={{ textAlign: "center", marginTop: 40 }}>{empty}</T>}
+        ListEmptyComponent={<T muted style={{ textAlign: "center", marginTop: 40, paddingHorizontal: 30, lineHeight: 21 }}>{empty}</T>}
         renderItem={({ item: m }) => {
           const mine = m.senderId === me;
           return (
@@ -86,7 +87,7 @@ export function ChatView({ messages, post, queryKey, closedText, empty }: {
                   </Pressable>
                 ) : null}
                 {m.body ? <Text style={{ color: mine ? "#fff" : th.text, fontSize: 16, textAlign: start, marginTop: m.image ? 6 : 0, paddingHorizontal: m.image ? 4 : 0 }}>{m.body}</Text> : null}
-                <Text style={{ color: mine ? "rgba(255,255,255,.75)" : th.muted, fontSize: 11, marginTop: 2, textAlign: "right" }}>{time(m.createdAt)}</Text>
+                <Text style={{ color: mine ? "#fff" : th.muted, fontSize: 11, marginTop: 2, textAlign: end }}>{time(m.createdAt)}</Text>
               </View>
             </View>
           );
@@ -105,7 +106,7 @@ export function ChatView({ messages, post, queryKey, closedText, empty }: {
             disabled={send.isPending}
             // The web has no camera picker worth the name: go straight to choosing a file.
             onPress={() => (Platform.OS === "web" ? void pick("gallery") : setPicking(true))}
-            style={{ width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: th.background }}
+            style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: th.control }}
           >
             {send.isPending && send.variables?.photo ? <ActivityIndicator color={th.primary} /> : <Icon name="camera" size={22} color={th.text} />}
           </Pressable>
@@ -115,9 +116,11 @@ export function ChatView({ messages, post, queryKey, closedText, empty }: {
             onChangeText={setText}
             placeholder={t("chat.placeholder")}
             placeholderTextColor={th.muted}
+            accessibilityLabel={t("chat.placeholder")}
             multiline
+            numberOfLines={1}
             maxLength={1000}
-            style={{ flex: 1, maxHeight: 120, backgroundColor: th.background, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 9, fontSize: 16, color: th.text, textAlign: start }}
+            style={{ flex: 1, minHeight: 44, maxHeight: 120, backgroundColor: th.control, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 11, fontSize: 16, lineHeight: 21, color: th.text, textAlign: start, outlineStyle: "solid", outlineWidth: 0 }}
           />
           <Pressable
             testID="chat-send"
@@ -125,9 +128,9 @@ export function ChatView({ messages, post, queryKey, closedText, empty }: {
             accessibilityLabel={t("chat.send")}
             disabled={!text.trim() || send.isPending}
             onPress={() => send.mutate({ body: text.trim() })}
-            style={{ width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: text.trim() ? th.primary : th.line }}
+            style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: text.trim() ? th.primary : th.control }}
           >
-            <Icon name="paper-plane-right" weight="fill" size={20} color="#fff" />
+            <Icon name="paper-plane-right" weight="fill" size={20} color={text.trim() ? "#fff" : th.muted} />
           </Pressable>
         </View>
       )}
@@ -149,11 +152,12 @@ export function ChatView({ messages, post, queryKey, closedText, empty }: {
 /** A dot with the number of unread support replies, for the "Support" row. */
 export function SupportBadge() {
   const th = useTheme();
+  const num = useNum();
   const n = useUnread().data?.support ?? 0;
   if (!n) return null;
   return (
     <View style={{ minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: th.danger, alignItems: "center", justifyContent: "center" }}>
-      <Text style={{ color: "#fff", fontSize: 12, fontWeight: "800" }}>{n}</Text>
+      <Text style={{ color: "#fff", fontSize: 12, fontWeight: "800" }}>{num(n)}</Text>
     </View>
   );
 }

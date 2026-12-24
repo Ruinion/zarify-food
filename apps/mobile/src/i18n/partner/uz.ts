@@ -38,7 +38,7 @@ const uz: PartnerDict = {
   profile: {
     switchStore: "Muassasani almashtirish", today: "Bugun", orders: "Buyurtmalar", revenue: "Tushum", avg: "O‘rtacha chek", rating: "Reyting",
     balance: "Shaeen Adolt bilan hisob-kitob", owesYou: "Shaeen Adolt sizga qarzdor", youOwe: "Siz Shaeen Adolt’ga qarzdorsiz", settled: "Hisob-kitob yopilgan",
-    orderFood: "O‘zingizga ovqat buyurtma qilish", logout: "Chiqish",
+    orderFood: "O‘zingizga ovqat buyurtma qilish",
   },
 };
 export default uz;

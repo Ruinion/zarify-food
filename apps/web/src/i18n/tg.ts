@@ -4,7 +4,7 @@ import partner from "./partner/tg";
 // Draft translation: to be reviewed by a native speaker.
 const tg: Dict = {
   app: { offline: "Бо сервер алоқа нест. Боз кӯшиш мекунем…", edit: "Тағйир додан", title: "Shaeen Adolt — панели идора", loading: "Боргирӣ…", retry: "Такрор", save: "Нигоҳ доштан", cancel: "Бекор кардан", close: "Пӯшидан", saved: "Нигоҳ дошта шуд", search: "Ҷустуҷӯ", all: "Ҳама", none: "—", yes: "Ҳа", no: "Не", back: "Бозгашт", language: "Забон", kg: "кг", km: "км", adminPanel: "Панели идора" },
-  nav: { payouts: "Пардохтҳо", applications: "Аризаҳои муассисаҳо", map: "Харита", partners: "Шарикон", dashboard: "Ҷамъбаст", orders: "Фармоишҳо", couriers: "Курерҳо", stores: "Муассисаҳо", promos: "Промокодҳо", support: "Дастгирӣ", logout: "Баромадан", cities: "Шаҳрҳо", users: "Корбарон", audit: "Дафтари амалҳо" },
+  nav: { sections: "Бахшҳо", payouts: "Пардохтҳо", applications: "Аризаҳои муассисаҳо", map: "Харита", partners: "Шарикон", dashboard: "Ҷамъбаст", orders: "Фармоишҳо", couriers: "Курерҳо", stores: "Муассисаҳо", promos: "Промокодҳо", support: "Дастгирӣ", logout: "Баромадан", cities: "Шаҳрҳо", users: "Корбарон", audit: "Дафтари амалҳо" },
   support: {
     filter: "Нишон додан", filters: { all: "Ҳама", mine: "Аз они ман", unassigned: "Бе масъул" }, noneHere: "Дар ин ҷо гуфтугӯ нест", take: "Ба худ гирифтан", assignee: "Масъул", nobody: "Ҳеҷ кас", me: "{{name}} (ман)",
     replies: "Қолабҳои ҷавоб", repliesHint: "Барои ҳамаи маъмурон умумӣ. Барои гузоштан ба ҷавоб қолабро зери мукотиба пахш кунед.", noReplies: "Ҳоло қолаб нест", replyTitle: "Ном", replyBody: "Матн", addReply: "Илова кардани қолаб", deleteReply: "Нест кардан",

@@ -2,7 +2,7 @@
 const ru = {
   tabs: { work: "Работа", cash: "Наличные", earnings: "Заработок", profile: "Профиль" },
   common: {
-    back: "Назад", close: "Закрыть", retry: "Повторить", cancel: "Отмена", loading: "Загрузка…", error: "Что-то пошло не так",
+    back: "Назад", close: "Закрыть", cancel: "Отмена", loading: "Загрузка…", error: "Что-то пошло не так",
     call: "Позвонить", route: "Маршрут", km: "{{n}} км", min: "мин",
   },
   vehicles: { foot: "Пешком", bike: "Велосипед", scooter: "Мопед / скутер", car: "Автомобиль" },
@@ -54,7 +54,7 @@ const ru = {
     zone: "Зона работы", zoneHint: "её заказы предлагаются вам первыми",
     orderFood: "Заказать еду себе",
     kind: "Тип", kindPlatform: "Курьер Shaeen Adolt", kindStore: "Курьер заведения «{{name}}»", vehicle: "Транспорт",
-    language: "Язык", theme: "Оформление", logout: "Выйти", themes: { registan: "Регистан", emerald: "Изумруд", garnet: "Гранат" },
+    language: "Язык", theme: "Оформление", themes: { registan: "Регистан", emerald: "Изумруд", garnet: "Гранат" },
   },
 };
 export default ru;

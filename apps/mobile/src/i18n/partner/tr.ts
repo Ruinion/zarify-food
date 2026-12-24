@@ -38,7 +38,7 @@ const tr: PartnerDict = {
   profile: {
     switchStore: "İşletme değiştir", today: "Bugün", orders: "Sipariş", revenue: "Ciro", avg: "Ortalama sepet", rating: "Puan",
     balance: "Shaeen Adolt ile hesaplaşma", owesYou: "Shaeen Adolt'un size borcu", youOwe: "Shaeen Adolt'a borcunuz", settled: "Hesaplar denk",
-    orderFood: "Kendime yemek sipariş et", logout: "Çıkış yap",
+    orderFood: "Kendime yemek sipariş et",
   },
 };
 export default tr;

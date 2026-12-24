@@ -113,6 +113,8 @@ test("Signing out leaves a guest: no orders, and the cart asks to sign in before
   const app = await phone(customer, "/profile");
   await sees(app, customer.name);
   await tap(app, P("profile.logout"));
+  await sees(app, P("profile.logoutTitle"));
+  await tap(app, P("profile.logout"));
   await sees(app, P("profile.guest"));
   await app.goto("/orders");
   await sees(app, P("profile.signIn"));

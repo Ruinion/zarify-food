@@ -12,6 +12,7 @@ Food & grocery delivery platform: one mobile app (iOS/Android) with a section pe
 - `packages/i18n-check`: static translation checks (run with `pnpm test`)
 - `e2e`: every screen in every language, and the journeys of every role, in a real browser (see its README)
 - `docs/QA-FINDINGS.md`: defects found by testing (none open now) and how each was fixed
+- `docs/DESIGN-AUDIT.md`: design problems found on every screen, and what was changed
 
 See [docs/PLAN.md](docs/PLAN.md). Production on Selectel: [docs/DEPLOY.md](docs/DEPLOY.md). Google Play: [docs/GOOGLE_PLAY.md](docs/GOOGLE_PLAY.md).
 

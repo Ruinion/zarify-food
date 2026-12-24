@@ -1,37 +1,35 @@
 import { formatDate } from "@zarify/shared";
 import { useQuery } from "@tanstack/react-query";
-import { api, Card, Empty, Hint, Loading, PatternBg, Row, SumRow, T, useMoney, useNum } from "@zarify/app-kit";
+import { api, Card, Hint, LoadError, Loading, Row, SumRow, T, useMoney, useNum } from "@zarify/app-kit";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { CashSummary } from "../../../lib/courier";
 import { useT } from "../../../lib/i18n";
+import { Hero } from "../../../ui/hero";
 
 export default function Cash() {
   const money = useMoney();
   const num = useNum();
   const { t, start, locale } = useT();
-  const insets = useSafeAreaInsets();
   const q = useQuery({ queryKey: ["courier", "cash"], queryFn: () => api<CashSummary>("/courier/cash") });
   const c = q.data;
   if (q.isLoading) return <Loading />;
-  if (!c) return <Empty icon="warning-circle" title={t("common.error")} />;
+  if (!c) return <LoadError busy={q.isFetching} onRetry={() => void q.refetch()} />;
   const date = (iso: string) => formatDate(iso, locale);
 
   return (
     <ScrollView refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} />} contentContainerStyle={{ paddingBottom: 30 }}>
-      <View style={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: 22, borderBottomLeftRadius: 26, borderBottomRightRadius: 26, overflow: "hidden" }}>
-        <PatternBg />
-        <Text style={{ color: "rgba(255,255,255,.85)", textAlign: start }}>{t("courier.cash.open")}</Text>
+      <Hero>
+        <Text style={{ color: "rgba(255,255,255,.88)", textAlign: start }}>{t("courier.cash.open")}</Text>
         <Text style={{ color: "#fff", fontSize: 34, fontWeight: "800", textAlign: start }}>{money(c.openTotal, c.currency)}</Text>
         <Text style={{ color: "#fff", fontWeight: "700", marginTop: 4, textAlign: start }}>
           {c.to === "store" ? t("courier.cash.toStore", { name: c.storeName ?? "" }) : t("courier.cash.toPlatform")}
         </Text>
-      </View>
+      </Hero>
       <Card style={{ marginTop: 12 }}>
         <SumRow label={t("courier.cash.onHand")} value={money(c.cashOnHand, c.currency)} />
         <SumRow label={t("courier.cash.limit")} value={money(c.cashLimit, c.currency)} />
       </Card>
-      <Hint style={{ marginHorizontal: 16 }}>{t("courier.cash.hint")}</Hint>
+      <Hint icon="info" style={{ marginHorizontal: 16, marginVertical: 6 }}>{t("courier.cash.hint")}</Hint>
       <Card>
         <T bold size={17} style={{ marginBottom: 4 }}>{t("courier.cash.byOrder")}</T>
         {c.open.length ? (

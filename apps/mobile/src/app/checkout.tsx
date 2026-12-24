@@ -1,21 +1,30 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, TextInput, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, ApiError, type Order, type OrderInput, type Promo, type Quote, type StoreDetail } from "../lib/api";
 import { distanceKm, etaWindow } from "../lib/geo";
 import { errorText, useT } from "../lib/i18n";
 import { useCart, useSettings } from "../lib/state";
-import { Bar, Btn, Card, Hint, Icon, Li, Loading, Opt, Row, Sheet, SumRow, T, useMoney, useTheme } from "@zarify/app-kit";
+import { Bar, Btn, Card, Field, Hint, Icon, Li, LoadError, Loading, Opt, Row, Sheet, SumRow, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
+import { useEta } from "../ui/parts";
 import { CURRENCIES, type OrderSlot } from "@zarify/shared";
 
 type Mode = "delivery" | "pickup";
 
+/** Is a slot after midnight, by the venue's clock (its label), of the night that comes? */
+function isTomorrow(slot: OrderSlot): boolean {
+  const [h, m] = slot.label.split(":").map((x) => parseInt(x, 10)) as [number, number];
+  return h * 60 + m < (Date.parse(slot.from) - Date.now()) / 60_000;
+}
+
 export default function Checkout() {
   const th = useTheme();
   const money = useMoney();
-  const { t, tr, start } = useT();
+  const num = useNum();
+  const eta = useEta();
+  const { t, tr, sep } = useT();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const cart = useCart();
@@ -84,8 +93,16 @@ export default function Checkout() {
     }
   }, [quoteError?.code]);
 
-  if (!store.data) return <Loading />;
+  if (!store.data) {
+    return (
+      <View style={{ flex: 1 }}>
+        <Bar title={t("checkout.title")} />
+        {store.isError ? <LoadError busy={store.isFetching} onRetry={() => void store.refetch()} /> : <Loading />}
+      </View>
+    );
+  }
   const s = store.data;
+  const noAddress = mode === "delivery" && !address;
   const cur = s.city.currency;
   const q = quote.data;
   // Cash limits for a new customer or after a missed delivery, and cash closed after several.
@@ -106,7 +123,7 @@ export default function Checkout() {
     <View style={{ flex: 1 }}>
       <Bar title={t("checkout.title")} />
       <ScrollView contentContainerStyle={{ paddingVertical: 6 }} keyboardShouldPersistTaps="handled">
-        <Card>
+        <Card style={{ paddingBottom: 2 }}>
           <Row gap={8}>
             <Opt style={{ flex: 1 }} icon="moped" label={t("checkout.delivery")} on={mode === "delivery"} onPress={() => setMode("delivery")} />
             <Opt style={{ flex: 1 }} icon="person-simple-walk" label={t("checkout.pickup")} on={mode === "pickup"} onPress={() => setMode("pickup")} />
@@ -116,41 +133,43 @@ export default function Checkout() {
               <Li
                 icon="map-pin"
                 title={<T bold>{address?.street ?? t("home.chooseAddress")}</T>}
-                sub={address ? [address.entrance && `${t("address.entrance")} ${address.entrance}`, address.floor && `${t("address.floor")} ${address.floor}`, address.flat && `${t("address.flat")} ${address.flat}`].filter(Boolean).join(", ") || t("checkout.addressDetails") : undefined}
+                sub={address ? [address.entrance && `${t("address.entrance")} ${address.entrance}`, address.floor && `${t("address.floor")} ${address.floor}`, address.flat && `${t("address.flat")} ${address.flat}`].filter(Boolean).join(sep) || t("checkout.addressDetails") : undefined}
                 onPress={() => router.push("/address")}
               />
-              <Li icon="door-open" title={t("checkout.leaveAtDoor")} sub={t("checkout.leaveAtDoorHint")} onPress={() => setLeaveAtDoor(!leaveAtDoor)} last right={<Toggle on={leaveAtDoor} />} />
+              <Li icon="door-open" title={t("checkout.leaveAtDoor")} sub={t("checkout.leaveAtDoorHint")} onPress={() => setLeaveAtDoor(!leaveAtDoor)} last checked={leaveAtDoor} />
             </>
           ) : (
-            <Li icon="storefront" title={<T bold>{s.name}</T>} sub={`${tr(s.address)} · ${t("checkout.readyIn", { min: 20 })}`} last />
+            <Li icon="storefront" title={<T bold>{s.name}</T>} sub={`${tr(s.address)} · ${t("checkout.readyIn", { min: num(20) })}`} last />
           )}
         </Card>
 
         <Card>
           <T bold size={17} style={{ marginBottom: 10 }}>{t("checkout.when")}</T>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            <Opt label={t("checkout.asap", { eta: mode === "pickup" ? "15–25" : `${etaA}–${etaA + 10}` })} on={!when} onPress={() => setWhen(null)} />
-            {slots.map((sl) => <Opt key={sl.from} label={sl.label} on={when?.from === sl.from} onPress={() => setWhen(sl)} />)}
-          </View>
+          <Opt label={t("checkout.asap", { eta: mode === "pickup" ? eta(15, 25) : eta(etaA, etaA + 10) })} on={!when} onPress={() => setWhen(null)} />
+          {slots.length ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -14, marginTop: 8 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 14 }}>
+              {slots.map((sl) => <Opt key={sl.from} label={sl.label} sub={isTomorrow(sl) ? t("common.tomorrow") : undefined} on={when?.from === sl.from} onPress={() => setWhen(sl)} />)}
+            </ScrollView>
+          ) : null}
         </Card>
 
         {isShop ? (
           <Card>
             <T bold size={17} style={{ marginBottom: 10 }}>{t("checkout.ifMissing")}</T>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-              {(["call", "replace", "remove"] as const).map((k) => <Opt key={k} label={t(`checkout.${k}`)} on={replace === k} onPress={() => setReplace(k)} />)}
+              {(["call", "replace", "remove"] as const).map((k) => <Opt key={k} style={{ flexGrow: 1 }} label={t(`checkout.${k}`)} on={replace === k} onPress={() => setReplace(k)} />)}
             </View>
           </Card>
         ) : null}
 
-        <Card>
+        <Card style={{ paddingBottom: 2 }}>
           <T bold size={17} style={{ marginBottom: 4 }}>{t("checkout.payment")}</T>
           <Li icon="money" title={<T bold>{t("checkout.cash")}</T>} sub={mode === "pickup" ? t("checkout.cashPickup") : undefined} right={<Icon name="check" size={20} color={th.primary} />} />
           <Li icon="credit-card" title={<T muted>{t("checkout.card")}</T>} right={<T muted size={13}>{t("checkout.soon")}</T>} />
           <T size={14} style={{ marginTop: 10, marginBottom: 8 }}>{t("checkout.changeFrom")}</T>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            <Opt label={t("checkout.noChange")} on={changeFrom == null} onPress={() => setChangeFrom(null)} />
-            {CURRENCIES[cur].bills.filter((b) => !q || b >= q.total).map((b) => <Opt key={b} label={money(b, cur)} on={changeFrom === b} onPress={() => setChangeFrom(b)} />)}
+            <Opt style={{ flexGrow: 1, flexBasis: "40%" }} label={t("checkout.noChange")} on={changeFrom == null} onPress={() => setChangeFrom(null)} />
+            {CURRENCIES[cur].bills.filter((b) => !q || b >= q.total).map((b) => <Opt key={b} style={{ flexGrow: 1, flexBasis: "40%" }} label={money(b, cur)} on={changeFrom === b} onPress={() => setChangeFrom(b)} />)}
           </View>
           <Li
             icon="gift"
@@ -164,18 +183,15 @@ export default function Checkout() {
         {mode === "delivery" ? (
           <Card>
             <T bold size={17} style={{ marginBottom: 10 }}>{t("checkout.tip")}</T>
-            <Row gap={8}>
-              {[0, ...CURRENCIES[cur].tips].map((v) => <Opt key={v} style={{ flex: 1 }} label={v ? money(v, cur) : t("checkout.noTip")} on={tip === v} onPress={() => setTip(v)} />)}
+            <Row gap={8} style={{ flexWrap: "wrap" }}>
+              {[0, ...CURRENCIES[cur].tips].map((v) => <Opt key={v} style={{ flexGrow: 1, minWidth: 68 }} label={v ? money(v, cur) : t("checkout.noTip")} on={tip === v} onPress={() => setTip(v)} />)}
             </Row>
             <T muted size={12} style={{ marginTop: 8 }}>{t("checkout.tipHint")}</T>
           </Card>
         ) : null}
 
         <Card>
-          <View style={{ backgroundColor: th.background, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 14 }}>
-            <T muted size={12}>{t("checkout.comment")}</T>
-            <TextInput value={comment} onChangeText={setComment} placeholder={t("checkout.commentPh")} placeholderTextColor={th.muted} multiline maxLength={500} style={{ minHeight: 44, fontSize: 16, color: th.text, textAlign: start }} />
-          </View>
+          <Field label={t("checkout.comment")} value={comment} onChangeText={setComment} placeholder={t("checkout.commentPh")} multiline maxLength={500} inputStyle={{ minHeight: 44 }} />
         </Card>
 
         <Card>
@@ -198,47 +214,38 @@ export default function Checkout() {
             <T muted>{errorText(t, quoteError?.code ?? (input ? undefined : "address_required"))}</T>
           )}
         </Card>
-        {cashNote ? <Hint icon={cashNote.stop ? "warning" : "info"} tone={cashNote.stop ? "warn" : undefined} style={{ marginHorizontal: 16 }}>{cashNote.text}</Hint> : null}
-        {place.error ? <Hint icon="warning" tone="warn" style={{ marginHorizontal: 16 }}>{errorText(t, (place.error as ApiError).code)}</Hint> : null}
+        {cashNote ? <Hint icon={cashNote.stop ? "warning" : "info"} tone={cashNote.stop ? "warn" : undefined} style={{ marginHorizontal: 16, marginVertical: 6 }}>{cashNote.text}</Hint> : null}
+        {place.error ? <Hint icon="warning" tone="warn" style={{ marginHorizontal: 16, marginVertical: 6 }}>{errorText(t, (place.error as ApiError).code)}</Hint> : null}
       </ScrollView>
       <View style={{ padding: 16, paddingBottom: insets.bottom + 12, backgroundColor: th.card, borderTopWidth: 1, borderTopColor: th.line }}>
-        <Btn
-          title={t("checkout.place")}
-          right={q ? `${money(q.total, cur)} · ${t("checkout.byCash")}` : undefined}
-          disabled={!q || q.belowMinimumBy > 0 || !!cashNote?.stop}
-          loading={place.isPending}
-          onPress={() => (mode === "delivery" && !address ? router.push("/address") : place.mutate())}
-        />
+        {q && q.belowMinimumBy > 0 ? <Hint icon="info" tone="warn" style={{ marginBottom: 8 }}>{t("cart.minHint", { min: money(s.minOrder, cur), missing: money(q.belowMinimumBy, cur) })}</Hint> : null}
+        {noAddress ? (
+          // Nothing to order yet: the button leads to what is missing.
+          <Btn icon="map-pin" title={t("home.chooseAddress")} onPress={() => router.push("/address")} />
+        ) : (
+          <Btn
+            title={t("checkout.place")}
+            right={q ? `${money(q.total, cur)} · ${t("checkout.byCash")}` : undefined}
+            disabled={!q || q.belowMinimumBy > 0 || !!cashNote?.stop}
+            loading={place.isPending}
+            onPress={() => place.mutate()}
+          />
+        )}
       </View>
 
       <Sheet visible={promoOpen} onClose={() => setPromoOpen(false)}>
-        <View style={{ padding: 18, gap: 12 }}>
+        <View style={{ paddingHorizontal: 18, paddingBottom: 12, gap: 12 }}>
           <T bold size={22}>{t("checkout.promo")}</T>
-          <TextInput
-            value={promoDraft}
-            onChangeText={(v) => setPromoDraft(v.toUpperCase())}
-            autoCapitalize="characters"
-            placeholder={t("checkout.promoEnter")}
-            placeholderTextColor={th.muted}
-            style={{ backgroundColor: th.background, borderRadius: 14, padding: 14, fontSize: 18, color: th.text }}
-          />
-          <Btn title={t("checkout.apply")} onPress={() => { setPromoError(null); setPromo(promoDraft.trim() || null); setPromoOpen(false); }} />
+          <Field value={promoDraft} onChangeText={(v) => setPromoDraft(v.toUpperCase())} autoCapitalize="characters" autoCorrect={false} placeholder={t("checkout.promoEnter")} inputStyle={{ fontSize: 18 }} />
           {promos.data?.length ? (
             <Row gap={8} style={{ flexWrap: "wrap" }}>
-              {promos.data.map((p) => <Opt key={p.code} label={p.code} onPress={() => setPromoDraft(p.code)} />)}
+              {promos.data.map((p) => <Opt key={p.code} icon="gift" label={p.code} on={promoDraft.trim() === p.code} onPress={() => setPromoDraft(p.code)} />)}
             </Row>
           ) : null}
+          <Btn title={t("checkout.apply")} disabled={!promoDraft.trim()} onPress={() => { setPromoError(null); setPromo(promoDraft.trim()); setPromoOpen(false); }} />
+          {promo ? <Btn kind="secondary" title={t("checkout.removePromo")} onPress={() => { setPromoError(null); setPromo(null); setPromoOpen(false); }} /> : null}
         </View>
       </Sheet>
-    </View>
-  );
-}
-
-function Toggle({ on }: { on: boolean }) {
-  const th = useTheme();
-  return (
-    <View style={{ width: 51, height: 31, borderRadius: 16, backgroundColor: on ? th.primary : "#d5d8d5", padding: 2, alignItems: on ? "flex-end" : "flex-start" }}>
-      <View style={{ width: 27, height: 27, borderRadius: 14, backgroundColor: "#fff" }} />
     </View>
   );
 }

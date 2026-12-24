@@ -3,6 +3,7 @@ import type { Dict } from "./ru";
 const en: Dict = {
   tabs: { home: "Home", search: "Search", cart: "Cart", orders: "Orders", profile: "Profile" },
   common: {
+    tomorrow: "tomorrow",
     zoomIn: "Zoom in", zoomOut: "Zoom out",
     back: "Back", close: "Close", retry: "Retry", save: "Save", cancel: "Cancel", min: "min",
     free: "Free", halal: "Halal", outOfStock: "Out of stock", add: "Add",
@@ -28,11 +29,13 @@ const en: Dict = {
   },
   search: { placeholder: "Dishes, restaurants, products", popular: "Popular searches", places: "Places", empty: "Nothing found", dishes: "Plov|Somsa|Shashlik|Lagman|Pizza" },
   cart: {
+    clearTitle: "Empty the cart?", clearText: "Everything in the cart will be removed.",
     title: "Cart", empty: "Your cart is empty", emptyHint: "Add dishes from a restaurant or products from a shop", choose: "Browse",
     clear: "Clear", addMore: "+ Add more", items: "Items", delivery: "Delivery", next: "Next",
     freeHint: "Add {{amount}} more for free delivery", minHint: "Minimum order is {{min}} — {{missing}} to go",
   },
   checkout: {
+    removePromo: "Remove the promo code",
     cashBlocked: "Cash payment is closed for you: several orders weren't taken. Write to support to open it.", cashOverLimit: "Right now you can pay cash for an order up to {{amount}}. Remove something from the cart.", cashLimitNew: "Your first cash order can be up to {{amount}}. After the first delivery there's no limit.", cashLimitNoShow: "A past order wasn't taken, so a cash order is up to {{amount}} for now.",
     title: "Checkout", delivery: "Delivery", pickup: "Pickup", leaveAtDoor: "Leave at the door", leaveAtDoorHint: "The courier will call and leave the order",
     addressDetails: "Add entrance, floor and flat", when: "When", asap: "As soon as possible · {{eta}} min",
@@ -43,6 +46,7 @@ const en: Dict = {
     serviceFee: "Service fee", discount: "Discount", total: "Total", place: "Place order", byCash: "cash", readyIn: "ready in ~{{min}} min",
   },
   order: {
+    commentPh: "What you liked or what to improve",
     why: { busy: "The venue can't make it in time", closing: "The venue is closing soon", noItems: "The venue has run out of ingredients", noAnswer: "The courier couldn't reach you", wrongAddress: "The courier couldn't find the address", refused: "The order was turned down at the door", notCollected: "The order wasn't collected", unanswered: "The venue didn't answer in time" },
     failedPickup: "Not collected",
     callCourier: "Call the courier", calling: "We're calling you now: answer, and we'll put you through to the courier. Neither of you sees the other's number.",
@@ -59,15 +63,17 @@ const en: Dict = {
     steps: { placed: "Sent", cooking: "Cooking", ready: "Ready", picked_up: "On the way", delivered: "Delivered" },
   },
   address: {
+    saveAs: "Save this address as",
     city: "City", chooseCity: "Choose a city", needStreet: "Enter the street and building",
     checkPin: "We put the pin on this street. Check that it is at your door, then tap again",
     movePin: "We couldn't find this street on the map. Move the map so the pin is at your door",
     mapHint: "Move the map so the pin is at your door", search: "Street, house or place", noResults: "Nothing found", searchFailed: "Address search is unavailable: type the address yourself", finding: "finding the address…",
     title: "Delivery address", street: "Street and building", entrance: "Entrance", floor: "Floor", flat: "Flat", intercom: "Intercom",
-    comment: "Note for the courier", commentPh: "Landmark: opposite the mosque", saveHome: "Save as “Home”", saveWork: "“Work”",
+    comment: "Note for the courier", commentPh: "Landmark: opposite the mosque",
     deliverHere: "Deliver here", myLocation: "My location", home: "Home", work: "Work", saved: "My addresses", locationDenied: "No access to location",
   },
   login: {
+    phone: "Phone number",
     undelivered: "We couldn't deliver the code. Check the number and ask for a new one.",
     title: "Sign in with your phone", subtitle: "We'll send you a confirmation code", getCode: "Get code", terms: "By continuing you accept the terms of service",
     codeTitle: "Enter the code", codeSent: "Sent a code to {{phone}}", viaTelegram: "The code was sent to Telegram", viaWhatsapp: "The code was sent to WhatsApp", viaViber: "The code was sent to Viber", viaSms: "The code was sent by SMS", resend: "Send the code again", resendIn: "Resend in {{s}} s",
@@ -106,6 +112,7 @@ const en: Dict = {
   },
   favorites: { title: "Favourites", empty: "Nothing here yet", emptyHint: "Tap ♡ on a venue to keep it here", add: "Add to favourites", remove: "Remove from favourites", tabs: { venues: "Venues", dishes: "Dishes" }, emptyDishes: "No favourite dishes yet", emptyDishesHint: "Open a dish and tap the heart to keep it here", dishesHint: "Tap a dish to open it at its venue" },
   profile: {
+    logoutTitle: "Sign out of your account?", logoutText: "To sign in again you'll need a code sent to your phone number.",
     privacy: "Privacy policy", deleteAccount: "Delete account", deleteTitle: "Delete your account?", deleteText: "Your phone number, name, addresses, favourites, messages and photos are deleted at once. Orders stay for accounting, without your details. This can't be undone.", deleteConfirm: "Delete for good", deleted: "Your account has been deleted",
     partnerMode: "Venue mode",
     courierMode: "Courier mode",
