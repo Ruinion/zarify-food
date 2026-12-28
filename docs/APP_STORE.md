@@ -127,8 +127,10 @@ This key is another one than in step 3. Both files end in `.p8`: don't mix them 
 ## 7. Build it and send it to TestFlight
 
 Actions → **iOS release (App Store)** → Run workflow, or publish a GitHub release with a new tag `ios-v1.0.0`.
-GitHub can take a while to hand out a Mac: until then the run shows as queued. When it is done, the build is in App Store Connect → the app →
-**TestFlight**.
+When it is done, the build is in App Store Connect → the app → **TestFlight**.
+
+GitHub can take a while to hand out a Mac: until then the run shows as queued. If it ends with "The job was not acquired by
+Runner", GitHub was short of Macs: open the run → **Re-run jobs** → Re-run failed jobs, or try later.
 
 It checks the key, the bundle ID and the app in App Store Connect first, and stops at once if one is missing. The signing certificate is made for this run and taken back
 at the end, so there are no signing files to keep; apps already in the store are not affected.
