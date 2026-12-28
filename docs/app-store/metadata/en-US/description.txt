@@ -3,7 +3,7 @@ Shaeen Adolt brings food and groceries from your city to your door. Order plov, 
 WHAT YOU CAN DO
 • Browse restaurants, cafes, teahouses and shops in your city, with menus, prices, delivery times and ratings
 • Search for a dish or a place
-• Keep your favourite venues and dishes in one list
+• Keep your favorite venues and dishes in one list
 • Choose delivery or pickup, and order for now or for a later time
 • Pay the courier in cash, and say which note you will pay with so the courier brings change
 • Use promo codes, and leave a tip for the courier: the courier gets all of it

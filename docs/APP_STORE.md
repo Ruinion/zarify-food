@@ -109,8 +109,8 @@ Apple lets only a person do this. https://appstoreconnect.apple.com → **Apps**
 
 - Platforms: **iOS**
 - Name: `Shaeen Adolt: Food Delivery`. If it is taken, choose another one of up to 30 characters and put it in
-  `docs/app-store/metadata/en-GB/name.txt` too
-- Primary Language: **English (U.K.)**
+  `docs/app-store/metadata/en-US/name.txt` too
+- Primary Language: **English (U.S.)**
 - Bundle ID: the one with `app.shaeen-adolt`
 - SKU: `shaeen-adolt` (only you see it)
 - User Access: Full Access
@@ -184,6 +184,7 @@ The simulator can't show notifications from Apple, the camera or real movement, 
 
 1. Actions → **App Store listing** → Run workflow. It fills in the texts and screenshots in three languages, categories (Food &
    Drink, Shopping), age rating, copyright, and the notes and sign-in for the reviewers.
+   It also sets the app's name in each language to the one in `docs/app-store/metadata/…/name.txt`.
    Uzbek, Farsi and Tajik are not languages of the App Store: phones in them show the English page. The app itself has all six.
 2. The rest is **yours**, in App Store Connect → the app:
 

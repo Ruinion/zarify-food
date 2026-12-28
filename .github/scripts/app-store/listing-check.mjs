@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const docs = "docs/app-store";
-const LANGUAGES = ["en-GB", "ru", "tr"];
+const LANGUAGES = ["en-US", "ru", "tr"];
 /** Characters; keywords are counted in bytes, where a Cyrillic letter takes two. */
 const LIMITS = { name: [2, 30], subtitle: [1, 30], promotional_text: [1, 170], description: [10, 4000], keywords: [2, 100], support_url: [8, 255], marketing_url: [8, 255], privacy_url: [8, 255] };
 const SIZES = { "1320x2868": "6.9″", "1206x2622": "6.3″" };
