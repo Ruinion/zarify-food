@@ -24,6 +24,8 @@ function given() {
   if (!keyIdentifier && !text) return null;
   if (!keyIdentifier || !text) throw new Error(`${keyIdentifier ? "APPLE_PUSH_KEY" : "APPLE_PUSH_KEY_ID"} is missing: the two belong together`);
   if (keyIdentifier === secret("APP_STORE_KEY_ID")) throw new Error("APPLE_PUSH_KEY_ID is the key from step 3; notifications need another one, from step 6");
+  if (text === secret("APP_STORE_KEY")) throw new Error("APPLE_PUSH_KEY is the file of the key from step 3; notifications need the one from step 6");
+  if (!/^[A-Z0-9]{10}$/.test(keyIdentifier)) throw new Error("APPLE_PUSH_KEY_ID is not a Key ID: 10 capital letters and digits");
   try {
     createPrivateKey(`${text}\n`);
   } catch {

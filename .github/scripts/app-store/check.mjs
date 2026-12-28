@@ -38,7 +38,7 @@ async function store() {
     // Apple allows few of them, and each release makes one for itself.
     if (data.length >= 3) todo("The account has no room for the certificate a release makes for itself: revoke one you don't use at https://developer.apple.com/account/resources/certificates/list");
   } catch (e) {
-    if (e.status === 401) return problem(`Apple refuses the key: check APP_STORE_KEY_ID and APP_STORE_ISSUER_ID, and that the key is not revoked. Apple says: ${e.message}`);
+    if (e.status === 401) return problem(`Apple refuses the key: APP_STORE_KEY_ID, APP_STORE_ISSUER_ID and APP_STORE_KEY must belong to the same key, the one from step 3 (not the push key), and it must not be revoked. Apple says: ${e.message}`);
     if (e.status === 403) return problem(`The key may not sign apps: make a team key with the role Admin, and accept new agreements in App Store Connect → Business. Apple says: ${e.message}`);
     return problem(e.message);
   }
