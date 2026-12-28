@@ -1,0 +1,33 @@
+# Takes the App Store screenshots on one of Expo's Macs: builds the app for the iPhone simulator, runs it against its
+# own API with demo data and walks through its screens. Started by .github/workflows/app-store-screenshots.yml.
+build:
+  name: App Store screenshots
+  steps:
+    - eas/checkout
+    - eas/install_node_modules
+    - eas/install_maestro
+    - run:
+        name: Generate the Xcode project
+        command: |
+          (cd ../.. && pnpm turbo run build --filter=@zarify/shared)
+          pnpm exec expo prebuild --platform ios --no-install --clean
+          cd ios && pod install
+    - run:
+        name: Build for the simulator
+        command: ../../.github/scripts/app-store/screenshots/build.sh "$HOME/simulator"
+    - run:
+        name: Take the pictures
+        command: ../../.github/scripts/app-store/screenshots/mac.sh "$HOME/simulator/ShaeenAdolt.app" "$HOME/raw"
+    # Also when it went wrong: then it has what was on the screen.
+    - run:
+        name: Pack the pictures
+        if: ${ always() }
+        command: |
+          mkdir -p "$HOME/raw"
+          tar -czf ../../pictures.tar.gz -C "$HOME/raw" .
+    - eas/upload_artifact:
+        name: Upload the pictures
+        if: ${ always() }
+        inputs:
+          type: build-artifact
+          path: pictures.tar.gz

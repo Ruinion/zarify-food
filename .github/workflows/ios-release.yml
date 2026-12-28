@@ -77,7 +77,7 @@ jobs:
           APP_STORE_KEY: ${{ secrets.APP_STORE_KEY }}
 
       - name: Build and sign
-        run: node .github/scripts/app-store/expo-build.mjs "$RUNNER_TEMP/build-id" "$RUNNER_TEMP/ShaeenAdolt.ipa"
+        run: node .github/scripts/app-store/expo-build.mjs production "$RUNNER_TEMP/build-id" "$RUNNER_TEMP/ShaeenAdolt.ipa"
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 

@@ -22,7 +22,8 @@ your Apple account: they are marked **You**. You don't need a Mac: Expo's or Git
 | **App Store check** | says what is still missing: key, bundle ID, app, push key, TestFlight testers. Uploads nothing |
 | **iOS release (App Store)** | builds, signs and sends the app to TestFlight |
 | **App Store listing** | puts texts, screenshots, categories, age rating and review notes into App Store Connect. Submits nothing |
-| **iOS check** | builds the app unsigned and takes the screenshots on a simulator; needs no Apple account |
+| **App Store screenshots** | takes the screenshots with the real app on one of Expo's Macs and frames them; needs no Apple account |
+| **iOS check** | builds the app unsigned and takes the same screenshots on GitHub's Macs; needs no Apple account |
 
 GitHub shows the **Run workflow** buttons (Actions → the workflow → Run workflow) only once these files are on the
 branch `main`. A first test in TestFlight works without that: steps 4 and 7 say how. The support page is live only after the
@@ -259,9 +260,11 @@ app:
 
 ## How the screenshots were made
 
-The workflow **iOS check** takes them with the real iPhone app on a simulator, against its own API with demo data: made-up
-venue names, Tashkent, cash in so'm. The seven screens are home, venue list, menu, cart, order, the courier's order and
-language. Each gets a frame and a caption from `.github/scripts/app-store/screenshots/captions.json`.
+The workflow **App Store screenshots** takes them with the real iPhone app on a simulator, against its own API with demo data:
+made-up venue names, Samarkand, cash in so'm. The seven screens are home, venue list, menu, cart, order, the courier's order and
+language. Each gets a frame and a caption from `.github/scripts/app-store/screenshots/captions.json`. A run counts as one iOS
+build of your Expo plan. **iOS check** does the same on GitHub's Macs, which can be short.
 
-After a change of the app's look: Actions → **iOS check** → Run workflow → download the artifact `app-store-screenshots` from the
-finished run → put its folders into `docs/app-store/screenshots/` → run **App Store listing**.
+After a change of the app's look: Actions → **App Store screenshots** → Run workflow (before the files are on `main`: publish a
+tag such as `app-store-screenshots-1`, as in step 7) → download the artifact `app-store-screenshots` from the finished run → put
+its folders into `docs/app-store/screenshots/` → run **App Store listing**.

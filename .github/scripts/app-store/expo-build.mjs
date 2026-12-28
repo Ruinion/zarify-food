@@ -1,9 +1,11 @@
-// Builds the iPhone app on Expo's Macs and waits for it: node expo-build.mjs <file for the build's id> <file for the .ipa>
-// Needs eas-cli, EXPO_TOKEN, and signing.mjs before it. Shows the errors of the build's log when it fails.
+// Runs a build of apps/mobile/eas.json on Expo's Macs and waits for it:
+//   node expo-build.mjs production <file for the build's id> <file for the .ipa>    needs signing.mjs before it
+//   node expo-build.mjs screenshots <file for the build's id> <file for the packed pictures>
+// Needs eas-cli and EXPO_TOKEN. Shows the errors of the build's log when it fails.
 import { execFileSync } from "node:child_process";
 import { appendFileSync, writeFileSync } from "node:fs";
 
-const [idFile, ipaFile] = process.argv.slice(2);
+const [profile, idFile, outFile] = process.argv.slice(2);
 const eas = (...args) => {
   // What it says goes to the log as it comes; the JSON is on stdout.
   const out = execFileSync("eas", args, { cwd: "apps/mobile", encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], maxBuffer: 1 << 26 });
@@ -11,7 +13,7 @@ const eas = (...args) => {
 };
 const sleep = (s) => new Promise((r) => setTimeout(r, s * 1000));
 
-const [started] = eas("build", "--platform", "ios", "--profile", "production", "--non-interactive", "--no-wait", "--json");
+const [started] = eas("build", "--platform", "ios", "--profile", profile, "--non-interactive", "--no-wait", "--json");
 writeFileSync(idFile, started.id);
 console.log(`Build ${started.id} is with Expo: expo.dev → the project → Builds`);
 
@@ -31,14 +33,18 @@ while (!["FINISHED", "ERRORED", "CANCELED"].includes(build.status)) {
   if (now !== last) console.log(`${new Date().toISOString().slice(11, 16)} ${now}`);
   last = now;
 }
+const made = profile === "production" ? (build.artifacts?.applicationArchiveUrl ?? build.artifacts?.buildUrl) : build.artifacts?.buildArtifactsUrl;
 if (build.status !== "FINISHED") {
   console.log(`::error::The build ended as ${build.status}: ${build.error?.message ?? "no reason given"}`);
   await showErrors(build.logFileUrls ?? build.logFiles ?? []);
-  process.exit(1);
 }
-const res = await fetch(build.artifacts.applicationArchiveUrl ?? build.artifacts.buildUrl);
-if (!res.ok) throw new Error(`The .ipa could not be downloaded (${res.status})`);
-writeFileSync(ipaFile, Buffer.from(await res.arrayBuffer()));
+if (made) {
+  const res = await fetch(made);
+  if (!res.ok) throw new Error(`What the build made could not be downloaded (${res.status})`);
+  writeFileSync(outFile, Buffer.from(await res.arrayBuffer()));
+}
+if (build.status !== "FINISHED") process.exit(1);
+if (!made) throw new Error("The build finished but left nothing to download");
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `- ✅ Built on Expo's Macs: build ${started.id}\n`);
 
 /** The log is a line of JSON for each line of text. */
@@ -54,5 +60,5 @@ async function showErrors(urls) {
     }
   }
   const errors = lines.filter((l) => /error[: ]|fatal|failed|\*\* /i.test(l));
-  for (const l of [...errors.slice(0, 40), "…", ...lines.slice(-25)]) console.log(l.slice(0, 500));
+  for (const l of [...errors.slice(0, 40), "…", ...lines.slice(-60)]) console.log(l.slice(0, 500));
 }

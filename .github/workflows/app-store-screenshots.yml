@@ -1,0 +1,70 @@
+# Takes the App Store screenshots of the real app, in every language of the store listing, on one of Expo's Macs (it
+# counts as one iOS build of the Expo plan), and frames them. Use: docs/APP_STORE.md, "How the screenshots were made".
+name: App Store screenshots
+
+on:
+  # A tag such as app-store-screenshots-1 starts it from any branch (GitHub shows "Run workflow" only once this file
+  # is on the default branch).
+  push:
+    tags: ["app-store-screenshots-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-store-screenshots
+  cancel-in-progress: false
+
+jobs:
+  screenshots:
+    name: Take and frame the screenshots
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      # eas-cli reads the app's settings with the app's own packages.
+      - run: pnpm install --frozen-lockfile
+      - run: npm install -g eas-cli@28
+
+      - name: Take the pictures on Expo's Mac
+        run: node .github/scripts/app-store/expo-build.mjs screenshots "$RUNNER_TEMP/build-id" "$RUNNER_TEMP/pictures.tar.gz"
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      # When it went wrong, they show what was on the screen.
+      - name: Unpack the pictures
+        if: always()
+        run: |
+          mkdir raw && cd raw
+          tar -xzf "$RUNNER_TEMP/pictures.tar.gz"
+          # Expo may have packed the pack.
+          if [ -f pictures.tar.gz ]; then tar -xzf pictures.tar.gz && rm pictures.tar.gz; fi
+          find . -name '*.png'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-pictures
+          path: raw
+          retention-days: 14
+      - name: Pictures in the log
+        if: always()
+        run: |
+          pip install --quiet pillow
+          python3 - <<'PY'
+          import base64, glob, io
+          from PIL import Image
+          for f in sorted(glob.glob("raw/**/*.png", recursive=True)):
+              out = io.BytesIO()
+              Image.open(f).convert("RGB").save(out, "JPEG", quality=82)
+              text = base64.b64encode(out.getvalue()).decode()
+              print(f"@@BEGIN {f}", *(text[i:i + 4000] for i in range(0, len(text), 4000)), "@@END", sep="\n")
+          PY
+
+      - uses: ./.github/actions/frame-screenshots

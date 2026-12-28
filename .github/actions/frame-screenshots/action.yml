@@ -1,0 +1,27 @@
+# Puts the simulator's pictures (the folder raw) into the App Store screenshots and keeps them as the artifact
+# app-store-screenshots. Used by app-store-screenshots.yml and ios-check.yml, on Ubuntu.
+name: Frame the screenshots
+description: Frames the pictures in raw/ for the App Store
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: pnpm
+    - name: Install the browser and the font
+      shell: bash
+      run: |
+        sudo apt-get install -y fonts-inter
+        pnpm install --frozen-lockfile
+        pnpm -F @zarify/e2e exec playwright install --with-deps chromium
+    - name: Frame
+      shell: bash
+      run: node .github/scripts/app-store/screenshots/frame.mjs raw screenshots
+    # Unpack it into docs/app-store/screenshots.
+    - uses: actions/upload-artifact@v4
+      with:
+        name: app-store-screenshots
+        path: screenshots
+        retention-days: 90
