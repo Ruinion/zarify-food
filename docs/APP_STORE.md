@@ -27,8 +27,7 @@ branch `main`, and the support page is live only after that branch is deployed. 
 **Deploy** first.
 
 **The bundle ID is `app.shaeen-adolt`** (`apps/mobile/app.json`; Apple allows no underscore, so it differs from
-Android's `app.shaeen_adolt`). It can never change after the first upload: make sure it is the one you want
-before step 4.
+Android's `app.shaeen_adolt`). It is decided and can never change after the first upload.
 
 | Step | Who | How long |
 | --- | --- | --- |
