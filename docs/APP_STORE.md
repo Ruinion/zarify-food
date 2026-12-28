@@ -126,6 +126,8 @@ Without this the app works, but iPhones get no order notifications.
    https://developer.apple.com/account → Membership details.
 3. https://expo.dev → the project **shaeen-adolt** → **Credentials** → **iOS** → add the bundle identifier
    `app.shaeen-adolt` → **Push Key** → upload the `.p8`, with the Key ID and Team ID.
+   Expo's page may also ask for a **distribution certificate** (`.p12`) and its password, or a provisioning profile. You don't need
+   them: they are for builds, and the release makes its own (step 7). Leave that part empty, or close it.
 4. **App Store check** then says that Expo has Apple's push key; so does the summary of the build in step 7.
 
 This key is another one than in step 3. Both files end in `.p8`: don't mix them up.
