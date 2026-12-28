@@ -77,7 +77,7 @@ async function push() {
   if (!process.env.EXPO_TOKEN) return say("- ⏳ Push notifications: not checked, EXPO_TOKEN is not set");
   try {
     const { id, isNew } = await pushKey(`@${app.owner}/${app.slug}`, bundleId, team);
-    if (id) return say(`- ✅ Push notifications: Expo ${isNew ? "now has" : "has"} Apple's push key ${id}`);
+    if (id) return say(`- ✅ Push notifications: Expo ${isNew ? "now has" : "has"} Apple's push key`);
     say(`- ⏳ Push notifications: Expo has no Apple push key for ${bundleId} (docs/APP_STORE.md, step 6). Without it iPhones get no notifications`);
   } catch (e) {
     say(`- ⏳ Push notifications: ${e.message}`);

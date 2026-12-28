@@ -32,5 +32,5 @@ jobs:
           APP_STORE_ISSUER_ID: ${{ secrets.APP_STORE_ISSUER_ID }}
           APP_STORE_KEY: ${{ secrets.APP_STORE_KEY }}
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          APPLE_PUSH_KEY_ID: ${{ secrets.APPLE_PUSH_KEY_ID }}
+          APPLE_PUSH_KEY_ID: ${{ secrets.APPLE_PUSH_KEY_ID || vars.APPLE_PUSH_KEY_ID }}
           APPLE_PUSH_KEY: ${{ secrets.APPLE_PUSH_KEY }}
