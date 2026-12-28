@@ -122,13 +122,18 @@ Without this the app works, but iPhones get no order notifications.
 1. https://developer.apple.com/account/resources/authkeys/list → **+** → name `Expo push` → tick **Apple Push
    Notifications service (APNs)** → Configure → environment **Sandbox & Production**, **Team Scoped** → Save → Continue →
    Register.
-2. Download the `.p8` file (again, only once) and note its Key ID. Your Team ID is at
-   https://developer.apple.com/account → Membership details.
-3. https://expo.dev → the project **shaeen-adolt** → **Credentials** → **iOS** → add the bundle identifier
-   `app.shaeen-adolt` → **Push Key** → upload the `.p8`, with the Key ID and Team ID.
-   Expo's page may also ask for a **distribution certificate** (`.p12`) and its password, or a provisioning profile. You don't need
-   them: they are for builds, and the release makes its own (step 7). Leave that part empty, or close it.
-4. **App Store check** then says that Expo has Apple's push key; so does the summary of the build in step 7.
+2. Download the `.p8` file (again, only once) and note its Key ID.
+3. GitHub → the repository → Settings → Environments → `production` → add two more secrets:
+
+| Secret | Value |
+| --- | --- |
+| `APPLE_PUSH_KEY_ID` | this key's Key ID |
+| `APPLE_PUSH_KEY` | everything in this key's `.p8` file, with its first and last lines |
+
+The release in step 7 gives the key to Expo, which sends the notifications, and its summary says so. **App Store check** does it too,
+without a build: with the button under Actions, or from any branch with a tag such as `app-store-check-1`. There is nothing to
+fill in on Expo's website: its iOS page asks for a distribution certificate and a password too, which are for builds and which
+the release makes for itself.
 
 This key is another one than in step 3. Both files end in `.p8`: don't mix them up.
 

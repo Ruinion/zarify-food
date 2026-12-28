@@ -1,9 +1,11 @@
 // Checks the way to the App Store and says what is left to do:
 //   node check.mjs            the key, the bundle ID (registered here if it is not yet), the app's record, the push key
+//                             (given to Expo here if the environment has one)
 //   node check.mjs --release  the same, and fails unless a build could be uploaded now
 // Writes to the job summary. Setup: docs/APP_STORE.md.
 import { appendFileSync, readFileSync } from "node:fs";
 import { apple, findApp, missing } from "./api.mjs";
+import { pushKey } from "./push-key.mjs";
 
 const release = process.argv.includes("--release");
 const app = JSON.parse(readFileSync("apps/mobile/app.json", "utf8")).expo;
@@ -13,6 +15,7 @@ const say = (line) => {
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${line}\n`);
 };
 let failed = false;
+let team; // Apple's Team ID
 const problem = (text) => {
   say(`- ❌ ${text}`);
   console.log(`::error::${text}`);
@@ -45,6 +48,7 @@ async function store() {
     let id = found.data.find((b) => b.attributes.identifier === bundleId);
     const isNew = !id;
     if (isNew) id = (await apple("/v1/bundleIds", { method: "POST", data: { type: "bundleIds", attributes: { identifier: bundleId, name: "Shaeen Adolt", platform: "IOS" } } })).data;
+    team = id.attributes.seedId;
     const has = (id.relationships?.bundleIdCapabilities?.data ?? []).map((r) => found.included?.find((i) => i.id === r.id)?.attributes.capabilityType);
     if (!has.includes("PUSH_NOTIFICATIONS")) {
       await apple("/v1/bundleIdCapabilities", {
@@ -71,18 +75,12 @@ async function store() {
 /** Notifications go through Expo, which needs a key of Apple's push service. Without one everything else works. */
 async function push() {
   if (!process.env.EXPO_TOKEN) return say("- ⏳ Push notifications: not checked, EXPO_TOKEN is not set");
-  const query = "query($name: String!) { app { byFullName(fullName: $name) { iosAppCredentials { appleAppIdentifier { bundleIdentifier } pushKey { keyIdentifier } } } } }";
   try {
-    const res = await fetch("https://api.expo.dev/graphql", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.EXPO_TOKEN}` },
-      body: JSON.stringify({ query, variables: { name: `@${app.owner}/${app.slug}` } }),
-    });
-    const json = await res.json();
-    if (!json.data) throw new Error(json.errors?.[0]?.message ?? String(res.status));
-    const key = json.data.app.byFullName.iosAppCredentials.find((c) => c.appleAppIdentifier.bundleIdentifier === bundleId)?.pushKey;
-    say(key ? `- ✅ Push notifications: Expo has Apple's push key ${key.keyIdentifier}` : `- ⏳ Push notifications: Expo has no Apple push key for ${bundleId} (docs/APP_STORE.md, step 6). Without it iPhones get no notifications`);
+    const { id, isNew } = await pushKey(`@${app.owner}/${app.slug}`, bundleId, team);
+    if (id) return say(`- ✅ Push notifications: Expo ${isNew ? "now has" : "has"} Apple's push key ${id}`);
+    say(`- ⏳ Push notifications: Expo has no Apple push key for ${bundleId} (docs/APP_STORE.md, step 6). Without it iPhones get no notifications`);
   } catch (e) {
-    say(`- ⏳ Push notifications: Expo could not be asked (${e.message})`);
+    say(`- ⏳ Push notifications: ${e.message}`);
+    console.log(`::warning::Push notifications: ${e.message}`);
   }
 }

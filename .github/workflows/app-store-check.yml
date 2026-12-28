@@ -1,8 +1,13 @@
 # Checks the way to the App Store and says what is left to do: Apple's key, the bundle ID (registered here if it is
-# not yet), the app in App Store Connect, the push key in Expo. Uploads nothing. Setup: docs/APP_STORE.md.
+# not yet), the app in App Store Connect, the push key in Expo (given to it here if the environment has one). Uploads no
+# build. Setup: docs/APP_STORE.md.
 name: App Store check
 
 on:
+  # A tag such as app-store-check-1 starts it from any branch (GitHub shows "Run workflow" only once this file is on the
+  # default branch).
+  push:
+    tags: ["app-store-check-*"]
   workflow_dispatch:
 
 permissions:
@@ -24,3 +29,5 @@ jobs:
           APP_STORE_ISSUER_ID: ${{ secrets.APP_STORE_ISSUER_ID }}
           APP_STORE_KEY: ${{ secrets.APP_STORE_KEY }}
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          APPLE_PUSH_KEY_ID: ${{ secrets.APPLE_PUSH_KEY_ID }}
+          APPLE_PUSH_KEY: ${{ secrets.APPLE_PUSH_KEY }}
