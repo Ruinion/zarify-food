@@ -8,6 +8,9 @@ on:
   # default branch).
   push:
     tags: ["app-store-check-*"]
+    # Temporary: a change of this one file on the working branch starts it too.
+    branches: [claude/inspiring-cori-bfauls]
+    paths: [.github/app-store-check]
   workflow_dispatch:
 
 permissions:
