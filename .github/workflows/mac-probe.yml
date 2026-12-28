@@ -1,0 +1,16 @@
+# Temporary: whether GitHub's Intel Macs are served while the Apple-silicon ones are short, and what they have.
+name: Mac probe
+on:
+  push:
+    paths: [.github/workflows/mac-probe.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: macos-26-intel
+    timeout-minutes: 5
+    steps:
+      - run: |
+          sw_vers; uname -m; sysctl -n hw.ncpu hw.memsize; xcodebuild -version
+          ls /Applications | grep -i xcode; xcrun simctl list devices available | grep -iE "^--|iPhone 17 Pro" || true
+          which fastlane pod xcbeautify jq java psql; fastlane --version | tail -1
