@@ -1,0 +1,75 @@
+# Checks the iPhone app without an Apple account: builds it for iPhones as the release does, but unsigned, and looks
+# at what Apple's upload checks look at; and runs it on an iPhone simulator against its own API with demo data,
+# where it takes the App Store screenshots. Setup and use: docs/APP_STORE.md.
+name: iOS check
+
+on:
+  push:
+    paths:
+      - .github/workflows/ios-check.yml
+      - .github/actions/ios-project/**
+      - .github/scripts/app-store/check-app.sh
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    name: Build for iPhone (unsigned)
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      EXPO_PUBLIC_API_URL: ${{ vars.MOBILE_API_URL || 'https://api.shaeen-adolt.online/v1' }}
+      EXPO_PUBLIC_WEB_URL: ${{ vars.MOBILE_WEB_URL || 'https://shaeen-adolt.online' }}
+      NODE_ENV: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ios-project
+      - name: Build
+        working-directory: apps/mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild archive -workspace ShaeenAdolt.xcworkspace -scheme ShaeenAdolt -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO | tee "$RUNNER_TEMP/xcodebuild.log" | xcbeautify --quiet
+      - name: What went wrong
+        if: failure()
+        run: grep -nE "error:|fatal|\*\* " "$RUNNER_TEMP/xcodebuild.log" | head -40 || true
+      - name: Check the app as Apple does
+        run: .github/scripts/app-store/check-app.sh "$RUNNER_TEMP/app.xcarchive/Products/Applications/ShaeenAdolt.app" apps/mobile/ios/ShaeenAdolt/ShaeenAdolt.entitlements
+
+  simulator:
+    name: Build for the simulator
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      # The API that the screenshots job runs next to the simulator.
+      EXPO_PUBLIC_API_URL: http://localhost:3100/v1
+      EXPO_PUBLIC_WEB_URL: https://shaeen-adolt.online
+      NODE_ENV: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ios-project
+      - name: Build
+        working-directory: apps/mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild build -workspace ShaeenAdolt.xcworkspace -scheme ShaeenAdolt -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/xcodebuild.log" | xcbeautify --quiet
+      - name: What went wrong
+        if: failure()
+        run: grep -nE "error:|fatal|\*\* " "$RUNNER_TEMP/xcodebuild.log" | head -40 || true
+      - name: Pack the app
+        run: ditto -c -k --keepParent "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/ShaeenAdolt.app" simulator-app.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simulator-app
+          path: simulator-app.zip
+          retention-days: 14
+          compression-level: 0

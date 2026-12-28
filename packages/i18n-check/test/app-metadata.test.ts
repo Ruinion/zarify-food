@@ -17,9 +17,18 @@ const config = JSON.parse(readFileSync(join(APP, "app.json"), "utf8")).expo as {
 const PROMPTS: Record<string, string> = {
   locationWhenInUsePermission: "NSLocationWhenInUseUsageDescription",
   locationAlwaysAndWhenInUsePermission: "NSLocationAlwaysAndWhenInUseUsageDescription",
+  locationAlwaysPermission: "NSLocationAlwaysUsageDescription",
   photosPermission: "NSPhotoLibraryUsageDescription",
   cameraPermission: "NSCameraUsageDescription",
   microphonePermission: "NSMicrophoneUsageDescription",
+  motionUsagePermission: "NSMotionUsageDescription",
+  faceIDPermission: "NSFaceIDUsageDescription",
+};
+/** Prompts these plugins add with a stock English text ("Allow $(PRODUCT_NAME) to…") unless the option says otherwise. */
+const STOCK: Record<string, string[]> = {
+  "expo-location": ["locationWhenInUsePermission", "locationAlwaysAndWhenInUsePermission", "locationAlwaysPermission", "locationFullAccuracyPermission", "motionUsagePermission"],
+  "expo-image-picker": ["photosPermission", "cameraPermission", "microphonePermission"],
+  "expo-secure-store": ["faceIDPermission"],
 };
 
 describe("phone app store listing and system prompts", () => {
@@ -40,6 +49,9 @@ describe("phone app store listing and system prompts", () => {
       .map(([option]) => PROMPTS[option]!);
     expect(asked.length).toBeGreaterThan(0);
     for (const l of LOCALES) expect([l, asked.filter((key) => !files[l].ios[key])]).toEqual([l, []]);
+    // App Review refuses stock texts: each prompt has our own, or is switched off.
+    const options = Object.fromEntries(config.plugins.map((p) => (Array.isArray(p) ? p : [p, {}])));
+    for (const [plugin, prompts] of Object.entries(STOCK)) expect([plugin, prompts.filter((o) => options[plugin]?.[o] === undefined)]).toEqual([plugin, []]);
     for (const l of LOCALES) expect([l, files[l].ios.CFBundleDisplayName, files[l].android.app_name]).toEqual([l, config.name, config.name]);
   });
 });

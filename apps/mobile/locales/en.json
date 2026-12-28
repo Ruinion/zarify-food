@@ -1,10 +1,11 @@
 {
   "ios": {
     "CFBundleDisplayName": "Shaeen Adolt",
-    "NSLocationWhenInUseUsageDescription": "Shaeen Adolt uses your location to fill in the delivery address and, for couriers, to show nearby orders.",
+    "NSLocationWhenInUseUsageDescription": "Shaeen Adolt uses your location to fill in the delivery address. For couriers, it finds nearby orders and shows customers where their order is.",
     "NSLocationAlwaysAndWhenInUseUsageDescription": "While you are online as a courier, Shaeen Adolt shares your location so customers can see you coming, also when the app is in the background.",
-    "NSPhotoLibraryUsageDescription": "Shaeen Adolt lets you send photos from your library in order and support chats.",
-    "NSCameraUsageDescription": "Shaeen Adolt lets you take photos to send in order and support chats."
+    "NSLocationAlwaysUsageDescription": "While you are online as a courier, Shaeen Adolt shares your location so customers can see you coming, also when the app is in the background.",
+    "NSPhotoLibraryUsageDescription": "Shaeen Adolt lets you send photos from your library in order and support chats. Couriers can also send photos of their documents.",
+    "NSCameraUsageDescription": "Shaeen Adolt lets you take photos to send in order and support chats. Couriers also photograph their documents and take a selfie."
   },
   "android": {
     "app_name": "Shaeen Adolt"

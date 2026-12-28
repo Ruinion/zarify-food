@@ -1,10 +1,11 @@
 {
   "ios": {
     "CFBundleDisplayName": "Shaeen Adolt",
-    "NSLocationWhenInUseUsageDescription": "Shaeen Adolt использует ваше местоположение, чтобы заполнить адрес доставки, а курьерам — чтобы показывать заказы рядом.",
+    "NSLocationWhenInUseUsageDescription": "Shaeen Adolt использует ваше местоположение, чтобы заполнить адрес доставки. Курьерам — чтобы находить заказы рядом и показывать клиентам, где их заказ.",
     "NSLocationAlwaysAndWhenInUseUsageDescription": "Пока вы на линии как курьер, Shaeen Adolt передаёт ваше местоположение, чтобы клиенты видели, что вы едете, в том числе когда приложение свёрнуто.",
-    "NSPhotoLibraryUsageDescription": "Shaeen Adolt позволяет отправлять фото из галереи в чаты заказа и поддержки.",
-    "NSCameraUsageDescription": "Shaeen Adolt позволяет снимать фото и отправлять их в чаты заказа и поддержки."
+    "NSLocationAlwaysUsageDescription": "Пока вы на линии как курьер, Shaeen Adolt передаёт ваше местоположение, чтобы клиенты видели, что вы едете, в том числе когда приложение свёрнуто.",
+    "NSPhotoLibraryUsageDescription": "Shaeen Adolt позволяет отправлять фото из галереи в чаты заказа и поддержки. Курьеры также могут отправить фото своих документов.",
+    "NSCameraUsageDescription": "Shaeen Adolt позволяет снимать фото и отправлять их в чаты заказа и поддержки. Курьеры также фотографируют свои документы и делают селфи."
   },
   "android": {
     "app_name": "Shaeen Adolt"
