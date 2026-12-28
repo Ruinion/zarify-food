@@ -1,7 +1,9 @@
 # Publishing the iPhone app in the App Store
 
 The app, the texts and the workflows that build and upload it are in the repository. Some steps are yours, because they need
-your Apple account: they are marked **You**. You don't need a Mac: GitHub's own Macs build the app.
+your Apple account: they are marked **You**. You don't need a Mac: Expo's or GitHub's build the app.
+
+**Already have a paid Apple developer account? Start at step 3.**
 
 | What | Where |
 | --- | --- |
@@ -23,8 +25,8 @@ your Apple account: they are marked **You**. You don't need a Mac: GitHub's own 
 | **iOS check** | builds the app unsigned and takes the screenshots on a simulator; needs no Apple account |
 
 GitHub shows the **Run workflow** buttons (Actions → the workflow → Run workflow) only once these files are on the
-branch `main`, and the support page is live only after that branch is deployed. So merge this work and run
-**Deploy** first.
+branch `main`. A first test in TestFlight works without that: steps 4 and 7 say how. The support page is live only after the
+branch is merged and **Deploy** has run: do both before step 9.
 
 **The bundle ID is `app.shaeen-adolt`** (`apps/mobile/app.json`; Apple allows no underscore, so it differs from
 Android's `app.shaeen_adolt`). It is decided and can never change after the first upload.
@@ -34,7 +36,7 @@ Android's `app.shaeen_adolt`). It is decided and can never change after the firs
 | 1. D-U-N-S number | You | days, up to about two weeks |
 | 2. Apple Developer Program | You | days: Apple checks the organization |
 | 3. Key for GitHub | You | 10 minutes |
-| 4. Register the bundle ID | workflow | 1 minute |
+| 4. Register the bundle ID | workflow, or you | 2 minutes |
 | 5. Create the app | You | 5 minutes |
 | 6. Push notifications | You | 10 minutes |
 | 7. Build and TestFlight | workflow | see the step |
@@ -97,6 +99,10 @@ in a chat or put them in a file of this repository: it is public.
 Actions → **App Store check** → Run workflow. It checks the key and registers `app.shaeen-adolt` with push notifications.
 Its summary lists what is still open; run it again any time.
 
+By hand, while the button is not there yet: https://developer.apple.com/account/resources/identifiers/list → **+** →
+**App IDs** → Continue → **App** → Continue → Description `Shaeen Adolt`, Bundle ID **Explicit** `app.shaeen-adolt`, tick
+**Push Notifications** in the list → Continue → **Register**.
+
 ## 5. Create the app in App Store Connect (You)
 
 Apple lets only a person do this. https://appstoreconnect.apple.com → **Apps** → **+** → **New App**:
@@ -105,7 +111,7 @@ Apple lets only a person do this. https://appstoreconnect.apple.com → **Apps**
 - Name: `Shaeen Adolt: Food Delivery`. If it is taken, choose another one of up to 30 characters and put it in
   `docs/app-store/metadata/en-GB/name.txt` too
 - Primary Language: **English (U.K.)**
-- Bundle ID: **Shaeen Adolt - app.shaeen-adolt**
+- Bundle ID: the one with `app.shaeen-adolt`
 - SKU: `shaeen-adolt` (only you see it)
 - User Access: Full Access
 
@@ -120,20 +126,31 @@ Without this the app works, but iPhones get no order notifications.
    https://developer.apple.com/account → Membership details.
 3. https://expo.dev → the project **shaeen-adolt** → **Credentials** → **iOS** → add the bundle identifier
    `app.shaeen-adolt` → **Push Key** → upload the `.p8`, with the Key ID and Team ID.
-4. Run **App Store check** again: it should say that Expo has Apple's push key.
+4. **App Store check** then says that Expo has Apple's push key; so does the summary of the build in step 7.
 
 This key is another one than in step 3. Both files end in `.p8`: don't mix them up.
 
 ## 7. Build it and send it to TestFlight
 
-Actions → **iOS release (App Store)** → Run workflow, or publish a GitHub release with a new tag `ios-v1.0.0`.
-When it is done, the build is in App Store Connect → the app → **TestFlight**.
+Start **iOS release (App Store)** in either of two ways:
 
-GitHub can take a while to hand out a Mac: until then the run shows as queued. If it ends with "The job was not acquired by
-Runner", GitHub was short of Macs: open the run → **Re-run jobs** → Re-run failed jobs, or try later.
+- **With a tag**, from any branch: GitHub → Releases → Draft a new release → Choose a tag → type `ios-v1.0.0` → Create new tag →
+  Target: the branch with this work → Publish release.
+- **With the button** Actions → iOS release (App Store) → Run workflow.
 
-It checks the key, the bundle ID and the app in App Store Connect first, and stops at once if one is missing. The signing certificate is made for this run and taken back
-at the end, so there are no signing files to keep; apps already in the store are not affected.
+It first checks the key, the bundle ID and the app in App Store Connect, and stops at once if one is missing. Then it builds, signs,
+uploads, and waits until Apple has processed the build. The build is then in App Store Connect → the app → **TestFlight**.
+
+It builds on **Expo's Macs**, in the project where the push key is. Expo's free plan has a limited number of builds a month, which wait
+in a slower queue; at the limit new builds stop until the next month, and nothing is charged. On a paid Expo plan each build uses
+its credit. Expo gets the signing files of this build and, for the upload, the key from step 3.
+
+The other way is **GitHub's Macs**, where the key stays with GitHub: choose `github` under Run workflow, or end the tag with
+`-github` (`ios-v1.0.0-github`). They are free, but can be short: if the run ends with "The job was not acquired by Runner", open it →
+**Re-run jobs** → Re-run failed jobs, or take Expo's.
+
+The signing certificate is made for each run and taken back at its end, so there are no signing files to keep; apps already in the
+store are not affected.
 
 For each later release, raise `version` in `apps/mobile/app.json` (what users see, such as 1.0.1). The build number goes up by
 itself.
