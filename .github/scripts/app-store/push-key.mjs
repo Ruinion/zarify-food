@@ -22,15 +22,21 @@ const secret = (name) => process.env[name]?.trim() ?? "";
 function given() {
   const [keyIdentifier, text] = [secret("APPLE_PUSH_KEY_ID"), secret("APPLE_PUSH_KEY")];
   if (!keyIdentifier && !text) return null;
-  if (!keyIdentifier || !text) throw new Error(`${keyIdentifier ? "APPLE_PUSH_KEY" : "APPLE_PUSH_KEY_ID"} is missing: the two belong together`);
-  if (keyIdentifier === secret("APP_STORE_KEY_ID")) throw new Error("APPLE_PUSH_KEY_ID is the key from step 3; notifications need another one, from step 6");
-  if (text === secret("APP_STORE_KEY")) throw new Error("APPLE_PUSH_KEY is the file of the key from step 3; notifications need the one from step 6");
-  if (!/^[A-Z0-9]{10}$/.test(keyIdentifier)) throw new Error("APPLE_PUSH_KEY_ID is not a Key ID: 10 capital letters and digits");
-  try {
-    createPrivateKey(`${text}\n`);
-  } catch {
-    throw new Error("APPLE_PUSH_KEY is not a key: paste the whole .p8 file, with the lines BEGIN PRIVATE KEY and END PRIVATE KEY");
+  const wrong = [];
+  if (!keyIdentifier) wrong.push("APPLE_PUSH_KEY_ID is missing: the ID of the key from step 6");
+  else if (keyIdentifier === secret("APP_STORE_KEY_ID")) wrong.push("APPLE_PUSH_KEY_ID is the key from step 3; notifications need the one from step 6");
+  else if (!/^[A-Z0-9]{10}$/.test(keyIdentifier)) wrong.push("APPLE_PUSH_KEY_ID is not a Key ID: 10 capital letters and digits");
+  if (!text) wrong.push("APPLE_PUSH_KEY is missing: the text of that key's .p8 file");
+  else if (text === secret("APP_STORE_KEY")) wrong.push("APPLE_PUSH_KEY is the file of the key from step 3; notifications need the one from step 6");
+  else if (/^[A-Z0-9]{10}$/.test(text)) wrong.push("APPLE_PUSH_KEY holds a Key ID; it needs the text of the .p8 file");
+  else {
+    try {
+      createPrivateKey(`${text}\n`);
+    } catch {
+      wrong.push("APPLE_PUSH_KEY is not a key: paste the whole .p8 file, with the lines BEGIN PRIVATE KEY and END PRIVATE KEY");
+    }
   }
+  if (wrong.length) throw new Error(wrong.join(". "));
   return { keyIdentifier, keyP8: `${text}\n` };
 }
 
