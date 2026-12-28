@@ -65,10 +65,27 @@ async function store() {
 
   try {
     const record = await findApp(bundleId);
-    if (record) say(`- ✅ App Store Connect has the app “${record.attributes.name}” (Apple ID ${record.id}, primary language ${record.attributes.primaryLocale})`);
+    if (record) {
+      say(`- ✅ App Store Connect has the app “${record.attributes.name}” (Apple ID ${record.id}, primary language ${record.attributes.primaryLocale})`);
+      if (!release) await testFlight(record.id).catch((e) => say(`- ⏳ TestFlight: ${e.message}`));
+    }
     else todo(`App Store Connect has no app with the bundle ID ${bundleId} yet: create it by hand (docs/APP_STORE.md, step 5)`);
   } catch (e) {
     problem(e.message);
+  }
+}
+
+/** The newest build and who may try it. Numbers only: the log is public. */
+async function testFlight(id) {
+  const { data, included } = await apple(`/v1/builds?filter[app]=${id}&sort=-uploadedDate&include=buildBetaDetail&limit=1`);
+  if (!data.length) return say("- ⏳ TestFlight: no build yet");
+  say(`- ✅ TestFlight: the newest build is ${data[0].attributes.version} (${data[0].attributes.processingState}, ${included?.find((i) => i.type === "buildBetaDetails")?.attributes.internalBuildState ?? "state unknown"})`);
+  const groups = (await apple(`/v1/betaGroups?filter[app]=${id}&limit=50`)).data;
+  if (!groups.length) say("- ⏳ TestFlight: no group of testers yet (docs/APP_STORE.md, step 8)");
+  for (const [i, g] of groups.entries()) {
+    const testers = (await apple(`/v1/betaGroups/${g.id}/betaTesters?limit=200`)).data;
+    const states = Object.entries(Object.groupBy(testers, (t) => t.attributes.state ?? "state unknown")).map(([k, v]) => `${v.length} ${k}`);
+    say(`- ${testers.length ? "✅" : "⏳"} TestFlight: ${g.attributes.isInternalGroup ? "internal" : "external"} group ${i + 1}${g.attributes.hasAccessToAllBuilds ? ", gets every build" : ""}: ${testers.length} testers${states.length ? ` (${states.join(", ")})` : ""}`);
   }
 }
 
