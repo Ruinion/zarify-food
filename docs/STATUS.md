@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
+Updated 2026-12-28. See [PLAN.md](PLAN.md) for the full plan.
 
 ## Done
 
@@ -98,6 +98,7 @@ Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
 - Testing on real iOS/Android devices and EAS builds (only the web build was tested here; background location, camera and push need a device). Push notifications need `eas init` (an EAS project id in `app.json`) and, for Android, Firebase credentials in EAS.
 
 **Content and launch**
+- App Store: the iPhone app, its texts and the release workflows are ready ([APP_STORE.md](APP_STORE.md)); the Apple account, its keys and the forms only a person can fill in are not done yet, so nothing has been signed or uploaded.
 - Native-speaker review of the Uzbek, Farsi, Tajik and Turkish texts and demo menus (written without one; the checks prove every text is there and in the right language, not that it reads well).
 - Real venues, menus and photos; monitoring and error reports; store listings.
 - Production hosting is written but not yet run ([DEPLOY.md](DEPLOY.md)): one Selectel server made by Terraform, deployed by GitHub Actions, nightly backups to Object Storage. Its Selectel-specific names (image, disk types, public network) follow Selectel's documentation, which this sandbox could not reach, so the first `plan` may need a fix.

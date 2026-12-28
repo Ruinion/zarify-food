@@ -1,0 +1,17 @@
+# Temporary: which Mac images are served at the moment, and their Xcode versions.
+name: Mac probe
+on:
+  push:
+    paths: [.github/workflows/mac-probe.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - run: sw_vers; ls /Applications | grep -i xcode; xcrun simctl list devices available | grep "iPhone 17 Pro Max" || true
