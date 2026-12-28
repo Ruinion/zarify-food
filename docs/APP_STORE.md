@@ -19,7 +19,7 @@ your Apple account: they are marked **You**. You don't need a Mac: Expo's or Git
 
 | Workflow | What it does |
 | --- | --- |
-| **App Store check** | says what is still missing: key, bundle ID, app, push key. Uploads nothing |
+| **App Store check** | says what is still missing: key, bundle ID, app, push key, TestFlight testers. Uploads nothing |
 | **iOS release (App Store)** | builds, signs and sends the app to TestFlight |
 | **App Store listing** | puts texts, screenshots, categories, age rating and review notes into App Store Connect. Submits nothing |
 | **iOS check** | builds the app unsigned and takes the screenshots on a simulator; needs no Apple account |
@@ -137,6 +137,8 @@ the release makes for itself.
 
 This key is another one than in step 3. Both files end in `.p8`: don't mix them up.
 
+Once Expo has the key, the two secrets are no longer needed; they are only there to pass it on.
+
 ## 7. Build it and send it to TestFlight
 
 Start **iOS release (App Store)** in either of two ways:
@@ -166,6 +168,8 @@ itself.
 
 1. App Store Connect → the app → **TestFlight** → Internal Testing → **+** → group `Team`, with automatic distribution.
    Add yourself. (Others need an account in your team first: Users and Access → +, up to 100 people.)
+   Take care that it is an **internal** group: a group under External Testing gets no invitation before Apple has reviewed the
+   build. **App Store check** shows how many testers each group has, and whether they are invited.
 2. On the iPhone install **TestFlight** from the App Store and open the invitation.
 3. Go through one whole order with the three test accounts ([GOOGLE_PLAY.md](GOOGLE_PLAY.md), "The review accounts"):
 
