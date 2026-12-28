@@ -32,32 +32,5 @@ jobs:
           APP_STORE_ISSUER_ID: ${{ secrets.APP_STORE_ISSUER_ID }}
           APP_STORE_KEY: ${{ secrets.APP_STORE_KEY }}
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          APPLE_PUSH_KEY_ID: ${{ secrets.APPLE_PUSH_KEY_ID || vars.APPLE_PUSH_KEY_ID }}
+          APPLE_PUSH_KEY_ID: ${{ secrets.APPLE_PUSH_KEY_ID || secrets.APPLE_PUSHKEY_ID }}
           APPLE_PUSH_KEY: ${{ secrets.APPLE_PUSH_KEY }}
-      # Temporary: is the push key's ID there under a similar name? Only yes or no gets here, never a value.
-      - name: Similar names
-        run: env | grep '^NAMED_.*=true$' || echo none
-        env:
-          NAMED_APPLE_PUSH_ID: ${{ secrets.APPLE_PUSH_ID != '' || vars.APPLE_PUSH_ID != '' }}
-          NAMED_PUSH_KEY_ID: ${{ secrets.PUSH_KEY_ID != '' || vars.PUSH_KEY_ID != '' }}
-          NAMED_APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID != '' || vars.APPLE_KEY_ID != '' }}
-          NAMED_APPLE_PUSHKEY_ID: ${{ secrets.APPLE_PUSHKEY_ID != '' || vars.APPLE_PUSHKEY_ID != '' }}
-          NAMED_APPLE_PUSH_KEYID: ${{ secrets.APPLE_PUSH_KEYID != '' || vars.APPLE_PUSH_KEYID != '' }}
-          NAMED_APPLE_PUSH_KEY_IDS: ${{ secrets.APPLE_PUSH_KEY_IDS != '' || vars.APPLE_PUSH_KEY_IDS != '' }}
-          NAMED_APP_PUSH_KEY_ID: ${{ secrets.APP_PUSH_KEY_ID != '' || vars.APP_PUSH_KEY_ID != '' }}
-          NAMED_APP_STORE_PUSH_KEY_ID: ${{ secrets.APP_STORE_PUSH_KEY_ID != '' || vars.APP_STORE_PUSH_KEY_ID != '' }}
-          NAMED_APP_STORE_PUSH_ID: ${{ secrets.APP_STORE_PUSH_ID != '' || vars.APP_STORE_PUSH_ID != '' }}
-          NAMED_EXPO_PUSH_KEY_ID: ${{ secrets.EXPO_PUSH_KEY_ID != '' || vars.EXPO_PUSH_KEY_ID != '' }}
-          NAMED_EXPO_PUSH: ${{ secrets.EXPO_PUSH != '' || vars.EXPO_PUSH != '' }}
-          NAMED_EXPO_PUSH_ID: ${{ secrets.EXPO_PUSH_ID != '' || vars.EXPO_PUSH_ID != '' }}
-          NAMED_EXPO_PUSH_KEY: ${{ secrets.EXPO_PUSH_KEY != '' || vars.EXPO_PUSH_KEY != '' }}
-          NAMED_PUSH_ID: ${{ secrets.PUSH_ID != '' || vars.PUSH_ID != '' }}
-          NAMED_PUSH_KEY: ${{ secrets.PUSH_KEY != '' || vars.PUSH_KEY != '' }}
-          NAMED_KEY_ID: ${{ secrets.KEY_ID != '' || vars.KEY_ID != '' }}
-          NAMED_APPLE_ID: ${{ secrets.APPLE_ID != '' || vars.APPLE_ID != '' }}
-          NAMED_APNS_KEY_ID: ${{ secrets.APNS_KEY_ID != '' || vars.APNS_KEY_ID != '' }}
-          NAMED_APPLE_PUSH: ${{ secrets.APPLE_PUSH != '' || vars.APPLE_PUSH != '' }}
-          NAMED_APPLE_PUSH_KEY_ID_: ${{ secrets.APPLE_PUSH_KEY_ID_ != '' || vars.APPLE_PUSH_KEY_ID_ != '' }}
-          NAMED_APPLE_PUSH_KEY_ID1: ${{ secrets.APPLE_PUSH_KEY_ID1 != '' || vars.APPLE_PUSH_KEY_ID1 != '' }}
-          NAMED_APPLE_KEY: ${{ secrets.APPLE_KEY != '' || vars.APPLE_KEY != '' }}
-          NAMED_APPLE_STORE_KEY_ID: ${{ secrets.APPLE_STORE_KEY_ID != '' || vars.APPLE_STORE_KEY_ID != '' }}

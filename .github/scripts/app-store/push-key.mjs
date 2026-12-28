@@ -57,6 +57,7 @@ export async function pushKey(fullName, bundleId, team) {
   const account = project.ownerAccount;
   let credentials = project.iosAppCredentials.find((c) => c.appleAppIdentifier.bundleIdentifier === bundleId);
   const there = credentials?.pushKey?.keyIdentifier ?? null;
+  if (there && !secret("APPLE_PUSH_KEY_ID")) return { id: there, isNew: false }; // Expo keeps the one it has
   const key = given();
   if (!key || key.keyIdentifier === there) return { id: there, isNew: false };
   if (!team) throw new Error("the Team ID is not known: the key from step 3 has to work first");
