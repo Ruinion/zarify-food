@@ -91,6 +91,7 @@ const tr: Dict = {
     customer: "Müşteri", courier: "Kurye", support: "Shaeen Adolt destek", placeholder: "Mesaj", send: "Gönder",
     withCourier: "Kuryeyle sohbet", withCustomer: "Müşteriyle sohbet", write: "Yaz", writeCourier: "Kuryeye yaz", writeCustomer: "Müşteriye yaz",
     empty: "Henüz mesaj yok", closed: "Sipariş tamamlandı: sohbet yalnızca okunabilir", supportEmpty: "Sorununuzu anlatın, buradan yanıt vereceğiz",
+    report: "Şikâyet et", reportTitle: "Bu sohbeti şikâyet etmek istiyor musunuz?", reportText: "Karşınızdaki kişi hakaret ediyor, tehdit ediyor veya aldatıyorsa şikâyet gönderin. Destek bu sohbeti okur, size destek sohbetinden yanıt verir ve kuralları çiğneyenleri engeller.", reportSend: "Şikâyeti gönder", reportBody: "{{n}} numaralı siparişin sohbeti hakkında şikâyet",
   },
   support: {
     entry: "Destek ve sorular", title: "Destek", chatTitle: "Destekle sohbet", chatHint: "Bize yazın: yanıt buraya ve telefonunuza bildirim olarak gelir.", write: "Desteğe yaz", faq: "Sık sorulan sorular",

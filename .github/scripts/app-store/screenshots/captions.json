@@ -1,0 +1,32 @@
+{
+  "en-GB": {
+    "app": "en",
+    "home": "Food and groceries\ndelivered in your city",
+    "venues": "Restaurants, teahouses\nand shops nearby",
+    "menu": "Plov, shashlik, somsa:\nthe whole menu",
+    "cart": "Pay the courier\nin cash",
+    "order": "Follow your order\nstep by step",
+    "courier": "Deliver with us: go\nonline and take orders",
+    "language": "In your language:\n6 languages"
+  },
+  "ru": {
+    "app": "ru",
+    "home": "Еда и продукты\nс доставкой по городу",
+    "venues": "Рестораны, чайханы\nи магазины рядом",
+    "menu": "Плов, шашлык,\nсамса: всё меню",
+    "cart": "Оплата наличными\nкурьеру",
+    "order": "Следите за заказом\nна каждом шаге",
+    "courier": "Станьте курьером:\nберите заказы рядом",
+    "language": "На вашем языке:\n6 языков"
+  },
+  "tr": {
+    "app": "tr",
+    "home": "Şehrinizde yemek\nve market teslimatı",
+    "venues": "Yakınınızdaki restoran,\nçay evi ve marketler",
+    "menu": "Pilav, şiş, somsa:\ntüm menü",
+    "cart": "Kuryeye\nnakit ödeyin",
+    "order": "Siparişinizi adım\nadım takip edin",
+    "courier": "Bizimle teslimat yapın:\nyakındaki siparişleri alın",
+    "language": "Kendi dilinizde:\n6 dil"
+  }
+}

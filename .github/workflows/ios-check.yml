@@ -9,6 +9,7 @@ on:
       - .github/workflows/ios-check.yml
       - .github/actions/ios-project/**
       - .github/scripts/app-store/check-app.sh
+      - .github/scripts/app-store/screenshots/**
   workflow_dispatch:
 
 permissions:
@@ -54,22 +55,134 @@ jobs:
       NODE_ENV: production
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/ios-project
+      # The same app is not built twice.
+      - uses: actions/cache@v4
+        id: built
+        with:
+          path: simulator-app.zip
+          key: simulator-app-${{ hashFiles('apps/mobile/**', 'packages/**', 'pnpm-lock.yaml', '.github/actions/ios-project/**') }}
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: ./.github/actions/ios-project
       - name: Build
+        if: steps.built.outputs.cache-hit != 'true'
         working-directory: apps/mobile/ios
         run: |
           set -o pipefail
           xcodebuild build -workspace ShaeenAdolt.xcworkspace -scheme ShaeenAdolt -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
-            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/xcodebuild.log" | xcbeautify --quiet
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES | tee "$RUNNER_TEMP/xcodebuild.log" | xcbeautify --quiet
+          ditto -c -k --keepParent "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/ShaeenAdolt.app" "$GITHUB_WORKSPACE/simulator-app.zip"
       - name: What went wrong
         if: failure()
         run: grep -nE "error:|fatal|\*\* " "$RUNNER_TEMP/xcodebuild.log" | head -40 || true
-      - name: Pack the app
-        run: ditto -c -k --keepParent "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/ShaeenAdolt.app" simulator-app.zip
       - uses: actions/upload-artifact@v4
         with:
           name: simulator-app
           path: simulator-app.zip
           retention-days: 14
           compression-level: 0
+
+  # The app on an iPhone 17 Pro Max simulator, signed in and used: a customer's and a courier's screens in every
+  # language of the App Store listing.
+  screenshots:
+    name: Run on a simulator, take the screenshots
+    needs: simulator
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      DATABASE_URL: postgresql://runner@localhost:5432/screenshots?schema=public
+      MAESTRO_VERSION: 2.13.0
+      MAESTRO_SHA256: ccc536679ed35e3a84b7e9e5c364f2371204c291fb331fec8c00e3e496dda5ff
+      MAESTRO_CLI_NO_ANALYTICS: 1
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: 240000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/download-artifact@v4
+        with:
+          name: simulator-app
+      # Around noon for the app, whenever this runs: morning and evening would show on the pictures.
+      - name: Set the clock's time zone
+        run: |
+          shift=$((12 - 10#$(date -u +%H)))
+          if [ "$shift" -ge 0 ]; then zone="Etc/GMT-$shift"; else zone="Etc/GMT+$((-shift))"; fi
+          sudo ln -sf "/var/db/timezone/zoneinfo/$zone" /etc/localtime
+          date
+      - name: Start the simulator
+        run: |
+          xcrun simctl boot "iPhone 17 Pro Max"
+          mkdir app && ditto -x -k simulator-app.zip app
+      - name: Install Maestro and PostgreSQL
+        run: |
+          curl -fsSL -o maestro.zip "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  maestro.zip" | shasum -a 256 -c
+          unzip -q maestro.zip -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+          brew install --quiet postgresql@16
+          bin="$(brew --prefix postgresql@16)/bin"
+          echo "$bin" >> "$GITHUB_PATH"
+          "$bin/pg_ctl" -D "$(brew --prefix)/var/postgresql@16" -l "$RUNNER_TEMP/postgres.log" -w start
+          "$bin/createdb" -h localhost screenshots
+      - name: Start the API with the demo catalog
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm -F @zarify/api prisma:generate
+          pnpm turbo run build --filter=@zarify/shared
+          .github/scripts/app-store/screenshots/api.sh "$RUNNER_TEMP/api.log"
+          node .github/scripts/app-store/screenshots/demo.mjs "$RUNNER_TEMP/demo.json"
+      - name: Take the pictures
+        run: |
+          xcrun simctl bootstatus booted
+          node .github/scripts/app-store/screenshots/shoot.mjs app/ShaeenAdolt.app "$RUNNER_TEMP/demo.json" raw
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-pictures
+          path: raw
+          retention-days: 14
+      - name: What went wrong
+        if: failure()
+        run: |
+          tail -40 "$RUNNER_TEMP/api.log" || true
+          xcrun simctl listapps booted | grep -A3 shaeen || true
+          ls -R raw | head -60 || true
+
+      - name: Pictures in the log
+        if: always()
+        run: |
+          shopt -s nullglob
+          for f in raw/*/*.png raw/*.png; do
+            sips -s format jpeg -s formatOptions 80 "$f" --out "$RUNNER_TEMP/p.jpg" > /dev/null
+            echo "@@BEGIN $f"; base64 -b 4000 -i "$RUNNER_TEMP/p.jpg"; echo "@@END"
+          done
+
+  frames:
+    name: Frame the screenshots
+    needs: screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/download-artifact@v4
+        with:
+          name: simulator-pictures
+          path: raw
+      - run: sudo apt-get install -y fonts-inter
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -F @zarify/e2e exec playwright install --with-deps chromium
+      - run: node .github/scripts/app-store/screenshots/frame.mjs raw screenshots
+      # Unpack it into docs/app-store/screenshots.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-store-screenshots
+          path: screenshots
+          retention-days: 90

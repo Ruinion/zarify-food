@@ -45,9 +45,9 @@ export class ChatService {
   }
 
   async orderChat(user: User, orderId: string) {
-    const { side, open } = await this.orderAccess(user, orderId);
+    const { o, side, open } = await this.orderAccess(user, orderId);
     const t = await this.prisma.chatThread.findUnique({ where: { orderId } });
-    return { side, open, messages: t ? await this.read(t, user) : [] };
+    return { side, open, number: o.number, messages: t ? await this.read(t, user) : [] };
   }
 
   async sendOrder(user: User, orderId: string, msg: Message) {

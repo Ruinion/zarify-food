@@ -91,6 +91,7 @@ const uz: Dict = {
     customer: "Mijoz", courier: "Kuryer", support: "Shaeen Adolt qo'llab-quvvatlash", placeholder: "Xabar", send: "Yuborish",
     withCourier: "Kuryer bilan chat", withCustomer: "Mijoz bilan chat", write: "Yozish", writeCourier: "Kuryerga yozish", writeCustomer: "Mijozga yozish",
     empty: "Hozircha xabar yo'q", closed: "Buyurtma yakunlandi: chat faqat o'qish uchun", supportEmpty: "Muammoni yozing, shu yerda javob beramiz",
+    report: "Shikoyat qilish", reportTitle: "Bu chat ustidan shikoyat qilasizmi?", reportText: "Suhbatdoshingiz haqorat qilsa, tahdid qilsa yoki aldasa, shikoyat yuboring. Qo'llab-quvvatlash bu chatni o'qiydi, sizga qo'llab-quvvatlash chatida javob beradi va qoidabuzarni bloklaydi.", reportSend: "Shikoyatni yuborish", reportBody: "{{n}}-buyurtma chati ustidan shikoyat",
   },
   support: {
     entry: "Yordam va savollar", title: "Yordam", chatTitle: "Qo'llab-quvvatlash bilan chat", chatHint: "Bizga yozing: javob shu yerga va telefoningizga bildirishnoma bo'lib keladi.", write: "Qo'llab-quvvatlashga yozish", faq: "Ko'p beriladigan savollar",

@@ -19,6 +19,8 @@ export interface OrderChat {
   side: ChatSide;
   /** False before a courier is assigned and after the order ends: history only. */
   open: boolean;
+  /** The order's number, for a report to support. Missing from servers older than this app. */
+  number?: number;
   messages: ChatMessage[];
 }
 

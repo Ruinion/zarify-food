@@ -90,6 +90,7 @@ const en: Dict = {
     customer: "Customer", courier: "Courier", support: "Shaeen Adolt support", placeholder: "Message", send: "Send",
     withCourier: "Chat with courier", withCustomer: "Chat with customer", write: "Message", writeCourier: "Message the courier", writeCustomer: "Message the customer",
     empty: "No messages yet", closed: "The order is finished: the chat is read-only", supportEmpty: "Describe the problem and we'll answer here",
+    report: "Report", reportTitle: "Report this chat?", reportText: "If the other person insults, threatens or cheats you, send a report. Support reads this chat, answers you in the support chat, and blocks people who break the rules.", reportSend: "Send report", reportBody: "Report about the chat of order #{{n}}",
   },
   support: {
     entry: "Help and support", title: "Support", chatTitle: "Chat with support", chatHint: "Write to us: the answer comes here and as a notification on your phone.", write: "Message support", faq: "Common questions",

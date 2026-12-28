@@ -3,7 +3,7 @@
  * other languages show the English text. {{operator}} and {{email}} come from the server's settings
  * (LEGAL_OPERATOR, SUPPORT_EMAIL). Change UPDATED when the text changes.
  */
-export const UPDATED = "2026-12-19";
+export const UPDATED = "2026-12-28";
 
 export interface PolicySection {
   h: string;
@@ -21,7 +21,7 @@ export interface Policy {
 export const POLICY: { en: Policy; ru: Policy } = {
   en: {
     heading: "Shaeen Adolt privacy policy",
-    updated: "Last updated: 19 December 2026",
+    updated: "Last updated: 28 December 2026",
     intro: [
       "Shaeen Adolt is a food and grocery delivery service: the Shaeen Adolt app for customers and couriers, and the website for venues and administrators. It is run by {{operator}} (\"we\"). This policy explains what we collect, why, who we share it with, how long we keep it and how you can delete it.",
       "Questions or requests: {{email}}.",
@@ -32,7 +32,7 @@ export const POLICY: { en: Policy; ru: Policy } = {
         list: [
           "Account: your phone number, the name you enter, your language and your role (customer, courier, venue staff).",
           "Delivery addresses you save or type at checkout, with their map point, entrance, floor, flat and comments.",
-          "Location: when you tap \"use my location\", the app reads your device's position once to fill in the address. Couriers: while you are online, the app sends your position about every 30 seconds or 50 metres, also when the app is in the background (Android shows a notification while it does). It stops when you go offline or sign out.",
+          "Location: when you tap \"use my location\", the app reads your device's position once to fill in the address. Couriers: while you are online, the app sends your position about every 30 seconds or 50 metres, also when the app is in the background (Android shows a notification while it does, iPhone shows the location sign at the top of the screen). It stops when you go offline or sign out.",
           "Orders: what you ordered, from which venue, prices, payment method (cash), tips, promo codes, delivery times, comments, ratings and reviews.",
           "Messages and photos you send in order chats and support chats.",
           "Couriers: photos of the documents you send for checking (ID card or passport, selfie, driving licence, vehicle registration), your vehicle, city, payout details (bank account or phone number for transfers) and your delivery and cash records.",
@@ -108,7 +108,7 @@ export const POLICY: { en: Policy; ru: Policy } = {
   },
   ru: {
     heading: "Политика конфиденциальности Shaeen Adolt",
-    updated: "Обновлено: 19 декабря 2026 г.",
+    updated: "Обновлено: 28 декабря 2026 г.",
     intro: [
       "Shaeen Adolt — сервис доставки еды и продуктов: приложение Shaeen Adolt для клиентов и курьеров и сайт для заведений и администраторов. Сервисом управляет {{operator}} («мы»). Здесь написано, какие данные мы собираем, зачем, кому передаём, сколько храним и как их удалить.",
       "Вопросы и запросы: {{email}}.",
@@ -119,7 +119,7 @@ export const POLICY: { en: Policy; ru: Policy } = {
         list: [
           "Аккаунт: номер телефона, имя, которое вы указали, язык и роль (клиент, курьер, сотрудник заведения).",
           "Адреса доставки, которые вы сохраняете или вводите при заказе, с точкой на карте, подъездом, этажом, квартирой и комментарием.",
-          "Местоположение: когда вы нажимаете «моё местоположение», приложение один раз читает положение телефона, чтобы заполнить адрес. Курьеры: пока вы на линии, приложение отправляет ваше положение примерно каждые 30 секунд или 50 метров, в том числе в фоне (Android при этом показывает уведомление). Отправка прекращается, когда вы уходите с линии или выходите из аккаунта.",
+          "Местоположение: когда вы нажимаете «моё местоположение», приложение один раз читает положение телефона, чтобы заполнить адрес. Курьеры: пока вы на линии, приложение отправляет ваше положение примерно каждые 30 секунд или 50 метров, в том числе в фоне (Android при этом показывает уведомление, а iPhone — значок геопозиции вверху экрана). Отправка прекращается, когда вы уходите с линии или выходите из аккаунта.",
           "Заказы: что заказано, в каком заведении, цены, способ оплаты (наличные), чаевые, промокоды, время доставки, комментарии, оценки и отзывы.",
           "Сообщения и фото в чатах заказов и поддержки.",
           "Курьеры: фото документов для проверки (удостоверение личности или паспорт, селфи, водительское удостоверение, техпаспорт), транспорт, город, реквизиты для выплат (счёт или номер телефона для переводов), записи о доставках и наличных.",

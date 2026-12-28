@@ -198,6 +198,8 @@ setup("demo data for every screen", async () => {
     if (!rows.length) break;
     people.push(...rows.map((u) => u.name ?? "").filter(Boolean));
   }
+  // And what they wrote to support: the admin's list shows it in every language as they wrote it.
+  const written = (await call<{ last: { body: string } | null }[]>("/admin/support", t.admin)).map((x) => x.last?.body ?? "").filter(Boolean);
   const fixtures: Fixtures = {
     tokens: { admin: t.admin, partner: t.partner, courier: t.courier, customer: t.customer, venue: t.venue },
     platanId: platan.id,
@@ -224,7 +226,7 @@ setup("demo data for every screen", async () => {
       ),
     },
     optionDish: lines(platan)[1]!.item.name,
-    people: [...new Set([...people, ...Object.values(NAMES), ...Object.values(APPLICATION)])],
+    people: [...new Set([...people, ...written, ...Object.values(NAMES), ...Object.values(APPLICATION)])],
     cities: MORE_CITIES.map(({ id, timezone, name }) => ({ id, timezone, name })),
   };
   mkdirSync(dirname(FIXTURES), { recursive: true });

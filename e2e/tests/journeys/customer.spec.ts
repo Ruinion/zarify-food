@@ -138,3 +138,9 @@ test("An Afghan customer types their number as 070… in Persian digits and dele
   await button(page, "legal.deleteButton").click();
   await expect(page.getByText(W("legal.deleted"))).toBeVisible();
 });
+
+test("The support page for the store listings opens without signing in", async ({ web }) => {
+  const page = await web(null, "/support");
+  await expect(page.getByRole("heading", { name: W("legal.supportTitle") })).toBeVisible();
+  await expect(page.getByRole("link", { name: /@/ })).toHaveAttribute("href", /^mailto:.+@.+/);
+});
