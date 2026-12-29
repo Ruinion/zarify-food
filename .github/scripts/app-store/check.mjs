@@ -1,10 +1,11 @@
 // Checks the way to the App Store and says what is left to do:
 //   node check.mjs            the key, the bundle ID (registered here if it is not yet), the app's record, the push key
-//                             (given to Expo here if the environment has one)
+//                             (given to Expo here if the environment has one), TestFlight and the store page
 //   node check.mjs --release  the same, and fails unless a build could be uploaded now
 // Writes to the job summary. Setup: docs/APP_STORE.md.
 import { appendFileSync, readFileSync } from "node:fs";
 import { apple, findApp, missing } from "./api.mjs";
+import { storePage } from "./page.mjs";
 import { pushKey } from "./push-key.mjs";
 
 const release = process.argv.includes("--release");
@@ -67,7 +68,10 @@ async function store() {
     const record = await findApp(bundleId);
     if (record) {
       say(`- ✅ App Store Connect has the app “${record.attributes.name}” (Apple ID ${record.id}, primary language ${record.attributes.primaryLocale})`);
-      if (!release) await testFlight(record.id).catch((e) => say(`- ⏳ TestFlight: ${e.message}`));
+      if (!release) {
+        await testFlight(record.id).catch((e) => say(`- ⏳ TestFlight: ${e.message}`));
+        await storePage(record, say);
+      }
     }
     else todo(`App Store Connect has no app with the bundle ID ${bundleId} yet: create it by hand (docs/APP_STORE.md, step 5)`);
   } catch (e) {
