@@ -1,12 +1,9 @@
 # Checks the store keys in the production environment, and changes nothing: Expo (EXPO_TOKEN), Google Play
 # (GOOGLE_PLAY_SERVICE_ACCOUNT) and Firebase's file (GOOGLE_SERVICES_JSON). The summary says what works and what
-# to fix. Runs when this check changes on a Google Play branch, or by hand. Setup: docs/GOOGLE_PLAY.md.
+# to fix. Runs by hand. Setup: docs/GOOGLE_PLAY.md.
 name: Store access check
 
 on:
-  push:
-    branches: ["claude/google-play-*"]
-    paths: [".github/workflows/store-check.yml", ".github/scripts/google-play/**"]
   workflow_dispatch:
 
 permissions:
