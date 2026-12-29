@@ -9,9 +9,6 @@ on:
   # the default branch).
   push:
     tags: ["ios-v*"]
-    # Temporary, for the third test build: a change of this one file on the working branch starts one too.
-    branches: [claude/inspiring-cori-bfauls]
-    paths: [.github/ios-test-build]
   workflow_dispatch:
     inputs:
       macs:
