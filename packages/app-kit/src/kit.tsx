@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { type ReactNode, useId } from "react";
-import { ActivityIndicator, type ColorValue, Modal, Pressable, type StyleProp, StyleSheet, Text, type TextStyle, View, type ViewStyle } from "react-native";
+import { type ReactNode, useEffect, useId, useRef } from "react";
+import { ActivityIndicator, type ColorValue, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, type ScrollViewProps, type StyleProp, StyleSheet, Text, type TextStyle, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, G, LinearGradient, Path, Pattern, Rect, Stop, Circle } from "react-native-svg";
 import { FLIP_IN_RTL, type IconName, type IconWeight } from "@zarify/icons";
@@ -230,8 +230,8 @@ export function Photo({ uri, emoji, icon = "fork-knife", style }: { uri?: string
   );
 }
 
-/** − qty + control; `light` for cart rows. */
-export function Stepper({ qty, label, onInc, onDec, light }: { qty: number; label: string; onInc: () => void; onDec: () => void; light?: boolean }) {
+/** − qty + control; `light` for cart rows. `dec`: what − does now, when it is not simply one step less. */
+export function Stepper({ qty, label, onInc, onDec, light, dec }: { qty: number; label: string; onInc: () => void; onDec: () => void; light?: boolean; dec?: "remove" | "off" }) {
   const th = useTheme();
   const fg = light ? th.text : "#fff";
   if (!qty) {
@@ -243,11 +243,11 @@ export function Stepper({ qty, label, onInc, onDec, light }: { qty: number; labe
   }
   return (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: light ? th.background : th.primary, borderRadius: 12 }}>
-      <Pressable accessibilityLabel="−" onPress={onDec} style={{ width: 38, height: 36, alignItems: "center", justifyContent: "center" }}>
-        <Text style={{ color: fg, fontSize: 20 }}>−</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel="−" hitSlop={6} disabled={dec === "off"} onPress={onDec} style={{ width: 38, height: 36, alignItems: "center", justifyContent: "center", opacity: dec === "off" ? 0.4 : 1 }}>
+        {dec === "remove" ? <Icon name="trash" size={17} color={fg} /> : <Text style={{ color: fg, fontSize: 20 }}>−</Text>}
       </Pressable>
       <Text style={{ color: fg, fontWeight: "700" }}>{label}</Text>
-      <Pressable accessibilityLabel="+" onPress={onInc} style={{ width: 38, height: 36, alignItems: "center", justifyContent: "center" }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="+" hitSlop={6} onPress={onInc} style={{ width: 38, height: 36, alignItems: "center", justifyContent: "center" }}>
         <Text style={{ color: fg, fontSize: 20 }}>+</Text>
       </Pressable>
     </View>
@@ -314,21 +314,57 @@ export function Loading() {
   );
 }
 
-/** Bottom sheet built on Modal (works on iOS, Android and web). */
-export function Sheet({ visible, onClose, children }: { visible: boolean; onClose: () => void; children: ReactNode }) {
+/** For scrolling screens with text fields: dragging puts the keyboard away. (On the web a programmatic scroll would too.) */
+export const DRAG_CLOSES_KEYBOARD = { keyboardShouldPersistTaps: "handled", keyboardDismissMode: Platform.OS === "web" ? "none" : "on-drag" } as const;
+
+/**
+ * A screen whose bottom part (a button, a message box) stays above the keyboard. That part keeps its own space for
+ * the phone's bottom edge, which goes behind the keyboard while it is open.
+ */
+export function AboveKeyboard({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const insets = useSafeAreaInsets();
+  return <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={-insets.bottom} style={[{ flex: 1 }, style]}>{children}</KeyboardAvoidingView>;
+}
+
+/**
+ * The scrolling part of a form: the field being typed in stays above the keyboard, and dragging the form or tapping
+ * beside the fields puts the keyboard away. iPhones move the content themselves; Android needs the room made for it.
+ */
+export function FormScroll(props: ScrollViewProps) {
+  return (
+    <KeyboardAvoidingView behavior="padding" enabled={Platform.OS === "android"} style={{ flex: 1 }}>
+      <ScrollView automaticallyAdjustKeyboardInsets {...DRAG_CLOSES_KEYBOARD} {...props} />
+    </KeyboardAvoidingView>
+  );
+}
+
+/**
+ * Bottom sheet built on Modal (works on iOS, Android and web). `footer` stays in view under content that scrolls.
+ * An iPhone shows one sheet at a time: a second one goes inside the first, and what opens another window
+ * (the camera, the photo library) waits for `onClosed`.
+ */
+export function Sheet({ visible, onClose, onClosed, footer, children }: { visible: boolean; onClose: () => void; /** It is gone from the screen. */ onClosed?: () => void; footer?: ReactNode; children: ReactNode }) {
   const th = useTheme();
   const insets = useSafeAreaInsets();
   const { rtl } = useDir();
   const labels = useKitLabels();
+  // Only iPhones report the end of the closing animation, and only they need to wait for it.
+  const wasVisible = useRef(false);
+  useEffect(() => {
+    if (Platform.OS !== "ios" && wasVisible.current && !visible) onClosed?.();
+    wasVisible.current = visible;
+  }, [visible]);
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={{ flex: 1, justifyContent: "flex-end", direction: rtl ? "rtl" : "ltr" }}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onDismiss={Platform.OS === "ios" ? onClosed : undefined}>
+      {/* On Android the sheet's window shrinks above the keyboard by itself. */}
+      <KeyboardAvoidingView behavior="padding" enabled={Platform.OS === "ios"} keyboardVerticalOffset={-insets.bottom} style={{ flex: 1, justifyContent: "flex-end", direction: rtl ? "rtl" : "ltr" }}>
         <Pressable accessibilityLabel={labels.close} onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,.4)" }]} />
         <View style={{ backgroundColor: th.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: "92%", paddingBottom: insets.bottom + 8, width: "100%", maxWidth: 480, alignSelf: "center" }}>
           <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: "#d0d3d0", alignSelf: "center", marginVertical: 8 }} />
           {children}
+          {footer ? <View style={{ paddingHorizontal: 18, paddingTop: 12, paddingBottom: 6, borderTopWidth: 1, borderTopColor: th.line }}>{footer}</View> : null}
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

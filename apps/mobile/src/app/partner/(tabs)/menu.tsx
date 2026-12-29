@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, Card, Hint, Icon, Loading, PatternBg, Row, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
+import { api, Card, DRAG_CLOSES_KEYBOARD, Hint, Icon, Loading, PatternBg, Row, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { useMemo, useState } from "react";
 import { Pressable, SectionList, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -46,6 +46,7 @@ export default function StopList() {
       sections={sections}
       keyExtractor={(i) => i.id}
       stickySectionHeadersEnabled={false}
+      {...DRAG_CLOSES_KEYBOARD}
       contentContainerStyle={{ paddingBottom: 30 }}
       ListHeaderComponent={
         <>

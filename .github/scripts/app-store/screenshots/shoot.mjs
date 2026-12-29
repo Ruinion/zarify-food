@@ -72,13 +72,15 @@ const signIn = (digits, landsOn) => [
   `- extendedWaitUntil: { visible: { id: "phone" }, timeout: 60000 }`,
   `- tapOn: { id: "phone" }`,
   `- inputText: ${q(digits)}`,
+  // The button is above the number pad, which has no key to close it.
+  ...shot("check", "sign-in"),
   `- tapOn: ${q(en.login.getCode)}`,
   `- extendedWaitUntil: { visible: ${q(escape(en.login.codeTitle))}, timeout: 30000 }`,
   `- inputText: "1234"`,
   `- extendedWaitUntil: { visible: ${q(landsOn)}, timeout: 30000 }`,
 ];
 
-mkdirSync(out, { recursive: true });
+mkdirSync(join(out, "check"), { recursive: true });
 for (const l of Object.keys(captions)) mkdirSync(join(out, l), { recursive: true });
 
 install();
@@ -120,6 +122,40 @@ for (const [lang, c] of Object.entries(captions)) {
     pause(2000),
     ...shot(lang, "language"),
   ]);
+}
+
+// What only an iPhone shows: the keyboard, a sheet over a sheet, the photo library after a sheet. Not for the store, and
+// the store's pictures don't wait for it: look at the folder "check".
+try {
+  simctl("terminate", "booted", BUNDLE);
+  store({ settings: { ...demo.customer, locale: "en" }, cart: demo.cart });
+  flow("check", [
+    "- launchApp",
+    pause(5000),
+    ...open(demo.otherDish),
+    `- extendedWaitUntil: { visible: ${q(escape(en.store.options.add))}, timeout: 30000 }`,
+    `- tapOn: "\\\\+"`,
+    ...shot("check", "dish"),
+    `- tapOn: ${q(escape(en.store.options.add))}`,
+    `- extendedWaitUntil: { visible: ${q(escape(en.store.swapTitle))}, timeout: 10000 }`,
+    ...shot("check", "dish-of-another-venue"),
+    `- tapOn: ${q(escape(en.store.swapConfirm))}`,
+    `- extendedWaitUntil: { visible: ${q(`${escape(en.store.toCart.split("·")[0])}.*`)}, timeout: 10000 }`,
+    ...shot("check", "dish-in-cart"),
+    `- tapOn: ${q(`${escape(en.store.toCart.split("·")[0])}.*`)}`,
+    ...open("/support/chat"),
+    `- extendedWaitUntil: { visible: { id: "chat-input" }, timeout: 30000 }`,
+    `- tapOn: { id: "chat-attach" }`,
+    `- tapOn: ${q(escape(en.chat.gallery))}`,
+    pause(5000),
+    ...shot("check", "photo-library"),
+    `- tapOn: { text: "Cancel|Close", optional: true }`,
+    `- tapOn: { id: "chat-input" }`,
+    `- inputText: "Hello"`,
+    ...shot("check", "chat"),
+  ]);
+} catch (e) {
+  console.log(`::warning::The iPhone checks stopped: ${e.message}`);
 }
 
 // The courier's side, on a phone of their own.

@@ -167,30 +167,32 @@ function AskSheet({ visible, onClose, available, account }: { visible: boolean; 
   });
   return (
     <Sheet visible={visible} onClose={onClose}>
-      <T bold size={18}>{t("courier.earnings.requestTitle")}</T>
-      <T muted size={13} style={{ marginTop: 4 }}>{t("courier.earnings.requestHint", { account })}</T>
-      {available.length > 1 ? (
-        <Row gap={8} style={{ marginTop: 12, flexWrap: "wrap" }}>
-          {available.map(([c, v]) => (
-            <Chip
-              key={c}
-              label={money(v, c)}
-              on={c === currency}
-              onPress={() => {
-                setCurrency(c);
-                setText(String(v / 10 ** CURRENCIES[c].decimals));
-              }}
-            />
-          ))}
-        </Row>
-      ) : null}
-      <View style={{ backgroundColor: th.background, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 14, marginTop: 12 }}>
-        <T muted size={12}>{t("courier.earnings.amount")}</T>
-        <TextInput testID="payout-amount" value={text} onChangeText={setText} keyboardType="decimal-pad" style={{ fontSize: 20, fontWeight: "700", color: th.text, paddingVertical: 2, textAlign: start }} />
+      <View style={{ paddingHorizontal: 18, paddingBottom: 12 }}>
+        <T bold size={18}>{t("courier.earnings.requestTitle")}</T>
+        <T muted size={13} style={{ marginTop: 4 }}>{t("courier.earnings.requestHint", { account })}</T>
+        {available.length > 1 ? (
+          <Row gap={8} style={{ marginTop: 12, flexWrap: "wrap" }}>
+            {available.map(([c, v]) => (
+              <Chip
+                key={c}
+                label={money(v, c)}
+                on={c === currency}
+                onPress={() => {
+                  setCurrency(c);
+                  setText(String(v / 10 ** CURRENCIES[c].decimals));
+                }}
+              />
+            ))}
+          </Row>
+        ) : null}
+        <View style={{ backgroundColor: th.background, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 14, marginTop: 12 }}>
+          <T muted size={12}>{t("courier.earnings.amount")}</T>
+          <TextInput testID="payout-amount" value={text} onChangeText={setText} keyboardType="decimal-pad" style={{ fontSize: 20, fontWeight: "700", color: th.text, paddingVertical: 2, textAlign: start }} />
+        </View>
+        <T muted size={12} style={{ marginTop: 4 }}>{t("courier.earnings.max", { amount: money(max, currency) })}</T>
+        {send.error ? <Hint icon="warning-circle" tone="warn" style={{ marginHorizontal: 0, marginBottom: 0 }}>{errorText(t, (send.error as ApiError).code)}</Hint> : null}
+        <Btn title={t("courier.earnings.send")} disabled={!ok} loading={send.isPending} style={{ marginTop: 14 }} onPress={() => send.mutate()} />
       </View>
-      <T muted size={12} style={{ marginTop: 4 }}>{t("courier.earnings.max", { amount: money(max, currency) })}</T>
-      {send.error ? <Hint icon="warning-circle" tone="warn" style={{ marginHorizontal: 0, marginBottom: 0 }}>{errorText(t, (send.error as ApiError).code)}</Hint> : null}
-      <Btn title={t("courier.earnings.send")} disabled={!ok} loading={send.isPending} style={{ marginTop: 14 }} onPress={() => send.mutate()} />
     </Sheet>
   );
 }

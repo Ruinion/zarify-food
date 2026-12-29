@@ -1,13 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Platform, ScrollView, TextInput, View } from "react-native";
+import { Platform, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, ApiError, type Order, type OrderInput, type Promo, type Quote, type StoreDetail } from "../lib/api";
 import { distanceKm, etaWindow } from "../lib/geo";
 import { errorText, useT } from "../lib/i18n";
 import { useCart, useSettings } from "../lib/state";
-import { Bar, Btn, Card, Hint, Icon, Li, Loading, Opt, Row, Sheet, SumRow, T, useMoney, useTheme } from "@zarify/app-kit";
+import { Bar, Btn, Card, FormScroll, Hint, Icon, Li, Loading, Opt, Row, Sheet, SumRow, T, useMoney, useTheme } from "@zarify/app-kit";
 import { CURRENCIES, type OrderSlot } from "@zarify/shared";
 
 type Mode = "delivery" | "pickup";
@@ -105,7 +105,7 @@ export default function Checkout() {
   return (
     <View style={{ flex: 1 }}>
       <Bar title={t("checkout.title")} />
-      <ScrollView contentContainerStyle={{ paddingVertical: 6 }} keyboardShouldPersistTaps="handled">
+      <FormScroll contentContainerStyle={{ paddingVertical: 6 }}>
         <Card>
           <Row gap={8}>
             <Opt style={{ flex: 1 }} icon="moped" label={t("checkout.delivery")} on={mode === "delivery"} onPress={() => setMode("delivery")} />
@@ -201,7 +201,7 @@ export default function Checkout() {
         </Card>
         {cashNote ? <Hint icon={cashNote.stop ? "warning" : "info"} tone={cashNote.stop ? "warn" : undefined} style={{ marginHorizontal: 16 }}>{cashNote.text}</Hint> : null}
         {place.error ? <Hint icon="warning" tone="warn" style={{ marginHorizontal: 16 }}>{errorText(t, (place.error as ApiError).code)}</Hint> : null}
-      </ScrollView>
+      </FormScroll>
       <View style={{ padding: 16, paddingBottom: insets.bottom + 12, backgroundColor: th.card, borderTopWidth: 1, borderTopColor: th.line }}>
         <Btn
           title={t("checkout.place")}

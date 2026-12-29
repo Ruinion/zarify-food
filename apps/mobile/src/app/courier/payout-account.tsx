@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, type ApiError, Bar, Btn, Card, Chip, Hint, Row, T, useTheme } from "@zarify/app-kit";
+import { api, type ApiError, Bar, Btn, Card, Chip, FormScroll, Hint, Row, T, useTheme } from "@zarify/app-kit";
 import type { PayoutAccount } from "@zarify/shared";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, TextInput, View } from "react-native";
+import { TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Payouts } from "../../lib/courier";
 import { errorText, useT } from "../../lib/i18n";
@@ -81,7 +81,7 @@ export default function PayoutAccountScreen() {
   return (
     <View style={{ flex: 1 }}>
       <Bar title={t("courier.earnings.accountForm.title")} />
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30 }} keyboardShouldPersistTaps="handled">
+      <FormScroll contentContainerStyle={{ paddingBottom: insets.bottom + 30 }}>
         <T style={{ marginHorizontal: 16, marginTop: 4 }}>{t("courier.earnings.accountForm.lead")}</T>
         <Card style={{ marginTop: 14 }}>
           <Row gap={8} style={{ flexWrap: "wrap" }}>
@@ -103,7 +103,7 @@ export default function PayoutAccountScreen() {
         {q.data?.requests.some((r) => r.status === "requested" || r.status === "sending") ? <Hint style={{ marginHorizontal: 16 }}>{t("courier.earnings.accountForm.note")}</Hint> : null}
         {save.error ? <Hint icon="warning-circle" tone="warn" style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (save.error as ApiError).code)}</Hint> : null}
         <Btn title={t("courier.earnings.accountForm.save")} disabled={!ok} loading={save.isPending} style={{ margin: 16 }} onPress={() => save.mutate()} />
-      </ScrollView>
+      </FormScroll>
     </View>
   );
 }

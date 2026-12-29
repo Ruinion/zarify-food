@@ -25,7 +25,7 @@ const uz: Dict = {
     options: { add: "Savatga", inCart: "Savatda: {{n}}", exactly: "Majburiy, {{n}} ta tanlang", upTo: "Ixtiyoriy, {{n}} tagacha", range: "{{min}} tadan {{max}} tagacha tanlang" },
     delivery: "yetkazish", deliveryFee: "yetkazish", minOrder: "min. buyurtma", freeFrom: "{{amount}} dan bepul yetkazish",
     swapTitle: "Yangi savat boshlansinmi?", swapText: "Bir vaqtda faqat bitta joydan buyurtma berish mumkin. Savatda «{{name}}» mahsulotlari bor.",
-    swapConfirm: "Tozalash va qo'shish", swapKeep: "Qoldirish", perKg: "/kg", toCart: "Savatga · {{amount}}",
+    swapConfirm: "Tozalash va qo'shish", swapKeep: "Qoldirish", perKg: "/kg", toCart: "Savatga o'tish · {{amount}}",
   },
   search: { placeholder: "Taomlar, restoranlar, mahsulotlar", popular: "Ko'p qidiriladi", places: "Joylar", empty: "Hech narsa topilmadi", dishes: "Osh|Somsa|Shashlik|Lag'mon|Pitsa" },
   cart: {

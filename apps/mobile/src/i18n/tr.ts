@@ -25,7 +25,7 @@ const tr: Dict = {
     options: { add: "Sepete ekle", inCart: "Sepette: {{n}}", exactly: "Zorunlu, {{n}} tane seçin", upTo: "İsteğe bağlı, en fazla {{n}}", range: "{{min}} ile {{max}} arası seçin" },
     delivery: "teslimat", deliveryFee: "teslimat", minOrder: "min. sipariş", freeFrom: "{{amount}} üzeri ücretsiz teslimat",
     swapTitle: "Yeni sepet başlatılsın mı?", swapText: "Sipariş yalnızca tek bir işletmeden verilebilir. Sepette zaten «{{name}}» ürünleri var.",
-    swapConfirm: "Temizle ve ekle", swapKeep: "Olduğu gibi kalsın", perKg: "/kg", toCart: "Sepete · {{amount}}",
+    swapConfirm: "Temizle ve ekle", swapKeep: "Olduğu gibi kalsın", perKg: "/kg", toCart: "Sepete git · {{amount}}",
   },
   search: { placeholder: "Yemekler, restoranlar, ürünler", popular: "Sık arananlar", places: "İşletmeler", empty: "Hiçbir şey bulunamadı", dishes: "Pilav|Samsa|Şiş kebap|Lağman|Pizza" },
   cart: {

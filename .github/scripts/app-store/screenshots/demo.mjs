@@ -62,6 +62,8 @@ const line = (ru, quantity) => {
 };
 const out = {
   orderId: id,
+  // A dish with extras to choose, of another venue than the cart's.
+  otherDish: `/store/${venue.slug}?item=${dish(venue, "Самаркандский плов").id}`,
   between,
   customer: { locale: "en", theme: "registan", city: "samarkand", address: ADDRESS, customerMode: false, partnerStoreId: null },
   cart: { storeId: plov.id, storeName: plov.name, items: Object.fromEntries([line("Самаркандский плов", 2), line("Шашлык из баранины", 1), line("Зелёный чай, чайник", 2)]) },

@@ -122,7 +122,7 @@ function Menu({ store, itemId }: { store: StoreDetail; itemId?: string }) {
       </ScrollView>
       <CartBar currency={cur} />
       <ItemSheet item={open} currency={cur} ctl={ctl} store={{ id: store.id, slug: store.slug, name: store.name, currency: cur, isOpen: store.isOpen, halal: store.halal }} onClose={() => setOpen(null)} />
-      <SwapSheet ctl={ctl} />
+      {open ? null : <SwapSheet ctl={ctl} />}
     </View>
   );
 }

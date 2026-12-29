@@ -65,6 +65,50 @@ test("The venue declines on the web board; the customer sees it and repeats the 
   await sees(app, usd(2400));
 });
 
+test("The dish card: − and + choose how many, then change the cart; other options are a line of their own", async ({ phone }) => {
+  const own = await venue("platform");
+  const [category] = await call<{ id: string }[]>(`/partner/stores/${own.id}/menu`, own.owner.token);
+  const option = (name: string, price = 0) => ({ name: { ru: name }, price });
+  const items = `/partner/stores/${own.id}/items`;
+  const dish = await call<{ id: string }>(items, own.owner.token, { categoryId: category!.id, name: { ru: "QA KEBAB" }, price: 1000, emoji: "🍢" });
+  await call(`${items}/${dish.id}/options`, own.owner.token, { groups: [{ name: { ru: "QA SAUCE" }, min: 0, max: 1, options: [option("QA TOMATO"), option("QA GARLIC", 200)] }] }, "PUT");
+  const customer = await person("QA CARD");
+  const app = await phone(customer, `/store/${own.slug}`);
+  await tap(app, "QA KEBAB");
+  const card = app.getByRole("dialog");
+  const plus = card.getByLabel("+", { exact: true });
+  const minus = card.getByLabel("−", { exact: true });
+  await card.getByRole("radio", { name: "QA GARLIC" }).click();
+  await plus.click();
+  await plus.click();
+  await minus.click();
+  await expect(card.getByText(usd(2400), { exact: true })).toBeVisible();
+  await card.getByRole("button", { name: P("store.options.add") }).click();
+  // In the cart now: the buttons change it.
+  await plus.click();
+  await expect(card.getByText(`${P("store.toCart")} ${usd(3600)}`, { exact: true })).toBeVisible();
+  // With another sauce it is another line.
+  await card.getByRole("radio", { name: "QA TOMATO" }).click();
+  await expect(card.getByText(`${P("store.options.inCart")} 3`, { exact: true })).toBeVisible();
+  await expect(card.getByText(usd(1000), { exact: true })).toBeVisible();
+  await card.getByRole("button", { name: P("store.options.add") }).click();
+  await expect(card.getByText(`${P("store.toCart")} ${usd(4600)}`, { exact: true })).toBeVisible();
+  // The last − takes the line out.
+  await minus.click();
+  await expect(card.getByRole("button", { name: P("store.options.add") })).toBeVisible();
+  await expect(minus).toBeDisabled();
+
+  // Another venue's dish asks about the cart over the card, and all of the chosen quantity goes in.
+  await app.goto(`/store/${v.slug}`);
+  await tap(app, "QA PLOV");
+  await plus.first().click();
+  await card.getByRole("button", { name: P("store.options.add") }).click();
+  await tap(app, P("store.swapConfirm"));
+  await tap(app, `${P("store.toCart")} ${usd(2400)}`);
+  await sees(app, P("cart.next"));
+  await sees(app, usd(2400));
+});
+
 test("One venue per cart: adding from another asks first; favourites and an unreached minimum", async ({ phone }) => {
   const customer = await person("QA CART");
   const other = await venue("platform", { minOrder: 5000 });
