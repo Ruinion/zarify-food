@@ -7,6 +7,9 @@ on:
   # is on the default branch).
   push:
     tags: ["app-store-screenshots-*"]
+    # Temporary, for the first pictures: a change of this one file on the working branch starts it too.
+    branches: [claude/inspiring-cori-bfauls]
+    paths: [.github/app-store-screenshots-start]
   workflow_dispatch:
 
 permissions:

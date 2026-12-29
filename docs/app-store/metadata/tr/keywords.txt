@@ -1,1 +1,1 @@
-pilav,kebap,somsa,pizza,burger,kafe,kurye,teslimat,helal,paket,özbek,taşkent,akşam,nakit
+pilav,kebap,somsa,pizza,burger,kafe,kurye,teslimat,helal,paket,özbek,taşkent,restoran,nakit

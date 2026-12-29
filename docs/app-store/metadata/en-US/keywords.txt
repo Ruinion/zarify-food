@@ -1,1 +1,1 @@
-plov,shashlik,somsa,groceries,pizza,burger,cafe,takeaway,courier,halal,lunch,dinner,uzbek,tashkent
+plov,shashlik,somsa,restaurant,pizza,burger,cafe,takeaway,courier,halal,lunch,dinner,uzbek,tashkent

@@ -109,7 +109,7 @@ By hand, while the button is not there yet: https://developer.apple.com/account/
 Apple lets only a person do this. https://appstoreconnect.apple.com → **Apps** → **+** → **New App**:
 
 - Platforms: **iOS**
-- Name: `Shaeen Adolt: Food Delivery`. If it is taken, choose another one of up to 30 characters and put it in
+- Name: `Shaeen Adolt`. If it is taken, choose another one of up to 30 characters and put it in
   `docs/app-store/metadata/en-US/name.txt` too
 - Primary Language: **English (U.S.)**
 - Bundle ID: the one with `app.shaeen-adolt`
