@@ -82,6 +82,7 @@ Optional, any time later (then run Deploy again):
 |---|---|---|
 | `API_DOMAIN`, `WEB_DOMAIN` | variables | e.g. `api.zarify.uz` and `zarify.uz`, once their DNS A records point at the server IP |
 | `PRELUDE_TEMPLATE_ID` | variable | Prelude template |
+| `OTP_PROVIDER_RU` | variable | sign-in with Russian numbers: `prelude` (the default) or `off`; see [SIGN_IN_CODES.md](SIGN_IN_CODES.md) |
 | `YANDEX_MAPS_JS_KEY`, `YANDEX_GEOCODER_KEY` | secrets | Yandex maps for cities set to Yandex |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` + `CALLS_FROM` | secrets + variable | masked calls |
 | `EXPO_ACCESS_TOKEN` | secret | only if push security is on in Expo |

@@ -128,10 +128,10 @@ Where they go depends on the number (`src/auth/otp.ts`):
   already has an account, and the app's language for the message text (`locale`).
   `OTP_PREFERRED_CHANNELS` (default `+93=whatsapp`) names the channel to try first by country code, sent as
   Prelude's `preferred_channel`; it still falls back to the others. Setting it all up: `docs/SIGN_IN_CODES.md`.
-- **Russia (+7, except Kazakhstan's +7 6xx/7xx): off** (`OTP_PROVIDER_RU`): WhatsApp is blocked there and
-  law 41-FZ keeps aggregators from sending codes through foreign messengers, so Russia needs its own SMS
-  provider, not chosen yet. Until then Russian numbers get `503 otp_unavailable` in production, except those in
-  `OTP_PRELUDE_PHONES` (the deploy puts `ADMIN_PHONE` there, so an admin with a Russian number can sign in).
+- **Russia (+7, except Kazakhstan's +7 6xx/7xx): `OTP_PROVIDER_RU`**, `off` by default here; the deploy sets it to
+  `prelude` (variable `OTP_PROVIDER_RU`). WhatsApp is blocked there and law 41-FZ may keep aggregators from sending
+  codes through foreign messengers. While it is off, Russian numbers get `503 otp_unavailable` in production, except
+  those in `OTP_PRELUDE_PHONES` (the deploy puts `ADMIN_PHONE` there).
 - **Development: `log`.** With `OTP_DEV_CODE` set (never in production) every number gets that code and
   nothing is sent. Without it and without a Prelude key, codes are written to the API log. `log` is refused in
   production, except for the numbers in `OTP_LOG_PHONES` while there is no Prelude key yet: whoever runs the
@@ -247,5 +247,5 @@ request body. Reads and refused requests are not logged.
 
 ## Not done yet
 
-A sign-in code provider for Russia. Public pictures, chat photos included, are open to anyone who has their (random,
+Public pictures, chat photos included, are open to anyone who has their (random,
 128-bit) name; only courier documents use signed links.

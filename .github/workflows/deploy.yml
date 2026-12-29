@@ -215,6 +215,8 @@ jobs:
         env:
           PRELUDE_API_KEY: ${{ secrets.PRELUDE_API_KEY }}
           PRELUDE_TEMPLATE_ID: ${{ vars.PRELUDE_TEMPLATE_ID }}
+          # Sign-in with Russian numbers: prelude, or off (then only the admin's number gets codes there).
+          OTP_PROVIDER_RU: ${{ vars.OTP_PROVIDER_RU || 'prelude' }}
           YANDEX_MAPS_JS_KEY: ${{ secrets.YANDEX_MAPS_JS_KEY }}
           YANDEX_GEOCODER_KEY: ${{ secrets.YANDEX_GEOCODER_KEY }}
           TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
@@ -245,8 +247,14 @@ jobs:
             TWILIO_AUTH_TOKEN CALLS_FROM EXPO_ACCESS_TOKEN OSM_TILE_URL NOMINATIM_URL OSRM_URL GEOCODER_USER_AGENT; do
             if [ -n "${!k}" ]; then printf '%s=%s\n' "$k" "${!k}" >> "$app"; fi
           done
-          # The admin gets codes through Prelude in any country, Russia included (off for everyone else).
-          if [ -n "$PRELUDE_API_KEY" ]; then printf 'OTP_PRELUDE_PHONES=%s\n' "$ADMIN_PHONE" >> "$app"; fi
+          if [[ ! "$OTP_PROVIDER_RU" =~ ^(prelude|off)$ ]]; then
+            echo "::error::OTP_PROVIDER_RU must be prelude or off"
+            exit 1
+          fi
+          # The admin gets codes through Prelude in any country, also where OTP_PROVIDER_RU is off.
+          if [ -n "$PRELUDE_API_KEY" ]; then
+            printf 'OTP_PRELUDE_PHONES=%s\nOTP_PROVIDER_RU=%s\n' "$ADMIN_PHONE" "$OTP_PROVIDER_RU" >> "$app"
+          fi
           if [ -n "$APP_ENV" ]; then printf '%s\n' "$APP_ENV" >> "$app"; fi
           if [ -z "$PRELUDE_API_KEY" ]; then
             # No codes go out without Prelude: the admin gets ADMIN_CODE, or a code written to the API log.

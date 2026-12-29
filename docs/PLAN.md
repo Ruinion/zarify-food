@@ -138,6 +138,6 @@ Decided:
 - **Own-courier cash**: the cash counts on the courier's account; the courier hands it in to the store (store confirms in Partner app/web); then the platform and the store settle (store owes commission + service fee; store keeps the delivery fee). See `packages/shared/src/settlement.ts`.
 
 Open:
-1. SMS provider for Russia (if Russia is in the launch); a local Uzbek SMS company (e.g. Eskiz) could make Uzbek SMS cheaper once there is an Uzbek legal entity.
+1. Russia goes through Prelude like the rest since 2026-12-29 (`OTP_PROVIDER_RU`); whether law 41-FZ allows that is for a lawyer. A local Uzbek SMS company (e.g. Eskiz) could make Uzbek SMS cheaper once there is an Uzbek legal entity.
 2. Scheduled orders: how far ahead (prototype: next 8 hours)?
 3. Which cities beyond Samarkand, and in which order (drives currency and language defaults per zone)?
