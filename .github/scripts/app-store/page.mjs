@@ -30,7 +30,11 @@ export async function storePage(app, say) {
   await part("Age rating", async () => {
     const { data } = await apple(`/v1/apps/${id}/appInfos?limit=10`);
     const info = data.find((i) => i.attributes.state !== "READY_FOR_DISTRIBUTION") ?? data[0];
-    line(info?.attributes.appStoreAgeRating, `Age rating: ${info?.attributes.appStoreAgeRating}`, "Age rating: not set yet");
+    const rating = info?.attributes.appStoreAgeRating;
+    line(rating, `Age rating: ${rating}`, "Age rating: not set yet");
+    if (!rating) return;
+    const answers = (await apple(`/v1/appInfos/${info.id}/ageRatingDeclaration`)).data.attributes;
+    say(`  - answered other than “no”: ${Object.entries(answers).filter(([, v]) => v && v !== "NONE").map(([k, v]) => (v === true ? k : `${k} ${v}`)).join(", ")}`);
   });
   await part("Content rights", async () => {
     const { data } = await apple(`/v1/apps/${id}?fields[apps]=contentRightsDeclaration`);
