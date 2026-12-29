@@ -7,9 +7,6 @@ on:
   # is on the default branch).
   push:
     tags: ["app-store-screenshots-*"]
-    # Temporary, for the first pictures: a change of this one file on the working branch starts it too.
-    branches: [claude/inspiring-cori-bfauls]
-    paths: [.github/app-store-screenshots-start]
   workflow_dispatch:
 
 permissions:
@@ -56,18 +53,5 @@ jobs:
           name: simulator-pictures
           path: raw
           retention-days: 14
-      - name: Pictures in the log
-        if: always()
-        run: |
-          pip install --quiet pillow
-          python3 - <<'PY'
-          import base64, glob, io
-          from PIL import Image
-          for f in sorted(glob.glob("raw/**/*.png", recursive=True)):
-              out = io.BytesIO()
-              Image.open(f).convert("RGB").save(out, "JPEG", quality=82)
-              text = base64.b64encode(out.getvalue()).decode()
-              print(f"@@BEGIN {f}", *(text[i:i + 4000] for i in range(0, len(text), 4000)), "@@END", sep="\n")
-          PY
 
       - uses: ./.github/actions/frame-screenshots

@@ -99,14 +99,6 @@ jobs:
           name: simulator-pictures
           path: raw
           retention-days: 14
-      - name: Pictures in the log
-        if: always()
-        run: |
-          shopt -s nullglob
-          for f in raw/*/*.png raw/*.png; do
-            sips -s format jpeg -s formatOptions 80 "$f" --out "$RUNNER_TEMP/p.jpg" > /dev/null
-            echo "@@BEGIN $f"; base64 -b 4000 -i "$RUNNER_TEMP/p.jpg"; echo "@@END"
-          done
 
   frames:
     name: Frame the screenshots

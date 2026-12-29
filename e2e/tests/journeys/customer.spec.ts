@@ -109,6 +109,20 @@ test("The dish card: − and + choose how many, then change the cart; other opti
   await sees(app, usd(2400));
 });
 
+test("A long menu: the category tabs stay under the phone's clock, and lead to a category and back", async ({ phone }) => {
+  const app = await phone(await person("QA MENU"), "/store/karimbek");
+  const edge = await app.context().newCDPSession(app);
+  await edge.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 59 } });
+  const tabs = app.getByTestId("menu-tabs");
+  await tap(app, "Shashlik & grill");
+  const drinks = tabs.getByText("Drinks", { exact: true });
+  await drinks.click();
+  await expect(app.getByText("Green tea, teapot", { exact: true })).toBeInViewport();
+  expect((await drinks.boundingBox())!.y).toBeGreaterThan(59);
+  await tabs.getByRole("button", { name: P("common.back") }).click();
+  await expect(app).toHaveURL(/\/$/);
+});
+
 test("One venue per cart: adding from another asks first; favourites and an unreached minimum", async ({ phone }) => {
   const customer = await person("QA CART");
   const other = await venue("platform", { minOrder: 5000 });

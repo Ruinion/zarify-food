@@ -4,7 +4,7 @@
 // The app starts with its settings and cart already on the phone, signs in through its own screens, and is walked
 // through seven screens in each language of the store listing.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -43,6 +43,11 @@ function flow(name, prepare, steps) {
     const started = Date.now();
     try {
       run("maestro", ["test", "--debug-output", join(out, "debug"), "--flatten-debug-output", file], { stdio: "inherit", cwd: out, timeout: 8 * 60_000 });
+      // Maestro 2 puts them into debug/<flow>, or debug/<flow>-2 for the second attempt; older ones right into `out`.
+      for (const dir of existsSync(join(out, "debug")) ? readdirSync(join(out, "debug")) : []) {
+        const pictures = join(out, "debug", dir, "takeScreenshot");
+        if ((dir === name || dir === `${name}-${attempt}`) && existsSync(pictures)) cpSync(pictures, out, { recursive: true });
+      }
       console.log(`${name}: done in ${Math.round((Date.now() - started) / 1000)} s`);
       return true;
     } catch (e) {
@@ -118,9 +123,7 @@ for (const [lang, c] of Object.entries(captions)) {
     ...shot(lang, "venues"),
     ...open("/store/karimbek"),
     `- extendedWaitUntil: { visible: "Golden Plov House.*", timeout: 30000 }`,
-    pause(3000),
-    `- swipe: { start: "50%, 75%", end: "50%, 40%", duration: 900 }`,
-    pause(4000),
+    pause(6000),
     ...shot(lang, "menu"),
     ...open("/cart"),
     `- extendedWaitUntil: { visible: ".*Golden Plov House.*", timeout: 30000 }`,

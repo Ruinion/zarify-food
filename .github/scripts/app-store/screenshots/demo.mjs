@@ -28,6 +28,8 @@ const admin = await login(DEMO.admin);
 const courier = await login(DEMO.courier);
 const partner = await login(DEMO.partner);
 const customer = await login(DEMO.customer);
+// The app signs in with these numbers next: without this it would be "too soon" for another code.
+sql(`UPDATE "OtpCode" SET "createdAt" = "createdAt" - interval '5 minutes'`);
 await call("/me", customer, { name: "Dilnoza" }, "PATCH");
 await call("/me/addresses", customer, ADDRESS);
 
