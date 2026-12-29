@@ -1,0 +1,114 @@
+# Checks the iPhone app without an Apple account: builds it for iPhones as the release does, but unsigned, and looks
+# at what Apple's upload checks look at; and runs it on an iPhone simulator against its own API with demo data,
+# where it takes the App Store screenshots. Setup and use: docs/APP_STORE.md. GitHub can be short of Macs;
+# app-store-screenshots.yml takes the same screenshots on Expo's.
+name: iOS check
+
+on:
+  push:
+    paths:
+      - .github/workflows/ios-check.yml
+      - .github/actions/ios-project/**
+      - .github/scripts/app-store/check-app.sh
+      - .github/scripts/app-store/screenshots/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    name: Build for iPhone (unsigned)
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      EXPO_PUBLIC_API_URL: ${{ vars.MOBILE_API_URL || 'https://api.shaeen-adolt.online/v1' }}
+      EXPO_PUBLIC_WEB_URL: ${{ vars.MOBILE_WEB_URL || 'https://shaeen-adolt.online' }}
+      NODE_ENV: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ios-project
+      - name: Build
+        working-directory: apps/mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild archive -workspace ShaeenAdolt.xcworkspace -scheme ShaeenAdolt -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO | tee "$RUNNER_TEMP/xcodebuild.log" | xcbeautify --quiet
+      - name: What went wrong
+        if: failure()
+        run: grep -nE "error:|fatal|\*\* " "$RUNNER_TEMP/xcodebuild.log" | head -40 || true
+      - name: Check the app as Apple does
+        run: .github/scripts/app-store/check-app.sh "$RUNNER_TEMP/app.xcarchive/Products/Applications/ShaeenAdolt.app" apps/mobile/ios/ShaeenAdolt/ShaeenAdolt.entitlements
+
+  simulator:
+    name: Build for the simulator
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      # The same app is not built twice.
+      - uses: actions/cache@v4
+        id: built
+        with:
+          path: simulator-app.zip
+          key: simulator-app-${{ hashFiles('apps/mobile/**', 'packages/**', 'pnpm-lock.yaml', '.github/actions/ios-project/**', '.github/scripts/app-store/screenshots/build.sh') }}
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: ./.github/actions/ios-project
+      - name: Build
+        if: steps.built.outputs.cache-hit != 'true'
+        run: |
+          .github/scripts/app-store/screenshots/build.sh "$RUNNER_TEMP/simulator"
+          ditto -c -k --keepParent "$RUNNER_TEMP/simulator/ShaeenAdolt.app" simulator-app.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simulator-app
+          path: simulator-app.zip
+          retention-days: 14
+          compression-level: 0
+
+  # The app on an iPhone 17 Pro Max simulator, signed in and used: a customer's and a courier's screens in every
+  # language of the App Store listing.
+  screenshots:
+    name: Run on a simulator, take the screenshots
+    needs: simulator
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/download-artifact@v4
+        with:
+          name: simulator-app
+      - name: Take the pictures
+        run: |
+          pnpm install --frozen-lockfile
+          mkdir app && ditto -x -k simulator-app.zip app
+          .github/scripts/app-store/screenshots/mac.sh app/ShaeenAdolt.app raw
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-pictures
+          path: raw
+          retention-days: 14
+
+  frames:
+    name: Frame the screenshots
+    needs: screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: simulator-pictures
+          path: raw
+      - uses: ./.github/actions/frame-screenshots

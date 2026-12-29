@@ -25,7 +25,7 @@ const uz: Dict = {
     options: { add: "Savatga", inCart: "Savatda: {{n}}", exactly: "Majburiy, {{n}} ta tanlang", upTo: "Ixtiyoriy, {{n}} tagacha", range: "{{min}} tadan {{max}} tagacha tanlang" },
     delivery: "yetkazish", deliveryFee: "yetkazish", minOrder: "min. buyurtma", freeFrom: "{{amount}} dan bepul yetkazish",
     swapTitle: "Yangi savat boshlansinmi?", swapText: "Bir vaqtda faqat bitta joydan buyurtma berish mumkin. Savatda «{{name}}» mahsulotlari bor.",
-    swapConfirm: "Tozalash va qo'shish", swapKeep: "Qoldirish", perKg: "/kg", toCart: "Savatga · {{amount}}",
+    swapConfirm: "Tozalash va qo'shish", swapKeep: "Qoldirish", perKg: "/kg", toCart: "Savatga o'tish · {{amount}}",
   },
   search: { placeholder: "Taomlar, restoranlar, mahsulotlar", popular: "Ko'p qidiriladi", places: "Joylar", empty: "Hech narsa topilmadi", dishes: "Osh|Somsa|Shashlik|Lag'mon|Pitsa" },
   cart: {
@@ -91,6 +91,7 @@ const uz: Dict = {
     customer: "Mijoz", courier: "Kuryer", support: "Shaeen Adolt qo'llab-quvvatlash", placeholder: "Xabar", send: "Yuborish",
     withCourier: "Kuryer bilan chat", withCustomer: "Mijoz bilan chat", write: "Yozish", writeCourier: "Kuryerga yozish", writeCustomer: "Mijozga yozish",
     empty: "Hozircha xabar yo'q", closed: "Buyurtma yakunlandi: chat faqat o'qish uchun", supportEmpty: "Muammoni yozing, shu yerda javob beramiz",
+    report: "Shikoyat qilish", reportTitle: "Bu chat ustidan shikoyat qilasizmi?", reportText: "Suhbatdoshingiz haqorat qilsa, tahdid qilsa yoki aldasa, shikoyat yuboring. Qo'llab-quvvatlash bu chatni o'qiydi, sizga qo'llab-quvvatlash chatida javob beradi va qoidabuzarni bloklaydi.", reportSend: "Shikoyatni yuborish", reportBody: "{{n}}-buyurtma chati ustidan shikoyat",
   },
   support: {
     entry: "Yordam va savollar", title: "Yordam", chatTitle: "Qo'llab-quvvatlash bilan chat", chatHint: "Bizga yozing: javob shu yerga va telefoningizga bildirishnoma bo'lib keladi.", write: "Qo'llab-quvvatlashga yozish", faq: "Ko'p beriladigan savollar",

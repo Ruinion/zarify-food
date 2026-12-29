@@ -38,6 +38,7 @@ const SCREENS: Screen<Role>[] = [
       await page.getByRole("button", { name: t("login.getCode") }).click();
     },
   },
+  { name: "Support", role: "guest", path: () => "/support", shows: "legal.supportTitle" },
   { name: "Join: the venue", role: "guest", path: () => "/join", shows: "join.form" },
   {
     name: "Join: phone",

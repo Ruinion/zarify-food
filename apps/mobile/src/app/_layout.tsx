@@ -44,7 +44,7 @@ function Root() {
         {ready ? (
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: th.background } }}>
             <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="login" options={{ presentation: "modal" }} />
+            <Stack.Screen name="login" />
             <Stack.Screen name="courier" />
             <Stack.Screen name="partner" />
           </Stack>

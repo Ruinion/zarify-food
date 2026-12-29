@@ -1,10 +1,11 @@
 {
   "ios": {
     "CFBundleDisplayName": "Shaeen Adolt",
-    "NSLocationWhenInUseUsageDescription": "Shaeen Adolt joylashuvingizdan yetkazish manzilini to'ldirish uchun, kuryerlarga esa yaqin buyurtmalarni ko'rsatish uchun foydalanadi.",
+    "NSLocationWhenInUseUsageDescription": "Shaeen Adolt joylashuvingizdan yetkazish manzilini to'ldirish uchun foydalanadi. Kuryerlarga yaqin buyurtmalarni topadi va mijozlarga buyurtmasi qayerdaligini ko'rsatadi.",
     "NSLocationAlwaysAndWhenInUseUsageDescription": "Kuryer sifatida liniyada ekaningizda Shaeen Adolt joylashuvingizni yuboradi, shunda mijozlar kelayotganingizni ko'radi, ilova fonda bo'lganda ham.",
-    "NSPhotoLibraryUsageDescription": "Shaeen Adolt galereyadagi rasmlarni buyurtma va qo'llab-quvvatlash chatlariga yuborish imkonini beradi.",
-    "NSCameraUsageDescription": "Shaeen Adolt rasmga olib, ularni buyurtma va qo'llab-quvvatlash chatlariga yuborish imkonini beradi."
+    "NSLocationAlwaysUsageDescription": "Kuryer sifatida liniyada ekaningizda Shaeen Adolt joylashuvingizni yuboradi, shunda mijozlar kelayotganingizni ko'radi, ilova fonda bo'lganda ham.",
+    "NSPhotoLibraryUsageDescription": "Shaeen Adolt galereyadagi rasmlarni buyurtma va qo'llab-quvvatlash chatlariga yuborish imkonini beradi. Kuryerlar hujjatlari rasmini ham yuborishi mumkin.",
+    "NSCameraUsageDescription": "Shaeen Adolt rasmga olib, ularni buyurtma va qo'llab-quvvatlash chatlariga yuborish imkonini beradi. Kuryerlar hujjatlarini ham rasmga oladi va selfi yuboradi."
   },
   "android": {
     "app_name": "Shaeen Adolt"

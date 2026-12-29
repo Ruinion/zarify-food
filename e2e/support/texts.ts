@@ -158,8 +158,8 @@ export async function untranslated(page: Page, locale: Locale, data: string[]): 
   if (dir !== (locale === "fa" ? "rtl" : "ltr")) problems.add(`<html dir="${dir}"> in ${locale}`);
   const ignored = [...Object.values(LOCALE_NAMES), ...SAME_EVERYWHERE, ...WORDMARK, ...VENUES, ...data].sort((a, b) => b.length - a.length);
   for (const raw of texts) {
-    // Record ids (cuid) and identifiers such as "platan" are not words.
-    let text = raw.replace(/\b[a-z0-9]{20,}\b/g, " ");
+    // Record ids (cuid), email addresses and identifiers such as "platan" are not words.
+    let text = raw.replace(/\b[a-z0-9]{20,}\b/g, " ").replace(/\S+@\S+\.\w+/g, " ");
     for (const word of [...ignored, ...IDENTIFIERS]) text = text.replace(wordPattern(word), " ");
     for (const token of text.split(/\s+/)) {
       const bare = token.replace(/^[^\w]+|[^\w]+$/g, "");

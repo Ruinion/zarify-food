@@ -9,7 +9,7 @@ import { etaWindow } from "../../lib/geo";
 import { errorText, useT } from "../../lib/i18n";
 import { useUnread } from "../../lib/chat";
 import { closedBecause, repeatOrder, statusTitle } from "../../lib/orders";
-import { Btn, Card, Empty, Hint, Icon, type IconName, Li, Loading, Opt, PatternBg, Row, Sheet, SumRow, T, useMoney, useTheme } from "@zarify/app-kit";
+import { Btn, Card, DRAG_CLOSES_KEYBOARD, Empty, Hint, Icon, type IconName, Li, Loading, Opt, PatternBg, Row, Sheet, SumRow, T, useMoney, useTheme } from "@zarify/app-kit";
 import { Map } from "../../ui/map";
 import { useQtyLabel } from "../../ui/parts";
 
@@ -209,7 +209,7 @@ function RateSheet({ order, visible, onClose, onDone }: { order: Order; visible:
   );
   return (
     <Sheet visible={visible} onClose={onClose}>
-      <ScrollView contentContainerStyle={{ padding: 18, paddingTop: 4 }}>
+      <ScrollView contentContainerStyle={{ padding: 18, paddingTop: 4 }} {...DRAG_CLOSES_KEYBOARD}>
         <T bold size={22} style={{ textAlign: "center" }}>{t("order.rateTitle")}</T>
         <T muted style={{ textAlign: "center" }}>{order.store.name}</T>
         {stars(food, setFood)}

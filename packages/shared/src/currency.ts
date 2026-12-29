@@ -1,4 +1,4 @@
-import { intlTag, type Locale } from "./i18n.js";
+import { intlTag, isRtl, type Locale } from "./i18n.js";
 
 export interface CurrencyInfo {
   /** A sign shown in every language, or, for a currency without one, its short name in each UI language. */
@@ -57,6 +57,13 @@ export function currencySymbol(currency: CurrencyCode, locale: Locale = "ru"): s
   return typeof symbol === "string" ? symbol : symbol[locale];
 }
 
+/**
+ * The afghani sign is an Arabic-script letter: beside plain digits it turns a left-to-right line around ("؋ 20+" for
+ * "+20 ؋"). Left-to-right marks around the amount keep its order; in Farsi the line runs that way anyway.
+ */
+const RTL_SCRIPT = /[\u0590-\u08ff]/;
+const LRM = "\u200e";
+
 /** Format minor units for display in a UI language, e.g. formatMoney(15000000, "UZS", "en") → "150,000 so'm". */
 export function formatMoney(minor: number, currency: CurrencyCode, locale: Locale = "ru"): string {
   const c: CurrencyInfo = CURRENCIES[currency];
@@ -65,5 +72,6 @@ export function formatMoney(minor: number, currency: CurrencyCode, locale: Local
     maximumFractionDigits: c.displayDecimals,
   }).format(minor / 10 ** c.decimals);
   const symbol = currencySymbol(currency, locale);
-  return c.prefix ? `${symbol}${num}` : `${num} ${symbol}`;
+  const text = c.prefix ? `${symbol}${num}` : `${num} ${symbol}`;
+  return RTL_SCRIPT.test(symbol) && !isRtl(locale) ? `${LRM}${text}${LRM}` : text;
 }

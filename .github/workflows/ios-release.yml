@@ -1,0 +1,187 @@
+# Builds the iPhone app for the App Store, signs it and sends it to TestFlight, where you try it and from where you
+# send it to Apple's review. Apple's key makes the certificate and the profile as they are needed: there are no signing
+# files to keep. It builds on Expo's Macs, or on GitHub's, which can be short: a tag that ends in "-github", or the
+# choice under "Run workflow". Setup, step by step: docs/APP_STORE.md.
+name: iOS release (App Store)
+
+on:
+  # A tag such as ios-v1.0.0 starts a release from any branch (GitHub shows "Run workflow" only once this file is on
+  # the default branch).
+  push:
+    tags: ["ios-v*"]
+  workflow_dispatch:
+    inputs:
+      macs:
+        description: "Whose Macs build it"
+        type: choice
+        options: [expo, github]
+        default: expo
+      upload:
+        description: "Send the build to TestFlight (off: only build and check it)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-release
+  cancel-in-progress: false
+
+jobs:
+  expo:
+    name: Build on Expo's Macs
+    if: inputs.macs == 'expo' || (github.event_name == 'push' && !endsWith(github.ref_name, '-github'))
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 350
+    env:
+      APP_STORE_KEY_ID: ${{ secrets.APP_STORE_KEY_ID }}
+      APP_STORE_ISSUER_ID: ${{ secrets.APP_STORE_ISSUER_ID }}
+      # The production names (see deploy.yml); the API address is built into the app.
+      EXPO_PUBLIC_API_URL: ${{ vars.MOBILE_API_URL || 'https://api.shaeen-adolt.online/v1' }}
+      EXPO_PUBLIC_WEB_URL: ${{ vars.MOBILE_WEB_URL || 'https://shaeen-adolt.online' }}
+      UPLOAD: ${{ github.event_name == 'push' || inputs.upload }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # Stops here if the key does not work or App Store Connect has no such app.
+      - name: Check the App Store setup
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then echo "::error::Add the secret EXPO_TOKEN (docs/GOOGLE_PLAY.md, step 2)"; exit 1; fi
+          node .github/scripts/app-store/check.mjs --release
+        env:
+          APP_STORE_KEY: ${{ secrets.APP_STORE_KEY }}
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          APPLE_PUSH_KEY_ID: ${{ secrets.APPLE_PUSH_KEY_ID }}
+          APPLE_PUSH_KEY: ${{ secrets.APPLE_PUSH_KEY }}
+
+      # App Store Connect takes each build number of a version once.
+      - name: Number the build
+        run: |
+          jq --arg n "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" '.expo.ios.buildNumber = $n' apps/mobile/app.json > "$RUNNER_TEMP/app.json"
+          mv "$RUNNER_TEMP/app.json" apps/mobile/app.json
+
+      # eas-cli reads the app's settings with the app's own packages.
+      - run: pnpm install --frozen-lockfile
+      - run: npm install -g eas-cli@28
+
+      - name: Make the certificate and the profile
+        run: node .github/scripts/app-store/signing.mjs "$RUNNER_TEMP/signing"
+        env:
+          APP_STORE_KEY: ${{ secrets.APP_STORE_KEY }}
+
+      - name: Build and sign
+        run: node .github/scripts/app-store/expo-build.mjs production "$RUNNER_TEMP/build-id" "$RUNNER_TEMP/ShaeenAdolt.ipa"
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shaeen-adolt-ios-${{ github.run_number }}
+          path: ${{ runner.temp }}/ShaeenAdolt.ipa
+          retention-days: 90
+          compression-level: 0
+
+      - name: Send to TestFlight
+        if: env.UPLOAD == 'true'
+        working-directory: apps/mobile
+        run: eas submit --platform ios --profile production --id "$(cat "$RUNNER_TEMP/build-id")" --non-interactive --wait
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      - name: Wait for Apple
+        if: env.UPLOAD == 'true'
+        run: node .github/scripts/app-store/processed.mjs "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+        env:
+          APP_STORE_KEY: ${{ secrets.APP_STORE_KEY }}
+
+      # Apple allows an account only a few certificates; this one's private key goes away with the runner.
+      - name: Take back this run's certificate
+        if: always()
+        run: |
+          if [ -s "$RUNNER_TEMP/signing/certificate-id" ]; then
+            node --input-type=module -e 'import { revokeCertificate } from "./.github/scripts/app-store/api.mjs"; await revokeCertificate(process.argv[1]); console.log("Revoked");' "$(cat "$RUNNER_TEMP/signing/certificate-id")"
+          fi
+        env:
+          APP_STORE_KEY: ${{ secrets.APP_STORE_KEY }}
+
+  github:
+    name: Build on GitHub's Macs
+    if: inputs.macs == 'github' || (github.event_name == 'push' && endsWith(github.ref_name, '-github'))
+    runs-on: macos-26
+    environment: production
+    timeout-minutes: 150
+    env:
+      APP_STORE_KEY_ID: ${{ secrets.APP_STORE_KEY_ID }}
+      APP_STORE_ISSUER_ID: ${{ secrets.APP_STORE_ISSUER_ID }}
+      # The production names (see deploy.yml); the API address is built into the app.
+      EXPO_PUBLIC_API_URL: ${{ vars.MOBILE_API_URL || 'https://api.shaeen-adolt.online/v1' }}
+      EXPO_PUBLIC_WEB_URL: ${{ vars.MOBILE_WEB_URL || 'https://shaeen-adolt.online' }}
+      NODE_ENV: production
+      FASTLANE_SKIP_UPDATE_CHECK: 1
+      FASTLANE_OPT_OUT_USAGE: 1
+      UPLOAD: ${{ github.event_name == 'push' || inputs.upload }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Stops here, before half an hour of building, if the key does not work or App Store Connect has no such app.
+      - name: Check the App Store setup
+        run: node .github/scripts/app-store/check.mjs --release
+        env:
+          APP_STORE_KEY: ${{ secrets.APP_STORE_KEY }}
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          APPLE_PUSH_KEY_ID: ${{ secrets.APPLE_PUSH_KEY_ID }}
+          APPLE_PUSH_KEY: ${{ secrets.APPLE_PUSH_KEY }}
+
+      # App Store Connect takes each build number of a version once.
+      - name: Number the build
+        run: |
+          jq --arg n "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" '.expo.ios.buildNumber = $n' apps/mobile/app.json > "$RUNNER_TEMP/app.json"
+          mv "$RUNNER_TEMP/app.json" apps/mobile/app.json
+
+      - uses: ./.github/actions/ios-project
+
+      - name: Build and sign
+        working-directory: .github/scripts/app-store
+        run: fastlane ios build
+        env:
+          APP_STORE_KEY: ${{ secrets.APP_STORE_KEY }}
+      - name: What went wrong
+        if: failure()
+        run: grep -rhnE "error:|fatal|\*\* " "$RUNNER_TEMP/build-log" 2> /dev/null | head -40 || true
+
+      - name: Check the app as Apple does
+        run: .github/scripts/app-store/check-app.sh "$RUNNER_TEMP/ShaeenAdolt.xcarchive/Products/Applications/ShaeenAdolt.app"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shaeen-adolt-ios-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/ShaeenAdolt.ipa
+            ${{ runner.temp }}/ShaeenAdolt.app.dSYM.zip
+          retention-days: 90
+          compression-level: 0
+
+      - name: Send to TestFlight
+        if: env.UPLOAD == 'true'
+        working-directory: .github/scripts/app-store
+        run: |
+          fastlane ios upload
+          echo "- ✅ In TestFlight: version $(jq -r .expo.version "$GITHUB_WORKSPACE/apps/mobile/app.json"), build $GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          APP_STORE_KEY: ${{ secrets.APP_STORE_KEY }}
+
+      # Apple allows an account only a few certificates; this one's private key goes away with the runner.
+      - name: Take back this run's certificate
+        if: always()
+        run: |
+          if [ -s "$RUNNER_TEMP/certificate-id" ]; then
+            node --input-type=module -e 'import { revokeCertificate } from "./.github/scripts/app-store/api.mjs"; await revokeCertificate(process.argv[1]); console.log("Revoked");' "$(cat "$RUNNER_TEMP/certificate-id")"
+          fi
+        env:
+          APP_STORE_KEY: ${{ secrets.APP_STORE_KEY }}

@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
+Updated 2026-12-28. See [PLAN.md](PLAN.md) for the full plan.
 
 ## Done
 
@@ -88,7 +88,7 @@ Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
 ## Left
 
 **Server**
-- Sign-in codes (steps: `docs/SIGN_IN_CODES.md`; requests and history checked against Prelude's official SDK types, not yet against a live account): a Prelude account (key, Telegram/WhatsApp/Viber/SMS allowed for the launch countries, message template in each language), the sender name "ShaeenAdolt" registered for SMS in Uzbekistan (Ucell), Turkey and Afghanistan (MTN), about 2–3 weeks each; then its callback URL with `PRELUDE_WEBHOOK_TOKEN` for delivery reports (the webhook's format was not checked against Prelude's documentation, which this sandbox could not reach; the reports are read from Prelude's history API, so only the verification id is taken from it). Russia: an SMS provider (a Russian SMS company needs a Russian legal entity).
+- Sign-in codes (steps: `docs/SIGN_IN_CODES.md`; requests and history checked against Prelude's official SDK types, the account and its key work since 2026-12-29's test with a real number; Russia is blocked in the account): a message template in each language, the sender name "ShaeenAdolt" registered for SMS in Uzbekistan (Ucell), Turkey and Afghanistan (MTN), about 2–3 weeks each; then its callback URL with `PRELUDE_WEBHOOK_TOKEN` for delivery reports (the webhook's format was not checked against Prelude's documentation, which this sandbox could not reach; the reports are read from Prelude's history API, so only the verification id is taken from it). Russia: an SMS provider (a Russian SMS company needs a Russian legal entity).
 - Masked calls: a Twilio account, its keys and a number that can call the launch countries (`CALLS_FROM`), or a local provider instead; until then production runs with calls off and couriers and venues see the number.
 - Card payments (provider not chosen). Until then a customer whose cash is closed after no-shows can only order once support forgives them, and the demo cities have no cash limit for new customers (each city sets its own).
 - Courier transfers go out through a bank file an admin uploads to the bank by hand: no bank or payout provider is connected. Production needs its own OSRM server (the public demo allows light use only).
@@ -98,6 +98,7 @@ Updated 2026-12-11. See [PLAN.md](PLAN.md) for the full plan.
 - Testing on real iOS/Android devices and EAS builds (only the web build was tested here; background location, camera and push need a device). Push notifications need `eas init` (an EAS project id in `app.json`) and, for Android, Firebase credentials in EAS.
 
 **Content and launch**
+- App Store: version 1.0.0 is in TestFlight since 2026-12-28 (build 2.1 tried on an iPhone, build 3.1 sent on 2026-12-29), built by the release workflow ([APP_STORE.md](APP_STORE.md)). Expo has Apple's push key. The first test on an iPhone found the sign-in button under the number pad and no quantity buttons on dishes with extras; both are fixed in build 2.1, with the other screens where the keyboard covered a field. Tried on an iPhone on 2026-12-29: sign-in, dishes with extras, the question about another venue's cart and a photo in the support chat work. The store name is "Shaeen Adolt", and the screenshots are in [app-store/screenshots](app-store/screenshots/), from a run on Expo's Macs on 2026-12-29 that also showed the fixes of build 2.1 on an iPhone simulator. It showed one more bug, fixed in build 3.1: the menu's category tabs stuck under the phone's clock. Still open: build 3.1 and notifications on an iPhone, the store page's forms and the submission.
 - Native-speaker review of the Uzbek, Farsi, Tajik and Turkish texts and demo menus (written without one; the checks prove every text is there and in the right language, not that it reads well).
 - Real venues, menus and photos; monitoring and error reports; store listings.
 - Production hosting is written but not yet run ([DEPLOY.md](DEPLOY.md)): one Selectel server made by Terraform, deployed by GitHub Actions, nightly backups to Object Storage. Its Selectel-specific names (image, disk types, public network) follow Selectel's documentation, which this sandbox could not reach, so the first `plan` may need a fix.

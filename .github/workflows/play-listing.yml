@@ -1,13 +1,10 @@
 # Puts the store listing from docs/google-play into Google Play: texts, icon, feature graphic and screenshots in
 # English, Russian, Persian and Uzbek, and the contact details. Needs GOOGLE_PLAY_SERVICE_ACCOUNT, and the app
 # created in Play Console with its first bundle uploaded by hand: until then it uploads nothing and says so.
-# Runs by hand, or when this workflow or its script changes on a Google Play branch. Setup: docs/GOOGLE_PLAY.md.
+# Runs by hand. Setup: docs/GOOGLE_PLAY.md.
 name: Google Play store listing
 
 on:
-  push:
-    branches: ["claude/google-play-*"]
-    paths: [".github/workflows/play-listing.yml", ".github/scripts/google-play/listing.mjs"]
   workflow_dispatch:
 
 permissions:

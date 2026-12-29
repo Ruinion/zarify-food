@@ -9,7 +9,7 @@ import { useCity } from "../lib/city";
 import { nearest } from "../lib/geo";
 import { useT } from "../lib/i18n";
 import { useAuth, useSettings } from "../lib/state";
-import { Bar, Btn, Card, Chip, Hint, Icon, Li, Row, T, useTheme } from "@zarify/app-kit";
+import { Bar, Btn, Card, Chip, FormScroll, Hint, Icon, Li, Row, T, useTheme } from "@zarify/app-kit";
 import { Map, type MapPoint } from "../ui/map";
 import { CitySheet } from "../ui/settings";
 
@@ -145,7 +145,7 @@ export default function AddressScreen() {
   return (
     <View style={{ flex: 1 }}>
       <Bar title={t("address.title")} />
-      <ScrollView contentContainerStyle={{ paddingBottom: 6 }} keyboardShouldPersistTaps="handled">
+      <FormScroll contentContainerStyle={{ paddingBottom: 6 }}>
         {view ? <Map height={260} center={view} picker onCenter={(p) => void pinAt(p)} /> : <View style={{ height: 260, backgroundColor: th.line }} />}
         {cities.length > 1 && centre ? (
           <Card style={{ paddingVertical: 2 }}>
@@ -191,7 +191,7 @@ export default function AddressScreen() {
           </Card>
         ) : null}
         {found.error ? <T style={{ color: th.danger, paddingHorizontal: 16, marginTop: 6 }}>{t("address.searchFailed")}</T> : null}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 8 }}>
+        <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 8 }}>
           <Chip icon="crosshair" label={t("address.myLocation")} onPress={useMyLocation} />
           {(saved.data ?? []).slice(0, 8).map((a) => (
             <Chip key={a.id} label={`${a.label ? `${a.label} · ` : ""}${a.street.split(",")[0]}`} onPress={() => choose(a)} />
@@ -222,7 +222,7 @@ export default function AddressScreen() {
             ))}
           </Card>
         ) : null}
-      </ScrollView>
+      </FormScroll>
       <View style={{ padding: 16, paddingBottom: insets.bottom + 12, backgroundColor: th.card, borderTopWidth: 1, borderTopColor: th.line }}>
         {note ? <Hint icon="map-pin" tone="warn" style={{ marginBottom: 10 }}>{t(`address.${note}`)}</Hint> : null}
         <Btn title={t("address.deliverHere")} loading={placing} onPress={() => void apply()} />
