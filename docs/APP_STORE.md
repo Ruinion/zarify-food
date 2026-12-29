@@ -193,8 +193,9 @@ The simulator can't show notifications from Apple, the camera or real movement, 
    Uzbek, Farsi and Tajik are not languages of the App Store: phones in them show the English page. The app itself has all six.
 2. The rest is **yours**, in App Store Connect → the app:
 
-**App Review Information** (on the page of version 1.0.0): your first and last name and a phone number Apple can call. The
-workflow leaves these fields alone.
+**App Review Information** (on the page of version 1.0.0): your first and last name and a phone number Apple can call. While
+they are empty, the workflow takes the ones you gave for TestFlight (Test Information); what you type here it leaves alone.
+Without either, it leaves out the reviewers' sign-in and says so: fill them in and run it again.
 
 **App Privacy** → Privacy Policy URL is filled in → **Get Started** → "Yes, we collect data from this app". Tick the types below.
 For each one: used for **App Functionality** only; **linked** to the user's identity: **Yes**; used for **tracking**: **No**.
