@@ -59,6 +59,6 @@ async function showErrors(urls) {
       } catch {}
     }
   }
-  const errors = lines.filter((l) => /error[: ]|fatal|failed|\*\* /i.test(l));
+  const errors = lines.filter((l) => /error[: ]|fatal|failed|\*\* |::warning/i.test(l));
   for (const l of [...errors.slice(0, 40), "…", ...lines.slice(-60)]) console.log(l.slice(0, 500));
 }

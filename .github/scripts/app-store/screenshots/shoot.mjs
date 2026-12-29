@@ -32,16 +32,25 @@ function store(values) {
   writeFileSync(file, JSON.stringify(now));
 }
 
-/** Runs a Maestro flow, which leaves its pictures in `out`. */
-function flow(name, steps) {
+/** A build on Expo's free plan ends after 45 minutes, with nothing kept: past this time nothing is tried again. */
+const LATE = Date.now() + 22 * 60_000;
+/** Runs a Maestro flow, which leaves its pictures in `out`; once more if it fails. `prepare` puts the app in order for it. */
+function flow(name, prepare, steps) {
   const file = join(out, `${name}.yaml`);
   writeFileSync(file, `appId: ${BUNDLE}\n---\n${steps.join("\n")}\n`);
-  try {
-    run("maestro", ["test", "--debug-output", join(out, "debug"), "--flatten-debug-output", file], { stdio: "inherit", cwd: out });
-  } catch (e) {
-    // What was on the screen when it went wrong.
-    simctl("io", "booted", "screenshot", join(out, `failed-${name}.png`));
-    throw e;
+  for (let attempt = 1; ; attempt++) {
+    prepare();
+    const started = Date.now();
+    try {
+      run("maestro", ["test", "--debug-output", join(out, "debug"), "--flatten-debug-output", file], { stdio: "inherit", cwd: out, timeout: 8 * 60_000 });
+      console.log(`${name}: done in ${Math.round((Date.now() - started) / 1000)} s`);
+      return true;
+    } catch (e) {
+      console.log(`::warning::${name}, attempt ${attempt}: ${e.message}`);
+      // What was on the screen when it went wrong.
+      try { simctl("io", "booted", "screenshot", join(out, `failed-${name}-${attempt}.png`)); } catch { /* the simulator is gone */ }
+      if (attempt === 2 || Date.now() > LATE) return false;
+    }
   }
 }
 const q = (s) => JSON.stringify(s);
@@ -83,17 +92,23 @@ const signIn = (digits, landsOn) => [
 mkdirSync(join(out, "check"), { recursive: true });
 for (const l of Object.keys(captions)) mkdirSync(join(out, l), { recursive: true });
 
-install();
-store({ settings: demo.customer, cart: demo.cart });
-clock();
-flow("sign-in-customer", signIn("901234567", `.*${escape(demo.customer.address.street)}.*`));
+const signedOut = (settings, more = {}) => () => {
+  install();
+  store({ settings, ...more });
+  clock();
+};
+/** Starts the app anew, still signed in. */
+const again = (settings, more = {}) => () => {
+  simctl("terminate", "booted", BUNDLE);
+  store({ settings, ...more });
+  clock();
+};
+
+if (!flow("sign-in-customer", signedOut(demo.customer, { cart: demo.cart }), signIn("901234567", `.*${escape(demo.customer.address.street)}.*`))) throw new Error("The customer could not sign in");
 
 for (const [lang, c] of Object.entries(captions)) {
   const t = await texts(c.app);
-  simctl("terminate", "booted", BUNDLE);
-  store({ settings: { ...demo.customer, locale: c.app }, cart: demo.cart });
-  clock();
-  flow(`customer-${lang}`, [
+  flow(`customer-${lang}`, again({ ...demo.customer, locale: c.app }, { cart: demo.cart }), [
     "- launchApp",
     `- extendedWaitUntil: { visible: ${q(`.*${escape(t.home.activeOrder.replace("{{n}}", "").trim())}.*`)}, timeout: 60000 }`,
     pause(6000),
@@ -126,49 +141,38 @@ for (const [lang, c] of Object.entries(captions)) {
 
 // What only an iPhone shows: the keyboard, a sheet over a sheet, the photo library after a sheet. Not for the store, and
 // the store's pictures don't wait for it: look at the folder "check".
-try {
-  simctl("terminate", "booted", BUNDLE);
-  store({ settings: { ...demo.customer, locale: "en" }, cart: demo.cart });
-  flow("check", [
-    "- launchApp",
-    pause(5000),
-    ...open(demo.otherDish),
-    `- extendedWaitUntil: { visible: ${q(escape(en.store.options.add))}, timeout: 30000 }`,
-    `- tapOn: "\\\\+"`,
-    ...shot("check", "dish"),
-    `- tapOn: ${q(escape(en.store.options.add))}`,
-    `- extendedWaitUntil: { visible: ${q(escape(en.store.swapTitle))}, timeout: 10000 }`,
-    ...shot("check", "dish-of-another-venue"),
-    `- tapOn: ${q(escape(en.store.swapConfirm))}`,
-    `- extendedWaitUntil: { visible: ${q(`${escape(en.store.toCart.split("·")[0])}.*`)}, timeout: 10000 }`,
-    ...shot("check", "dish-in-cart"),
-    `- tapOn: ${q(`${escape(en.store.toCart.split("·")[0])}.*`)}`,
-    ...open("/support/chat"),
-    `- extendedWaitUntil: { visible: { id: "chat-input" }, timeout: 30000 }`,
-    `- tapOn: { id: "chat-attach" }`,
-    `- tapOn: ${q(escape(en.chat.gallery))}`,
-    pause(5000),
-    ...shot("check", "photo-library"),
-    `- tapOn: { text: "Cancel|Close", optional: true }`,
-    `- tapOn: { id: "chat-input" }`,
-    `- inputText: "Hello"`,
-    ...shot("check", "chat"),
-  ]);
-} catch (e) {
-  console.log(`::warning::The iPhone checks stopped: ${e.message}`);
-}
+const checks = () => flow("check", again({ ...demo.customer, locale: "en" }, { cart: demo.cart }), [
+  "- launchApp",
+  pause(5000),
+  ...open(demo.otherDish),
+  `- extendedWaitUntil: { visible: ${q(escape(en.store.options.add))}, timeout: 30000 }`,
+  `- tapOn: "\\\\+"`,
+  ...shot("check", "dish"),
+  `- tapOn: ${q(escape(en.store.options.add))}`,
+  `- extendedWaitUntil: { visible: ${q(escape(en.store.swapTitle))}, timeout: 10000 }`,
+  ...shot("check", "dish-of-another-venue"),
+  `- tapOn: ${q(escape(en.store.swapConfirm))}`,
+  `- extendedWaitUntil: { visible: ${q(`${escape(en.store.toCart.split("·")[0])}.*`)}, timeout: 10000 }`,
+  ...shot("check", "dish-in-cart"),
+  `- tapOn: ${q(`${escape(en.store.toCart.split("·")[0])}.*`)}`,
+  ...open("/support/chat"),
+  `- extendedWaitUntil: { visible: { id: "chat-input" }, timeout: 30000 }`,
+  `- tapOn: { id: "chat-attach" }`,
+  `- tapOn: ${q(escape(en.chat.gallery))}`,
+  pause(5000),
+  ...shot("check", "photo-library"),
+  `- tapOn: { text: "Cancel|Close", optional: true }`,
+  `- tapOn: { id: "chat-input" }`,
+  `- inputText: "Hello"`,
+  ...shot("check", "chat"),
+]);
+if (Date.now() < LATE) checks();
 
 // The courier's side, on a phone of their own.
-install();
-store({ settings: { ...demo.customer, address: null } });
-clock();
-flow("sign-in-courier", signIn("222222222", escape(en.courier.work.online)));
+if (!flow("sign-in-courier", signedOut({ ...demo.customer, address: null }), signIn("222222222", escape(en.courier.work.online)))) throw new Error("The courier could not sign in");
 for (const [lang, c] of Object.entries(captions)) {
   const t = await texts(c.app);
-  simctl("terminate", "booted", BUNDLE);
-  store({ settings: { ...demo.customer, address: null, locale: c.app } });
-  clock();
-  flow(`courier-${lang}`, ["- launchApp", `- extendedWaitUntil: { visible: ${q(escape(t.courier.work.online))}, timeout: 60000 }`, ...open(`/courier/order/${demo.orderId}`), `- extendedWaitUntil: { visible: ".*Dilnoza.*", timeout: 30000 }`, pause(9000), ...shot(lang, "courier")]);
+  flow(`courier-${lang}`, again({ ...demo.customer, address: null, locale: c.app }), ["- launchApp", `- extendedWaitUntil: { visible: ${q(escape(t.courier.work.online))}, timeout: 60000 }`, ...open(`/courier/order/${demo.orderId}`), `- extendedWaitUntil: { visible: ".*Dilnoza.*", timeout: 30000 }`, pause(9000), ...shot(lang, "courier")]);
 }
 
 // Every picture is there.

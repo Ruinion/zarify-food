@@ -9,8 +9,12 @@ cd "$here/../../../../apps/api"
 pnpm exec prisma migrate deploy
 node -r @swc-node/register prisma/seed.ts
 psql "${DATABASE_URL%%\?*}" -v ON_ERROR_STOP=1 -qf "$here/demo.sql"
-PORT=3100 JWT_SECRET=screenshots OTP_DEV_CODE=1234 RATE_LIMITS=off PUSH=off UNANSWERED_ORDERS=off \
-  nohup node -r @swc-node/register src/main.ts > "$log" 2>&1 &
+# Not nohup: on Expo's Macs it "can't detach from console".
+(
+  trap '' HUP
+  export PORT=3100 JWT_SECRET=screenshots OTP_DEV_CODE=1234 RATE_LIMITS=off PUSH=off UNANSWERED_ORDERS=off
+  exec node -r @swc-node/register src/main.ts > "$log" 2>&1 < /dev/null
+) &
 for _ in $(seq 60); do
   curl -fs http://localhost:3100/v1/cities > /dev/null && exit 0
   sleep 1
