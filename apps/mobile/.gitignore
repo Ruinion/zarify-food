@@ -42,3 +42,6 @@ yarn-error.*
 
 # Written by the Android release workflow from a secret, never kept in the repo.
 google-play-service-account.json
+
+# Written by the iOS release workflow: this run's signing files, never kept in the repo.
+credentials.json

@@ -1,8 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
-import { type ApiError, Bar, Btn, Card, Chip, Field, Hint, Icon, type IconName, Li, Row, T, useTheme } from "@zarify/app-kit";
+import { type ApiError, Bar, Btn, Card, Chip, Field, FormScroll, Hint, Icon, type IconName, Li, Row, T, useTheme } from "@zarify/app-kit";
 import { router } from "expo-router";
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, type City, type User } from "../lib/api";
 import { errorText, useT } from "../lib/i18n";
@@ -41,7 +41,7 @@ export default function CourierApply() {
   return (
     <View style={{ flex: 1 }}>
       <Bar title={t("apply.title")} />
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30 }} keyboardShouldPersistTaps="handled">
+      <FormScroll contentContainerStyle={{ paddingBottom: insets.bottom + 30 }}>
         <T size={16} style={{ marginHorizontal: 16, marginTop: 14, lineHeight: 22 }}>{t("apply.lead")}</T>
         <Card style={{ marginTop: 14, gap: 12 }}>
           {(["how1", "how2", "how3"] as const).map((k, i) => (
@@ -64,7 +64,7 @@ export default function CourierApply() {
         <Hint icon="identification-card" style={{ marginHorizontal: 16, marginTop: 6 }}>{t("apply.note")}</Hint>
         {send.error ? <Hint icon="warning-circle" tone="warn" style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (send.error as ApiError).code)}</Hint> : null}
         <Btn title={t("apply.submit")} disabled={!ok} loading={send.isPending} style={{ margin: 16 }} onPress={() => send.mutate()} />
-      </ScrollView>
+      </FormScroll>
       <CitySheet visible={cityOpen} cities={here.cities} value={city?.id} onPick={setPicked} onClose={() => setCityOpen(false)} />
     </View>
   );

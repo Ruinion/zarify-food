@@ -49,8 +49,8 @@ jobs:
       # Demo restaurants, shops and a courier in every city (apps/api/prisma/demo-data.ts); cities it fills are switched on.
       # On by default; set the variable DEMO_DATA to off to stop adding them (what was added stays).
       DEMO_DATA: ${{ vars.DEMO_DATA || 'on' }}
-      # Real restaurants and cafes from OpenStreetMap with sample menus (apps/api/prisma/real-venues.ts); they hide
-      # the demo venues. On by default; set the variable REAL_VENUES to off to stop adding them (what was added stays).
+      # Real places from OpenStreetMap with sample menus (apps/api/prisma/real-venues.ts): customers see one place to
+      # eat and one shop per city (SHOWCASE there); the others and the demo venues are hidden. On by default; set the variable REAL_VENUES to off to stop adding them (what was added stays).
       REAL_VENUES: ${{ vars.REAL_VENUES || 'on' }}
       API_DOMAIN: ${{ vars.API_DOMAIN }}
       WEB_DOMAIN: ${{ vars.WEB_DOMAIN }}

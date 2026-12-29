@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, type ApiError, Card, Empty, Hint, LoadError, Loading, Row, SearchField, T, Toggle, useMoney, useNum, useTheme } from "@zarify/app-kit";
+import { api, type ApiError, Card, DRAG_CLOSES_KEYBOARD, Empty, Hint, LoadError, Loading, Row, SearchField, T, Toggle, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { useMemo, useState } from "react";
 import { Pressable, SectionList, Text, View } from "react-native";
 import { errorText, useT } from "../../../lib/i18n";
@@ -46,6 +46,7 @@ export default function StopList() {
       sections={sections}
       keyExtractor={(i) => i.id}
       stickySectionHeadersEnabled={false}
+      {...DRAG_CLOSES_KEYBOARD}
       contentContainerStyle={{ paddingBottom: 30 }}
       ListHeaderComponent={
         <>

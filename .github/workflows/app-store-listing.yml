@@ -1,0 +1,47 @@
+# Puts the App Store page from docs/app-store into App Store Connect: texts and screenshots in English, Russian and
+# Turkish, categories, age rating, and the notes and sign-in for Apple's reviewers. Submits nothing for review.
+# Needs the app created in App Store Connect. Setup: docs/APP_STORE.md.
+name: App Store listing
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-store-listing
+  cancel-in-progress: false
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 45
+    env:
+      FASTLANE_SKIP_UPDATE_CHECK: 1
+      FASTLANE_OPT_OUT_USAGE: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the files
+        run: node .github/scripts/app-store/listing-check.mjs
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+      - run: gem install fastlane -v 2.243.0 --no-document
+      - name: Put them into App Store Connect
+        working-directory: .github/scripts/app-store
+        run: fastlane ios listing
+        env:
+          APP_STORE_KEY_ID: ${{ secrets.APP_STORE_KEY_ID }}
+          APP_STORE_ISSUER_ID: ${{ secrets.APP_STORE_ISSUER_ID }}
+          APP_STORE_KEY: ${{ secrets.APP_STORE_KEY }}
+          REVIEW_CODE: ${{ secrets.REVIEW_CODE }}
+          REVIEW_FIRST_NAME: ${{ secrets.REVIEW_FIRST_NAME }}
+          REVIEW_LAST_NAME: ${{ secrets.REVIEW_LAST_NAME }}
+          REVIEW_PHONE: ${{ secrets.REVIEW_PHONE }}
+          SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
+          LEGAL_OPERATOR: ${{ vars.LEGAL_OPERATOR }}

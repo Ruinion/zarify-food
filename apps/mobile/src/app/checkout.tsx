@@ -1,13 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, ApiError, type Order, type OrderInput, type Promo, type Quote, type StoreDetail } from "../lib/api";
 import { distanceKm, etaWindow } from "../lib/geo";
 import { errorText, useT } from "../lib/i18n";
 import { useCart, useSettings } from "../lib/state";
-import { Bar, Btn, Card, Field, Hint, Icon, Li, LoadError, Loading, Opt, Row, Sheet, SumRow, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
+import { Bar, Btn, Card, Field, FormScroll, Hint, Icon, Li, LoadError, Loading, Opt, Row, Sheet, SumRow, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { useEta } from "../ui/parts";
 import { CURRENCIES, type OrderSlot } from "@zarify/shared";
 
@@ -122,7 +122,7 @@ export default function Checkout() {
   return (
     <View style={{ flex: 1 }}>
       <Bar title={t("checkout.title")} />
-      <ScrollView contentContainerStyle={{ paddingVertical: 6 }} keyboardShouldPersistTaps="handled">
+      <FormScroll contentContainerStyle={{ paddingVertical: 6 }}>
         <Card style={{ paddingBottom: 2 }}>
           <Row gap={8}>
             <Opt style={{ flex: 1 }} icon="moped" label={t("checkout.delivery")} on={mode === "delivery"} onPress={() => setMode("delivery")} />
@@ -165,7 +165,8 @@ export default function Checkout() {
         <Card style={{ paddingBottom: 2 }}>
           <T bold size={17} style={{ marginBottom: 4 }}>{t("checkout.payment")}</T>
           <Li icon="money" title={<T bold>{t("checkout.cash")}</T>} sub={mode === "pickup" ? t("checkout.cashPickup") : undefined} right={<Icon name="check" size={20} color={th.primary} />} />
-          <Li icon="credit-card" title={<T muted>{t("checkout.card")}</T>} right={<T muted size={13}>{t("checkout.soon")}</T>} />
+          {/* App Review refuses features announced but not there yet (guideline 2.1), so iPhones show cash only. */}
+          {Platform.OS !== "ios" ? <Li icon="credit-card" title={<T muted>{t("checkout.card")}</T>} right={<T muted size={13}>{t("checkout.soon")}</T>} /> : null}
           <T size={14} style={{ marginTop: 10, marginBottom: 8 }}>{t("checkout.changeFrom")}</T>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             <Opt style={{ flexGrow: 1, flexBasis: "40%" }} label={t("checkout.noChange")} on={changeFrom == null} onPress={() => setChangeFrom(null)} />
@@ -216,7 +217,7 @@ export default function Checkout() {
         </Card>
         {cashNote ? <Hint icon={cashNote.stop ? "warning" : "info"} tone={cashNote.stop ? "warn" : undefined} style={{ marginHorizontal: 16, marginVertical: 6 }}>{cashNote.text}</Hint> : null}
         {place.error ? <Hint icon="warning" tone="warn" style={{ marginHorizontal: 16, marginVertical: 6 }}>{errorText(t, (place.error as ApiError).code)}</Hint> : null}
-      </ScrollView>
+      </FormScroll>
       <View style={{ padding: 16, paddingBottom: insets.bottom + 12, backgroundColor: th.card, borderTopWidth: 1, borderTopColor: th.line }}>
         {q && q.belowMinimumBy > 0 ? <Hint icon="info" tone="warn" style={{ marginBottom: 8 }}>{t("cart.minHint", { min: money(s.minOrder, cur), missing: money(q.belowMinimumBy, cur) })}</Hint> : null}
         {noAddress ? (

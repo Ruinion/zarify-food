@@ -45,11 +45,16 @@ describe("currency & locale", () => {
   it("formats per currency", () => {
     expect(formatMoney(1250, "USD", "en")).toBe("$12.50");
     expect(formatMoney(15000000, "UZS", "en")).toBe("150,000 so'm");
-    expect(formatMoney(50000, "AFN", "en")).toBe("500 ؋");
     expect(formatMoney(2550, "TJS", "tg")).toBe("25,50 сомонӣ");
     expect(formatMoney(2550, "TJS", "en")).toBe("25.50 somoni");
     expect(formatMoney(12500050, "TRY", "tr")).toBe("₺125.000,50");
     expect(formatMoney(12500, "TRY", "fa")).toBe("₺۱۲۵٫۰۰");
+  });
+  it("keeps the order of a price with the afghani sign, an Arabic-script letter", () => {
+    // Without the marks "+20 ؋" reads "؋ 20+" on the phone.
+    expect(formatMoney(50000, "AFN", "en")).toBe("\u200e500 ؋\u200e");
+    expect(formatMoney(50000, "AFN", "ru")).toBe("\u200e500 ؋\u200e");
+    expect(formatMoney(50000, "AFN", "fa")).toBe("۵۰۰ ؋");
   });
   it("names a currency without a sign in the UI language", () => {
     expect(formatMoney(15000000, "UZS", "ru")).toBe("150\u00a0000 сум");

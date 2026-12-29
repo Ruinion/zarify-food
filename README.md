@@ -14,7 +14,7 @@ Food & grocery delivery platform: one mobile app (iOS/Android) with a section pe
 - `docs/QA-FINDINGS.md`: defects found by testing (none open now) and how each was fixed
 - `docs/DESIGN-AUDIT.md`: design problems found on every screen, and what was changed
 
-See [docs/PLAN.md](docs/PLAN.md). Production on Selectel: [docs/DEPLOY.md](docs/DEPLOY.md). Google Play: [docs/GOOGLE_PLAY.md](docs/GOOGLE_PLAY.md).
+See [docs/PLAN.md](docs/PLAN.md). Production on Selectel: [docs/DEPLOY.md](docs/DEPLOY.md). Google Play: [docs/GOOGLE_PLAY.md](docs/GOOGLE_PLAY.md). App Store: [docs/APP_STORE.md](docs/APP_STORE.md).
 
 The apps speak Russian, Farsi, Uzbek, Tajik, Turkish and English.
 

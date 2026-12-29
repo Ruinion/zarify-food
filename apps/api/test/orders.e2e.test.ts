@@ -778,7 +778,7 @@ describe("chat", () => {
     const chat = `/v1/orders/${o.id}/chat`;
 
     // No courier yet: readable, not writable.
-    expect((await customer.get(chat).expect(200)).body).toEqual({ side: "customer", open: false, messages: [] });
+    expect((await customer.get(chat).expect(200)).body).toEqual({ side: "customer", open: false, number: o.number, messages: [] });
     expect((await customer.post(chat, { body: "Алло" }).expect(400)).body.code).toBe("chat_closed");
     await stranger.get(chat).expect(404);
 

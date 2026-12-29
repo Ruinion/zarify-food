@@ -1062,7 +1062,7 @@
   },
   "p_non": {
    "name": "Самаркандская лепёшка",
-   "description": "",
+   "description": "Круглая лепёшка с кунжутом, плотный мякиш, румяная корочка",
    "weightLabel": "1 шт",
    "unit": "pcs",
    "price": 60,
@@ -1073,7 +1073,7 @@
   },
   "p_ban": {
    "name": "Бананы",
-   "description": "",
+   "description": "Спелые сладкие бананы, продаются на вес",
    "weightLabel": "за 1 кг",
    "unit": "kg",
    "price": 160,
@@ -1084,7 +1084,7 @@
   },
   "p_app": {
    "name": "Яблоки самаркандские",
-   "description": "",
+   "description": "Сочные хрустящие яблоки, продаются на вес",
    "weightLabel": "за 1 кг",
    "unit": "kg",
    "price": 120,
@@ -1095,7 +1095,7 @@
   },
   "p_tom": {
    "name": "Помидоры",
-   "description": "",
+   "description": "Спелые помидоры для салатов и горячих блюд",
    "weightLabel": "за 1 кг",
    "unit": "kg",
    "price": 110,
@@ -1106,7 +1106,7 @@
   },
   "p_cuc": {
    "name": "Огурцы",
-   "description": "",
+   "description": "Свежие хрустящие огурцы для салата",
    "weightLabel": "за 1 кг",
    "unit": "kg",
    "price": 90,
@@ -1117,7 +1117,7 @@
   },
   "p_egg": {
    "name": "Яйца куриные С1",
-   "description": "",
+   "description": "Куриные яйца первой категории, 10 штук в упаковке",
    "weightLabel": "10 шт",
    "unit": "pcs",
    "price": 150,
@@ -1128,7 +1128,7 @@
   },
   "p_milk": {
    "name": "Молоко Nestlé 3,2%",
-   "description": "",
+   "description": "Молоко жирностью 3,2%: пить, для каш и выпечки",
    "weightLabel": "1 л",
    "unit": "pcs",
    "price": 110,
@@ -1139,7 +1139,7 @@
   },
   "p_butter": {
    "name": "Масло сливочное President 82%",
-   "description": "",
+   "description": "Сливочное масло жирностью 82%, для бутербродов и выпечки",
    "weightLabel": "200 г",
    "unit": "pcs",
    "price": 290,
@@ -1150,7 +1150,7 @@
   },
   "p_rice": {
    "name": "Рис Девзира для плова",
-   "description": "",
+   "description": "Рис с красноватым зерном, хорошо впитывает бульон и не разваривается",
    "weightLabel": "за 1 кг",
    "unit": "kg",
    "price": 240,
@@ -1161,7 +1161,7 @@
   },
   "p_oil": {
    "name": "Масло подсолнечное рафинированное",
-   "description": "",
+   "description": "Без запаха, для жарки, выпечки и салатов",
    "weightLabel": "1 л",
    "unit": "pcs",
    "price": 180,
@@ -1172,7 +1172,7 @@
   },
   "p_spag": {
    "name": "Спагетти Barilla №5",
-   "description": "",
+   "description": "Классические спагетти средней толщины",
    "weightLabel": "450 г",
    "unit": "pcs",
    "price": 170,
@@ -1183,7 +1183,7 @@
   },
   "p_coke": {
    "name": "Coca-Cola",
-   "description": "",
+   "description": "Газированный напиток с колой, подавать охлаждённым",
    "weightLabel": "1,5 л",
    "unit": "pcs",
    "price": 100,
@@ -1194,7 +1194,7 @@
   },
   "p_water": {
    "name": "Вода Hydrolife без газа",
-   "description": "",
+   "description": "Питьевая негазированная вода в бутылке",
    "weightLabel": "1,5 л",
    "unit": "pcs",
    "price": 40,
@@ -1205,7 +1205,7 @@
   },
   "p_juice": {
    "name": "Сок Rich апельсиновый",
-   "description": "",
+   "description": "Апельсиновый сок в литровой упаковке",
    "weightLabel": "1 л",
    "unit": "pcs",
    "price": 190,
@@ -1216,7 +1216,7 @@
   },
   "p_tea": {
    "name": "Чай Ahmad Tea зелёный",
-   "description": "",
+   "description": "Зелёный чай в пакетиках, 100 штук в пачке",
    "weightLabel": "100 пак.",
    "unit": "pcs",
    "price": 320,
@@ -1227,7 +1227,7 @@
   },
   "p_coffee": {
    "name": "Кофе Nescafé Gold",
-   "description": "",
+   "description": "Растворимый кофе в банке",
    "weightLabel": "190 г",
    "unit": "pcs",
    "price": 750,
@@ -1238,7 +1238,7 @@
   },
   "p_nutella": {
    "name": "Nutella",
-   "description": "",
+   "description": "Ореховая паста с какао, для хлеба и блинчиков",
    "weightLabel": "350 г",
    "unit": "pcs",
    "price": 460,
@@ -1249,7 +1249,7 @@
   },
   "p_alpen": {
    "name": "Шоколад Alpen Gold молочный",
-   "description": "",
+   "description": "Плитка молочного шоколада к чаю",
    "weightLabel": "85 г",
    "unit": "pcs",
    "price": 90,
@@ -1260,7 +1260,7 @@
   },
   "p_snick": {
    "name": "Snickers",
-   "description": "",
+   "description": "Шоколадный батончик с арахисом, карамелью и нугой",
    "weightLabel": "50 г",
    "unit": "pcs",
    "price": 60,
@@ -1271,7 +1271,7 @@
   },
   "p_lays": {
    "name": "Чипсы Lay's сметана и зелень",
-   "description": "",
+   "description": "Картофельные чипсы со вкусом сметаны и зелени",
    "weightLabel": "140 г",
    "unit": "pcs",
    "price": 140,

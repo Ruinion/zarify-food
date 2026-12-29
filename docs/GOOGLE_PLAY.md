@@ -26,7 +26,7 @@ Repository → Settings → Environments → `production`:
 | --- | --- | --- |
 | `EXPO_TOKEN` | secret | expo.dev → Account settings → Access tokens → Create (step 2) |
 | `REVIEW_CODE` | secret | 4 digits for Google's reviewers. **Not** your admin code: the deploy refuses the same code |
-| `GOOGLE_SERVICES_JSON` | variable | the whole `google-services.json` from Firebase (step 3) |
+| `GOOGLE_SERVICES_JSON` | secret | the whole `google-services.json` from Firebase (step 3) |
 | `LEGAL_OPERATOR` | variable | optional: the company or person named in the privacy policy (default "Shaeen Adolt") |
 | `SUPPORT_EMAIL` | variable | optional: contact email on those pages (default zashrafi@bk.ru) |
 | `GOOGLE_PLAY_SERVICE_ACCOUNT` | secret | optional, later: lets the workflow upload builds to Play itself (step 8) |
@@ -67,7 +67,7 @@ phones get no order notifications.
 1. https://console.firebase.google.com → Add project (Google Analytics: not needed, turn it off).
 2. Add app → Android → package name `app.shaeen_adolt` → Register → download `google-services.json`.
    Skip the "add the SDK" steps: the build does that.
-3. Save the whole file content as the variable `GOOGLE_SERVICES_JSON`.
+3. Save the whole file content as the repository secret `GOOGLE_SERVICES_JSON` (the test APK uses it too).
 4. After the first build (step 4): Firebase → Project settings → Service accounts → Generate new private key.
    Upload that JSON at expo.dev → the project → Credentials → Android → FCM V1 service account key.
 
@@ -151,7 +151,9 @@ use case and describe it:
 > notification sends their location so the customer can see the courier coming and nearby orders can be
 > offered. It stops when the courier goes offline. Customers never start it.
 
-Google asks for a video link (YouTube, unlisted is fine), 30–60 seconds, showing: the courier signs in →
+Google asks for a video link (YouTube, unlisted is fine). The workflow **Google Play permission video** records it on an
+Android emulator (first run **Android test APK** with `emulator` on) and keeps it under Artifacts. It shows, as a video
+from your own phone would: the courier signs in →
 taps Go online → the notification "You're online: Shaeen Adolt shares your location while you're online"
 appears → switches to another app, the notification
 stays → as the customer, the order page shows the courier on the map → the courier goes offline and the

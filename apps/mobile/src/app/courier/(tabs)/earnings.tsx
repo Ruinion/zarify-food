@@ -164,27 +164,27 @@ function AskSheet({ visible, onClose, available, account }: { visible: boolean; 
   return (
     <Sheet visible={visible} onClose={onClose}>
       <View style={{ paddingHorizontal: 18, paddingBottom: 12 }}>
-      <T bold size={22}>{t("courier.earnings.requestTitle")}</T>
-      <T muted style={{ marginTop: 6, lineHeight: 21 }}>{t("courier.earnings.requestHint", { account })}</T>
-      {available.length > 1 ? (
-        <Row gap={8} style={{ marginTop: 12, flexWrap: "wrap" }}>
-          {available.map(([c, v]) => (
-            <Chip
-              key={c}
-              label={money(v, c)}
-              on={c === currency}
-              onPress={() => {
-                setCurrency(c);
-                setText(String(v / 10 ** CURRENCIES[c].decimals));
-              }}
-            />
-          ))}
-        </Row>
-      ) : null}
-      <Field testID="payout-amount" label={t("courier.earnings.amount")} value={text} onChangeText={setText} keyboardType="decimal-pad" style={{ marginTop: 12 }} inputStyle={{ fontSize: 20, fontWeight: "700" }} />
-      <T muted size={13} style={{ marginTop: 6 }}>{t("courier.earnings.max", { amount: money(max, currency) })}</T>
-      {send.error ? <Hint icon="warning-circle" tone="warn" style={{ marginTop: 10 }}>{errorText(t, (send.error as ApiError).code)}</Hint> : null}
-      <Btn title={t("courier.earnings.send")} disabled={!ok} loading={send.isPending} style={{ marginTop: 14 }} onPress={() => send.mutate()} />
+        <T bold size={22}>{t("courier.earnings.requestTitle")}</T>
+        <T muted style={{ marginTop: 6, lineHeight: 21 }}>{t("courier.earnings.requestHint", { account })}</T>
+        {available.length > 1 ? (
+          <Row gap={8} style={{ marginTop: 12, flexWrap: "wrap" }}>
+            {available.map(([c, v]) => (
+              <Chip
+                key={c}
+                label={money(v, c)}
+                on={c === currency}
+                onPress={() => {
+                  setCurrency(c);
+                  setText(String(v / 10 ** CURRENCIES[c].decimals));
+                }}
+              />
+            ))}
+          </Row>
+        ) : null}
+        <Field testID="payout-amount" label={t("courier.earnings.amount")} value={text} onChangeText={setText} keyboardType="decimal-pad" style={{ marginTop: 12 }} inputStyle={{ fontSize: 20, fontWeight: "700" }} />
+        <T muted size={13} style={{ marginTop: 6 }}>{t("courier.earnings.max", { amount: money(max, currency) })}</T>
+        {send.error ? <Hint icon="warning-circle" tone="warn" style={{ marginTop: 10 }}>{errorText(t, (send.error as ApiError).code)}</Hint> : null}
+        <Btn title={t("courier.earnings.send")} disabled={!ok} loading={send.isPending} style={{ marginTop: 14 }} onPress={() => send.mutate()} />
       </View>
     </Sheet>
   );

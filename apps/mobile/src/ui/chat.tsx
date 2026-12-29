@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type ApiError, apiUpload, fileUrl, Hint, Icon, Li, Sheet, T, useNum, useTheme } from "@zarify/app-kit";
+import { AboveKeyboard, type ApiError, apiUpload, fileUrl, Hint, Icon, Li, Sheet, T, useNum, useTheme } from "@zarify/app-kit";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, FlatList, Modal, Platform, Pressable, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatDate } from "@zarify/shared";
 import { api } from "../lib/api";
@@ -32,6 +32,7 @@ export function ChatView({ messages, post, queryKey, closedText, empty }: {
   const [text, setText] = useState("");
   const list = useRef<FlatList<ChatMessage>>(null);
   const [picking, setPicking] = useState(false);
+  const source = useRef<"camera" | "gallery" | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
   const [denied, setDenied] = useState(false);
   const send = useMutation({
@@ -54,7 +55,6 @@ export function ChatView({ messages, post, queryKey, closedText, empty }: {
   const time = (iso: string) => formatDate(iso, locale, { date: false });
   // A photo goes with whatever is typed as its caption.
   const pick = async (from: "camera" | "gallery") => {
-    setPicking(false);
     setDenied(false);
     const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 0.8, exif: false };
     if (from === "camera") {
@@ -65,10 +65,20 @@ export function ChatView({ messages, post, queryKey, closedText, empty }: {
     const photo = r.canceled ? undefined : r.assets[0];
     if (photo) send.mutate({ body: text.trim(), photo });
   };
+  // The camera or the library opens once the sheet is gone: on an iPhone it would close together with the sheet.
+  const choose = (from: "camera" | "gallery") => {
+    source.current = from;
+    setPicking(false);
+  };
+  const openSource = () => {
+    const from = source.current;
+    source.current = null;
+    if (from) void pick(from);
+  };
   const who: Record<ChatSide, string> = { customer: t("chat.customer"), courier: t("chat.courier"), support: t("chat.support") };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <AboveKeyboard>
       <FlatList
         ref={list}
         data={messages}
@@ -134,10 +144,10 @@ export function ChatView({ messages, post, queryKey, closedText, empty }: {
           </Pressable>
         </View>
       )}
-      <Sheet visible={picking} onClose={() => setPicking(false)}>
+      <Sheet visible={picking} onClose={() => setPicking(false)} onClosed={openSource}>
         <View style={{ paddingHorizontal: 18, paddingBottom: 12 }}>
-          <Li icon="camera" title={t("chat.camera")} onPress={() => void pick("camera")} />
-          <Li icon="image" title={t("chat.gallery")} onPress={() => void pick("gallery")} last />
+          <Li icon="camera" title={t("chat.camera")} onPress={() => choose("camera")} />
+          <Li icon="image" title={t("chat.gallery")} onPress={() => choose("gallery")} last />
         </View>
       </Sheet>
       <Modal visible={!!viewing} transparent animationType="fade" onRequestClose={() => setViewing(null)}>
@@ -145,7 +155,7 @@ export function ChatView({ messages, post, queryKey, closedText, empty }: {
           {viewing ? <Image source={{ uri: fileUrl(viewing) }} contentFit="contain" style={{ width: "100%", height: "100%" }} /> : null}
         </Pressable>
       </Modal>
-    </KeyboardAvoidingView>
+    </AboveKeyboard>
   );
 }
 

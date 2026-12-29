@@ -163,8 +163,8 @@ interface Cart {
   storeId: string | null;
   storeName: string;
   items: Record<string, CartItem>;
-  /** Returns false when the item is from another store (the UI asks before clearing). */
-  add: (store: { id: string; name: string }, item: Omit<CartItem, "quantity">, force?: boolean) => boolean;
+  /** Adds one step, or `quantity`. Returns false when the item is from another store (the UI asks before clearing). */
+  add: (store: { id: string; name: string }, item: Omit<CartItem, "quantity">, force?: boolean, quantity?: number) => boolean;
   /** Take one step off a line, by its `lineKey`. */
   dec: (key: string) => void;
   clear: () => void;
@@ -179,12 +179,12 @@ export const useCart = create<Cart>()(
       storeId: null,
       storeName: "",
       items: {},
-      add(store, item, force = false) {
+      add(store, item, force = false, quantity = quantityStep(item.unit)) {
         const s = get();
         if (s.storeId && s.storeId !== store.id && Object.keys(s.items).length && !force) return false;
         const base = s.storeId === store.id ? s.items : {};
         const key = lineKey(item);
-        const q = round1((base[key]?.quantity ?? 0) + quantityStep(item.unit));
+        const q = round1((base[key]?.quantity ?? 0) + quantity);
         set({ storeId: store.id, storeName: store.name, items: { ...base, [key]: { ...item, quantity: q } } });
         return true;
       },

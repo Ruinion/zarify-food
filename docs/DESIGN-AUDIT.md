@@ -22,7 +22,7 @@ Russian at 1400 and 390 px.
 - **M-02: Clearing the cart and signing out happened at one tap.** Both now ask first.
 - **M-03: Checkout without an address.** The order button did nothing. It now leads to the address screen.
 - **M-04: A promo code could not be removed.** The promo sheet now has a button for it.
-- **M-05: No way back from a scrolled venue page.** The categories slid under the phone's status bar. They now stop below it, next to a back button.
+- **M-05: No way back from a scrolled venue page.** The categories slid under the phone's status bar. They now stay below it, next to a back button.
 - **M-06: Venue staff without a venue could not sign out.** Their profile stayed on a spinner. It now opens.
 - **M-07: The keyboard covered fields in sheets and at sign-in.** They now move above it.
 - **M-08: The sign-in screen was wider than the phone.** Country codes now wrap.
@@ -33,7 +33,7 @@ Russian at 1400 and 390 px.
 - **M-10: Small tap targets.** Buttons, chips, steppers and icons are at least 40 px high.
 - **M-11: The address form.** Four narrow fields in one row are now two by two, the “save as” buttons are even, and a saved address is not written twice.
 - **M-12: Checkout times.** A wall of buttons is now one row that scrolls. Times after midnight say “tomorrow”.
-- **M-13: The dish sheet had two “Add to cart” buttons, the lower one cut off.** One stays at the bottom, and the link to the cart is a different button.
+- **M-13: The dish sheet had two “Add to cart” buttons, the lower one cut off.** One stays at the bottom, under − and +; once the dish is in the cart, it leads to the cart.
 - **M-14: Venue facts were cut off.** Rating, time, delivery and minimum order are now a row that scrolls.
 - **M-15: Banners looked tappable but were not.** Only those that lead somewhere act as buttons.
 - **M-16: A courier with an order could not go offline and was not told why.** The reason is now under the button.

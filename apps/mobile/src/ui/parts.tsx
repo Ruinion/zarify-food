@@ -2,11 +2,11 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { checkOptions, defaultOptions, intlTag, toggleOption, type CurrencyCode } from "@zarify/shared";
+import { checkOptions, defaultOptions, intlTag, lineTotal, quantityStep, toggleOption, type CurrencyCode } from "@zarify/shared";
 import type { MenuItem, MenuOptionGroup, StoreCard as StoreCardT } from "../lib/api";
 import { type FavoriteDish, useFavoriteDishes, useFavorites, useToggleFavorite, useToggleFavoriteDish } from "../lib/favorites";
 import { useT } from "../lib/i18n";
-import { cartCount, cartSubtotal, lineKey, useCart, type CartOption } from "../lib/state";
+import { cartCount, cartSubtotal, lineKey, useAuth, useCart, type CartOption } from "../lib/state";
 import { Btn, Icon, type IconName, IconText, Photo, Row, Sheet, Stepper, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 
 /** A quantity in the UI language: "1,5 кг" or "2". */
@@ -80,10 +80,11 @@ export function HeartBtn({ storeId }: { storeId: string }) {
 }
 
 /** Save or unsave a dish, with its venue. */
-export function DishHeartBtn({ item, store }: { item: MenuItem; store: FavoriteDish["store"] }) {
+export function DishHeartBtn({ item, store, onSignIn }: { item: MenuItem; store: FavoriteDish["store"]; /** A guest is being sent to sign in. */ onSignIn?: () => void }) {
+  const signedIn = !!useAuth((s) => s.token);
   const on = useFavoriteDishes().dishes.some((d) => d.id === item.id);
   const toggle = useToggleFavoriteDish();
-  return <Heart on={on} onToggle={() => toggle({ ...item, store }, !on)} />;
+  return <Heart on={on} onToggle={() => { if (!signedIn) onSignIn?.(); toggle({ ...item, store }, !on); }} />;
 }
 
 function Heart({ on, onToggle }: { on: boolean; onToggle: () => void }) {
@@ -140,14 +141,14 @@ export function CartBar({ currency, aboveTabs }: { currency: CurrencyCode; above
 /** Add/remove control bound to the cart; asks before switching store. */
 export function useCartControls(store: { id: string; name: string }) {
   const cart = useCart();
-  const [pending, setPending] = useState<{ item: MenuItem; options: CartOption[] } | null>(null);
+  const [pending, setPending] = useState<{ item: MenuItem; options: CartOption[]; quantity?: number } | null>(null);
   const line = (it: MenuItem, options: CartOption[]) => ({
     menuItemId: it.id, unit: it.unit, price: it.price + options.reduce((a, o) => a + o.price, 0),
     name: it.name, emoji: it.emoji, imageUrl: it.imageUrl, weightLabel: it.weightLabel, options,
   });
-  const add = (it: MenuItem, options: CartOption[] = []) => {
-    const ok = cart.add(store, line(it, options));
-    if (!ok) setPending({ item: it, options });
+  const add = (it: MenuItem, options: CartOption[] = [], quantity?: number) => {
+    const ok = cart.add(store, line(it, options), false, quantity);
+    if (!ok) setPending({ item: it, options, quantity });
   };
   const here = cart.storeId === store.id ? Object.entries(cart.items) : [];
   /** How much of a dish is in the cart, with any options. */
@@ -160,9 +161,12 @@ export function useCartControls(store: { id: string; name: string }) {
       if (last) cart.dec(last[0]);
     },
     qty,
+    /** How much of a dish is in the cart with exactly these options, and taking one step off it. */
+    lineQty: (id: string, options: CartOption[]) => (cart.storeId === store.id ? (cart.items[lineKey({ menuItemId: id, options })]?.quantity ?? 0) : 0),
+    decLine: (id: string, options: CartOption[]) => cart.dec(lineKey({ menuItemId: id, options })),
     swapPrompt: pending?.item ?? null,
     confirmSwap: () => {
-      if (pending) cart.add(store, line(pending.item, pending.options), true);
+      if (pending) cart.add(store, line(pending.item, pending.options), true, pending.quantity);
       setPending(null);
     },
     cancelSwap: () => setPending(null),
@@ -187,6 +191,10 @@ export function SwapSheet({ ctl }: { ctl: ReturnType<typeof useCartControls> }) 
   );
 }
 
+/**
+ * A dish's card. − and + choose how many to add; once these options are in the cart, they change the cart itself,
+ * and the button goes on to it.
+ */
 export function ItemSheet({ item, currency, ctl, store, onClose }: { item: MenuItem | null; currency: CurrencyCode; ctl: ReturnType<typeof useCartControls>; store: FavoriteDish["store"]; onClose: () => void }) {
   const th = useTheme();
   const money = useMoney();
@@ -195,28 +203,57 @@ export function ItemSheet({ item, currency, ctl, store, onClose }: { item: MenuI
   const items = useCart((s) => s.items);
   const groups = item?.optionGroups ?? [];
   const [chosen, setChosen] = useState<string[]>([]);
-  // Each dish opens on its defaults: the first option of every group that needs one.
-  useEffect(() => setChosen(defaultOptions(item?.optionGroups ?? [])), [item]);
+  const step = quantityStep(item?.unit ?? "pcs");
+  const [count, setCount] = useState(step);
+  // Each dish opens on its defaults: the first option of every group that needs one, and one of it.
+  useEffect(() => {
+    setChosen(defaultOptions(item?.optionGroups ?? []));
+    setCount(step);
+  }, [item]);
   if (!item) return null;
-  const q = ctl.qty(item.id);
   const picked = checkOptions(groups, chosen);
   const options: CartOption[] = picked.ok ? picked.chosen.map(({ option }) => ({ id: option.id, name: option.name, price: option.price })) : [];
-  const withOptions = item.available && groups.length > 0;
-  const toCart = q ? <Btn kind={withOptions ? "secondary" : "primary"} icon="shopping-cart" title={t("store.toCart", { amount: money(cartSubtotal(items), currency) })} onPress={() => { onClose(); router.push("/cart"); }} /> : null;
-  const footer = withOptions ? (
-    <View style={{ gap: 8 }}>
-      <Btn title={t("store.options.add")} right={money(item.price + (picked.ok ? picked.price : 0), currency)} disabled={!picked.ok} onPress={() => ctl.add(item, options)} />
-      {q ? <T muted size={13} style={{ textAlign: "center" }}>{t("store.options.inCart", { n: qtyLabel(q, item.unit) })}</T> : null}
-      {toCart}
+  const inCart = picked.ok ? ctl.lineQty(item.id, options) : 0;
+  const all = ctl.qty(item.id);
+  const n = inCart || count;
+  const price = item.price + (picked.ok ? picked.price : 0);
+  const add = () => {
+    ctl.add(item, options, count);
+    setCount(step);
+  };
+  const footer = item.available ? (
+    <View style={{ gap: 10 }}>
+      <Row>
+        <View style={{ flex: 1 }}>
+          <T bold size={24}>{money(lineTotal(price, n), currency)}</T>
+          {item.unit === "kg" ? <T muted size={13}>{money(price, currency)}{t("store.perKg")}</T> : null}
+        </View>
+        <View style={{ width: 150 }}>
+          <Stepper
+            light
+            qty={n}
+            label={qtyLabel(n, item.unit)}
+            dec={n > step ? undefined : inCart ? "remove" : "off"}
+            onInc={() => (inCart ? ctl.add(item, options) : setCount(count + step))}
+            onDec={() => (inCart ? ctl.decLine(item.id, options) : setCount(count - step))}
+          />
+        </View>
+      </Row>
+      {inCart ? (
+        <Btn title={t("store.toCart", { amount: money(cartSubtotal(items), currency) })} onPress={() => { onClose(); router.push("/cart"); }} />
+      ) : (
+        <Btn icon="shopping-cart" title={t("store.options.add")} disabled={!picked.ok} onPress={add} />
+      )}
+      {all > inCart ? <T muted size={13} style={{ textAlign: "center" }}>{t("store.options.inCart", { n: qtyLabel(all, item.unit) })}</T> : null}
     </View>
-  ) : toCart;
+  ) : <T muted bold style={{ textAlign: "center", paddingVertical: 8 }}>{t("common.outOfStock")}</T>;
   return (
     <Sheet visible={!!item} onClose={onClose} footer={footer}>
       <ScrollView>
         <View>
           <Photo uri={item.imageUrl} emoji={item.emoji} style={{ height: 220, marginHorizontal: 12, borderRadius: 20 }} />
           <View style={{ position: "absolute", top: 10, end: 22 }}>
-            <DishHeartBtn item={item} store={store} />
+            <DishHeartBtn item={item} store={store} onSignIn={onClose} />
           </View>
         </View>
         <View style={{ padding: 18, gap: 6 }}>
@@ -228,25 +265,13 @@ export function ItemSheet({ item, currency, ctl, store, onClose }: { item: MenuI
               <Tag icon="seal-check" text={t("common.halal")} bg={th.tint} fg={th.primaryDark} />
             </Row>
           ) : null}
-          {withOptions ? (
-            groups.map((g) => <OptionGroupPicker key={g.id} group={g} chosen={chosen} currency={currency} onToggle={(id) => setChosen((c) => toggleOption(groups, c, id))} />)
-          ) : (
-            <Row style={{ marginTop: 16 }}>
-              <T bold size={24} style={{ flex: 1 }}>
-                {money(item.price, currency)}
-                {item.unit === "kg" ? <Text style={{ fontSize: 14, color: th.muted }}> {t("store.perKg")}</Text> : null}
-              </T>
-              <View style={{ width: 150 }}>
-                {item.available ? (
-                  <Stepper qty={q} label={q ? qtyLabel(q, item.unit) : t("common.add")} onInc={() => ctl.add(item)} onDec={() => ctl.dec(item.id)} />
-                ) : (
-                  <T muted bold>{t("common.outOfStock")}</T>
-                )}
-              </View>
-            </Row>
-          )}
+          {item.available ? groups.map((g) => (
+            <OptionGroupPicker key={g.id} group={g} chosen={chosen} currency={currency} onToggle={(id) => setChosen((c) => toggleOption(groups, c, id))} />
+          )) : null}
         </View>
       </ScrollView>
+      {/* Inside this sheet: an iPhone does not open a second one beside it. */}
+      <SwapSheet ctl={ctl} />
     </Sheet>
   );
 }

@@ -1,10 +1,16 @@
 # Checks the sign-in code settings of the production environment without deploying: whether Prelude accepts
-# PRELUDE_API_KEY, and whether ADMIN_PHONE is a real number. Sends no message and changes nothing.
+# PRELUDE_API_KEY, and whether ADMIN_PHONE is a real number. Sends no message and changes nothing, unless `send` is
+# on: then Prelude sends ADMIN_PHONE a real code, and its answer says what is wrong when none can go out.
 # Setup: docs/SIGN_IN_CODES.md.
 name: Prelude check
 
 on:
   workflow_dispatch:
+    inputs:
+      send:
+        description: "Also send a real code to ADMIN_PHONE (costs a few cents)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -38,3 +44,23 @@ jobs:
             exit 1
           fi
           bash .github/scripts/prelude-check.sh
+      - name: A real code to the admin's phone
+        if: inputs.send
+        env:
+          PRELUDE_API_KEY: ${{ secrets.PRELUDE_API_KEY }}
+          ADMIN_PHONE: ${{ secrets.ADMIN_PHONE }}
+        run: |
+          case "$ADMIN_PHONE" in
+            +7[67]*) echo "Country: Kazakhstan" ;;
+            +7*) echo "Country: Russia" ;;
+            +998*) echo "Country: Uzbekistan" ;;
+            +93*) echo "Country: Afghanistan" ;;
+            *) echo "Country: another one" ;;
+          esac
+          # The same request as the API's (PreludeClient.start), without the delivery webhook.
+          body=$(jq -n --arg p "$ADMIN_PHONE" '{target: {type: "phone_number", value: $p}, options: {code_size: 4, locale: "ru"}, signals: {device_platform: "web"}}')
+          status=$(printf 'header = "Authorization: Bearer %s"\n' "$PRELUDE_API_KEY" | curl -sS --max-time 20 -o answer.json -w '%{http_code}' -K - \
+            -H 'Content-Type: application/json' -d "$body" https://api.prelude.dev/v2/verification) || status=000
+          echo "Prelude's answer: HTTP $status"
+          jq -r '{status, reason, channels, code, message} | with_entries(select(.value != null)) | tojson' answer.json | sed -E 's/\+?[0-9]{9,}/<phone>/g' | cut -c1-600
+          [[ "$status" == 2* ]] && [ "$(jq -r .status answer.json)" != blocked ]

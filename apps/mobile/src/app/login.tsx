@@ -1,13 +1,13 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, type TextInputInstance, View } from "react-native";
+import { Platform, Pressable, ScrollView, TextInput, type TextInputInstance, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { latinDigits, normalizePhone } from "@zarify/shared";
 import { api, ApiError, type User } from "../lib/api";
 import { useCodeDelivery } from "../lib/code-delivery";
 import { errorText, ltr, useT } from "../lib/i18n";
 import { homeFor, useAuth, useSettings } from "../lib/state";
-import { Bar, Btn, Hint, Logo, Opt, Row, T, useNum, useTheme } from "@zarify/app-kit";
+import { AboveKeyboard, Bar, Btn, DRAG_CLOSES_KEYBOARD, Hint, Logo, Opt, Row, T, useNum, useTheme } from "@zarify/app-kit";
 
 /** Country codes offered at sign-in: Uzbekistan, Russia and Kazakhstan, Afghanistan, Tajikistan, Turkey. */
 const CODES = ["+998", "+7", "+93", "+992", "+90"];
@@ -104,6 +104,7 @@ export default function Login() {
 
   const saveName = async () => {
     setBusy(true);
+    setErr(null);
     try {
       setUser(await api<User>("/me", { method: "PATCH", body: { name: name.trim() } }));
       finish();
@@ -115,10 +116,9 @@ export default function Login() {
   };
 
   return (
-    // The button at the bottom stays above the keyboard. On iPhones the screen is a card that starts a little under the status bar.
-    <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={Platform.OS === "ios" ? insets.top + 10 : 0} style={{ flex: 1, backgroundColor: th.background }}>
+    <AboveKeyboard style={{ backgroundColor: th.background }}>
       <Bar onBack={step === "code" ? () => { setErr(null); setCode(""); setStep("phone"); } : undefined} />
-      <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 22, paddingBottom: insets.bottom + 16 }} keyboardShouldPersistTaps="handled">
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 22 }} {...DRAG_CLOSES_KEYBOARD}>
         {step === "phone" ? (
           <>
             <Logo color={th.primaryDark} size={26} />
@@ -143,10 +143,6 @@ export default function Login() {
               />
             </Row>
             {err ? <T style={{ color: th.danger, marginTop: 10 }}>{errorText(t, err)}</T> : null}
-            <View style={{ flex: 1, minHeight: 24 }} />
-            {__DEV__ ? <Hint icon="flask" style={{ marginBottom: 10 }}>{t("login.devHint")}</Hint> : null}
-            <Btn title={t("login.getCode")} disabled={digits.length < 7} loading={busy} onPress={requestCode} />
-            <T muted size={12} style={{ textAlign: "center", marginTop: 10 }}>{t("login.terms")}</T>
           </>
         ) : step === "code" ? (
           <>
@@ -202,11 +198,22 @@ export default function Login() {
               style={{ fontSize: 26, fontWeight: "700", color: th.text, borderBottomWidth: 2, borderBottomColor: th.primary, paddingVertical: 8, marginTop: 24, textAlign: start, outlineStyle: "solid", outlineWidth: 0 }}
             />
             {err ? <T style={{ color: th.danger, marginTop: 10 }}>{errorText(t, err)}</T> : null}
-            <View style={{ flex: 1, minHeight: 24 }} />
-            <Btn title={t("login.continue")} disabled={!name.trim()} loading={busy} onPress={saveName} />
           </>
         )}
       </ScrollView>
-    </KeyboardAvoidingView>
+      {step === "code" ? null : (
+        <View style={{ paddingHorizontal: 22, paddingTop: 10, paddingBottom: insets.bottom + 16 }}>
+          {step === "phone" ? (
+            <>
+              {__DEV__ ? <Hint icon="flask" style={{ marginBottom: 10 }}>{t("login.devHint")}</Hint> : null}
+              <Btn title={t("login.getCode")} disabled={digits.length < 7} loading={busy} onPress={requestCode} />
+              <T muted size={12} style={{ textAlign: "center", marginTop: 10 }}>{t("login.terms")}</T>
+            </>
+          ) : (
+            <Btn title={t("login.continue")} disabled={!name.trim()} loading={busy} onPress={saveName} />
+          )}
+        </View>
+      )}
+    </AboveKeyboard>
   );
 }

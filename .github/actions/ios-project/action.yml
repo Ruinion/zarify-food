@@ -1,0 +1,32 @@
+# Sets up a macOS runner to build the iPhone app: tools, dependencies, and the Xcode project generated from
+# apps/mobile/app.json (ios/ is not kept in the repo). Used by ios-check.yml and ios-release.yml.
+name: iOS project
+description: Generates apps/mobile/ios and installs its pods
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: pnpm
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile
+      env:
+        NODE_ENV: development
+    # The app imports the compiled @zarify/shared (its dist/ is not kept in the repo).
+    - name: Build the shared package
+      shell: bash
+      run: pnpm turbo run build --filter=@zarify/shared
+    - name: Xcode
+      shell: bash
+      run: xcodebuild -version && xcrun --sdk iphoneos --show-sdk-version
+    - name: Generate the Xcode project
+      shell: bash
+      working-directory: apps/mobile
+      run: pnpm exec expo prebuild --platform ios --no-install --clean
+    - name: Install the pods
+      shell: bash
+      working-directory: apps/mobile/ios
+      run: pod install

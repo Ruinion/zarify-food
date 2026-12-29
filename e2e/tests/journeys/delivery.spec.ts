@@ -97,6 +97,12 @@ test("An order from a guest's first visit to the rating: customer, cashier, cour
   await tap(road, P("chat.writeCustomer"));
   await sees(road, "GATE 2");
   await road.goBack();
+
+  // A report about the chat goes to support.
+  await customer.getByRole("button", { name: P("chat.report"), exact: true }).click();
+  await tap(customer, P("chat.reportSend"));
+  await sees(customer, P("chat.reportBody"));
+  await customer.goBack();
   await customer.goBack();
 
   // Handed over: the total in cash.

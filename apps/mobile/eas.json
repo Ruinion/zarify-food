@@ -10,6 +10,12 @@
         "buildType": "app-bundle",
         "gradleCommand": ":app:bundleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a"
       }
+    },
+    "screenshots": {
+      "ios": {
+        "simulator": true,
+        "config": "screenshots.yml"
+      }
     }
   },
   "submit": {

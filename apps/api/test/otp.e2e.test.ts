@@ -138,6 +138,16 @@ describe("store review accounts", () => {
       // The admin's number gets the normal route, which here (no Prelude) sends nothing.
       expect((await http().post("/v1/auth/otp/request").send({ phone: DEMO.admin }).expect(503)).body.code).toBe("otp_unavailable");
     });
+
+    it("lets reviewers share a number: more codes a day than anyone else, but not without end", async () => {
+      const earlier = (n: number) => prisma.otpCode.createMany({ data: Array.from({ length: n }, () => ({ phone, provider: "local", expiresAt: new Date(), createdAt: new Date(Date.now() - 3600_000) })) });
+      await prisma.otpCode.deleteMany({ where: { phone } });
+      await earlier(39);
+      await http().post("/v1/auth/otp/request").send({ phone }).expect(200);
+      await prisma.otpCode.deleteMany({ where: { phone, createdAt: { gt: new Date(Date.now() - 60_000) } } });
+      await earlier(1);
+      expect((await http().post("/v1/auth/otp/request").send({ phone }).expect(429)).body.code).toBe("otp_daily_limit");
+    });
   });
 });
 

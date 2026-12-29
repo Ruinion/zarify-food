@@ -1,10 +1,11 @@
 {
   "ios": {
     "CFBundleDisplayName": "Shaeen Adolt",
-    "NSLocationWhenInUseUsageDescription": "Shaeen Adolt, teslimat adresini doldurmak ve kuryelere yakındaki siparişleri göstermek için konumunuzu kullanır.",
+    "NSLocationWhenInUseUsageDescription": "Shaeen Adolt, teslimat adresini doldurmak için konumunuzu kullanır. Kuryeler için yakındaki siparişleri bulur ve müşterilere siparişlerinin nerede olduğunu gösterir.",
     "NSLocationAlwaysAndWhenInUseUsageDescription": "Kurye olarak çevrimiçiyken Shaeen Adolt, müşterilerin geldiğinizi görebilmesi için konumunuzu paylaşır; uygulama arka plandayken de.",
-    "NSPhotoLibraryUsageDescription": "Shaeen Adolt, galerinizdeki fotoğrafları sipariş ve destek sohbetlerinde göndermenizi sağlar.",
-    "NSCameraUsageDescription": "Shaeen Adolt, fotoğraf çekip sipariş ve destek sohbetlerinde göndermenizi sağlar."
+    "NSLocationAlwaysUsageDescription": "Kurye olarak çevrimiçiyken Shaeen Adolt, müşterilerin geldiğinizi görebilmesi için konumunuzu paylaşır; uygulama arka plandayken de.",
+    "NSPhotoLibraryUsageDescription": "Shaeen Adolt, galerinizdeki fotoğrafları sipariş ve destek sohbetlerinde göndermenizi sağlar. Kuryeler belgelerinin fotoğraflarını da gönderebilir.",
+    "NSCameraUsageDescription": "Shaeen Adolt, fotoğraf çekip sipariş ve destek sohbetlerinde göndermenizi sağlar. Kuryeler belgelerinin fotoğrafını ve bir özçekim de çeker."
   },
   "android": {
     "app_name": "Shaeen Adolt"

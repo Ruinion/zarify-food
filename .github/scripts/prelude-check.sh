@@ -23,10 +23,36 @@ ask() {
   rm -f "$body"
 }
 
+# What kind of text the key is, without any of it, to tell a wrong paste from a key that Prelude does not know.
+kind() {
+  case "$1" in
+    Bearer* | bearer*) echo "starts with the word Bearer" ;;
+    \"* | \'* | *\" | *\') echo "has quotes around it" ;;
+    *PRELUDE_API_KEY* | *=*[!=]*) echo "looks like NAME=value" ;;
+    http*) echo "is a web address" ;;
+    *BEGIN*) echo "is a signing key" ;;
+    key_*) echo "is the key's ID, not the key (Prelude shows the key itself only when it is generated)" ;;
+    app_*) echo "is the app's ID, not a key" ;;
+    whsec_* | pk_*) echo "is a webhook or public key" ;;
+    eyJ*.*.*) echo "is a token (JWT)" ;;
+    sk_*) echo "starts with sk_" ;;
+    *'*'* | *…* | *...*) echo "is a shortened or hidden copy" ;;
+    *)
+      if [[ "$1" =~ ^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$ ]]; then echo "is an id (UUID)"
+      elif [[ "$1" =~ ^[A-Za-z0-9]+$ ]]; then echo "is letters and digits only"
+      else echo "is letters, digits and signs"; fi ;;
+  esac
+}
+
 mine=$(ask "$PRELUDE_API_KEY")
 echo "Prelude's answer to the key: $mine"
 case "$mine" in
   401* | 403* | *api_key*)
+    echo "The saved text $(kind "$PRELUDE_API_KEY"), ${#PRELUDE_API_KEY} characters long"
+    # Once more at the address that checks codes, for a number no phone has: sends nothing.
+    again=$(printf 'header = "Authorization: Bearer %s"\n' "$PRELUDE_API_KEY" | curl -sS --max-time 20 -K - -H 'Content-Type: application/json' \
+      -d '{"target":{"type":"phone_number","value":"+998000000000"},"code":"0000"}' "${url%/phone/history/*}/check" | jq -r '.code? // "no error code"' | tr -cd 'a-z0-9_ ' | head -c 60) || again="no answer"
+    echo "Prelude's answer at a second address: $again"
     echo "::error::Prelude refuses PRELUDE_API_KEY ($mine): copy the key again from Prelude's dashboard into the production environment's secrets"
     exit 1 ;;
   000* | 429* | 5*)

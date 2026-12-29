@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, type StoreCard as StoreCardT } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useCity } from "../../lib/city";
-import { Chip, Empty, LoadError, Loading, SearchField, T, useTheme } from "@zarify/app-kit";
+import { Chip, DRAG_CLOSES_KEYBOARD, Empty, LoadError, Loading, SearchField, T, useTheme } from "@zarify/app-kit";
 import { StoreCard } from "../../ui/parts";
 
 export default function Search() {
@@ -26,7 +26,7 @@ export default function Search() {
       <View style={{ backgroundColor: th.card, paddingHorizontal: 14, paddingBottom: 10, paddingTop: insets.top + 10, borderBottomWidth: 1, borderBottomColor: th.line }}>
         <SearchField value={q} onChangeText={setQ} placeholder={t("search.placeholder")} autoFocus />
       </View>
-      <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ paddingBottom: 40 }} {...DRAG_CLOSES_KEYBOARD}>
         {term.length < 2 ? (
           <>
             <T bold={800} size={21} style={{ padding: 16, paddingBottom: 10 }}>{t("search.popular")}</T>

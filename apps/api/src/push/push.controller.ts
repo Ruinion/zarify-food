@@ -21,6 +21,13 @@ export class PushController {
     return { ok: true };
   }
 
+  /** A test notification to the caller's own phones, and how far it got. */
+  @Post("test")
+  @HttpCode(200)
+  test(@CurrentUser() user: User) {
+    return this.push.test(user.id);
+  }
+
   @Delete()
   @HttpCode(200)
   async unregister(@CurrentUser() user: User, @Body() body: unknown) {
