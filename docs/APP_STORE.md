@@ -7,7 +7,7 @@ your Apple account: they are marked **You**. You don't need a Mac: Expo's or Git
 
 | What | Where |
 | --- | --- |
-| Name, subtitle, keywords, promotional text, description in English, Russian, Turkish, Arabic | [app-store/metadata/](app-store/metadata/) |
+| Name, subtitle, keywords, promotional text, description in English, Russian, Turkish | [app-store/metadata/](app-store/metadata/) |
 | Screenshots, 7 per language, for 6.9″ and 6.3″ iPhones | [app-store/screenshots/](app-store/screenshots/) |
 | Notes for Apple's reviewers | [app-store/review-notes.txt](app-store/review-notes.txt) |
 | Age rating answers | [app-store/age-rating.json](app-store/age-rating.json) |
@@ -187,10 +187,13 @@ The simulator can't show notifications from Apple, the camera or real movement, 
 
 ## 9. The store page
 
-1. Actions → **App Store listing** → Run workflow. It fills in the texts in four languages (Arabic shows the English screenshots: the app has no Arabic), the screenshots, categories (Food &
+1. Actions → **App Store listing** → Run workflow. It fills in the texts and screenshots in three languages, categories (Food &
    Drink, Shopping), age rating, copyright, and the notes and sign-in for the reviewers.
    It also sets the app's name in each language to the one in `docs/app-store/metadata/…/name.txt`.
-   Uzbek, Farsi and Tajik are not languages of the App Store: phones in them show the English page. The app itself has all six.
+   Uzbek, Farsi and Tajik are not languages of the App Store: phones in them show the English page, which has a short Persian text
+   for Afghanistan. The app itself has all six. Texts in Arabic wait in `docs/app-store/not-published/`: the stores of Afghanistan,
+   Uzbekistan, Tajikistan and Russia don't show Arabic, and the app has none. To publish them, move the folder to `metadata/`.
+   After a change of the texts alone, tick **Only the texts**: screenshots, age rating and the reviewers' sign-in stay as they are.
 2. The rest is **yours**, in App Store Connect → the app:
 
 **App Review Information** (on the page of version 1.0.0): your first and last name and a phone number Apple can call. While

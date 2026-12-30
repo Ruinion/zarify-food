@@ -5,6 +5,11 @@ name: App Store listing
 
 on:
   workflow_dispatch:
+    inputs:
+      only_texts:
+        description: "Only the texts: leave screenshots, age rating and the reviewers' sign-in as they are"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -45,3 +50,4 @@ jobs:
           REVIEW_PHONE: ${{ secrets.REVIEW_PHONE }}
           SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
           LEGAL_OPERATOR: ${{ vars.LEGAL_OPERATOR }}
+          ONLY_TEXTS: ${{ inputs.only_texts }}
