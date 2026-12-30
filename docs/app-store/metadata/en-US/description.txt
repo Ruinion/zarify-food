@@ -1,5 +1,8 @@
 Shaeen Adolt brings food and groceries from your city to your door. Order plov, shashlik, somsa, pizza and more from restaurants, cafes and teahouses nearby, or get groceries from local shops, and pay the courier in cash when the order arrives.
 
+فارسی / دری
+غذا و مواد غذایی را از رستوران‌ها، کافه‌ها و فروشگاه‌های شهر خود سفارش دهید، پیک را تا دم در دنبال کنید و پول را هنگام تحویل نقد بپردازید. خود برنامه به فارسی هم هست: زبان را در پروفایل انتخاب کنید.
+
 WHAT YOU CAN DO
 • Browse restaurants, cafes, teahouses and shops in your city, with menus, prices, delivery times and ratings
 • Search for a dish or a place

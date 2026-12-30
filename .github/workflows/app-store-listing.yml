@@ -1,10 +1,15 @@
-# Puts the App Store page from docs/app-store into App Store Connect: texts and screenshots in English, Russian and
-# Turkish, categories, age rating, and the notes and sign-in for Apple's reviewers. Submits nothing for review.
+# Puts the App Store page from docs/app-store into App Store Connect: texts in English, Russian, Turkish and
+# Arabic, screenshots, categories, age rating, and the notes and sign-in for Apple's reviewers. Submits nothing for review.
 # Needs the app created in App Store Connect. Setup: docs/APP_STORE.md.
 name: App Store listing
 
 on:
   workflow_dispatch:
+    inputs:
+      only_texts:
+        description: "Only the texts: leave screenshots, age rating and the reviewers' sign-in as they are"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -45,3 +50,4 @@ jobs:
           REVIEW_PHONE: ${{ secrets.REVIEW_PHONE }}
           SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
           LEGAL_OPERATOR: ${{ vars.LEGAL_OPERATOR }}
+          ONLY_TEXTS: ${{ inputs.only_texts }}

@@ -1,5 +1,6 @@
 // What the store page still needs before the version can be sent to App Review. Reads only, and says yes or no, never
 // what a person typed: the log is public. App Privacy and the Digital Services Act can't be read with a key.
+import { existsSync, readFileSync } from "node:fs";
 import { apple } from "./api.mjs";
 
 export async function storePage(app, say) {
@@ -26,6 +27,24 @@ export async function storePage(app, say) {
     const review = of("appStoreReviewDetails", "appStoreReviewDetail");
     line(review?.contactFirstName && review.contactLastName && review.contactPhone && review.contactEmail, "The reviewers have a contact", "App Review Information: the contact is not complete");
     line(review?.demoAccountRequired && review.demoAccountName && review.demoAccountPassword && review.notes, "The reviewers have a sign-in and notes", "App Review Information: the sign-in or the notes are missing");
+  });
+  await part("Texts", async () => {
+    const { data } = await apple(`/v1/apps/${id}/appStoreVersions?filter[platform]=IOS&include=appStoreVersionLocalizations&limit=1`);
+    const texts = (await apple(`/v1/appStoreVersions/${data[0].id}/appStoreVersionLocalizations?limit=50`)).data.map((t) => t.attributes);
+    const plain = (text) => (text ?? "").replaceAll("\r\n", "\n").trim();
+    for (const t of texts) {
+      const file = (name) => `docs/app-store/metadata/${t.locale}/${name}.txt`;
+      const empty = Object.entries({ description: "description", keywords: "keywords", supportUrl: "support URL" }).filter(([field]) => !plain(t[field])).map(([, name]) => name);
+      if (empty.length) say(`- ⏳ Texts in ${t.locale}: ${empty.join(", ")} empty. Apple takes no version with an unfinished language: fill it in or delete the language`);
+      if (!existsSync(file("description"))) {
+        if (!empty.length) say(`- Texts in ${t.locale}: filled in by hand, not in docs/app-store/metadata`);
+        continue;
+      }
+      const other = Object.entries({ description: "description", keywords: "keywords", promotionalText: "promotional_text" })
+        .filter(([field, name]) => plain(t[field]) !== plain(readFileSync(file(name), "utf8")))
+        .map(([, name]) => name);
+      say(`- ${other.length ? "⏳" : "✅"} Texts in ${t.locale}: ${other.length ? `${other.join(", ")} differ from docs/app-store/metadata` : "the same as in docs/app-store/metadata"}`);
+    }
   });
   await part("Age rating", async () => {
     const { data } = await apple(`/v1/apps/${id}/appInfos?limit=10`);
