@@ -1,5 +1,5 @@
-# Puts the App Store page from docs/app-store into App Store Connect: texts and screenshots in English, Russian and
-# Turkish, categories, age rating, and the notes and sign-in for Apple's reviewers. Submits nothing for review.
+# Puts the App Store page from docs/app-store into App Store Connect: texts in English, Russian, Turkish and
+# Arabic, screenshots, categories, age rating, and the notes and sign-in for Apple's reviewers. Submits nothing for review.
 # Needs the app created in App Store Connect. Setup: docs/APP_STORE.md.
 name: App Store listing
 

@@ -3,8 +3,10 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const docs = "docs/app-store";
-const LANGUAGES = ["en-US", "ru", "tr"];
-/** Characters; keywords are counted in bytes, where a Cyrillic letter takes two. */
+const LANGUAGES = ["en-US", "ru", "tr", "ar-SA"];
+/** Texts only: the app has no Arabic, so the store shows the English pictures there. */
+const NO_SCREENSHOTS = ["ar-SA"];
+/** Characters; keywords are counted in bytes, where a Cyrillic or Arabic letter takes two. */
 const LIMITS = { name: [2, 30], subtitle: [1, 30], promotional_text: [1, 170], description: [10, 4000], keywords: [2, 100], support_url: [8, 255], marketing_url: [8, 255], privacy_url: [8, 255] };
 const SIZES = { "1320x2868": "6.9″", "1206x2622": "6.3″" };
 const problems = [];
@@ -29,6 +31,10 @@ for (const l of LANGUAGES) {
     if (n < min || n > max) problems.push(`${file}: ${n} ${field === "keywords" ? "bytes" : "characters"}, ${min} to ${max} allowed`);
     if (field.endsWith("_url") && !text.startsWith("https://")) problems.push(`${file}: not an https address`);
     if (field === "keywords" && /, /.test(text)) problems.push(`${file}: spaces after the commas waste the 100 bytes`);
+  }
+  if (NO_SCREENSHOTS.includes(l)) {
+    console.log(`${l}: texts only`);
+    continue;
   }
   const dir = join(docs, "screenshots", l);
   const count = {};
