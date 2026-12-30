@@ -42,7 +42,7 @@ export default function SupportPage() {
       ) : !inbox.data.length ? (
         <Empty>{t("support.empty")}</Empty>
       ) : (
-        <div className="inbox">
+        <div className={`inbox ${current ? "reading" : ""}`}>
           <div className="stack threads-col">
             <div className="tabs" role="group" aria-label={t("support.filter")}>
               {FILTERS.map((f) => (
@@ -61,7 +61,7 @@ export default function SupportPage() {
               <p className="muted pad center card">{t("support.noneHere")}</p>
             )}
           </div>
-          {current ? <Conversation key={current.id} thread={current} /> : <p className="muted pad center card">{t("support.pick")}</p>}
+          {current ? <Conversation key={current.id} thread={current} onBack={() => setOpenId(null)} /> : <p className="muted pad center card inbox-pick">{t("support.pick")}</p>}
         </div>
       )}
     </div>
@@ -115,12 +115,12 @@ function Assignee({ thread }: { thread: SupportThread }) {
           </option>
         ))}
       </select>
-      {assign.error && <span className="error small">{error(assign.error)}</span>}
+      {assign.error && <span className="form-error">{error(assign.error)}</span>}
     </span>
   );
 }
 
-function Conversation({ thread }: { thread: SupportThread }) {
+function Conversation({ thread, onBack }: { thread: SupportThread; /** Back to the list, on a phone. */ onBack: () => void }) {
   const { t, date, error } = useI18n();
   const qc = useQueryClient();
   const key = ["admin", "support", thread.id];
@@ -160,6 +160,9 @@ function Conversation({ thread }: { thread: SupportThread }) {
   return (
     <section className="card conversation" aria-label={thread.user.name || thread.user.phone}>
       <header className="row wrap gap-8">
+        <button type="button" className="icon-btn inbox-back" aria-label={t("app.back")} onClick={onBack}>
+          <Icon name="arrow-left" />
+        </button>
         <strong className="grow">{thread.user.name || "—"}</strong>
         <a className="ltr num" href={`tel:${thread.user.phone}`}>
           {thread.user.phone}
@@ -187,7 +190,7 @@ function Conversation({ thread }: { thread: SupportThread }) {
         )}
         <div ref={end} />
       </div>
-      {send.error && <p className="error small">{error(send.error)}</p>}
+      {send.error && <p className="form-error">{error(send.error)}</p>}
       {!!replies.data?.length && (
         <div className="canned" role="group" aria-label={t("support.replies")}>
           {replies.data.map((r) => (

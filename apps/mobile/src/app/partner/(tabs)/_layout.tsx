@@ -17,6 +17,7 @@ export default function PartnerTabs() {
         tabBarActiveTintColor: th.primary,
         tabBarInactiveTintColor: th.muted,
         tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
+        tabBarBadgeStyle: { backgroundColor: th.danger, color: "#fff", fontWeight: "700" },
         tabBarStyle: { borderTopColor: th.line, height: 64 + insets.bottom, paddingTop: 4, paddingBottom: insets.bottom + 6 },
         sceneStyle: { backgroundColor: th.background },
       }}

@@ -3,13 +3,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@zarify/icons/web";
 import type { LocalizedText, Tariff } from "@zarify/shared";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 import { emptyDraft, fromDraft, LocalizedFields, toDraft } from "@/components/localized";
 import { CityMap, type Pt } from "@/components/city-map";
 import { EMPTY_TARIFF, TariffFields, tariffFromDraft, type TariffDraft } from "@/components/tariff-fields";
-import { Badge, Button, Empty, ErrorBox, Loading, Switch } from "@/components/ui";
+import { Badge, Button, Empty, ErrorBox, Loading, PageHead, Switch } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useCities } from "@/lib/queries";
@@ -70,16 +69,9 @@ export default function ZonesPage() {
   if (!city || !zones.data) return <Loading />;
   return (
     <div className="stack">
-      <div className="page-head">
-        <div>
-          <p className="small">
-            <Link href="/admin/cities" className="with-icon"><Icon name="arrow-left" />{t("cities.title")}</Link>
-          </p>
-          <h1>{t("zones.title", { city: loc(city.name) })}</h1>
-        </div>
+      <PageHead title={t("zones.title", { city: loc(city.name) })} back={{ href: "/admin/cities", label: t("cities.title") }} sub={list.some((z) => z.active) ? t("zones.hintActive") : t("zones.hintNone")}>
         {!editing && <Button onClick={() => open("new")}>{t("zones.add")}</Button>}
-      </div>
-      <p className="muted small">{list.some((z) => z.active) ? t("zones.hintActive") : t("zones.hintNone")}</p>
+      </PageHead>
       <div className="map-layout wide-side">
         <CityMap config={city.map} center={city} zoom={12} polygons={polygons} markers={markers} edit={editing ? { points, onChange: setPoints } : undefined} height="72vh" />
         <aside className="map-side">

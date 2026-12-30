@@ -39,7 +39,8 @@ function Root() {
 
   return (
     <View style={{ flex: 1, backgroundColor: Platform.OS === "web" ? "#d9dcd8" : th.background }}>
-      <View style={{ flex: 1, width: "100%", maxWidth: 480, alignSelf: "center", backgroundColor: th.background, direction: rtl ? "rtl" : "ltr" }}>
+      {/* react-native-web mirrors start/end by `dir`, the phones by the style. */}
+      <View {...(Platform.OS === "web" ? { dir: rtl ? "rtl" : "ltr" } : null)} style={{ flex: 1, width: "100%", maxWidth: 480, alignSelf: "center", backgroundColor: th.background, direction: rtl ? "rtl" : "ltr" }}>
         <StatusBar style="dark" />
         {ready ? (
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: th.background } }}>
@@ -59,7 +60,10 @@ function Root() {
 export default function Layout() {
   const theme = useSettings((st) => st.theme);
   const locale = useSettings((st) => st.locale);
-  const labels = useMemo(() => ({ close: i18next.t("common.close", { lng: locale }), back: i18next.t("common.back", { lng: locale }) }), [locale]);
+  const labels = useMemo(() => {
+    const t = (key: "common.close" | "common.back" | "common.retry" | "common.error" | "cart.clear") => i18next.t(key, { lng: locale });
+    return { close: t("common.close"), back: t("common.back"), retry: t("common.retry"), error: t("common.error"), clear: t("cart.clear") };
+  }, [locale]);
   return (
     <KitProvider theme={theme} locale={locale} labels={labels}>
       <SafeAreaProvider>

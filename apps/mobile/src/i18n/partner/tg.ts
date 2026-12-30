@@ -38,7 +38,7 @@ const tg: PartnerDict = {
   profile: {
     switchStore: "Иваз кардани муассиса", today: "Имрӯз", orders: "Фармоишҳо", revenue: "Даромад", avg: "Чеки миёна", rating: "Баҳо",
     balance: "Ҳисоббаробаркунӣ бо Shaeen Adolt", owesYou: "Shaeen Adolt ба шумо қарздор аст", youOwe: "Шумо ба Shaeen Adolt қарздоред", settled: "Ҳисобҳо баробаранд",
-    orderFood: "Барои худ хӯрок фармоиш додан", logout: "Баромадан",
+    orderFood: "Барои худ хӯрок фармоиш додан",
   },
 };
 export default tg;

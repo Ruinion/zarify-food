@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Bar, Empty, Loading } from "@zarify/app-kit";
+import { Bar, LoadError, Loading } from "@zarify/app-kit";
 import { pollMs } from "@zarify/shared";
 import { View } from "react-native";
 import { api } from "../../lib/api";
@@ -14,7 +14,7 @@ export default function SupportChat() {
   return (
     <View style={{ flex: 1 }}>
       <Bar title={t("chat.support")} />
-      {q.isLoading ? <Loading /> : !q.data ? <Empty icon="warning-circle" title={t("common.error")} /> : (
+      {q.isLoading ? <Loading /> : !q.data ? <LoadError busy={q.isFetching} onRetry={() => void q.refetch()} /> : (
         <ChatView messages={q.data.messages} post="/me/support" queryKey={key} empty={t("chat.supportEmpty")} />
       )}
     </View>

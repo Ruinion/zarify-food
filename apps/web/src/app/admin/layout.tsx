@@ -1,15 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { Icon, type IconName } from "@zarify/icons/web";
-import { LOCALES, LOCALE_NAMES, type Locale } from "@zarify/shared";
+import type { IconName } from "@zarify/icons/web";
+import { Shell } from "@/components/shell";
 import { Loading } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { useInbox, useSummary } from "@/lib/queries";
-import { Brand } from "@/components/brand";
 
 const NAV = [
   { href: "/admin", key: "dashboard", icon: "squares-four" },
@@ -28,9 +26,8 @@ const NAV = [
 ] as const satisfies readonly { href: string; key: string; icon: IconName }[];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  const { user, signOut } = useAuth();
-  const { t, locale, setLocale } = useI18n();
-  const path = usePathname();
+  const { user } = useAuth();
+  const { t } = useI18n();
   const router = useRouter();
   const isAdmin = user?.role === "admin";
   const summary = useSummary(isAdmin);
@@ -44,40 +41,5 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const activeCount = Object.values(summary.data?.active ?? {}).reduce((a, b) => a + (b ?? 0), 0);
   const counts: Partial<Record<(typeof NAV)[number]["key"], number>> = { orders: activeCount, couriers: summary.data?.couriers.pending, applications: summary.data?.stores.applications, support: inbox.data?.reduce((a, x) => a + x.unread, 0) };
 
-  return (
-    <div className="shell">
-      <nav className="side" aria-label="Shaeen Adolt">
-        <Brand className="brand" />
-        {NAV.map((n) => {
-          const current = n.href === "/admin" ? path === "/admin" : path.startsWith(n.href);
-          return (
-            <Link key={n.href} href={n.href} aria-current={current ? "page" : undefined}>
-              <span className="nav-label">
-                <Icon name={n.icon} weight={current ? "fill" : "regular"} size="1.25em" />
-                {t(`nav.${n.key}`)}
-              </span>
-              {!!counts[n.key] && <span className="count num">{counts[n.key]}</span>}
-            </Link>
-          );
-        })}
-        <div className="side-foot">
-          <span className="ltr" style={{ opacity: 0.7 }}>
-            {user.name || user.phone}
-          </span>
-          <select aria-label={t("app.language")} value={locale} onChange={(e) => setLocale(e.target.value as Locale)}>
-            {LOCALES.map((l) => (
-              <option key={l} value={l}>
-                {LOCALE_NAMES[l]}
-              </option>
-            ))}
-          </select>
-          <button type="button" className="nav-label" onClick={signOut}>
-            <Icon name="sign-out" />
-            {t("nav.logout")}
-          </button>
-        </div>
-      </nav>
-      <main className="main">{children}</main>
-    </div>
-  );
+  return <Shell nav={NAV.map((n) => ({ href: n.href, icon: n.icon, label: t(`nav.${n.key}`), count: counts[n.key], exact: n.href === "/admin" }))}>{children}</Shell>;
 }

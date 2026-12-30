@@ -4,7 +4,7 @@ import type { CourierDict } from "./ru";
 const tr: CourierDict = {
   tabs: { work: "İş", cash: "Nakit", earnings: "Kazanç", profile: "Profil" },
   common: {
-    back: "Geri", close: "Kapat", retry: "Tekrar dene", cancel: "İptal", loading: "Yükleniyor…", error: "Bir şeyler ters gitti",
+    back: "Geri", close: "Kapat", cancel: "İptal", loading: "Yükleniyor…", error: "Bir şeyler ters gitti",
     call: "Ara", route: "Yol tarifi", km: "{{n}} km", min: "dk",
   },
   vehicles: { foot: "Yaya", bike: "Bisiklet", scooter: "Moped / skuter", car: "Otomobil" },
@@ -56,7 +56,7 @@ const tr: CourierDict = {
     zone: "Çalışma bölgesi", zoneHint: "buradaki siparişler önce size sunulur",
     orderFood: "Kendime yemek sipariş et",
     kind: "Tür", kindPlatform: "Shaeen Adolt kuryesi", kindStore: "«{{name}}» işletmesinin kuryesi", vehicle: "Araç",
-    language: "Dil", theme: "Görünüm", logout: "Çıkış yap", themes: { registan: "Registan", emerald: "Zümrüt", garnet: "Lal" },
+    language: "Dil", theme: "Görünüm", themes: { registan: "Registan", emerald: "Zümrüt", garnet: "Lal" },
   },
 };
 export default tr;

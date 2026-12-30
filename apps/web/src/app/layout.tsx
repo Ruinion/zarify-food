@@ -18,7 +18,13 @@ const vars = {
   "--text": COLORS.text,
   "--muted": COLORS.muted,
   "--line": COLORS.line,
+  "--control": COLORS.control,
   "--danger": COLORS.danger,
+  "--danger-bg": COLORS.dangerBg,
+  "--success": COLORS.success,
+  "--success-bg": COLORS.successBg,
+  "--on-accent": COLORS.onAccent,
+  "--accent-light": COLORS.accentLight,
   "--new-bg": COLORS.newOrderBg,
   "--new-text": COLORS.newOrderText,
 } as CSSProperties;

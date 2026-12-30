@@ -2,7 +2,7 @@ import partner from "./partner/ru";
 
 const ru = {
   app: { offline: "Нет связи с сервером. Пробуем снова…", edit: "Изменить", title: "Shaeen Adolt — админка", loading: "Загрузка…", retry: "Повторить", save: "Сохранить", cancel: "Отмена", close: "Закрыть", saved: "Сохранено", search: "Поиск", all: "Все", none: "—", yes: "Да", no: "Нет", back: "Назад", language: "Язык", kg: "кг", km: "км", adminPanel: "Админка" },
-  nav: { payouts: "Выплаты", applications: "Заявки заведений", map: "Карта", partners: "Партнёры", dashboard: "Сводка", orders: "Заказы", couriers: "Курьеры", stores: "Заведения", promos: "Промокоды", support: "Поддержка", logout: "Выйти", cities: "Города", users: "Пользователи", audit: "Журнал действий" },
+  nav: { sections: "Разделы", payouts: "Выплаты", applications: "Заявки заведений", map: "Карта", partners: "Партнёры", dashboard: "Сводка", orders: "Заказы", couriers: "Курьеры", stores: "Заведения", promos: "Промокоды", support: "Поддержка", logout: "Выйти", cities: "Города", users: "Пользователи", audit: "Журнал действий" },
   support: {
     filter: "Показать", filters: { all: "Все", mine: "Мои", unassigned: "Без ответственного" }, noneHere: "Здесь нет разговоров", take: "Взять себе", assignee: "Ответственный", nobody: "Никто", me: "{{name}} (я)",
     replies: "Шаблоны ответов", repliesHint: "Общие для всех администраторов. Нажмите на шаблон под перепиской, чтобы вставить его в ответ.", noReplies: "Шаблонов пока нет", replyTitle: "Название", replyBody: "Текст", addReply: "Добавить шаблон", deleteReply: "Удалить",

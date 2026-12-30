@@ -4,8 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
-import { Icon, type IconName } from "@zarify/icons/web";
-import { LOCALES, LOCALE_NAMES, type Locale } from "@zarify/shared";
+import { Icon } from "@zarify/icons/web";
+import { type NavItem, Shell } from "@/components/shell";
 import { StaffInvites } from "@/components/staff-invites";
 import { ErrorBox, Loading, Switch } from "@/components/ui";
 import { DocsDue } from "@/components/venue";
@@ -15,7 +15,6 @@ import { beep } from "@/lib/beep";
 import { useI18n } from "@/lib/i18n";
 import { CurrentStoreProvider, useCurrentStore, usePartnerSummary, useStoresQuery } from "@/lib/partner";
 import { useToast } from "@/lib/toast";
-import { Brand } from "@/components/brand";
 
 export default function PartnerLayout({ children }: { children: ReactNode }) {
   const { user } = useAuth();
@@ -34,10 +33,10 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
     return (
       <main className="login">
         <StaffInvites />
-        <div className="card">
+        <div className="card form">
           <h1>{t("partner.store.none")}</h1>
-          <p className="muted">{t("partner.store.noneHint")}</p>
-          <Link className="btn btn-secondary" href="/join">
+          <p className="muted" style={{ margin: 0 }}>{t("partner.store.noneHint")}</p>
+          <Link className="btn btn-primary" href="/join">
             <Icon name="storefront" />
             {t("join.cta")}
           </Link>
@@ -46,14 +45,14 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
     );
   return (
     <CurrentStoreProvider stores={stores.data}>
-      <Shell>{children}</Shell>
+      <VenueShell>{children}</VenueShell>
     </CurrentStoreProvider>
   );
 }
 
-function Shell({ children }: { children: ReactNode }) {
-  const { user, signOut } = useAuth();
-  const { t, locale, setLocale, num } = useI18n();
+function VenueShell({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  const { t, num } = useI18n();
   const { stores, store, setStoreId, canManage } = useCurrentStore();
   const path = usePathname();
   const qc = useQueryClient();
@@ -89,15 +88,15 @@ function Shell({ children }: { children: ReactNode }) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["partner"] }),
   });
 
-  const nav: { href: string; label: string; icon: IconName; count?: number }[] = approved
+  const nav: NavItem[] = approved
     ? [
-        { href: "/partner", label: t("partner.nav.orders"), icon: "receipt", count: summary.data ? summary.data.counts.new : 0 },
+        { href: "/partner", label: t("partner.nav.orders"), icon: "receipt", count: summary.data?.counts.new, exact: true },
         { href: "/partner/menu", label: t("partner.nav.menu"), icon: "fork-knife" },
         { href: "/partner/hours", label: t("partner.nav.hours"), icon: "clock" },
         { href: "/partner/staff", label: t("partner.nav.staff"), icon: "users-three" },
         ...(store.deliveryMode === "own" ? [{ href: "/partner/couriers", label: t("partner.nav.couriers"), icon: "moped" as const }] : []),
         ...(canManage ? [{ href: "/partner/reports", label: t("partner.nav.reports"), icon: "chart-bar" as const }] : []),
-        { href: "/partner/application", label: t("partner.nav.documents"), icon: "seal-check" as const, count: summary.data?.documentsDue.length ?? 0 },
+        { href: "/partner/application", label: t("partner.nav.documents"), icon: "seal-check" as const, count: summary.data?.documentsDue.length },
       ]
     : [
         { href: "/partner/application", label: t("partner.nav.application"), icon: "seal-check" },
@@ -106,72 +105,42 @@ function Shell({ children }: { children: ReactNode }) {
         { href: "/partner/staff", label: t("partner.nav.staff"), icon: "users-three" },
       ];
 
-  return (
-    <div className="shell">
-      <nav className="side" aria-label="Shaeen Adolt">
-        <Brand className="brand" />
-        {stores.length > 1 ? (
-          <select className="side-store" aria-label={t("partner.store.choose")} value={store.id} onChange={(e) => setStoreId(e.target.value)}>
-            {stores.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        ) : (
-          <div className="side-store">{store.name}</div>
-        )}
-        {approved ? (
-          <div className={`side-open ${isOpen ? "" : "closed"}`}>
-            <span className="grow">
-              {isOpen ? t("partner.store.open") : t("partner.store.closed")}
-              {!isOpen && <div className="small">{t("partner.store.closedHint")}</div>}
-            </span>
-            <Switch label={t("partner.store.open")} checked={isOpen} disabled={setOpen.isPending} onChange={(v) => setOpen.mutate(v)} />
-          </div>
-        ) : (
-          <div className="side-open checking">
-            <span className="grow">
-              {t(`venue.status.${store.verification}`)}
-              <div className="small">{t("partner.store.notVerified")}</div>
-            </span>
-          </div>
-        )}
-        {nav.map((n) => {
-          const current = n.href === "/partner" ? path === "/partner" : path.startsWith(n.href);
-          return (
-            <Link key={n.href} href={n.href} aria-current={current ? "page" : undefined}>
-              <span className="nav-label">
-                <Icon name={n.icon} weight={current ? "fill" : "regular"} size="1.25em" />
-                {n.label}
-              </span>
-              {!!n.count && <span className="count num">{num(n.count)}</span>}
-            </Link>
-          );
-        })}
-        <div className="side-foot">
-          <span className="ltr" style={{ opacity: 0.7 }}>
-            {user?.name || user?.phone}
+  const status = (
+    <>
+      {stores.length > 1 ? (
+        <select className="side-store" aria-label={t("partner.store.choose")} value={store.id} onChange={(e) => setStoreId(e.target.value)}>
+          {stores.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <div className="side-store">{store.name}</div>
+      )}
+      {approved ? (
+        <div className={`side-open ${isOpen ? "" : "closed"}`}>
+          <span className="grow">
+            {isOpen ? t("partner.store.open") : t("partner.store.closed")}
+            {!isOpen && <div className="small">{t("partner.store.closedHint")}</div>}
           </span>
-          {user?.role === "admin" && <Link href="/admin">{t("app.adminPanel")}</Link>}
-          <select aria-label={t("app.language")} value={locale} onChange={(e) => setLocale(e.target.value as Locale)}>
-            {LOCALES.map((l) => (
-              <option key={l} value={l}>
-                {LOCALE_NAMES[l]}
-              </option>
-            ))}
-          </select>
-          <button type="button" className="nav-label" onClick={signOut}>
-            <Icon name="sign-out" />
-            {t("nav.logout")}
-          </button>
+          <Switch label={t("partner.store.open")} checked={isOpen} disabled={setOpen.isPending} onChange={(v) => setOpen.mutate(v)} />
         </div>
-      </nav>
-      <main className="main">
-        {approved && !path.startsWith("/partner/application") && <DocsDue due={summary.data?.documentsDue ?? []} link />}
-        <StaffInvites />
-        {children}
-      </main>
-    </div>
+      ) : (
+        <div className="side-open checking">
+          <span className="grow">
+            {t(`venue.status.${store.verification}`)}
+            <div className="small">{t("partner.store.notVerified")}</div>
+          </span>
+        </div>
+      )}
+    </>
+  );
+  return (
+    <Shell nav={nav} status={status} footLinks={user?.role === "admin" && <Link href="/admin">{t("app.adminPanel")}</Link>}>
+      {approved && !path.startsWith("/partner/application") && <DocsDue due={summary.data?.documentsDue ?? []} link />}
+      <StaffInvites />
+      {children}
+    </Shell>
   );
 }

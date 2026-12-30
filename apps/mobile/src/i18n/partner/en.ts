@@ -37,7 +37,7 @@ const en: PartnerDict = {
   profile: {
     switchStore: "Switch venue", today: "Today", orders: "Orders", revenue: "Revenue", avg: "Average order", rating: "Rating",
     balance: "Settlement with Shaeen Adolt", owesYou: "Shaeen Adolt owes you", youOwe: "You owe Shaeen Adolt", settled: "All settled",
-    orderFood: "Order food for yourself", logout: "Sign out",
+    orderFood: "Order food for yourself",
   },
 };
 export default en;

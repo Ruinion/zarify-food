@@ -1,14 +1,14 @@
-import { Btn, Card, Icon, Li, Loading, PatternBg, Row, Sheet, SumRow, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
+import { Card, Icon, Li, LoadError, Loading, Row, Sheet, SumRow, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { type CurrencyCode, LOCALE_NAMES } from "@zarify/shared";
 import { router } from "expo-router";
 import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useT } from "../../../lib/i18n";
 import { usePartnerStores, usePartnerSummary } from "../../../lib/partner";
 import { useAuth, useSettings } from "../../../lib/state";
 import { SupportBadge } from "../../../ui/chat";
-import { AccountCard, LanguageSheet, ThemeSheet } from "../../../ui/settings";
+import { Hero } from "../../../ui/hero";
+import { AccountCard, LanguageSheet, LogoutBtn, ThemeSheet } from "../../../ui/settings";
 import { StaffInvites } from "../../../ui/staff-invites";
 
 export default function VenueProfile() {
@@ -16,38 +16,49 @@ export default function VenueProfile() {
   const money = useMoney();
   const num = useNum();
   const { t, tr, start } = useT();
-  const insets = useSafeAreaInsets();
-  const { user, signOut } = useAuth();
-  const { data: stores, store } = usePartnerStores();
+  const user = useAuth((x) => x.user);
+  const storesQ = usePartnerStores();
+  const { data: stores, store } = storesQ;
   const s = usePartnerSummary(store?.id).data;
   const { locale, theme, setCustomerMode, setPartnerStoreId } = useSettings();
   const [sheet, setSheet] = useState<"lang" | "theme" | "store" | null>(null);
-  if (!store) return <Loading />;
+  if (!store && storesQ.isLoading) return <Loading />;
+  if (!store) {
+    // No venue any more, or no connection: signing out must still be possible.
+    return (
+      <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
+        <Hero><Text style={{ color: "#fff", fontSize: 22, fontWeight: "800", textAlign: start }}>{user?.name || user?.phone}</Text></Hero>
+        {storesQ.isError ? <LoadError busy={storesQ.isFetching} onRetry={() => void storesQ.refetch()} /> : null}
+        <StaffInvites />
+        <AccountCard />
+        <LogoutBtn onDone={() => router.replace("/")} />
+      </ScrollView>
+    );
+  }
   const balances = Object.entries(s?.balance ?? {}) as [CurrencyCode, number][];
 
   return (
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
-        <View style={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: 22, borderBottomLeftRadius: 26, borderBottomRightRadius: 26, overflow: "hidden" }}>
-          <PatternBg />
+        <Hero>
           <Text style={{ color: "#fff", fontSize: 22, fontWeight: "800", textAlign: start }}>{store.name}</Text>
-          <Text style={{ color: "rgba(255,255,255,.85)", textAlign: start }}>{tr(store.address)}</Text>
+          <Text style={{ color: "rgba(255,255,255,.88)", textAlign: start }}>{tr(store.address)}</Text>
           <Row gap={6} style={{ marginTop: 6 }}>
-            <Icon name="user" size={16} color="rgba(255,255,255,.7)" />
-            <Text style={{ color: "rgba(255,255,255,.7)", fontSize: 13, textAlign: start }}>{user?.name || user?.phone}</Text>
+            <Icon name="user" size={16} color="rgba(255,255,255,.88)" />
+            <Text style={{ color: "rgba(255,255,255,.88)", fontSize: 13, textAlign: start }}>{user?.name || user?.phone}</Text>
           </Row>
-        </View>
+        </Hero>
         <StaffInvites />
         {s ? (
           <>
             <T bold size={18} style={{ marginHorizontal: 16, marginTop: 16 }}>{t("partner.profile.today")}</T>
-            <Row gap={8} style={{ paddingHorizontal: 16, marginTop: 8 }}>
+            <Row gap={8} style={{ paddingHorizontal: 16, marginTop: 8, flexWrap: "wrap", alignItems: "stretch" }}>
               {[
                 [t("partner.profile.orders"), num(s.today.orders)],
                 [t("partner.profile.revenue"), money(s.today.revenue, store.currency)],
                 [t("partner.profile.avg"), money(s.today.averageCheck, store.currency)],
               ].map(([label, value]) => (
-                <View key={label} style={{ flex: 1, backgroundColor: th.card, borderRadius: 16, padding: 12 }}>
+                <View key={label} style={{ flexGrow: 1, minWidth: 88, backgroundColor: th.card, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 10 }}>
                   <T muted size={12}>{label}</T>
                   <T bold size={16}>{value}</T>
                 </View>
@@ -63,17 +74,17 @@ export default function VenueProfile() {
             </Card>
           </>
         ) : null}
-        <Card>
+        <Card list>
           {stores && stores.length > 1 ? <Li icon="storefront" title={t("partner.profile.switchStore")} sub={store.name} onPress={() => setSheet("store")} /> : null}
           <Li icon="globe" title={t("profile.language")} sub={LOCALE_NAMES[locale]} onPress={() => setSheet("lang")} />
           <Li icon="palette" title={t("profile.theme")} sub={t(`profile.themes.${theme}`)} onPress={() => setSheet("theme")} last />
         </Card>
-        <Card>
-          <Li icon="lifebuoy" title={t("support.entry")} right={<SupportBadge />} onPress={() => router.push("/support")} />
+        <Card list>
+          <Li icon="lifebuoy" title={t("support.entry")} badge={<SupportBadge />} onPress={() => router.push("/support")} />
           <Li icon="fork-knife" title={t("partner.profile.orderFood")} onPress={() => { setCustomerMode(true); router.replace("/"); }} last />
         </Card>
         <AccountCard />
-        <Btn kind="danger" title={t("partner.profile.logout")} style={{ marginHorizontal: 16, marginTop: 6 }} onPress={() => void signOut().then(() => router.replace("/"))} />
+        <LogoutBtn onDone={() => router.replace("/")} />
       </ScrollView>
       <LanguageSheet visible={sheet === "lang"} onClose={() => setSheet(null)} />
       <ThemeSheet visible={sheet === "theme"} onClose={() => setSheet(null)} />

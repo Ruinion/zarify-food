@@ -4,7 +4,7 @@ import type { CourierDict } from "./ru";
 const fa: CourierDict = {
   tabs: { work: "کار", cash: "پول نقد", earnings: "درآمد", profile: "پروفایل" },
   common: {
-    back: "بازگشت", close: "بستن", retry: "تلاش دوباره", cancel: "لغو", loading: "در حال بارگذاری…", error: "مشکلی پیش آمد",
+    back: "بازگشت", close: "بستن", cancel: "لغو", loading: "در حال بارگذاری…", error: "مشکلی پیش آمد",
     call: "تماس", route: "مسیر", km: "{{n}} کیلومتر", min: "دقیقه",
   },
   vehicles: { foot: "پیاده", bike: "دوچرخه", scooter: "موتور / اسکوتر", car: "خودرو" },
@@ -56,7 +56,7 @@ const fa: CourierDict = {
     zone: "منطقه کاری", zoneHint: "سفارش‌های آن اول به شما پیشنهاد می‌شود",
     orderFood: "سفارش غذا برای خودتان",
     kind: "نوع", kindPlatform: "پیک شاهین ادولت", kindStore: "پیک «{{name}}»", vehicle: "وسیله نقلیه",
-    language: "زبان", theme: "پوسته", logout: "خروج", themes: { registan: "ریگستان", emerald: "زمرد", garnet: "انار" },
+    language: "زبان", theme: "پوسته", themes: { registan: "ریگستان", emerald: "زمرد", garnet: "انار" },
   },
 };
 export default fa;

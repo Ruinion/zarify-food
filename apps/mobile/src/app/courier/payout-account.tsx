@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, type ApiError, Bar, Btn, Card, Chip, FormScroll, Hint, Row, T, useTheme } from "@zarify/app-kit";
+import { api, type ApiError, Bar, Btn, Card, Chip, Field, FormScroll, Hint, Row, T } from "@zarify/app-kit";
 import type { PayoutAccount } from "@zarify/shared";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { TextInput, View } from "react-native";
+import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Payouts } from "../../lib/courier";
 import { errorText, useT } from "../../lib/i18n";
@@ -18,8 +18,7 @@ const squash = (v: string) => v.replace(/[\s-]/g, "").toUpperCase();
  * uses one) or a phone number a bank or wallet pays to. Requests already made keep the details they were made with.
  */
 export default function PayoutAccountScreen() {
-  const { t, start } = useT();
-  const th = useTheme();
+  const { t } = useT();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["courier", "payouts"], queryFn: () => api<Payouts>("/courier/payouts") });
@@ -61,19 +60,7 @@ export default function PayoutAccountScreen() {
 
   const field = (label: string, value: string, set: (v: string) => void, opts: { testID: string; max: number; keyboard?: "default" | "phone-pad"; caps?: "none" | "characters" | "words"; hint?: string }) => (
     <View style={{ marginTop: 10 }}>
-      <View style={{ backgroundColor: th.background, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 14 }}>
-        <T muted size={12}>{label}</T>
-        <TextInput
-          testID={opts.testID}
-          value={value}
-          onChangeText={set}
-          maxLength={opts.max}
-          keyboardType={opts.keyboard ?? "default"}
-          autoCapitalize={opts.caps ?? "none"}
-          autoCorrect={false}
-          style={{ fontSize: 16, color: th.text, paddingVertical: 2, textAlign: start }}
-        />
-      </View>
+      <Field testID={opts.testID} label={label} value={value} onChangeText={set} maxLength={opts.max} keyboardType={opts.keyboard ?? "default"} autoCapitalize={opts.caps ?? "none"} autoCorrect={false} />
       {opts.hint ? <T muted size={12} style={{ marginTop: 4, marginHorizontal: 4 }}>{opts.hint}</T> : null}
     </View>
   );
@@ -82,7 +69,7 @@ export default function PayoutAccountScreen() {
     <View style={{ flex: 1 }}>
       <Bar title={t("courier.earnings.accountForm.title")} />
       <FormScroll contentContainerStyle={{ paddingBottom: insets.bottom + 30 }}>
-        <T style={{ marginHorizontal: 16, marginTop: 4 }}>{t("courier.earnings.accountForm.lead")}</T>
+        <T style={{ marginHorizontal: 16, marginTop: 14, lineHeight: 21 }}>{t("courier.earnings.accountForm.lead")}</T>
         <Card style={{ marginTop: 14 }}>
           <Row gap={8} style={{ flexWrap: "wrap" }}>
             <Chip icon="credit-card" label={t("courier.earnings.accountForm.kindBank")} on={kind === "bank"} onPress={() => setKind("bank")} />

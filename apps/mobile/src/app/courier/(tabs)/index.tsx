@@ -1,21 +1,20 @@
 import { formatDate, pollMs } from "@zarify/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, type ApiError, Btn, Card, Empty, Hint, Icon, type IconName, IconText, Loading, PatternBg, Row, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
+import { api, type ApiError, Btn, Card, Empty, Hint, Icon, type IconName, IconText, LoadError, Loading, Row, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Platform, RefreshControl, ScrollView, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { type CourierMe, type CourierOrder, useCourierMe, useLocationState } from "../../../lib/courier";
 import type { User } from "../../../lib/api";
 import { errorText, useT } from "../../../lib/i18n";
 import { useAuth } from "../../../lib/state";
+import { Hero } from "../../../ui/hero";
 
 export default function Work() {
   const th = useTheme();
   const money = useMoney();
   const num = useNum();
-  const { t, tr, start, locale } = useT();
-  const insets = useSafeAreaInsets();
+  const { t, tr, start, rtl, locale } = useT();
   const qc = useQueryClient();
   const meQ = useCourierMe();
   const me = meQ.data;
@@ -54,7 +53,7 @@ export default function Work() {
   });
 
   if (meQ.isLoading) return <Loading />;
-  if (!me) return <Empty icon="warning-circle" title={t("common.error")} action={<Btn kind="secondary" title={t("courier.common.retry")} onPress={() => void meQ.refetch()} />} />;
+  if (!me) return <LoadError busy={meQ.isFetching} onRetry={() => void meQ.refetch()} />;
 
   const km = (n: number) => t("courier.common.km", { n: num(n, 1) });
   const used = me.cashLimit ? Math.min(1, me.cashOnHand / me.cashLimit) : 0;
@@ -66,12 +65,11 @@ export default function Work() {
       refreshControl={<RefreshControl refreshing={meQ.isRefetching} onRefresh={() => void qc.invalidateQueries({ queryKey: ["courier"] })} />}
       contentContainerStyle={{ paddingBottom: 30 }}
     >
-      <View style={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: 20, borderBottomLeftRadius: 26, borderBottomRightRadius: 26, overflow: "hidden" }}>
-        <PatternBg />
+      <Hero>
         <Row style={{ justifyContent: "space-between" }}>
           <View style={{ flex: 1 }}>
             <Text style={{ color: "#fff", fontSize: 22, fontWeight: "800", textAlign: start }}>{me.user.name || me.user.phone}</Text>
-            <Text style={{ color: "rgba(255,255,255,.8)", fontSize: 13, textAlign: start }}>
+            <Text style={{ color: "rgba(255,255,255,.88)", fontSize: 13, textAlign: start }}>
               {me.storeName ? t("courier.work.storeCourier", { name: me.storeName }) : "Shaeen Adolt"}
             </Text>
           </View>
@@ -82,30 +80,34 @@ export default function Work() {
         </Row>
         {me.status === "active" ? (
           <Btn
-            kind={me.online ? "outline" : "primary"}
+            kind={me.online ? "outline" : "accent"}
             title={me.online ? t("courier.work.goOffline") : t("courier.work.goOnline")}
             loading={online.isPending}
             disabled={me.online && !!me.activeOrders.length}
             onPress={() => online.mutate(!me.online)}
-            style={{ marginTop: 16, ...(me.online ? { borderWidth: 0 } : { backgroundColor: th.accent }) }}
+            style={{ marginTop: 16, ...(me.online ? { borderWidth: 0 } : null) }}
           />
         ) : null}
+        {me.online && me.activeOrders.length ? (
+          // Why the button above does nothing now.
+          <Text style={{ color: "rgba(255,255,255,.9)", fontSize: 13, marginTop: 8, textAlign: "center" }}>{t("errors.courier_has_active_order")}</Text>
+        ) : null}
         <View style={{ marginTop: 16 }}>
-          <Row style={{ justifyContent: "space-between" }}>
-            <Text style={{ color: "rgba(255,255,255,.85)", fontSize: 13 }}>{t("courier.work.cashOnHand")}</Text>
+          <Row style={{ justifyContent: "space-between", flexWrap: "wrap", rowGap: 2 }}>
+            <Text style={{ color: "rgba(255,255,255,.88)", fontSize: 13 }}>{t("courier.work.cashOnHand")}</Text>
             <Text style={{ color: "#fff", fontSize: 13, fontWeight: "700" }}>
               {money(me.cashOnHand, me.currency)} · {t("courier.work.cashLimit", { amount: money(me.cashLimit, me.currency) })}
             </Text>
           </Row>
           <View style={{ height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,.25)", marginTop: 6, overflow: "hidden" }}>
-            <View style={{ width: `${used * 100}%`, height: 6, backgroundColor: used > 0.85 ? "#FF8A80" : th.accent }} />
+            <View style={{ width: `${used * 100}%`, height: 6, backgroundColor: used > 0.85 ? "#FF8A80" : th.accentLight }} />
           </View>
         </View>
-      </View>
+      </Hero>
 
       {online.error ? <Hint icon="warning-circle" tone="warn" style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (online.error as ApiError).code)}</Hint> : null}
       {accept.error ? <Hint icon="warning-circle" tone="warn" style={{ margin: 16, marginBottom: 0 }}>{errorText(t, (accept.error as ApiError).code)}</Hint> : null}
-      {full ? <Hint icon="money" style={{ margin: 16, marginBottom: 0 }}>{t("courier.work.limitReached")}</Hint> : null}
+      {full ? <Hint icon="money" tone="warn" style={{ margin: 16, marginBottom: 0 }}>{t("courier.work.limitReached")}</Hint> : null}
 
       {me.status === "active" && docsTodo?.length ? (
         // An approved courier whose licence (or another document) has expired, or who needs one more: send it.
@@ -114,12 +116,12 @@ export default function Work() {
       {me.status === "active" && me.bonuses.length ? (
         <Card style={{ marginTop: 14, backgroundColor: th.tint }}>
           {me.bonuses.map((b) => (
-            <IconText key={b.id} icon={b.kind === "weather" ? "cloud-rain" : "lightning"} bold color={th.primary} style={{ marginVertical: 2 }}>
+            <IconText key={b.id} icon={b.kind === "weather" ? "cloud-rain" : "lightning"} bold color={th.primaryDark} style={{ marginVertical: 2 }}>
               {t(`courier.bonus.${b.kind}`, { amount: money(b.amount, me.currency) })}
               {b.until ? ` · ${t("courier.bonus.until", { time: formatDate(b.until, locale, { date: false }) })}` : ""}
             </IconText>
           ))}
-          <T muted size={12} style={{ marginTop: 4 }}>{t("courier.bonus.hint")}</T>
+          <T size={12} style={{ marginTop: 4, color: th.primaryDark }}>{t("courier.bonus.hint")}</T>
         </Card>
       ) : null}
 
@@ -162,7 +164,7 @@ export default function Work() {
                   <T bold size={17}>{o.store.name}</T>
                   <T muted size={13}>{tr(o.store.address)}</T>
                 </View>
-                <T bold size={17} style={{ color: th.primary }}>{t("courier.order.title", { n: num(o.number) })}</T>
+                <T bold size={17} style={{ color: th.primary, flexShrink: 0 }}>{t("courier.order.title", { n: num(o.number) })}</T>
               </Row>
               <Row gap={8} style={{ marginTop: 10, flexWrap: "wrap" }}>
                 {o.distanceToStoreKm != null ? <Pill icon="moped" text={`${km(o.distanceToStoreKm)} ${t("courier.work.toStore")}`} /> : null}
@@ -173,8 +175,8 @@ export default function Work() {
               </Row>
               {o.address ? <IconText icon="map-pin" style={{ marginTop: 10 }}>{o.address.street}</IconText> : null}
               <Row style={{ justifyContent: "space-between", marginTop: 10 }}>
-                <T muted>{o.payment === "cash" ? t("courier.work.collect") : ""}</T>
-                <T bold>
+                <T muted style={{ flex: 1 }}>{o.payment === "cash" ? t("courier.work.collect") : ""}</T>
+                <T bold style={{ flexShrink: 1, textAlign: rtl ? "left" : "right" }}>
                   {o.payment === "cash" ? money(o.total, o.currency) : ""}
                   {o.tip ? `  ·  ${t("courier.work.tip", { amount: money(o.tip, o.currency) })}` : ""}
                 </T>
@@ -223,7 +225,7 @@ function DocsChecklist({ docs }: { docs: NonNullable<CourierMe["documents"]> }) 
   return (
     <Card style={{ marginTop: 14 }}>
       <IconText icon="hourglass-medium" bold size={17}>{t("courier.work.pending")}</IconText>
-      <T muted style={{ marginTop: 4 }}>{todo.length ? t("courier.docs.pendingTodo") : t("courier.docs.pendingReview")}</T>
+      <T muted style={{ marginTop: 4, lineHeight: 21 }}>{todo.length ? t("courier.docs.pendingTodo") : t("courier.docs.pendingReview")}</T>
       <View style={{ marginTop: 10, gap: 6 }}>
         {[...new Set([...docs.missing, ...docs.pending])].map((k) => {
           const state = docs.rejected.includes(k) ? "rejected" : docs.pending.includes(k) ? "pending" : "missing";
@@ -266,7 +268,7 @@ function Countdown({ until, onEnd }: { until: string; onEnd: () => void }) {
       <IconText icon="timer" bold size={13} color={left < 10_000 ? th.danger : th.primary}>
         {t("courier.work.offerFor", { s: num(Math.ceil(left / 1000)) })}
       </IconText>
-      <View style={{ height: 4, borderRadius: 2, backgroundColor: th.background, marginTop: 6, overflow: "hidden" }}>
+      <View style={{ height: 4, borderRadius: 2, backgroundColor: th.control, marginTop: 6, overflow: "hidden" }}>
         <View style={{ height: 4, width: `${Math.min(100, (left / total) * 100)}%`, backgroundColor: left < 10_000 ? th.danger : th.primary }} />
       </View>
     </View>
@@ -276,9 +278,9 @@ function Countdown({ until, onEnd }: { until: string; onEnd: () => void }) {
 function Pill({ icon, text }: { icon: IconName; text: string }) {
   const th = useTheme();
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: th.background, borderRadius: 10, paddingVertical: 5, paddingHorizontal: 9 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 5, maxWidth: "100%", backgroundColor: th.control, borderRadius: 10, paddingVertical: 5, paddingHorizontal: 9 }}>
       <Icon name={icon} size={15} color={th.muted} />
-      <T size={13}>{text}</T>
+      <T size={13} style={{ flexShrink: 1 }}>{text}</T>
     </View>
   );
 }

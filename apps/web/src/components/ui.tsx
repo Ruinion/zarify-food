@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { Icon } from "@zarify/icons/web";
 import type { OrderStatus } from "@zarify/shared";
 import { useI18n } from "@/lib/i18n";
 
@@ -11,6 +13,25 @@ export function Button({ variant = "primary", busy, className = "", children, ..
     <button {...rest} disabled={rest.disabled || busy} aria-busy={busy || undefined} className={`btn btn-${variant} ${className}`}>
       {children}
     </button>
+  );
+}
+
+/** The top of a page: its title, the way back to the list it came from, a line about it, and its actions at the end. */
+export function PageHead({ title, back, sub, children }: { title: ReactNode; back?: { href: string; label: string }; sub?: ReactNode; children?: ReactNode }) {
+  return (
+    <header className="page-head">
+      <div className="page-title">
+        {back && (
+          <Link href={back.href} className="back-link">
+            <Icon name="arrow-left" />
+            {back.label}
+          </Link>
+        )}
+        <h1>{title}</h1>
+        {sub && <div className="muted">{sub}</div>}
+      </div>
+      {children}
+    </header>
   );
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@zarify/icons/web";
 import Link from "next/link";
 import { ACTIVE_STATUSES, type CurrencyCode } from "@zarify/shared";
 import { useQuery } from "@tanstack/react-query";
@@ -20,34 +21,36 @@ function SignInCodes() {
   const pct = (n: number, of: number) => (of ? ` (${num(Math.round((n / of) * 100))}%)` : "");
   return (
     <Card title={t("dashboard.codes.title")}>
-      <table>
-        <thead>
-          <tr>
-            <th>{t("dashboard.codes.channel")}</th>
-            <th className="end">{t("dashboard.codes.sent")}</th>
-            <th className="end">{t("dashboard.codes.delivered")}</th>
-            <th className="end">{t("dashboard.codes.undeliverable")}</th>
-            <th className="end">{t("dashboard.codes.signedIn")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.channels.map((c) => (
-            <tr key={c.channel}>
-              <td>{t(`dashboard.codes.channels.${CHANNELS.has(c.channel) ? c.channel : "unknown"}`)}</td>
-              <td className="end num">{num(c.sent)}</td>
-              <td className="end num">
-                {num(c.delivered)}
-                {pct(c.delivered, c.sent)}
-              </td>
-              <td className="end num">{num(c.undeliverable)}</td>
-              <td className="end num">
-                {num(c.signedIn)}
-                {pct(c.signedIn, c.sent)}
-              </td>
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{t("dashboard.codes.channel")}</th>
+              <th className="end">{t("dashboard.codes.sent")}</th>
+              <th className="end">{t("dashboard.codes.delivered")}</th>
+              <th className="end">{t("dashboard.codes.undeliverable")}</th>
+              <th className="end">{t("dashboard.codes.signedIn")}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.channels.map((c) => (
+              <tr key={c.channel}>
+                <td>{t(`dashboard.codes.channels.${CHANNELS.has(c.channel) ? c.channel : "unknown"}`)}</td>
+                <td className="end num">{num(c.sent)}</td>
+                <td className="end num">
+                  {num(c.delivered)}
+                  {pct(c.delivered, c.sent)}
+                </td>
+                <td className="end num">{num(c.undeliverable)}</td>
+                <td className="end num">
+                  {num(c.signedIn)}
+                  {pct(c.signedIn, c.sent)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {data.cost.length > 0 && (
         <p className="small muted" style={{ marginBottom: 0 }}>
           {t("dashboard.codes.cost", { list: data.cost.map((c) => `${num(c.amount)} ${c.currency}`).join(", ") })}
@@ -73,8 +76,10 @@ export default function Dashboard() {
       </div>
 
       {data.unanswered > 0 && (
-        <Link className="offline" href="/admin/orders?status=placed" role="status">
-          {t("dashboard.unanswered", { n: num(data.unanswered) })}
+        <Link className="alert-link" href="/admin/orders?status=placed" role="status">
+          <Icon name="warning" />
+          <span className="grow">{t("dashboard.unanswered", { n: num(data.unanswered) })}</span>
+          <Icon name="caret-right" />
         </Link>
       )}
       <div className="grid grid-4">
@@ -111,35 +116,37 @@ export default function Dashboard() {
 
       <Card title={t("dashboard.today")}>
         {today.length ? (
-          <table>
-            <thead>
-              <tr>
-                <th />
-                <th className="end">{t("dashboard.orders")}</th>
-                <th className="end">{t("dashboard.delivered")}</th>
-                <th className="end">{t("dashboard.revenue")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {today.map(([c, v]) => (
-                <tr key={c}>
-                  <td>{c}</td>
-                  <td className="end num">{num(v.orders)}</td>
-                  <td className="end num">{num(v.delivered)}</td>
-                  <td className="end num">{money(v.revenue, c)}</td>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th />
+                  <th className="end">{t("dashboard.orders")}</th>
+                  <th className="end">{t("dashboard.delivered")}</th>
+                  <th className="end">{t("dashboard.revenue")}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {today.map(([c, v]) => (
+                  <tr key={c}>
+                    <td>{c}</td>
+                    <td className="end num">{num(v.orders)}</td>
+                    <td className="end num">{num(v.delivered)}</td>
+                    <td className="end num">{money(v.revenue, c)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : (
           <p className="muted">{t("dashboard.noOrders")}</p>
         )}
       </Card>
 
       <Card title={t("dashboard.active")} actions={<Link href="/admin/orders?status=active">{t("dashboard.open")}</Link>}>
-        <div className="row wrap gap-12">
+        <div className="tiles">
           {ACTIVE_STATUSES.map((s) => (
-            <Link key={s} href={`/admin/orders?status=${s}`} className="card stat" style={{ minWidth: 140, padding: "10px 14px" }}>
+            <Link key={s} href={`/admin/orders?status=${s}`} className="tile stat">
               <div className="label">{t(`status.${s}`)}</div>
               <div className="value num">{num(data.active[s] ?? 0)}</div>
             </Link>

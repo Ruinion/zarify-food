@@ -3,10 +3,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@zarify/icons/web";
 import type { CurrencyCode, LocalizedText } from "@zarify/shared";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { Badge, Button, Card, Empty, ErrorBox, Field, Loading, MoneyInput, Switch } from "@/components/ui";
+import { Badge, Button, Card, Empty, ErrorBox, Field, Loading, MoneyInput, PageHead, Switch } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
@@ -43,20 +42,7 @@ export default function BonusesPage() {
   const { city, bonuses } = q.data;
   return (
     <div className="stack">
-      <div className="page-head">
-        <div>
-          <p className="small">
-            <Link href="/admin/cities" className="with-icon">
-              <Icon name="arrow-left" />
-              {t("cities.title")}
-            </Link>
-          </p>
-          <h1>{t("bonuses.title", { city: loc(city.name) })}</h1>
-        </div>
-      </div>
-      <p className="muted" style={{ margin: "-10px 0 0" }}>
-        {t("bonuses.hint")}
-      </p>
+      <PageHead title={t("bonuses.title", { city: loc(city.name) })} back={{ href: "/admin/cities", label: t("cities.title") }} sub={t("bonuses.hint")} />
       <div className="grid grid-2">
         <Weather city={city} rules={bonuses.filter((b) => b.kind === "weather")} />
         <Peak city={city} rules={bonuses.filter((b) => b.kind === "peak")} />
@@ -102,7 +88,7 @@ function Weather({ city, rules }: { city: CityBonuses["city"]; rules: BonusRule[
             <li key={r.id} className="row gap-8 wrap">
               <Badge tone="info">{t("bonuses.live")}</Badge>
               <strong className="num">+{money(r.amount, city.currency)}</strong>
-              <span className="grow small muted">{r.endsAt ? t("bonuses.until", { time: date(r.endsAt) }) : t("bonuses.untilOff")}</span>
+              <span className="small muted" style={{ flex: "1 1 130px" }}>{r.endsAt ? t("bonuses.until", { time: date(r.endsAt) }) : t("bonuses.untilOff")}</span>
               <Button variant="secondary" busy={end.isPending && end.variables?.id === r.id} onClick={() => end.mutate(r)}>
                 {t("bonuses.end")}
               </Button>

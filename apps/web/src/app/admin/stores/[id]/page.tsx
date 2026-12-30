@@ -8,7 +8,7 @@ import { Icon } from "@zarify/icons/web";
 import type { CurrencyCode } from "@zarify/shared";
 import { BalanceCell } from "@/components/balance";
 import { ProfileDialog } from "@/components/store-forms";
-import { Button, Card, Dialog, Empty, ErrorBox, Field, Loading, MoneyInput, Switch } from "@/components/ui";
+import { Button, Card, Dialog, Empty, ErrorBox, Field, Loading, MoneyInput, PageHead, Switch } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useStores } from "@/lib/queries";
@@ -27,14 +27,12 @@ export default function StorePage() {
 
   return (
     <div className="stack">
-      <div className="page-head">
-        <Link href="/admin/stores">{t("app.back")}</Link>
-        <h1>{store.name}</h1>
-        <Link href={`/admin/orders?storeId=${store.id}`}>{t("nav.orders")}</Link>
-      </div>
-      <p className="muted" style={{ margin: "-10px 0 0" }}>
-        {t(`stores.type.${store.partner.type}`)} · {loc(store.cuisine)} · {loc(store.address)}
-      </p>
+      <PageHead title={store.name} back={{ href: "/admin/stores", label: t("stores.title") }} sub={`${t(`stores.type.${store.partner.type}`)} · ${loc(store.cuisine)} · ${loc(store.address)}`}>
+        <Link className="btn btn-secondary" href={`/admin/orders?storeId=${store.id}`}>
+          <Icon name="receipt" />
+          {t("nav.orders")}
+        </Link>
+      </PageHead>
       <div className="grid grid-2">
         <div className="stack">
           <Profile store={store} />

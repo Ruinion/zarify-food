@@ -38,7 +38,7 @@ const fa: PartnerDict = {
   profile: {
     switchStore: "تغییر رستوران", today: "امروز", orders: "سفارش‌ها", revenue: "درآمد", avg: "میانگین سفارش", rating: "امتیاز",
     balance: "تسویه با شاهین ادولت", owesYou: "شاهین ادولت به شما بدهکار است", youOwe: "شما به شاهین ادولت بدهکارید", settled: "تسویه کامل است",
-    orderFood: "سفارش غذا برای خودتان", logout: "خروج",
+    orderFood: "سفارش غذا برای خودتان",
   },
 };
 export default fa;

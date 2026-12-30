@@ -123,25 +123,27 @@ export default function MenuPage() {
                       </div>
                       <PriceCell item={i} />
                       <Switch label={`${loc(i.name)}: ${t("partner.menu.available")}`} checked={i.available} onChange={() => toggle.mutate(i)} />
-                      {canManage && !needle && (
-                        <>
-                          <button type="button" className="icon-btn" aria-label={`${loc(i.name)}: ${t("partner.menu.moveUp")}`} disabled={ii === 0 || move.isPending} onClick={() => move.mutate({ kind: "item", list: c.items, from: ii, to: ii - 1 })}>
-                            <Icon name="arrow-up" />
-                          </button>
-                          <button type="button" className="icon-btn" aria-label={`${loc(i.name)}: ${t("partner.menu.moveDown")}`} disabled={ii === c.items.length - 1 || move.isPending} onClick={() => move.mutate({ kind: "item", list: c.items, from: ii, to: ii + 1 })}>
-                            <Icon name="arrow-down" />
-                          </button>
-                        </>
-                      )}
-                      {canManage && i.unit === "pcs" && (
-                        <Button variant="ghost" aria-label={`${loc(i.name)}: ${t("partner.menu.options.edit")}`} onClick={() => setOptionsDialog(i)}>
-                          {t("partner.menu.options.edit")}
-                        </Button>
-                      )}
                       {canManage && (
-                        <Button variant="ghost" aria-label={`${loc(i.name)}: ${t("app.edit")}`} onClick={() => setItemDialog({ item: i, categoryId: c.id })}>
-                          {t("app.edit")}
-                        </Button>
+                        <span className="menu-actions">
+                          {!needle && (
+                            <>
+                              <button type="button" className="icon-btn" aria-label={`${loc(i.name)}: ${t("partner.menu.moveUp")}`} disabled={ii === 0 || move.isPending} onClick={() => move.mutate({ kind: "item", list: c.items, from: ii, to: ii - 1 })}>
+                                <Icon name="arrow-up" />
+                              </button>
+                              <button type="button" className="icon-btn" aria-label={`${loc(i.name)}: ${t("partner.menu.moveDown")}`} disabled={ii === c.items.length - 1 || move.isPending} onClick={() => move.mutate({ kind: "item", list: c.items, from: ii, to: ii + 1 })}>
+                                <Icon name="arrow-down" />
+                              </button>
+                            </>
+                          )}
+                          {i.unit === "pcs" && (
+                            <Button variant="ghost" aria-label={`${loc(i.name)}: ${t("partner.menu.options.edit")}`} onClick={() => setOptionsDialog(i)}>
+                              {t("partner.menu.options.edit")}
+                            </Button>
+                          )}
+                          <Button variant="ghost" aria-label={`${loc(i.name)}: ${t("app.edit")}`} onClick={() => setItemDialog({ item: i, categoryId: c.id })}>
+                            {t("app.edit")}
+                          </Button>
+                        </span>
                       )}
                     </div>
                   );
@@ -277,7 +279,7 @@ function ItemDialog({ item, categoryId, categories, onClose, onDone }: { item: M
           </Field>
         </div>
         <Field label={t("partner.menu.image")} hint={t("partner.menu.imageHint")}>
-          <div className="row" style={{ gap: 8 }}>
+          <div className="row wrap gap-8">
             {f.imageUrl && <span className="thumb" style={{ backgroundImage: `url("${f.imageUrl}")` }} aria-hidden />}
             <input className="grow" type="url" dir="ltr" value={f.imageUrl} onChange={(e) => setF({ ...f, imageUrl: e.target.value })} />
             <label className={`btn btn-secondary ${upload.isPending ? "is-busy" : ""}`} aria-busy={upload.isPending || undefined}>

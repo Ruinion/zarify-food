@@ -56,12 +56,17 @@ export function useT() {
     t,
     locale,
     rtl: isRtl(locale),
+    /** Between the items of a list in one line: Farsi has its own comma. */
+    sep: isRtl(locale) ? "، " : ", ",
     /** Text alignment for the start of a line. Set explicitly: "auto" follows each text's own script on web and the system language on phones. */
     start: (isRtl(locale) ? "right" : "left") as "right" | "left",
     /** Pick the current language from a `{ ru, fa?, uz?, tg?, tr?, en? }` value coming from the API. */
     tr: (v: LocalizedText | string | null | undefined) => (v == null ? "" : typeof v === "string" ? v : localize(v, locale)),
   };
 }
+
+/** A phone number or a code inside a sentence: keeps its own left-to-right order in Farsi ("+998…", not "998…+"). */
+export const ltr = (s: string) => `\u2066${s}\u2069`;
 
 /** Translate an API error code, falling back to a generic message. */
 export function errorText(t: (k: string) => string, code: string | undefined): string {

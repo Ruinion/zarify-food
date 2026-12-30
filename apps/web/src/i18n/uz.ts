@@ -4,7 +4,7 @@ import partner from "./partner/uz";
 // Draft translation: to be reviewed by a native speaker.
 const uz: Dict = {
   app: { offline: "Server bilan aloqa yo'q. Qayta urinilmoqda…", edit: "Tahrirlash", title: "Shaeen Adolt", loading: "Yuklanmoqda…", retry: "Qayta urinish", save: "Saqlash", cancel: "Bekor qilish", close: "Yopish", saved: "Saqlandi", search: "Qidirish", all: "Hammasi", none: "—", yes: "Ha", no: "Yo'q", back: "Orqaga", language: "Til", kg: "kg", km: "km", adminPanel: "Admin panel" },
-  nav: { payouts: "To'lovlar", applications: "Muassasa arizalari", map: "Xarita", partners: "Hamkorlar", dashboard: "Umumiy", orders: "Buyurtmalar", couriers: "Kuryerlar", stores: "Muassasalar", promos: "Promokodlar", support: "Qo'llab-quvvatlash", logout: "Chiqish", cities: "Shaharlar", users: "Foydalanuvchilar", audit: "Amallar jurnali" },
+  nav: { sections: "Bo'limlar", payouts: "To'lovlar", applications: "Muassasa arizalari", map: "Xarita", partners: "Hamkorlar", dashboard: "Umumiy", orders: "Buyurtmalar", couriers: "Kuryerlar", stores: "Muassasalar", promos: "Promokodlar", support: "Qo'llab-quvvatlash", logout: "Chiqish", cities: "Shaharlar", users: "Foydalanuvchilar", audit: "Amallar jurnali" },
   support: {
     filter: "Ko'rsatish", filters: { all: "Hammasi", mine: "Meniki", unassigned: "Mas'ulsiz" }, noneHere: "Bu yerda suhbat yo'q", take: "O'zimga olish", assignee: "Mas'ul", nobody: "Hech kim", me: "{{name}} (men)",
     replies: "Javob shablonlari", repliesHint: "Barcha administratorlar uchun umumiy. Javobga qo'yish uchun yozishma ostidagi shablonni bosing.", noReplies: "Hali shablonlar yo'q", replyTitle: "Nomi", replyBody: "Matn", addReply: "Shablon qo'shish", deleteReply: "O'chirish",

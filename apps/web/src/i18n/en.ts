@@ -3,7 +3,7 @@ import partner from "./partner/en";
 
 const en: Dict = {
   app: { offline: "Can't reach the server. Trying again…", edit: "Edit", title: "Shaeen Adolt", loading: "Loading…", retry: "Retry", save: "Save", cancel: "Cancel", close: "Close", saved: "Saved", search: "Search", all: "All", none: "—", yes: "Yes", no: "No", back: "Back", language: "Language", kg: "kg", km: "km", adminPanel: "Admin" },
-  nav: { payouts: "Payouts", applications: "Venue applications", map: "Live map", partners: "Partners", dashboard: "Overview", orders: "Orders", couriers: "Couriers", stores: "Venues", promos: "Promo codes", support: "Support", logout: "Sign out", cities: "Cities", users: "Users", audit: "Activity log" },
+  nav: { sections: "Sections", payouts: "Payouts", applications: "Venue applications", map: "Live map", partners: "Partners", dashboard: "Overview", orders: "Orders", couriers: "Couriers", stores: "Venues", promos: "Promo codes", support: "Support", logout: "Sign out", cities: "Cities", users: "Users", audit: "Activity log" },
   support: {
     filter: "Show", filters: { all: "All", mine: "Mine", unassigned: "Unassigned" }, noneHere: "No conversations here", take: "Take", assignee: "Handled by", nobody: "Nobody", me: "{{name}} (me)",
     replies: "Saved replies", repliesHint: "Shared by all admins. Click one under a conversation to put it into your reply.", noReplies: "No saved replies yet", replyTitle: "Title", replyBody: "Text", addReply: "Add reply", deleteReply: "Delete",

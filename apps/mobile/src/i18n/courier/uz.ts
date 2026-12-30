@@ -4,7 +4,7 @@ import type { CourierDict } from "./ru";
 const uz: CourierDict = {
   tabs: { work: "Ish", cash: "Naqd pul", earnings: "Daromad", profile: "Profil" },
   common: {
-    back: "Orqaga", close: "Yopish", retry: "Qayta urinish", cancel: "Bekor qilish", loading: "Yuklanmoqda…", error: "Nimadir xato ketdi",
+    back: "Orqaga", close: "Yopish", cancel: "Bekor qilish", loading: "Yuklanmoqda…", error: "Nimadir xato ketdi",
     call: "Qo‘ng‘iroq", route: "Yo‘nalish", km: "{{n}} km", min: "daq",
   },
   vehicles: { foot: "Piyoda", bike: "Velosiped", scooter: "Moped / skuter", car: "Avtomobil" },
@@ -56,7 +56,7 @@ const uz: CourierDict = {
     zone: "Ish hududi", zoneHint: "undagi buyurtmalar avval sizga taklif qilinadi",
     orderFood: "O‘zingizga ovqat buyurtma qilish",
     kind: "Turi", kindPlatform: "Shaeen Adolt kuryeri", kindStore: "“{{name}}” kuryeri", vehicle: "Transport",
-    language: "Til", theme: "Mavzu", logout: "Chiqish", themes: { registan: "Registon", emerald: "Zumrad", garnet: "Anor" },
+    language: "Til", theme: "Mavzu", themes: { registan: "Registon", emerald: "Zumrad", garnet: "Anor" },
   },
 };
 export default uz;

@@ -13,7 +13,7 @@ export function Icon({ name, size = 22, color = "#000", weight = "regular", flip
       width={size}
       height={size}
       viewBox={VIEWBOX}
-      style={[flip ? { transform: [{ scaleX: -1 }] } : null, style]}
+      style={[{ flexShrink: 0 }, flip ? { transform: [{ scaleX: -1 }] } : null, style]}
       accessible={!!label}
       accessibilityLabel={label}
       accessibilityElementsHidden={!label}

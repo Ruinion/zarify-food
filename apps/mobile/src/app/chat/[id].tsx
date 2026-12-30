@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type ApiError, Bar, Btn, Empty, IconBtn, Loading, Sheet, T, useNum, useTheme } from "@zarify/app-kit";
+import { type ApiError, Bar, Btn, IconBtn, LoadError, Loading, Sheet, T, useNum, useTheme } from "@zarify/app-kit";
 import { pollMs } from "@zarify/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
@@ -20,7 +20,7 @@ export default function OrderChatScreen() {
   return (
     <View style={{ flex: 1 }}>
       <Bar title={title} right={q.data?.number ? <IconBtn icon="warning-circle" label={t("chat.report")} onPress={() => setReporting(true)} /> : undefined} />
-      {q.isLoading ? <Loading /> : !q.data ? <Empty icon="warning-circle" title={t("common.error")} /> : (
+      {q.isLoading ? <Loading /> : !q.data ? <LoadError busy={q.isFetching} onRetry={() => void q.refetch()} /> : (
         <ChatView messages={q.data.messages} post={`/orders/${id}/chat`} queryKey={key} closedText={q.data.open ? undefined : t("chat.closed")} empty={t("chat.empty")} />
       )}
       {q.data?.number ? <ReportSheet number={q.data.number} visible={reporting} onClose={() => setReporting(false)} /> : null}

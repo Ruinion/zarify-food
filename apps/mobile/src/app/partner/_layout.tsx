@@ -1,4 +1,4 @@
-import { IconText, useTheme } from "@zarify/app-kit";
+import { IconText, useNum, useTheme } from "@zarify/app-kit";
 import { createAudioPlayer, setAudioModeAsync } from "expo-audio";
 import { Redirect, Stack } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -26,6 +26,7 @@ function playChime() {
 /** Play a chime, vibrate and show a banner when the number of new orders goes up. */
 function NewOrderAlert({ storeId }: { storeId: string }) {
   const th = useTheme();
+  const num = useNum();
   const { t } = useT();
   const insets = useSafeAreaInsets();
   const count = usePartnerSummary(storeId).data?.counts.new;
@@ -49,7 +50,7 @@ function NewOrderAlert({ storeId }: { storeId: string }) {
   if (!show) return null;
   return (
     <View pointerEvents="none" style={{ position: "absolute", top: insets.top + 8, start: 16, end: 16, backgroundColor: th.accent, borderRadius: 16, padding: 14, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 12, elevation: 6 }}>
-      <IconText icon="bell" bold size={17} color="#fff" style={{ justifyContent: "center" }}>{t("partner.orders.tabs.new")} · {count}</IconText>
+      <IconText icon="bell" bold size={17} color={th.onAccent} style={{ justifyContent: "center" }}>{t("partner.orders.tabs.new")} · {num(count ?? 0)}</IconText>
     </View>
   );
 }

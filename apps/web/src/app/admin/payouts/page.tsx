@@ -5,7 +5,7 @@ import { CURRENCIES, type CurrencyCode } from "@zarify/shared";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { AccountText, PayoutStatus } from "@/components/payout";
-import { Button, Card, Dialog, Empty, ErrorBox, Field, Loading } from "@/components/ui";
+import { Button, Card, Dialog, Empty, ErrorBox, Field, Loading, PageHead } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
@@ -41,12 +41,7 @@ export default function PayoutsPage() {
 
   return (
     <div className="stack">
-      <div className="page-head">
-        <h1>{t("payouts.title")}</h1>
-      </div>
-      <p className="muted" style={{ margin: "-10px 0 0" }}>
-        {t("payouts.hint")}
-      </p>
+      <PageHead title={t("payouts.title")} sub={t("payouts.hint")} />
       <div className="row gap-8 wrap" style={{ justifyContent: "space-between" }}>
         <div className="tabs" role="group" aria-label={t("payouts.title")}>
           {VIEWS.map((v) => (

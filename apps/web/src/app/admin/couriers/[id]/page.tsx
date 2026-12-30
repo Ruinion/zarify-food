@@ -6,7 +6,7 @@ import type { CurrencyCode } from "@zarify/shared";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { Badge, Button, Card, Dialog, Empty, ErrorBox, Field, Loading, MoneyInput } from "@/components/ui";
+import { Badge, Button, Card, Dialog, Empty, ErrorBox, Field, Loading, MoneyInput, PageHead } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
@@ -32,25 +32,21 @@ export default function CourierPage() {
   if (!c) return <Loading />;
   return (
     <div className="stack">
-      <div className="page-head">
-        <div>
-          <p className="small">
-            <Link href="/admin/couriers" className="with-icon">
-              <Icon name="arrow-left" />
-              {t("couriers.title")}
-            </Link>
-          </p>
-          <h1>{c.user.name || <span className="ltr">{c.user.phone}</span>}</h1>
-        </div>
+      <PageHead
+        title={c.user.name || <span className="ltr">{c.user.phone}</span>}
+        back={{ href: "/admin/couriers", label: t("couriers.title") }}
+        sub={
+          <span className="row wrap gap-8">
+            <Badge tone={STATUS_TONE[c.status]}>{t(`couriers.statuses.${c.status}`)}</Badge>
+            <span className="ltr">{c.user.phone}</span>
+            <span>· {c.kind === "platform" ? t("couriers.platform") : c.store?.name}</span>
+            <span>· {c.city ? loc(c.city.name) : t("couriers.anyCity")}</span>
+            {c.vehicle && <span>· {VEHICLES.includes(c.vehicle) ? t(`couriers.vehicles.${c.vehicle}`) : c.vehicle}</span>}
+          </span>
+        }
+      >
         <Approve courier={c} />
-      </div>
-      <p className="muted row wrap gap-8" style={{ margin: "-10px 0 0" }}>
-        <Badge tone={STATUS_TONE[c.status]}>{t(`couriers.statuses.${c.status}`)}</Badge>
-        <span className="ltr">{c.user.phone}</span>
-        <span>· {c.kind === "platform" ? t("couriers.platform") : c.store?.name}</span>
-        <span>· {c.city ? loc(c.city.name) : t("couriers.anyCity")}</span>
-        {c.vehicle && <span>· {VEHICLES.includes(c.vehicle) ? t(`couriers.vehicles.${c.vehicle}`) : c.vehicle}</span>}
-      </p>
+      </PageHead>
       <div className="grid grid-2">
         <div className="stack">
           <Documents courier={c} />
@@ -83,7 +79,7 @@ function Approve({ courier: c }: { courier: CourierDetail }) {
   if (c.status !== "pending") return null;
   const ready = c.kind === "store" || c.documents.missing.length === 0;
   return (
-    <div className="stack" style={{ gap: 4, alignItems: "flex-end" }}>
+    <div className="page-actions">
       <Button busy={m.isPending} disabled={!ready} onClick={() => m.mutate()}>
         {t("couriers.approve")}
       </Button>
@@ -176,7 +172,7 @@ function DocumentRow({ courierId, kind, doc, required }: { courierId: string; ki
         {doc?.status === "pending" && (
           <div className="row wrap gap-8" style={{ marginTop: 4 }}>
             {EXPIRES.includes(kind) && (
-              <label className="row gap-8 small">
+              <label className="row wrap gap-8 small">
                 {t("couriers.docs.validUntil")}
                 <input type="date" value={expires} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setExpires(e.target.value)} />
               </label>
@@ -191,7 +187,7 @@ function DocumentRow({ courierId, kind, doc, required }: { courierId: string; ki
         )}
         {err && <p className="form-error">{error(err)}</p>}
       </div>
-      <label className={`btn btn-ghost ${upload.isPending ? "is-busy" : ""}`} aria-busy={upload.isPending || undefined} title={t("couriers.docs.uploadHint")}>
+      <label className={`btn btn-secondary btn-sm ${upload.isPending ? "is-busy" : ""}`} aria-busy={upload.isPending || undefined} title={t("couriers.docs.uploadHint")}>
         {upload.isPending ? t("partner.menu.uploading") : doc ? t("couriers.docs.replace") : t("couriers.docs.upload")}
         <input
           type="file"

@@ -3,10 +3,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@zarify/icons/web";
 import { MIN_MENU_ITEMS } from "@zarify/shared";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { Badge, Button, Card, ErrorBox, Loading } from "@/components/ui";
+import { Badge, Button, Card, ErrorBox, Loading, PageHead } from "@/components/ui";
 import { docKinds, EXPIRING, ReasonDialog, SectionReviewNote, VenueDocRow, VenueLog, VerificationBadge } from "@/components/venue";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -26,29 +25,25 @@ export default function ApplicationReviewPage() {
   const owner = a.owners[0];
   return (
     <div className="stack">
-      <div className="page-head">
-        <div>
-          <p className="small">
-            <Link href="/admin/applications" className="with-icon">
-              <Icon name="arrow-left" />
-              {t("applications.title")}
-            </Link>
-          </p>
-          <h1>{a.info.name}</h1>
-        </div>
-        {sent && <Decision a={a} />}
-      </div>
-      <p className="muted row wrap gap-8" style={{ margin: "-10px 0 0" }}>
-        <VerificationBadge status={a.verification} />
-        <span>{t(`join.types.${a.type}`)}</span>
-        <span>· {loc(a.city.name)}</span>
-        {owner && (
-          <span>
-            · {owner.name} <span className="ltr">{owner.phone}</span>
+      <PageHead
+        title={a.info.name}
+        back={{ href: "/admin/applications", label: t("applications.title") }}
+        sub={
+          <span className="row wrap gap-8">
+            <VerificationBadge status={a.verification} />
+            <span>{t(`join.types.${a.type}`)}</span>
+            <span>· {loc(a.city.name)}</span>
+            {owner && (
+              <span>
+                · {owner.name} <span className="ltr">{owner.phone}</span>
+              </span>
+            )}
+            {a.submittedAt && <span>· {t("applications.sentAt", { date: date(a.submittedAt, true) })}</span>}
           </span>
-        )}
-        {a.submittedAt && <span>· {t("applications.sentAt", { date: date(a.submittedAt, true) })}</span>}
-      </p>
+        }
+      >
+        {sent && <Decision a={a} />}
+      </PageHead>
       {a.verificationNote && <p>{t("venue.reason", { reason: a.verificationNote })}</p>}
       {!sent && a.verification === "draft" && <p className="muted">{t("applications.draftHint")}</p>}
       <div className="grid grid-2">
@@ -88,9 +83,9 @@ function Decision({ a }: { a: VenueApplication }) {
     },
   });
   return (
-    <div className="stack" style={{ gap: 4, alignItems: "flex-end" }}>
+    <div className="page-actions">
       <div className="row wrap gap-8">
-        <Button variant="secondary" onClick={() => setAsking("reject")}>
+        <Button variant="danger" onClick={() => setAsking("reject")}>
           {t("applications.reject")}
         </Button>
         <Button variant="secondary" disabled={!a.rejected.length} onClick={() => setAsking("changes")}>

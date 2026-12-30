@@ -3,7 +3,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { Icon } from "@zarify/icons/web";
 import { CURRENCIES, type CurrencyCode, type MapProviderId } from "@zarify/shared";
 import { EMPTY_TARIFF, TariffFields, tariffFromDraft, type TariffDraft } from "@/components/tariff-fields";
 import { emptyDraft, fromDraft, LocalizedFields, toDraft } from "@/components/localized";
@@ -39,13 +38,12 @@ export default function CitiesPage() {
         <Empty>{t("cities.empty")}</Empty>
       ) : (
         <div className="table-wrap">
-          <table>
+          <table className="dense">
             <thead>
               <tr>
                 <th>{t("cities.name")}</th>
                 <th>{t("cities.currency")}</th>
                 <th>{t("cities.timezone")}</th>
-                <th>{t("cities.phoneCode")}</th>
                 <th>{t("cities.tariff")}</th>
                 <th className="end">{t("cities.stores")}</th>
                 <th className="end">{t("cities.active")}</th>
@@ -64,17 +62,17 @@ export default function CitiesPage() {
                   <td>
                     <Badge tone="info">{c.currency}</Badge>
                     <div className="muted small" title={t("cities.mapProvider")}>
-                      <Icon name="map-trifold" /> {t(`cities.providers.${c.mapProvider}`)}
+                      {t(`cities.providers.${c.mapProvider}`)}
                       {c.map.provider !== c.mapProvider && ` · ${t("cities.providerNoKeys")}`}
                     </div>
                   </td>
                   <td>
                     <span className="ltr">{c.timezone}</span>
+                    <div className="small muted" title={t("cities.phoneCode")}>
+                      <span className="ltr num">{c.phoneCode}</span>
+                    </div>
                   </td>
-                  <td className="num">
-                    <span className="ltr">{c.phoneCode}</span>
-                  </td>
-                  <td className="small">
+                  <td className="small" style={{ minWidth: 260 }}>
                     {c.tariff ? (
                       <>
                         {t("cities.tariffShort", { base: money(c.tariff.baseDeliveryFee, c.currency), km: num(c.tariff.includedKm), perKm: money(c.tariff.perKmFee, c.currency) })}

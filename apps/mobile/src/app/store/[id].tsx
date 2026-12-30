@@ -1,15 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
+import { Pressable, ScrollView, type ScrollViewInstance, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { deliveryFee } from "@zarify/shared";
-import { api, type MenuItem, type StoreDetail } from "../../lib/api";
+import { api, type ApiError, type MenuItem, type StoreDetail } from "../../lib/api";
 import { useT } from "../../lib/i18n";
-import { Empty, Hint, Icon, IconBtn, type IconName, Loading, Photo, Row, Stepper, T, useMoney, useTheme } from "@zarify/app-kit";
+import { Bar, Hint, Icon, IconBtn, type IconName, LoadError, Loading, Photo, Row, Stepper, T, useMoney, useNum, useTheme } from "@zarify/app-kit";
 import { distanceKm, etaWindow } from "../../lib/geo";
 import { useSettings } from "../../lib/state";
-import { CartBar, hasOptions, HeartBtn, ItemSheet, SwapSheet, useCartControls, useQtyLabel } from "../../ui/parts";
+import { CartBar, hasOptions, HeartBtn, ItemSheet, Price, SwapSheet, useEta, useCartControls, useQtyLabel } from "../../ui/parts";
 
 export default function StoreScreen() {
   // `item`: a dish to open at once, e.g. from favourites.
@@ -19,17 +19,26 @@ export default function StoreScreen() {
   const atQ = at ? `?lat=${at.lat}&lng=${at.lng}` : "";
   const q = useQuery({ queryKey: ["store", id, atQ], queryFn: () => api<StoreDetail>(`/stores/${id}${atQ}`) });
   const { t } = useT();
-  if (q.isLoading) return <Loading />;
-  if (!q.data) return <Empty icon="warning-circle" title={t("common.error")} />;
+  if (!q.data) {
+    const missing = (q.error as ApiError | null)?.code === "store_not_found";
+    return (
+      <View style={{ flex: 1 }}>
+        <Bar />
+        {q.isLoading ? <Loading /> : <LoadError title={missing ? t("errors.store_not_found") : undefined} busy={q.isFetching} onRetry={missing ? undefined : () => void q.refetch()} />}
+      </View>
+    );
+  }
   return <Menu store={q.data} itemId={item} />;
 }
 
 /** The category tabs with their line. */
-const TABS_HEIGHT = 52;
+const TABS_HEIGHT = 56;
 
 function Menu({ store, itemId }: { store: StoreDetail; itemId?: string }) {
   const th = useTheme();
   const money = useMoney();
+  const num = useNum();
+  const eta = useEta();
   const { t, tr, rtl } = useT();
   const qtyLabel = useQtyLabel();
   const insets = useSafeAreaInsets();
@@ -43,6 +52,8 @@ function Menu({ store, itemId }: { store: StoreDetail; itemId?: string }) {
   const [stuck, setStuck] = useState(false);
   const strip = useRef<ScrollViewInstance>(null);
   const tabX = useRef<number[]>([]);
+  // Two dishes in a row on any phone (the app is at most 480 wide).
+  const dishWidth = Math.floor((Math.min(useWindowDimensions().width, 480) - 16 * 2 - 10) / 2);
   const cur = store.city.currency;
   const cats = store.categories.filter((c) => c.items.length);
   const address = useSettings((s) => s.address);
@@ -54,13 +65,15 @@ function Menu({ store, itemId }: { store: StoreDetail; itemId?: string }) {
     if (stuck && !rtl) strip.current?.scrollTo({ x: Math.max(0, (tabX.current[activeCat] ?? 0) - 16), animated: true });
   }, [activeCat, stuck, rtl]);
   const tabs = (pinned: boolean) => (
-    <ScrollView ref={pinned ? strip : undefined} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: pinned ? 4 : 16, paddingVertical: 10 }}>
+    <ScrollView ref={pinned ? strip : undefined} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: pinned ? 4 : 16, paddingVertical: 8 }}>
       {cats.map((c, i) => (
         <Pressable
           key={c.id}
+          accessibilityRole="tab"
+          aria-selected={i === activeCat}
           onLayout={pinned ? (e) => { tabX.current[i] = e.nativeEvent.layout.x; } : undefined}
           onPress={() => scroll.current?.scrollTo({ y: (offsets.current[i] ?? 0) - insets.top - TABS_HEIGHT, animated: true })}
-          style={{ paddingVertical: 7, paddingHorizontal: 13, borderRadius: 11, backgroundColor: i === activeCat ? th.text : "transparent" }}
+          style={{ minHeight: 40, justifyContent: "center", paddingHorizontal: 13, borderRadius: 11, backgroundColor: i === activeCat ? th.text : "transparent" }}
         >
           <Text style={{ fontWeight: "600", fontSize: 14, color: i === activeCat ? "#fff" : th.muted }}>{tr(c.name)}</Text>
         </Pressable>
@@ -94,12 +107,12 @@ function Menu({ store, itemId }: { store: StoreDetail; itemId?: string }) {
         <View style={{ backgroundColor: th.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, marginTop: -22, paddingHorizontal: 16, paddingTop: 18, paddingBottom: 6 }}>
           <T bold={800} size={25}>{store.name}</T>
           <T muted size={14} style={{ marginTop: 3 }}>{tr(store.cuisine)} · {tr(store.address)}</T>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginTop: 12 }}>
-            <Stat icon="star" iconColor={th.accent} big={store.ratingCount ? String(store.rating) : t("common.newVenue")} small={store.ratingCount ? `${store.ratingCount} ${t("common.ratings")}` : t("common.noRatings")} />
-            <Stat icon="timer" big={`${etaFrom}–${etaTo} ${t("common.min")}`} small={t("store.delivery")} />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16, marginTop: 12 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
+            <Stat icon="star" iconColor={th.accent} big={store.ratingCount ? num(store.rating, 1) : t("common.newVenue")} small={store.ratingCount ? `${num(store.ratingCount)} ${t("common.ratings")}` : t("common.noRatings")} />
+            <Stat icon="timer" big={`${eta(etaFrom, etaTo)} ${t("common.min")}`} small={t("store.delivery")} />
             <Stat icon="moped" big={store.freeDelivery ? t("common.free") : `${money(deliveryFee(0, km, false, store.city.tariff), cur)}`} small={t("store.deliveryFee")} />
             <Stat icon="basket" big={money(store.minOrder, cur)} small={t("store.minOrder")} />
-            {store.halal ? <Stat icon="seal-check" iconColor={th.primary} small={t("common.halal")} /> : null}
+            {store.halal ? <Stat icon="seal-check" iconColor={th.primary} big={t("common.halal")} /> : null}
           </ScrollView>
           {store.promoText ? (
             <Hint icon="gift" style={{ marginTop: 12 }}>
@@ -107,7 +120,7 @@ function Menu({ store, itemId }: { store: StoreDetail; itemId?: string }) {
               {store.city.tariff.freeDeliveryFrom > 0 && !store.freeDelivery ? ` · ${t("store.freeFrom", { amount: money(store.city.tariff.freeDeliveryFrom, cur) })}` : ""}
             </Hint>
           ) : null}
-          {!store.isOpen ? <Hint icon="lock" style={{ marginTop: 12 }}>{t("home.closed")}</Hint> : null}
+          {!store.isOpen ? <Hint icon="lock" tone="warn" style={{ marginTop: 12 }}>{t("home.closed")}</Hint> : null}
         </View>
 
         <View onLayout={(e) => { tabsY.current = e.nativeEvent.layout.y; }} style={{ backgroundColor: th.card, borderBottomWidth: 1, borderBottomColor: th.line }}>{tabs(false)}</View>
@@ -119,15 +132,14 @@ function Menu({ store, itemId }: { store: StoreDetail; itemId?: string }) {
               {c.items.map((it) => {
                 const qty = ctl.qty(it.id);
                 return (
-                  <Pressable key={it.id} onPress={() => setOpen(it)} style={{ width: "48.4%", backgroundColor: th.card, borderRadius: 18, overflow: "hidden", opacity: it.available ? 1 : 0.45 }}>
-                    <Photo uri={it.imageUrl} emoji={it.emoji} style={{ aspectRatio: 1 / 0.85 }} />
+                  <Pressable key={it.id} onPress={() => setOpen(it)} style={{ width: dishWidth, backgroundColor: th.card, borderRadius: 18, overflow: "hidden" }}>
+                    <Photo uri={it.imageUrl} emoji={it.emoji} style={{ aspectRatio: 1 / 0.85, opacity: it.available ? 1 : 0.45 }} />
                     <View style={{ padding: 10, paddingTop: 8, flex: 1 }}>
-                      <T bold={800} size={16}>
-                        {money(it.price, cur)}
-                        {it.oldPrice ? <Text style={{ color: th.muted, fontWeight: "500", fontSize: 13, textDecorationLine: "line-through" }}> {money(it.oldPrice, cur)}</Text> : null}
-                      </T>
-                      <T size={14} numberOfLines={2} style={{ marginVertical: 2, minHeight: 36 }}>{tr(it.name)}</T>
-                      <T muted size={12} style={{ marginBottom: 8 }}>{tr(it.weightLabel)}{it.available ? "" : ` · ${t("common.outOfStock")}`}</T>
+                      <Price size={16} now={money(it.price, cur)} before={it.oldPrice ? money(it.oldPrice, cur) : undefined} />
+                      <T size={14} numberOfLines={2} style={{ marginTop: 2 }}>{tr(it.name)}</T>
+                      <T muted size={12} style={{ marginTop: 2, marginBottom: 8 }}>{tr(it.weightLabel)}</T>
+                      <View style={{ flex: 1 }} />
+                      {it.available ? null : <T muted bold={600} size={13} style={{ paddingVertical: 10 }}>{t("common.outOfStock")}</T>}
                       {it.available ? (
                         // A dish with sizes or extras opens its card, where they are chosen.
                         <Stepper qty={qty} label={qty ? qtyLabel(qty, it.unit) : t("common.add")} onInc={() => (hasOptions(it) ? setOpen(it) : ctl.add(it))} onDec={() => ctl.dec(it.id)} />
@@ -153,15 +165,15 @@ function Menu({ store, itemId }: { store: StoreDetail; itemId?: string }) {
   );
 }
 
-function Stat({ icon, iconColor, big, small }: { icon: IconName; iconColor?: string; big?: string; small: string }) {
+function Stat({ icon, iconColor, big, small }: { icon: IconName; iconColor?: string; big: string; small?: string }) {
   const th = useTheme();
   return (
-    <View style={{ backgroundColor: th.background, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 12 }}>
+    <View style={{ justifyContent: "center", backgroundColor: th.control, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 12 }}>
       <Row gap={4}>
         <Icon name={icon} size={17} weight={iconColor ? "fill" : "regular"} color={iconColor ?? th.muted} />
-        {big ? <T bold size={15}>{big}</T> : null}
+        <T bold size={15}>{big}</T>
       </Row>
-      <T size={13}>{small}</T>
+      {small ? <T muted size={13}>{small}</T> : null}
     </View>
   );
 }

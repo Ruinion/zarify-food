@@ -62,20 +62,18 @@ function Couriers() {
         <Empty>{t("couriers.empty")}</Empty>
       ) : (
         <div className="table-wrap">
-          <table>
+          <table className="dense">
             <thead>
               <tr>
                 <th>{t("couriers.name")}</th>
                 <th>{t("couriers.kind")}</th>
                 <th>{t("couriers.status")}</th>
-                <th>{t("couriers.vehicle")}</th>
                 <th className="end" title={t("couriers.ratingHint")}>
                   {t("couriers.rating")}
                 </th>
                 <th className="end">{t("couriers.activeOrders")}</th>
                 <th className="end">{t("couriers.cash")}</th>
                 <th className="end">{t("couriers.owed")}</th>
-                <th className="end">{t("couriers.cashLimit")}</th>
                 <th />
               </tr>
             </thead>
@@ -86,21 +84,21 @@ function Couriers() {
                     <Link href={`/admin/couriers/${c.userId}`}>{c.user.name || <span className="ltr">{c.user.phone}</span>}</Link>
                     <div className="small muted ltr">{c.user.phone}</div>
                   </td>
-                  <td>
+                  <td style={{ minWidth: 140 }}>
                     {c.kind === "platform" ? t("couriers.platform") : c.store?.name}
                     <div className="small muted">
                       {c.city ? loc(c.city.name) : t("couriers.anyCity")}
                       {c.zone && ` · ${loc(c.zone.name)}`}
+                      {c.vehicle && ` · ${VEHICLES.includes(c.vehicle) ? t(`couriers.vehicles.${c.vehicle}`) : c.vehicle}`}
                     </div>
                   </td>
                   <td>
-                    <div className="row gap-8 wrap">
+                    <div className="row wrap" style={{ gap: 4 }}>
                       <Badge tone={STATUS_TONE[c.status]}>{t(`couriers.statuses.${c.status}`)}</Badge>
                       {c.status === "active" && <Badge tone={c.online ? "info" : "neutral"}>{c.online ? t("couriers.online") : t("couriers.offline")}</Badge>}
                       <DocBadges docs={c.documents} />
                     </div>
                   </td>
-                  <td>{c.vehicle ? (VEHICLES.includes(c.vehicle) ? t(`couriers.vehicles.${c.vehicle}`) : c.vehicle) : <span className="muted">—</span>}</td>
                   <td className="end num">
                     {c.ratingCount ? (
                       <>
@@ -115,11 +113,15 @@ function Couriers() {
                   <td className="end num">{num(c.activeOrders)}</td>
                   <td className="end num">
                     {c.openCash.length ? c.openCash.map((x) => <div key={x.currency}>{money(x.amount, x.currency)}</div>) : <span className="muted">—</span>}
+                    {c.cashLimit != null && (
+                      <div className="small muted" style={{ whiteSpace: "nowrap" }} title={t("couriers.cashLimit")}>
+                        / {c.city ? money(c.cashLimit, c.city.currency) : num(c.cashLimit / 100)}
+                      </div>
+                    )}
                   </td>
                   <td className="end num">
                     {c.owed.some((x) => x.amount > 0) ? c.owed.filter((x) => x.amount > 0).map((x) => <div key={x.currency}>{money(x.amount, x.currency)}</div>) : <span className="muted">—</span>}
                   </td>
-                  <td className="end num muted">{c.cashLimit == null ? "—" : c.city ? money(c.cashLimit, c.city.currency) : num(c.cashLimit / 100)}</td>
                   <td className="end">
                     <div className="row gap-8" style={{ justifyContent: "flex-end" }}>
                       {c.status === "pending" &&
