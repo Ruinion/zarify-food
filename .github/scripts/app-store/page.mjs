@@ -34,8 +34,14 @@ export async function storePage(app, say) {
     const plain = (text) => (text ?? "").replaceAll("\r\n", "\n").trim();
     for (const t of texts) {
       const file = (name) => `docs/app-store/metadata/${t.locale}/${name}.txt`;
+      const empty = Object.entries({ description: "description", keywords: "keywords", supportUrl: "support URL" }).filter(([field]) => !plain(t[field])).map(([, name]) => name);
+      if (empty.length) say(`- ⏳ Texts in ${t.locale}: ${empty.join(", ")} empty. Apple takes no version with an unfinished language: fill it in or delete the language`);
+      if (!existsSync(file("description"))) {
+        if (!empty.length) say(`- Texts in ${t.locale}: filled in by hand, not in docs/app-store/metadata`);
+        continue;
+      }
       const other = Object.entries({ description: "description", keywords: "keywords", promotionalText: "promotional_text" })
-        .filter(([field, name]) => plain(t[field]) !== (existsSync(file(name)) ? plain(readFileSync(file(name), "utf8")) : ""))
+        .filter(([field, name]) => plain(t[field]) !== plain(readFileSync(file(name), "utf8")))
         .map(([, name]) => name);
       say(`- ${other.length ? "⏳" : "✅"} Texts in ${t.locale}: ${other.length ? `${other.join(", ")} differ from docs/app-store/metadata` : "the same as in docs/app-store/metadata"}`);
     }
