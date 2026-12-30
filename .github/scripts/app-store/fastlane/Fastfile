@@ -17,6 +17,36 @@ def key
   )
 end
 
+# Apple stores the reviewers' sign-in only together with a person it can call. Makes sure the version has one: typed in
+# App Store Connect, kept as secrets, or else the one given there for TestFlight's review. The log is public: it must
+# never show who that is, so the contact goes to Apple here and not through deliver, which prints what it is given.
+def review_contact?(given)
+  app = Spaceship::ConnectAPI::App.find(BUNDLE_ID) || UI.user_error!("App Store Connect has no app #{BUNDLE_ID}")
+  app.ensure_version!(APP["version"], platform: Spaceship::ConnectAPI::Platform::IOS)
+  version = app.get_edit_app_store_version || UI.user_error!("Version #{APP["version"]} can't be edited now")
+  detail = begin
+    version.fetch_app_store_review_detail
+  rescue StandardError
+    nil # Apple answers "No data" while there is none
+  end
+  return true if detail
+  beta = Spaceship::ConnectAPI.get_beta_app_review_detail(filter: { app: app.id }).to_models.first
+  contact = {
+    contact_first_name: given[:first_name] || beta&.contact_first_name,
+    contact_last_name: given[:last_name] || beta&.contact_last_name,
+    contact_phone: given[:phone_number] || beta&.contact_phone,
+    contact_email: given[:email_address]
+  }
+  return false if contact.values.any? { |value| value.to_s.strip.empty? }
+  version.create_app_store_review_detail(attributes: contact)
+  UI.success("Added the contact for Apple's reviewers")
+  true
+end
+
+def summary(line)
+  File.write(ENV["GITHUB_STEP_SUMMARY"], "#{line}\n", mode: "a") if ENV["GITHUB_STEP_SUMMARY"]
+end
+
 platform :ios do
   desc "Sign the app generated in apps/mobile/ios for the App Store: gives RUNNER_TEMP/ShaeenAdolt.ipa and .xcarchive"
   lane :build do
@@ -83,18 +113,20 @@ platform :ios do
       demo_password: code,
       notes: File.read("#{docs}/review-notes.txt")
     }
-    # The person Apple may call; typed in App Store Connect, or kept as secrets.
+    # The person Apple may call, if kept as secrets (GitHub hides those in the log); see review_contact?
     { first_name: "REVIEW_FIRST_NAME", last_name: "REVIEW_LAST_NAME", phone_number: "REVIEW_PHONE" }.each do |field, name|
       review[field] = ENV[name].strip unless ENV[name].to_s.strip.empty?
     end
+    api_key = key
+    contact = review_contact?(review)
     deliver(
-      api_key: key,
+      api_key: api_key,
       app_identifier: BUNDLE_ID,
       app_version: APP["version"],
       metadata_path: "#{docs}/metadata",
       screenshots_path: "#{docs}/screenshots",
       app_rating_config_path: "#{docs}/age-rating.json",
-      app_review_information: review,
+      app_review_information: contact ? review : {},
       copyright: "#{Time.now.year} #{ENV["LEGAL_OPERATOR"].to_s.strip.empty? ? "Shaeen Adolt" : ENV["LEGAL_OPERATOR"].strip}",
       skip_binary_upload: true,
       overwrite_screenshots: true,
@@ -103,5 +135,13 @@ platform :ios do
       run_precheck_before_submit: false,
       force: true # no HTML preview to confirm
     )
+    summary("- ✅ In App Store Connect: texts, screenshots, categories and age rating of version #{APP["version"]}")
+    if contact
+      summary("- ✅ The reviewers' sign-in and notes")
+    else
+      line = "The reviewers' sign-in is not there yet: App Store Connect → version #{APP["version"]} → App Review Information → type your name and phone, Save, then run this again"
+      summary("- ⚠️ #{line}")
+      puts("::warning::#{line}")
+    end
   end
 end

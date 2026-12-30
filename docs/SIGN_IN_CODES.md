@@ -2,15 +2,17 @@
 
 The code for this is in place; it needs a Prelude account. How it works: `apps/api/README.md`, "Sign-in codes".
 Afghanistan (+93) gets WhatsApp first; if that can't deliver, Prelude moves on to its other channels, in an
-order it picks (Telegram, SMS). Uzbekistan, Tajikistan, Kazakhstan, Kyrgyzstan, Turkmenistan and Turkey use the same
-account with no further code; Prelude picks the channel there. Russia stays off.
+order it picks (Telegram, SMS). Uzbekistan, Tajikistan, Kazakhstan, Kyrgyzstan, Turkmenistan, Turkey and Russia use the
+same account with no further code; Prelude picks the channel there. Russia can be turned off: set the variable
+`OTP_PROVIDER_RU` to `off` and run Deploy. Law 41-FZ may keep delivery services from sending codes through foreign
+messengers there: ask a lawyer, and leave only SMS on for Russia in Prelude (Verify → Routes) if so.
 
 ## 1. Before the key: a real admin number
 
 **Once the key is set, the placeholder numbers (`+998000000000` …) and `ADMIN_CODE` stop working**, because every
 number then gets a real code. So first set the `ADMIN_PHONE` secret to a phone you hold, with its country
 code, or nobody can open `/admin`. It may be a Russian number: the admin's gets codes through Prelude in any
-country, while Russia stays off for everyone else.
+country, also while Russia is off for everyone else.
 
 ## 2. The Prelude account
 
